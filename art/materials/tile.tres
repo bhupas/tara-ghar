@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_roof_tiles_02_diff.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_roof_tiles_02_nor_gl.jpg" id="3"]
+[resource]
+resource_name = "tile"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/mean = Vector3(0.299, 0.083, 0.025)
+shader_parameter/repeats = 0.5
+shader_parameter/grain = 0.8
+shader_parameter/bump = 1.0
+shader_parameter/rough = 0.85
+shader_parameter/metal = 0.0

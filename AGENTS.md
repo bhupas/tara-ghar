@@ -1,0 +1,54 @@
+# AGENTS.md: working on Tara Ghar
+
+A cosy, first-person, story-driven game in a Nepali mountain valley. Godot 4.8, GDScript, Windows.
+These rules apply to people and agents alike. The workflow is copied from LCA+.
+
+## Read first
+
+1. [docs/status.md](docs/status.md): what is happening now. Update your row when you start and when you finish.
+2. [docs/architecture.md](docs/architecture.md): how the parts fit together, coordinates, names and contracts.
+3. [HOUSE_AND_VILLAGE.md](HOUSE_AND_VILLAGE.md) and the pictures in `design/`: **the look to match.**
+4. [STORY.md](STORY.md), [PLAN.md](PLAN.md), [docs/decisions.md](docs/decisions.md).
+
+## Commands (Git Bash, from the project or worktree root)
+
+`GODOT` is the console exe: `/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe`
+`PY` is `/c/Users/bhupa/AppData/Roaming/orca/chat-scratch/ebce196769c6d5df546cdf3c1b2722d8/venv/Scripts/python.exe` (numpy, numba, pillow, scikit-image)
+
+| Command | Does |
+|---|---|
+| `"$GODOT" --headless --path . --import` | import new art (needed once in a fresh worktree) |
+| `"$GODOT" --headless --path . res://tests/tests.tscn` | logic tests |
+| `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
+| `"$PY" tools/valley.py` | rebuild height map, ground types and `data/world.json` |
+
+## How we work
+
+- **Ponytail: the smallest complete change.** Reuse before writing. No options or "for later" code. A shortcut with a
+  known limit gets a `ponytail:` comment naming the limit.
+- **Free assets first.** Use CC0 (or CC-BY) art and sound before making your own. Poly Haven, ambientCG, Quaternius,
+  Kenney, OpenGameArt, Poly Pizza. Check each file's licence and add it to `CREDITS.md`. Never use anything unclear.
+- **Test-first** for logic. For anything visible, a screenshot you have looked at. Never say it works untested.
+- **Words live in `data/`**, not in code.
+- **The scene must open in the editor** and be movable by hand: real nodes with clear names, no scenes built only in code.
+- **Performance is a feature:** 60 fps at 1080p on integrated graphics. Whole-frame budget 16 ms, about 700,000 triangles
+  in view. Use Godot's own tools (MultiMesh, visibility ranges, light distance fade) before inventing one.
+- **No popping, no flicker.** Things fade or shrink in.
+- **Culture:** accurate and respectful. No jokes about faith or caste.
+
+## Working in parallel
+
+- One phase = one branch = one git worktree in `.claude/worktrees/<phase>`, off `main`. Commit there with conventional
+  prefixes (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). No AI attribution lines.
+- Touch only the files your phase owns (table in docs/architecture.md). Need a change elsewhere? Say so in your report.
+- The integrator merges one branch at a time and runs the full tests between merges.
+- **Keep the laptop usable.** At most two Godot windows across all agents. `tools/shot.sh` takes a slot by itself. Check
+  free memory before heavy Python: `(Get-Counter '\Memory\Available MBytes').CounterSamples[0].CookedValue` above 2500.
+  Never leave a Godot, server or watcher running.
+- Keep single commands to about a minute; split long work and run independent parts together.
+
+## Don't
+
+- Don't copy art, characters, names, text or music from any other game.
+- Don't edit generated files by hand (`art/ground/*`, `data/world.json`): change the tool that makes them.
+- Don't add plugins or dependencies for a few lines of code.

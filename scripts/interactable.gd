@@ -1,0 +1,16 @@
+class_name Interactable extends Area3D
+## Anything you can look at and use. Give it a CollisionShape3D. The player finds it, shows the prompt and calls use().
+
+signal used
+
+@export var id := ""        ## what the story calls it
+@export var prompt := ""    ## one or two words: "Open", "Light the stove"
+@export var enabled := true
+
+func _init() -> void:
+	collision_layer = 4      # layer 3, "things to use"
+	collision_mask = 0
+	monitoring = false
+
+func use() -> void:
+	used.emit()

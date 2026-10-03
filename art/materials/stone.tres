@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/rustic_stone_wall_diff.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://art/tex/rustic_stone_wall_nor_gl.jpg" id="3"]
+[resource]
+resource_name = "stone"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/mean = Vector3(0.186, 0.135, 0.074)
+shader_parameter/repeats = 0.4
+shader_parameter/grain = 0.85
+shader_parameter/bump = 1.0
+shader_parameter/rough = 0.92
+shader_parameter/metal = 0.0

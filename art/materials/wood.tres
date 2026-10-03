@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/dark_wooden_planks_diff.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://art/tex/dark_wooden_planks_nor_gl.jpg" id="3"]
+[resource]
+resource_name = "wood"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/mean = Vector3(0.087, 0.069, 0.049)
+shader_parameter/repeats = 0.6
+shader_parameter/grain = 0.75
+shader_parameter/bump = 0.7
+shader_parameter/rough = 0.75
+shader_parameter/metal = 0.0

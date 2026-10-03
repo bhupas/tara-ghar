@@ -1,0 +1,71 @@
+# How the parts fit together
+
+**World axes:** x east, z south, y up, metres. The map is 2048 x 2048 m, its middle is 0,0. All numbers for places are in
+`data/world.json` (made by `tools/valley.py`); read them, never copy them into code.
+
+**The valley is closed.** Rock walls all round, a waterfall in the north, a gorge in the south, a landslide where the road
+came in. No invisible walls. `tools/valley.py` fails if anyone could walk out or a place cannot be reached.
+
+## Scenes
+
+`scenes/main.tscn` = `world.tscn` + `house.tscn` + `farm.tscn` + `village.tscn` + `people.tscn` + `player.tscn` + `ui.tscn`.
+Each part must also open and run by itself. Real nodes with plain names, so a person can move them in the editor. Large
+repeated things (grass, trees, stones) may be MultiMesh. Scenes may be *written* by a tool, but are saved as `.tscn`.
+
+## Who owns what
+
+| Phase | Owns |
+|---|---|
+| **core** (integrator) | `project.godot`, `scenes/{main,player,bike,ui,lamp}.tscn`, `scripts/*.gd`, `data/*.json`, `tools/{glb.py,shot.*,import_model.gd,valley.py}`, `shaders/{solid,glow}.gdshader`, `art/materials/`, `tests/`, docs |
+| **world** | `scenes/world.tscn`, `scripts/world/`, `shaders/world/`, `art/nature/`, `tools/nature*.py` |
+| **house** | `scenes/house.tscn`, `scenes/house/`, `scripts/house/`, `art/models/house/`, `tools/house*.py` |
+| **village** | `scenes/village.tscn`, `scenes/farm.tscn`, `scenes/village/`, `scripts/village/`, `art/models/village/`, `tools/village*.py` |
+| **people** | `scenes/people.tscn`, `scenes/people/`, `scripts/people/`, `art/models/people/`, `tools/people*.py`, `data/people.json` |
+| **sound** | `scripts/sound.gd`, `scenes/sound.tscn`, `audio/`, `tools/sound*.py` |
+
+Need a change in someone else's file? Do not make it. Put it in your report.
+
+## Shared code (read these first, they are short)
+
+- **`Game`** (autoload, `scripts/game.gd`): the only state. `hour`, `day`, `weather` ("clear", "mist", "overcast", "rain"),
+  `flags`, `items`, `lamps`. Signals `flag_set`, `item_changed`, `lamp_lit`, `weather_changed`, `loaded`. On `loaded`, show the
+  saved state at once, without animation. Keep your own remembered things as flags, e.g. `Game.set_flag("bed_3", {...})`.
+- **`Ground`** (static): `height(x,z)`, `on(x,z)`, `normal(x,z)`, `kind(x,z)`, `water_depth(x,z)`, `surface(x,z)`, `world`.
+- **`Interactable`** (`scripts/interactable.gd`): an Area3D on layer 3 with `id` and `prompt`. The player looks at it, sees the
+  prompt and calls `use()`. Things that only move themselves (a drawer, a tap) connect `used` and do it. Story things only
+  need the right `id`; core listens.
+- **`Lamp`** (`scenes/lamp.tscn`): put one inside a lamp model and give it its number from PLAN.md. `id = 0` is always on. No
+  other lights without a reason: the Mobile renderer allows 8 per mesh. Shadows only on the one light that matters in a room.
+- **Materials:** in Python tools, `Node.quads("brick", ...)` gets `art/materials/brick.tres` by name when imported. Ready:
+  brick, stone, tile, plaster, wood, floor, slate, paving, earth, paint, cloth, metal, brass, glow, glass. **Vertex colour is
+  the real colour** (linear), vertex alpha is baked soft shadow (`glb.ao_from`). Node names ending in `-col` get collision,
+  `-colonly` is collision without a picture. Prefer simple `-colonly` boxes and ramps to detailed collision.
+- **Shader globals:** `wet` 0..1, `snow` 0..1, `wind` 0..1, `night` 0..1 (written by world), `player_pos` (written by player).
+- **Collision layers:** 1 ground and walls, 2 people and animals, 3 things to use, 4 player. The player is a capsule 1.7 m
+  tall, 0.3 m wide, climbs steps up to 0.3 m and slopes up to 45 degrees. Doors at least 0.9 x 1.95 m.
+- **Groups:** `indoors` (Area3D boxes inside houses; world keeps rain out of them, sound gets muffled), `seats` (Interactable;
+  the player's eyes go to a child Marker3D called `Eyes`), `villagers`, `animals`, `kitler`.
+
+## Names the first day needs
+
+| Phase | Things to use (`id`) | Lamps |
+|---|---|---|
+| house | `front_door` (falls flat inwards when flag `door_fell` is set), `stove` (burns when `stove_lit`), `cat_bed`, `dusted_chair` (seat), `house_computer`, `my_bed`, `star_seat` (seat, roof terrace, looks west over the valley), `kitchen_hearth` (steams when `cooking`), `doorstep` (Kitler's gift; shown when `gift_1`) | 1 living room, 5 kitchen, 6 to 11 other rooms |
+| village (farm) | `log_1` to `log_3` near the wall, `seed_sack`, `watering_can`, `bed_1` to `bed_8`, `pond_edge` (seat), `cow_rail` | 3 at the first field |
+| village | `maya_wood` (dry wood under her roof), `tea_seat` (seat), `path_stone_1` to `path_stone_6`, `chautari_seat` (seat) | 2 Maya's tea shop, 4 lower footpath |
+| people | `talk_<person>`: `kanchha`, `hajurba`, `maya`, `bir`, `asha`; `pet_dog`, `kitler` | |
+
+Rooms wake with flags: `room_living`, `room_kitchen`, `room_bedroom`, and so on. Awake means: dust and webs gone, colour
+warmer, things in their place. People: `scripts/people/person.gd` offers `go_to(place)`, `talk(on)`, `look_at_player(on)`;
+routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(surface)`, `Sound.mood(name)`.
+
+## Budgets (1080p, AMD Radeon integrated chip, whole frame 16 ms)
+
+| Part | Triangles in view | GPU time |
+|---|---|---|
+| world | 400,000 | 7 ms |
+| house and farm | 150,000 | 2 ms |
+| village | 120,000 | 2 ms |
+| people and animals | 50,000 | 1 ms |
+
+Measure with `tools/shot.sh ... gpu=amd fps=1 size=1920x1080`. Things far away use visibility ranges with fade, or shrink.

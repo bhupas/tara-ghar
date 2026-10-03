@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://shaders/solid.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_plaster_diff.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_plaster_nor_gl.jpg" id="3"]
+[resource]
+resource_name = "paint"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/mean = Vector3(0.169, 0.102, 0.045)
+shader_parameter/repeats = 1.0
+shader_parameter/grain = 0.15
+shader_parameter/bump = 0.15
+shader_parameter/rough = 0.75
+shader_parameter/metal = 0.0
