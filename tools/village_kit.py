@@ -20,7 +20,7 @@ class M(Node):
     """a named mesh you can draw into, with a movable pen"""
     def __init__(s, name): super().__init__(name); s.R, s.t = np.eye(3), np.zeros(3)
     @contextmanager
-    def at(s, x=0, y=0, z=0, yaw=0., pitch=0., roll=0., k=1.):
+    def pen(s, x=0, y=0, z=0, yaw=0., pitch=0., roll=0., k=1.):
         old = s.R, s.t; c, d = math.cos(yaw), math.sin(yaw); e, f = math.cos(pitch), math.sin(pitch); g, h = math.cos(roll), math.sin(roll)
         R = np.array([[c, 0, d], [0, 1, 0], [-d, 0, c]]) @ np.array([[1, 0, 0], [0, e, -f], [0, f, e]]) @ np.array([[g, -h, 0], [h, g, 0], [0, 0, 1]]) * k
         s.t = s.t + s.R @ np.array([x, y, z], float); s.R = s.R @ R
@@ -65,7 +65,7 @@ class M(Node):
         s.quads(mat, f(P), c, f(n) if smooth else None)
     def ball(s, mat, p, r, c, sides=8, rings=5, smooth=True):
         r = np.broadcast_to(r, 3); t = np.linspace(-math.pi / 2, math.pi / 2, rings + 1)
-        with s.at(*p): s.R = s.R * r; s.lathe(mat, np.stack([np.cos(t), np.sin(t)], 1), c, sides, smooth)
+        with s.pen(*p): s.R = s.R * r; s.lathe(mat, np.stack([np.cos(t), np.sin(t)], 1), c, sides, smooth)
     def slab(s, mat, p, rx, rz, h, c, yaw=0., sides=7, rough=.22):
         """a flat uneven stone; p is the middle of its top"""
         a = -np.arange(sides) * 2 * math.pi / sides + yaw + G.normal(0, .12, sides); r = 1 + G.uniform(-rough, rough * .6, sides); co, si = math.cos(yaw), math.sin(yaw); x, z = np.cos(a - yaw) * r * rx, np.sin(a - yaw) * r * rz
@@ -116,5 +116,6 @@ def write(name, nodes, ground=0., reach=5., cell=.12, ao=True):
         g.quads('paint', [[[a[0], ground, b[2]], [b[0], ground, b[2]], [b[0], ground, a[2]], [a[0], ground, a[2]]]])
         bake = ao_from(seen + ([g] if ground is not None else []), cell, reach, 64); ups = {}
         f = lambda p, n: np.clip(bake(p, n) * 1.15, 0, 1)
-    save(os.path.join(OUT, name + '.glb'), nodes, f)
+    save(os.path.join(OUT, name + '.glb'), nodes, f); imp = os.path.join(OUT, name + '.glb.import')
+    if not os.path.exists(imp): open(imp, 'w').write('[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\nimport_script/path="res://tools/village_import.gd"\n')
     t = {n.name: sum(len(p[0]) for q in n.parts.values() for p in q) for n in nodes}; print(f'{name:18}', ' '.join(f'{k}:{v}' for k, v in t.items()), flush=True)

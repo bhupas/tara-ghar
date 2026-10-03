@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/village.gd" id="1_a655f"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_white_veranda.glb" id="2_kcivn"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_brick_small.glb" id="3_53v4c"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_ochre_balcony.glb" id="4_ksooq"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_white_balcony.glb" id="5_th5xy"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_stone_small.glb" id="6_my7oa"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_ochre_veranda.glb" id="7_63aph"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_stone_shed.glb" id="8_ogrjq"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_empty_stone.glb" id="9_mu7p8"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_empty_white.glb" id="10_v3dlt"]
+[ext_resource type="PackedScene" path="res://art/models/village/home_brick_bay.glb" id="11_kbuqd"]
+[ext_resource type="PackedScene" path="res://art/models/village/cottage_ochre.glb" id="12_hxukt"]
+[ext_resource type="PackedScene" path="res://art/models/village/cottage_stone.glb" id="13_6chju"]
+
+[node name="Village" type="Node3D" unique_id=1801244517]
+script = ExtResource("1_a655f")
+
+[node name="Homes" type="Node3D" parent="." unique_id=1085951573]
+
+[node name="Home_hajurba" type="Node3D" parent="Homes" unique_id=539559092]
+transform = Transform3D(-0.5143107, 0, 0.8576039, 0, 1, 0, -0.8576039, 0, -0.5143107, -152, 68.04, 34)
+
+[node name="House" parent="Homes/Home_hajurba" unique_id=1647201913 instance=ExtResource("2_kcivn")]
+
+[node name="Home_hari" type="Node3D" parent="Homes" unique_id=296160929]
+transform = Transform3D(-0.37482104, 0, 0.9270972, 0, 1, 0, -0.9270972, 0, -0.37482104, -150, 69.7, 128)
+
+[node name="House" parent="Homes/Home_hari" unique_id=578859702 instance=ExtResource("3_53v4c")]
+
+[node name="Home_dolma" type="Node3D" parent="Homes" unique_id=1284832799]
+transform = Transform3D(-0.011203456, 0, 0.99993724, 0, 1, 0, -0.99993724, 0, -0.011203456, -170, 74.8, 118)
+
+[node name="House" parent="Homes/Home_dolma" unique_id=184549272 instance=ExtResource("4_ksooq")]
+
+[node name="Home_gopal" type="Node3D" parent="Homes" unique_id=1052745974]
+transform = Transform3D(0.06674672, 0, 0.99776995, 0, 1, 0, -0.99776995, 0, 0.06674672, -112, 56.8, 186)
+
+[node name="House" parent="Homes/Home_gopal" unique_id=1254427564 instance=ExtResource("5_th5xy")]
+
+[node name="Home_sarita" type="Node3D" parent="Homes" unique_id=672945147]
+transform = Transform3D(0.25881606, 0, 0.96592665, 0, 1, 0, -0.96592665, 0, 0.25881606, -236, 87.27, 20)
+
+[node name="House" parent="Homes/Home_sarita" unique_id=1655642454 instance=ExtResource("2_kcivn")]
+
+[node name="Home_rajan" type="Node3D" parent="Homes" unique_id=1339028267]
+transform = Transform3D(-0.057172503, 0, 0.9983643, 0, 1, 0, -0.9983643, 0, -0.057172503, -160, 69.65, -40)
+
+[node name="House" parent="Homes/Home_rajan" unique_id=1502167473 instance=ExtResource("6_my7oa")]
+
+[node name="Home_ram" type="Node3D" parent="Homes" unique_id=484370672]
+transform = Transform3D(-0.6714795, 0, 0.7410231, 0, 1, 0, -0.7410231, 0, -0.6714795, -338, 134.67, 56)
+
+[node name="House" parent="Homes/Home_ram" unique_id=477693510 instance=ExtResource("7_63aph")]
+
+[node name="Home_anju" type="Node3D" parent="Homes" unique_id=269784877]
+transform = Transform3D(0.45537758, 0, 0.8902984, 0, 1, 0, -0.8902984, 0, 0.45537758, -356, 144.05, -70)
+
+[node name="House" parent="Homes/Home_anju" unique_id=493648698 instance=ExtResource("8_ogrjq")]
+
+[node name="Home_empty1" type="Node3D" parent="Homes" unique_id=2081093303]
+transform = Transform3D(0.3455232, 0, 0.9384102, 0, 1, 0, -0.9384102, 0, 0.3455232, -212, 96.9, -118)
+
+[node name="House" parent="Homes/Home_empty1" unique_id=1041120878 instance=ExtResource("9_mu7p8")]
+
+[node name="Home_empty2" type="Node3D" parent="Homes" unique_id=1856118872]
+transform = Transform3D(0.19356667, 0, 0.98108715, 0, 1, 0, -0.98108715, 0, 0.19356667, -232, 92.28, 172)
+
+[node name="House" parent="Homes/Home_empty2" unique_id=276083788 instance=ExtResource("9_mu7p8")]
+
+[node name="Home_empty3" type="Node3D" parent="Homes" unique_id=2022899589]
+transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, -300, 113.9, 176)
+
+[node name="House" parent="Homes/Home_empty3" unique_id=163365368 instance=ExtResource("10_v3dlt")]
+
+[node name="Home_n1" type="Node3D" parent="Homes" unique_id=1911424338]
+transform = Transform3D(-0.19592798, 0, 0.9806183, 0, 1, 0, -0.9806183, 0, -0.19592798, -176, 81.6, 208)
+
+[node name="House" parent="Homes/Home_n1" unique_id=1708899221 instance=ExtResource("7_63aph")]
+
+[node name="Home_n2" type="Node3D" parent="Homes" unique_id=940655670]
+transform = Transform3D(0.0996308, 0, 0.9950245, 0, 1, 0, -0.9950245, 0, 0.0996308, -314, 124.1, 118)
+
+[node name="House" parent="Homes/Home_n2" unique_id=23297034 instance=ExtResource("11_kbuqd")]
+
+[node name="Home_n3" type="Node3D" parent="Homes" unique_id=625694368]
+transform = Transform3D(0.2481754, 0, 0.96871513, 0, 1, 0, -0.96871513, 0, 0.2481754, -330, 124.1, -10)
+
+[node name="House" parent="Homes/Home_n3" unique_id=1044237674 instance=ExtResource("5_th5xy")]
+
+[node name="Home_low1" type="Node3D" parent="Homes" unique_id=1229219413]
+transform = Transform3D(0.20923865, 0, 0.9778646, 0, 1, 0, -0.9778646, 0, 0.20923865, -150, 87.83, 690)
+
+[node name="House" parent="Homes/Home_low1" unique_id=233980957 instance=ExtResource("6_my7oa")]
+
+[node name="Home_low2" type="Node3D" parent="Homes" unique_id=148433750]
+transform = Transform3D(-0.5746724, 0, 0.8183836, 0, 1, 0, -0.8183836, 0, -0.5746724, -206, 102, 700)
+
+[node name="House" parent="Homes/Home_low2" unique_id=2086894742 instance=ExtResource("5_th5xy")]
+
+[node name="Home_low3" type="Node3D" parent="Homes" unique_id=2109575221]
+transform = Transform3D(-0.82949543, 0, 0.55851346, 0, 1, 0, -0.55851346, 0, -0.82949543, -246, 117.21, 672)
+
+[node name="House" parent="Homes/Home_low3" unique_id=1562020069 instance=ExtResource("12_hxukt")]
+
+[node name="Home_low4" type="Node3D" parent="Homes" unique_id=2112009067]
+transform = Transform3D(-0.6250563, 0, 0.7805796, 0, 1, 0, -0.7805796, 0, -0.6250563, -196, 93.5, 624)
+
+[node name="House" parent="Homes/Home_low4" unique_id=295859710 instance=ExtResource("3_53v4c")]
+
+[node name="Home_high1" type="Node3D" parent="Homes" unique_id=1197067537]
+transform = Transform3D(0.4383808, 0, 0.89878935, 0, 1, 0, -0.89878935, 0, 0.4383808, -530, 200.6, -262)
+
+[node name="House" parent="Homes/Home_high1" unique_id=207431490 instance=ExtResource("8_ogrjq")]
+
+[node name="Home_high2" type="Node3D" parent="Homes" unique_id=267426290]
+transform = Transform3D(0.53270733, 0, 0.8462995, 0, 1, 0, -0.8462995, 0, 0.53270733, -566, 210.8, -236)
+
+[node name="House" parent="Homes/Home_high2" unique_id=50404422 instance=ExtResource("13_6chju")]
+
+[node name="Home_high3" type="Node3D" parent="Homes" unique_id=1876983031]
+transform = Transform3D(0.041784115, 0, 0.9991267, 0, 1, 0, -0.9991267, 0, 0.041784115, -548, 211.9, -300)
+
+[node name="House" parent="Homes/Home_high3" unique_id=941918253 instance=ExtResource("2_kcivn")]
+
+[node name="Home_high4" type="Node3D" parent="Homes" unique_id=23395015]
+transform = Transform3D(0.23361732, 0, 0.9723286, 0, 1, 0, -0.9723286, 0, 0.23361732, -500, 183.6, -226)
+
+[node name="House" parent="Homes/Home_high4" unique_id=780720162 instance=ExtResource("6_my7oa")]
+
+[node name="Home_n4" type="Node3D" parent="Homes" unique_id=781030976]
+transform = Transform3D(0.44555703, 0, 0.89525354, 0, 1, 0, -0.89525354, 0, 0.44555703, -258, 100.3, -60)
+
+[node name="House" parent="Homes/Home_n4" unique_id=889137269 instance=ExtResource("4_ksooq")]
+
+[node name="Home_n5" type="Node3D" parent="Homes" unique_id=1302928540]
+transform = Transform3D(-0.00020365318, 0, 1, 0, 1, 0, -1, 0, -0.00020365318, -276, 124.1, -142)
+
+[node name="House" parent="Homes/Home_n5" unique_id=1418079481 instance=ExtResource("2_kcivn")]
+
+[node name="Home_n6" type="Node3D" parent="Homes" unique_id=52976417]
+transform = Transform3D(0.523366, 0, 0.852108, 0, 1, 0, -0.852108, 0, 0.523366, -372, 145.75, 122)
+
+[node name="House" parent="Homes/Home_n6" unique_id=1770130159 instance=ExtResource("13_6chju")]
+
+[node name="Home_n7" type="Node3D" parent="Homes" unique_id=1180250108]
+transform = Transform3D(0.2297262, 0, 0.9732553, 0, 1, 0, -0.9732553, 0, 0.2297262, -390, 153.64, 10)
+
+[node name="House" parent="Homes/Home_n7" unique_id=1229588554 instance=ExtResource("7_63aph")]
+
+[node name="Home_n8" type="Node3D" parent="Homes" unique_id=1037511689]
+transform = Transform3D(-0.032198153, 0, 0.9994815, 0, 1, 0, -0.9994815, 0, -0.032198153, -190, 90.1, -170)
+
+[node name="House" parent="Homes/Home_n8" unique_id=325430221 instance=ExtResource("11_kbuqd")]
+
+[node name="Home_n9" type="Node3D" parent="Homes" unique_id=1262527189]
+transform = Transform3D(0.42665982, 0, 0.9044122, 0, 1, 0, -0.9044122, 0, 0.42665982, -140, 68, 250)
+
+[node name="House" parent="Homes/Home_n9" unique_id=1047590295 instance=ExtResource("13_6chju")]

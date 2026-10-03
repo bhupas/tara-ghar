@@ -1,0 +1,12 @@
+"""Makes every model in art/models/village. All: python tools/village.py. Some: python tools/village.py home_ tea
+Then: "$GODOT" --headless --path . --import, and "$GODOT" --headless --path . res://tools/village_scene.tscn puts them in the scenes."""
+import sys, os
+from village_kit import OUT
+import village_homes as homes, village_props as props, village_places as places, village_market as market
+JOBS = {k: (lambda k=k, v=v: homes.home(k, **v)) for k, v in homes.HOMES.items()}
+JOBS.update(props.PROPS); JOBS.update(places.PLACES); JOBS.update(market.MARKET)
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); want = sys.argv[1:]
+    for name, job in JOBS.items():
+        if not want or any(name.startswith(w) for w in want):
+            job()
