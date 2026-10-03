@@ -1,0 +1,53 @@
+{
+"names": {"hajurba": "Hajurba", "kanchha": "Kanchha", "maya": "Maya", "bir": "Bir", "asha": "Asha", "market": "Suntali", "you": "", "note": ""},
+"called": {"hajurba": "You! Yes, you with the wheels. Be a witness."},
+"talks": {
+"hajurba_meet": {"lines": [["hajurba", "Watch him closely. He moves the tigers when I blink."], ["hajurba", "Who? Him. Me. The other side of the board."], ["hajurba", "Forty years I have played this man, and I have never once caught him."]],
+  "choose": [{"text": "Who is winning?", "go": "hajurba_winning"}, {"text": "Is this the road to Tara Ghar?", "go": "hajurba_road"}]},
+"hajurba_winning": {"lines": [["hajurba", "He is. That is how I know he cheats."], ["hajurba", "And where are you going, this close to dark?"]], "choose": [{"text": "To Tara Ghar. I got a letter.", "go": "hajurba_road"}]},
+"hajurba_road": {"lines": [["hajurba", "Tara Ghar? Yes. Very good house."], ["hajurba", "Only a little bit of tree in it."], ["hajurba", "It used to shine, you know. The whole valley did. Then one night, puff. Every lamp."], ["hajurba", "Straight down, then right, under the big trees. Ring your bell. He likes to be warned."]], "do": ["flag:met_hajurba"]},
+"hajurba_again": {"lines": [["hajurba", "Do not talk to me now. Talk to him. Distract him."]]},
+"hajurba_path": {"lines": [["hajurba", "I am the engineer. Bir is the muscles. You are the back."], ["hajurba", "Six stones. My knees counted them on the way down."]]},
+"hajurba_later": {"lines": [["hajurba", "I beat him this morning. Fair and square."], ["hajurba", "He is taking it badly. I did not sleep at all."]]},
+
+"kanchha_door": {"lines": [["kanchha", "One moment! The door is a little shy."]], "do": ["moment:door_falls"]},
+"kanchha_welcome": {"lines": [["kanchha", "Welcome to Tara Ghar. Please wipe your feet."], ["kanchha", "I am Kanchha. I run this house. It is in excellent condition."], ["kanchha", "That was the door. We have others."], ["kanchha", "You will be cold. There is dry wood by the wall outside. Three logs. The stove is very easy. I am told."]], "do": []},
+"kanchha_logs": {"lines": [["kanchha", "Three logs, by the wall. I would carry them, but my arms are for dusting."]]},
+"stove_empty": {"lines": [["note", "Ash, a spider, and one very old fish bone. It needs three logs."]]},
+"kanchha_chair": {"lines": [["kanchha", "Ah. Yes. That one is clean."], ["kanchha", "I dust it every morning. For no reason. Somebody might come."]]},
+"kanchha_fire": {"lines": [["kanchha", "Oh."], ["kanchha", "I had forgotten the walls were that colour."], ["kanchha", "One lamp. There used to be a hundred and eight, up here and down there. He liked to count them."], ["kanchha", "Who? Nobody. The bed beside the stove is also nobody's."]], "do": []},
+"kanchha_bed_hint": {"lines": [["kanchha", "Do not look at the little bed. I certainly never do."]]},
+"cat_bed": {"lines": [["note", "A very small bed. Black hairs, white hairs. A dent, exactly in the middle."], ["kanchha", "That is Kitler's. He is a cat. He went out the night the lamps did."], ["kanchha", "I do not miss him. I have calculated it."], ["kanchha", "But I think he cannot find the house in the dark. So if somebody lit the lamps. For example. For no reason."], ["kanchha", "From the star seat on the roof you can see the whole valley. Go and look how dark it is."]]},
+"cat_bed_again": {"lines": [["note", "Cold. But nobody has ever shaken out the dent."]]},
+"computer": {"lines": [["note", "Brass, glass and a little teal light that comes and goes, like breathing."], ["kanchha", "Do not ask who built it. I did ask. It took three days to say \"cat\"."]]},
+"kanchha_not_missing": {"lines": [["kanchha", "Good evening. I am not waiting for anyone."], ["kanchha", "I only stand near the door because the door is now a floor."]]},
+"cat_seen": {"lines": [["note", "One gold light in a dark valley."], ["note", "And there, on that far roof. For one moment."]], "do": ["flag:saw_cat"]},
+"kanchha_morning": {"lines": [["kanchha", "Good morning. You snore in a very friendly way."], ["kanchha", "Down in the village, Maya keeps the tea shop. She knows everything, and tells most of it."], ["kanchha", "Over the hanging bridge. If you see a cat, I did not ask."]]},
+"kanchha_day": {"lines": [["kanchha", "Two bowls are missing. No, I am not worried. I have counted them eleven times."]]},
+"kanchha_garden": {"lines": [["kanchha", "Straight rows! Kitler always walked in the middle of them. Every single time."], ["kanchha", "I was furious. It was wonderful."], ["kanchha", "Those old radishes you dug up are the size of my leg. Somebody at the market will be proud to have them."], ["kanchha", "But first, Bir and Hajurba are at the lower footpath. I can hear them not agreeing."]], "do": ["flag:path_open"]},
+"kanchha_guests": {"lines": [["kanchha", "Four guests. FOUR. I have only dusted one chair."]]},
+"kanchha_gift": {"lines": [["kanchha", "Please come. There is a fish on the step."], ["kanchha", "I did not put it there. I do not own a fish."]]},
+"kanchha_later": {"lines": [["kanchha", "Five lamps. A hundred and three to go. I am not counting."], ["kanchha", "Do you think he saw them? Do not answer. I do not mind either way."]]},
+
+"maya_meet": {"lines": [["maya", "So you are the one with a light in Tara Ghar! I saw it from my window. I dropped a cup."], ["maya", "Sit, sit. I would give you tea, but my wood is wet and my stove is sulking."], ["maya", "You saw a cat? Small, black and white, very serious?"], ["maya", "That is Chiya. He is mine. He has dinner here every night. Well. He had."], ["maya", "Bring me three dry logs from your wall and I will open the shop again. And put a lamp in the window. For him."]], "do": ["flag:met_maya"]},
+"maya_wood": {"lines": [["maya", "Three dry logs. Stack them there, under the roof. The stove can wait. It cannot do anything else."]]},
+"maya_thanks": {"lines": [["maya", "Listen to that. That is a happy stove."], ["maya", "Here. Tea. Drink it hot, it is rude to blow."], ["maya", "And there is a sack of seeds by your garden, from before. Plant something. A house without a garden is only a big box."], ["maya", "There. My lamp is lit. Let him see that."]]},
+"maya_again": {"lines": [["maya", "The kettle is always on now. People have started sitting down again. Even next to each other."]]},
+
+"bir_path": {"lines": [["bir", "Six stones."], ["bir", "He talks. I lift. You lift too."]]},
+"bir_again": {"lines": [["bir", "Hm."], ["bir", "Good stones."]]},
+"path_done": {"lines": [["hajurba", "Perfect. Exactly as I designed it."], ["bir", "You sat on a wall."], ["hajurba", "I designed it from the wall."], ["bir", "This one has a paw in it. From when the clay was wet. My father wanted to throw it out."], ["bir", "I said no."], ["hajurba", "Go down to the market before it closes. A person who lifts stones needs dal bhat. Rice, lentils, and somebody to eat it with."]]},
+
+"asha_meet": {"lines": [["asha", "Are you the new person? Is it true your door is a floor?"], ["asha", "Is the robot real? Does he sleep? Can he swim? Why not?"], ["asha", "I know which cat it was. He is called Professor and he comes to our school. He sits on the wrong answers."]], "do": ["flag:met_asha"]},
+"asha_again": {"lines": [["asha", "I counted the lamps. You are doing okay. For an adult."]]},
+
+"market_talk": {"lines": [["market", "Fresh, fresh, all fresh! Except those. Those are for my brother-in-law."]]},
+"market_closed": {"lines": [["note", "Empty baskets. The market is open from seven in the morning until six."]]},
+"rain_starts": {"lines": [["market", "Rain? In this month? Quick, quick, the onions!"], ["note", "Rice and lentils. Home, before the road turns to soup."]]},
+
+"kitchen_empty": {"lines": [["note", "Clean pots, in order of size. Nothing in them. It needs rice and lentils."]]},
+"guests_come": {"lines": [["kanchha", "There are people at the door. We do not have a door. They are simply in."], ["maya", "We saw smoke from the kitchen. From THIS kitchen. So I brought pickle."], ["hajurba", "I brought my opponent. He eats very little."], ["asha", "Can I see the floor-door?"], ["bir", "Hm. Good roof."]]},
+"fire_story": {"lines": [["hajurba", "Listen to that rain. You know, we used to do this. Every evening, somebody's fire."], ["maya", "Before the hard years."], ["bir", "After dark you stayed in. You did not knock on doors. People stopped knocking."], ["hajurba", "And then it was over, and nobody remembered how to start again."], ["maya", "Only one ever came through my door at night. On four feet. Without knocking."], ["bir", "Hm. Mine too."], ["asha", "Professor came to EVERYBODY?"], ["hajurba", "..."], ["hajurba", "That cheat."], ["kanchha", "More dal? There is more dal. Please do not go yet. The rain. It is dangerous. For the pickle."]], "do": ["flag:heard_story"]},
+"gift": {"lines": [["note", "One small fish. One wet paw print. It has been placed exactly in the middle."], ["kanchha", "He was here."], ["kanchha", "I do not miss him at all."], ["note", "End of the first part. The valley is yours: farm, sell, ride, sit somewhere nice."]]}
+}
+}

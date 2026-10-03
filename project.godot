@@ -9,6 +9,7 @@ boot_splash/show_image=false
 
 [autoload]
 Game="*res://scripts/game.gd"
+Story="*res://scripts/story.gd"
 
 [display]
 window/size/viewport_width=1920
