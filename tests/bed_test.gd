@@ -1,0 +1,105 @@
+extends Node
+## Vegetable beds and the hours of the village. Run: "$GODOT" --headless --path . res://tests/bed_test.tscn
+
+const Bed := preload("res://scripts/village/bed.gd")
+const Village := preload("res://scripts/village/village.gd")
+var failed := 0
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+		printerr("  FAILED: ", what)
+
+func bed(id := "bed_3") -> Bed:
+	var b := Bed.new()
+	b.id = id
+	add_child(b)
+	return b
+
+## clears, digs and plants
+func planted(crop: String) -> Bed:
+	Game.give("seed_" + crop)
+	var b := bed()
+	for i in 3: b.use()
+	return b
+
+func _ready() -> void:
+	Game.save_path = "user://bed_test_save"
+	var count := 0
+	for method in get_method_list():
+		if method.name.begins_with("test_"):
+			Game.reset(); Game.hour = 8.0
+			print(method.name)
+			call(method.name)
+			for child in get_children(): child.free()
+			count += 1
+	for ending in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
+	print("%d tests, %d failed" % [count, failed])
+	get_tree().quit(1 if failed else 0)
+
+func test_the_steps_of_a_bed() -> void:
+	var b := bed()
+	check(b.prompt == "Clear the weeds", "overgrown at first, not " + b.prompt)
+	b.use(); check(b.prompt == "Dig", "then dig, not " + b.prompt)
+	b.use(); check(b.prompt == "Needs seeds", "no seeds in the pocket, not " + b.prompt)
+	b.use(); check(b.state().crop == "", "nothing is planted without seeds")
+	Game.give("seed_radish", 2)
+	check(b.prompt == "Plant radishes", "the prompt notices new seeds, not " + b.prompt)
+	b.use(); check(b.state().crop == "radish" and Game.count("seed_radish") == 1, "one seed is used")
+	check(b.prompt == "Water", "a planted bed is thirsty, not " + b.prompt)
+	b.use(); check(b.state().watered and b.prompt == "", "a wet bed asks for nothing, not " + b.prompt)
+
+func test_the_story_can_count_it() -> void:
+	var b := planted("potato"); b.use()
+	check(Game.flags["bed_3"].crop == "potato" and Game.flags["bed_3"].watered == true, "the flag has the keys the story reads")
+
+func test_it_plants_what_you_have_most_of() -> void:
+	Game.give("seed_radish", 1); Game.give("seed_maize", 3)
+	var b := bed()
+	for i in 3: b.use()
+	check(b.state().crop == "maize", "maize, there is more of it")
+
+func test_it_grows_by_the_day() -> void:
+	var b := planted("radish"); b.use()
+	check(b.grown() == 0.0, "nothing yet")
+	Game.pass_time(24.0); check(is_equal_approx(b.grown(), 0.5), "half way after one wet day, not %s" % b.grown())
+	b.tick(); check(b.prompt == "Water", "dry again after a day, not " + b.prompt)
+	b.use(); Game.pass_time(24.0); b.tick()
+	check(b.grown() == 1.0 and b.prompt == "Pick radishes", "ripe after two days, not %s %s" % [b.grown(), b.prompt])
+	b.use(); check(Game.count("radish") == 5 and b.prompt == "Dig" and b.state().crop == "", "five radishes, and the bed is free")
+
+func test_dry_soil_is_slow_but_never_kills() -> void:
+	var b := planted("radish")
+	Game.pass_time(24.0); check(b.grown() > 0.05 and b.grown() < 0.3, "slow without water, not %s" % b.grown())
+	Game.pass_time(24.0 * 20); check(b.grown() == 1.0, "ripe in the end")
+
+func test_it_can_wait_for_you() -> void:
+	var b := planted("chilli"); b.use(); Game.pass_time(24.0 * 30); b.tick()
+	check(b.prompt == "Pick chillies", "ripe crops wait")
+
+func test_rain_waters_everything() -> void:
+	var b := planted("radish"); Game.weather = "rain"
+	check(b.state().watered and b.prompt == "", "rain waters a dry bed")
+	Game.pass_time(36.0); b.tick()
+	check(b.state().watered and is_equal_approx(b.grown(), 0.75), "it grows all through a long rain, not %s" % b.grown())
+	Game.weather = "clear"; Game.pass_time(23.0); b.tick(); check(b.state().watered, "still damp a day later")
+	Game.pass_time(2.0); b.tick(); check(not b.state().watered, "then dry")
+
+func test_clock_set_back_does_no_harm() -> void:
+	var b := planted("radish"); b.use(); Game.pass_time(12.0); var before := b.grown(); b.tick()
+	Game.hour -= 2.0; b.tick(); check(b.grown() >= before - 0.05 and b.grown() <= 1.0, "the story may set the hour back")
+
+func test_saving() -> void:
+	var b := planted("potato"); b.use(); Game.pass_time(24.0); var before := b.grown()
+	check(Game.save() == OK, "saved"); Game.reset(); Game.loaded.emit()
+	check(b.prompt == "Clear the weeds", "a new game is overgrown again, not " + b.prompt)
+	check(Game.load_save() and is_equal_approx(b.grown(), before) and b.state().crop == "potato", "the potatoes came back as they were")
+
+func test_all_crops_are_known() -> void:
+	for crop: String in Bed.FARM.crops:
+		check(ResourceLoader.exists("res://art/models/village/crop_%s.glb" % crop), "a model for " + crop)
+		check("seed_" + crop in Market.goods.buy and crop in Market.goods.sell, "seeds and a price for " + crop)
+
+func test_kitchens_and_washing() -> void:
+	check(Village.cooking(18.0, 18.0) == 1.0 and Village.cooking(12.0, 18.0) == 0.0, "smoke at supper, none at noon")
+	check(Village.out_now(10.0, "clear") and not Village.out_now(10.0, "rain") and not Village.out_now(21.0, "clear"), "washing only on dry days")
