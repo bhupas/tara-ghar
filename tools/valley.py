@@ -192,13 +192,19 @@ def build():
     out['river'] = np.round(np.column_stack([RX, RY, RZ, RW])[76:2125:3], 2).tolist()                     # x, water level, z, half width
     out['bridges'] = {}
     for name, (bz, half, up) in BRIDGES.items():
-        level = [float(at(h, float(river(RX, bz)) + q * half, bz)) for q in (1, -1)]; out['bridges'][name] = [[round(float(river(RX, bz)) + q * half, 1), round(lv, 2), bz] for q, lv in zip((1, -1), level)]          # east end, west end
+        ends = []
+        for q in (1, -1):                                                    # east end, west end; on the line of its road
+            ex = float(river(RX, bz)) + q * half; ez = bz; line = [c for c in map(np.array, out['roads'].values()) if abs(c[:, 2] - bz).min() < 40 and up]
+            if line: c = np.concatenate(line); c = c[abs(c[:, 2] - bz) < 40]; ez = float(c[np.argmin(abs(c[:, 0] - ex)), 2])
+            ends.append([round(ex, 1), round(float(at(h, ex, ez)), 2), round(ez, 2)])
+        out['bridges'][name] = ends
     return h.astype(np.float32), kinds, wet, out, steep
 
 def check(h, wet, out, steep):
     """you can walk to every place, and never to the edge of the map"""
     ok = (gaussian_filter(steep, .8) < 1.15) & (wet[..., 1] * 4 < 1.1)
-    for (x0, _, z0), (x1, _, _) in out['bridges'].values(): ok[int(z0) + H - 2:int(z0) + H + 3, int(x1) + H - 3:int(x0) + H + 4] = True
+    for (x0, _, z0), (x1, _, z1) in out['bridges'].values():
+        for t in np.linspace(-.1, 1.1, 90): i, j = int(x0 + (x1 - x0) * t) + H, int(z0 + (z1 - z0) * t) + H; ok[j - 2:j + 3, i - 1:i + 2] = True
     lab, _ = label(ok); here = lab == lab[int(out['house'][2]) + H + 14, int(out['house'][0]) + H]; edge = min(np.argwhere(here).min(), N - 1 - np.argwhere(here).max()); far = distance_transform_edt(~here)
     lost = {k: round(float(far[int(v[2]) + H, int(v[0]) + H]), 1) for k, v in list(out['places'].items()) + [(o['id'], (o['x'], 0, o['z'])) for o in out['homes']]}; lost = {k: v for k, v in lost.items() if v > (32 if k == 'lake' else 14)}
     print('walkable', round(here.mean() * 100), '% of the map, closest to the edge', edge, 'm, places you cannot reach', lost); return edge, lost, here
