@@ -5,8 +5,7 @@ signal closed                       ## the letter was put away
 signal new_story
 signal go_on
 
-const OPTIONS := [["Text size", "text", 0.8, 1.5], ["Look speed", "look", 0.3, 2.5], ["View width", "fov", 60.0, 95.0], ["All sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Weather and nature", "World", 0.0, 1.0],
-	["Steps and things", "Effects", 0.0, 1.0], ["Minimap", "minimap"], ["Head movement", "head_bob"], ["Look upside down", "invert"], ["Full screen", "fullscreen"], ["Picture quality", "quality"]]
+const OPTIONS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Look speed", "look", 0.3, 2.5], ["Picture quality", "quality"]]
 const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils"}
 
 @export var player: Player
@@ -246,15 +245,11 @@ func _make_options() -> void:
 			control.min_value = option[2]; control.max_value = option[3]; control.step = (option[3] - option[2]) / 20.0
 			control.value = Settings.values[key]
 			control.value_changed.connect(func(v: float) -> void: _set_option(key, v))
-		elif key == "quality":
+		else:
 			control = OptionButton.new()
 			for q: String in ["Light", "Normal", "Beautiful"]: control.add_item(q)
 			control.selected = Settings.values[key]
 			control.item_selected.connect(func(i: int) -> void: _set_option(key, i))
-		else:
-			control = CheckButton.new()
-			control.button_pressed = Settings.values[key]
-			control.toggled.connect(func(on: bool) -> void: _set_option(key, on))
 		control.custom_minimum_size = Vector2(380, 44)
 		$Menu/Options.add_child(control)
 
@@ -264,5 +259,3 @@ func _set_option(key: String, value: Variant) -> void:
 
 func _apply() -> void:
 	$Hud/Minimap.visible = Settings.values.minimap
-	for pair: Array in [[$Talk/Line, 34], [$Talk/Speaker, 26], [$Hud/Prompt, 26], [$Hud/Goal, 30]]:
-		pair[0].label_settings.font_size = roundi(pair[1] * Settings.values.text)

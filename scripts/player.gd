@@ -46,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _turn(by: Vector2) -> void:
 	by *= Settings.values.look
 	yaw -= by.x
-	pitch = clampf(pitch - by.y * (-1.0 if Settings.values.invert else 1.0), -1.45, 1.45)
+	pitch = clampf(pitch - by.y, -1.45, 1.45)
 
 func _use() -> void:
 	if bike:
@@ -63,7 +63,6 @@ func _use() -> void:
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick and not frozen: _turn(stick * stick.length() * delta * 2.6)
-	camera.fov = Settings.values.fov
 	if bike:
 		bike.carry(self, delta)
 	elif seat:
@@ -71,7 +70,7 @@ func _process(delta: float) -> void:
 	else:
 		var here := get_global_transform_interpolated().origin
 		_eye = lerpf(_eye, here.y + EYES, 1.0 - exp(-18.0 * delta)) if absf(_eye - here.y - EYES) < 0.6 else here.y + EYES
-		var bob := sin(_swing * TAU) * 0.018 if Settings.values.head_bob else 0.0
+		var bob := sin(_swing * TAU) * 0.018
 		rig.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), Vector3(here.x, _eye + bob, here.z))
 	RenderingServer.global_shader_parameter_set("player_pos", rig.global_position)
 	_look_for_things()

@@ -108,7 +108,7 @@ func carry(p: Player, delta: float) -> void:
 	p.yaw = clampf(wrapf(p.yaw, -PI, PI), -2.4, 2.4)
 	if speed > 2.0 and Input.get_last_mouse_velocity().length() < 5.0 and Input.get_vector("look_left", "look_right", "look_up", "look_down") == Vector2.ZERO:
 		p.yaw = lerpf(p.yaw, steer * 0.25, 1.0 - exp(-1.2 * delta))
-	var bump: float = (ROUGH.get(under, 0.5) * clampf(speed / 9.0, 0.0, 1.0) * 0.016 + _shake * 0.05) if Settings.values.head_bob and is_on_floor() else 0.0
+	var bump: float = (ROUGH.get(under, 0.5) * clampf(speed / 9.0, 0.0, 1.0) * 0.016 + _shake * 0.05) if is_on_floor() else 0.0
 	var t := Time.get_ticks_msec() * 0.02
 	var seat := get_global_transform_interpolated() * Transform3D(Basis.from_euler(Vector3(tilt, 0, lean)), Vector3.ZERO) * eyes.position
 	seat += Vector3(_noise.get_noise_2d(t, 0.0) * 0.4, _noise.get_noise_2d(t * 1.7, 9.0), 0.0) * bump * 2.0

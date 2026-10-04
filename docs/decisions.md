@@ -11,3 +11,4 @@
 | 2026-10-03 | A closed valley: rock walls, waterfall, gorge, landslide | asked for: a natural border, no invisible walls |
 | 2026-10-03 | A 4.2 km ring road joins house, village, two hamlets, mine, lake and telescope | asked for: a ring road and a fuller map |
 | 2026-10-03 | A market where you sell your harvest and buy seeds and animals; villagers with visible daily lives | asked for: a living village |
+| 2026-10-04 | Only four settings: sound, music, look speed, picture quality; M hides the minimap | asked for: too many settings confuse |
