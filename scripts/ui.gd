@@ -5,7 +5,7 @@ signal closed                       ## the letter was put away
 signal new_story
 signal go_on
 
-const OPTIONS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Look speed", "look", 0.3, 2.5], ["Picture quality", "quality"]]
+const OPTIONS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Mouse speed", "look", 0.3, 2.5], ["Picture", "quality"]]
 const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils"}
 
 @export var player: Player
@@ -247,7 +247,7 @@ func _make_options() -> void:
 			control.value_changed.connect(func(v: float) -> void: _set_option(key, v))
 		else:
 			control = OptionButton.new()
-			for q: String in ["Light", "Normal", "Beautiful"]: control.add_item(q)
+			for q: String in ["Fast", "Normal", "Beautiful"]: control.add_item(q)
 			control.selected = Settings.values[key]
 			control.item_selected.connect(func(i: int) -> void: _set_option(key, i))
 		control.custom_minimum_size = Vector2(380, 44)
