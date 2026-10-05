@@ -11,10 +11,7 @@ background_mode = 2
 sky = SubResource("s")
 ambient_light_source = 3
 tonemap_mode = 3
-tonemap_exposure = 1.25
-fog_enabled = true
-fog_density = 0.0005
-fog_aerial_perspective = 0.4
+tonemap_exposure = 1.0
 glow_enabled = true
 glow_intensity = 0.5
 [node name="Look" type="Node3D"]

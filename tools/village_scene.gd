@@ -3,10 +3,6 @@ extends Node
 ## Running it again writes both scenes anew, so move things by hand only after the last run, or change them here.
 
 const MODELS := "res://art/models/village/%s.glb"
-const HOME_MODEL := {"hajurba": "home_white_veranda", "hari": "home_brick_small", "dolma": "home_ochre_balcony", "gopal": "home_white_balcony", "sarita": "home_white_veranda", "rajan": "home_stone_small",
-	"ram": "home_ochre_veranda", "anju": "home_stone_shed", "empty1": "home_empty_stone", "empty2": "home_empty_stone", "empty3": "home_empty_white", "n1": "home_ochre_veranda", "n2": "home_brick_bay", "n3": "home_white_balcony",
-	"low1": "home_stone_small", "low2": "home_white_balcony", "low3": "cottage_ochre", "low4": "home_brick_small", "high1": "home_stone_shed", "high2": "cottage_stone", "high3": "home_white_veranda", "high4": "home_stone_small",
-	"n4": "home_ochre_balcony", "n5": "home_white_veranda", "n6": "cottage_stone", "n7": "home_ochre_veranda", "n8": "home_brick_bay", "n9": "cottage_stone"}
 var world: Dictionary = Ground.world
 var top: Node3D
 
@@ -83,9 +79,9 @@ func village() -> void:
 	top = Node3D.new(); top.name = "Village"; top.set_script(load("res://scripts/village/village.gd"))
 	var homes := group("Homes")
 	for home: Dictionary in world.homes:
-		if home.id in HOME_MODEL:
+		if ResourceLoader.exists(MODELS % ("home_" + home.id)):
 			var place := group("Home_" + home.id, Vector3(home.x, home.y, home.z), home.yaw, homes)
-			model(HOME_MODEL[home.id], "House", Vector3.ZERO, 0.0, place)
+			model("home_" + home.id, "House", Vector3.ZERO, 0.0, place)
 	tea_shop(); chautari(); lower_path(); market()
 
 func tea_shop() -> void:
@@ -133,8 +129,8 @@ func lower_path() -> void:
 func market() -> void:
 	var at: Array = world.places.market
 	var place := group("Market", Vector3(at[0], at[1], at[2]))
-	# a loose ring, open to the two footpaths (west and north)
-	var stalls := {"stall_sell": [-6.5, -7.0, 0.55], "stall_seeds": [-9.2, 5.6, 1.9], "stall_animals": [-2.2, 11.2, 3.0], "stall_greens": [0.2, -9.6, 0.1], "stall_cloth": [8.6, -4.8, -1.0], "stall_pots": [9.6, 1.6, -1.6], "stall_fruit": [5.4, 9.4, -2.6], "stall_snacks": [10.0, 7.2, -2.2]}
+	# a loose ring round the shade tree, open to the two footpaths (west and north)
+	var stalls := {"stall_sell": [-5.0, -5.4, 0.55], "stall_seeds": [-6.6, 3.8, 1.9], "stall_animals": [-1.2, 8.2, 3.0], "stall_greens": [0.0, -7.0, 0.1], "stall_cloth": [5.4, -5.0, -0.7], "stall_pots": [7.6, -0.4, -1.5], "stall_fruit": [4.4, 7.4, -2.7], "stall_snacks": [7.6, 4.2, -2.0]}
 	var spots := {}
 	for file: String in stalls:
 		var s: Array = stalls[file]
@@ -154,11 +150,13 @@ func market() -> void:
 	var fruit: Node3D = stall.call("stall_fruit", "Fruit_goods"); i = 0
 	for kind: String in ["orange", "lemon", "orange", "pumpkin", "orange", "chilli", "lemon", "maize"]:
 		model("pile_" + kind, kind, Vector3(-1.05 + 0.7 * (i % 4), 0.62 if i < 4 else 0.38, -0.05 if i < 4 else 0.55), i * 1.1, fruit); i += 1
-	model("tree_shade", "Shade_tree", Vector3(3.6, 0, 2.6), 1.0, place)
-	model("seat_ring", "Seat_round_the_tree", Vector3(3.6, 0, 2.6), PI + 0.4, place, 0.72)
-	model("weighing_post", "Weighing_post", Vector3(-1.8, 0, -4.6), 0.3, place)
-	var board := model("notice_board", "Notice_board", Vector3(-11.2, 0, -3.4), 1.25, place)
+	model("tree_shade", "Shade_tree", Vector3(2.2, 0, 1.4), 1.0, place)
+	model("seat_ring", "Seat_round_the_tree", Vector3(2.2, 0, 1.4), PI + 0.4, place, 0.66)
+	model("weighing_post", "Weighing_post", Vector3(-2.3, 0, -3.2), 0.3, place, 0.85)
+	var board := model("notice_board", "Notice_board", Vector3(-8.6, 0, -2.2), 1.25, place)
 	thing("market_board", "Read", board.position + Vector3(0, 1.3, 0), Vector3(1.4, 1.6, 1.4), place)
-	model("doko", "Doko", Vector3(-4.2, 0, -5.6), 0.0, place); model("doko", "Doko_2", Vector3(7.2, 0, 4.9), 2.0, place)
-	model("flag_line_10m", "Flags", Vector3(-3.0, 3.6, -7.6), 0.25, place)
-	lantern(72, "post", Vector3(-12.6, 0, 1.2), 1.2, place)
+	model("doko", "Doko", Vector3(-2.9, 0, -5.4), 0.0, place); model("doko", "Doko_2", Vector3(5.6, 0, 2.6), 2.0, place); model("doko", "Doko_3", Vector3(-6.2, 0, 1.6), 1.0, place, 1.1)
+	model("pots", "Water_pots", Vector3(-4.8, 0, -3.0), 0.8, place); model("mat_chilli", "Chilli_mat", Vector3(-3.6, 0.02, 5.4), 0.5, place).add_to_group("out_by_day", true); model("mat_grain", "Grain_mat", Vector3(2.4, 0.02, -4.4), -0.3, place).add_to_group("out_by_day", true)
+	model("woodpile", "Firewood_to_sell", Vector3(-7.4, 0, 6.8), 2.2, place)
+	model("flag_line_10m", "Flags", Vector3(-2.4, 3.7, -6.6), 0.25, place)
+	lantern(72, "post", Vector3(-9.6, 0, 0.6), 1.2, place)

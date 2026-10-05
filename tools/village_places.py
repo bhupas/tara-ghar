@@ -32,28 +32,30 @@ def tea():
     # walls: stone outside, plaster inside, a wide open front between posts
     y, t = by, .35; out, inn = stain(STONE, y, .6), stain(WHITE, y + .8, .3, CLAY, .0)
     def wall(ax, az, L, yaw):
-        with m.pen(ax, y, az, yaw): m.face('stone', (0, 0, 0), (L, 0, 0), (0, h1, 0), stain(STONE, 0, .7), .7); m.face('plaster', (L, 0, -t), (-L, 0, 0), (0, .9, 0), CLAY, .55); m.face('plaster', (L, .9, -t), (-L, 0, 0), (0, h1 - .9, 0), WHITE, .55)
+        with m.pen(ax, y, az, yaw): m.face('stone', (0, 0, 0), (L, 0, 0), (0, h1, 0), stain(np.array(STONE) * .6, 0, .7), .9); m.stones(L, h1, STONE, size=.52, holes=[(1.4, 0, 2.7, 2.)] if yaw < 0 else ()); d.foot((0, -y, .42), (L, -y, .42), int(L * 1.2)); m.face('plaster', (L, 0, -t), (-L, 0, 0), (0, .9, 0), CLAY, .55); m.face('plaster', (L, .9, -t), (-L, 0, 0), (0, h1 - .9, 0), WHITE, .55)
     wall(x1, 0, D, math.pi / 2); wall(x1, zb, w, math.pi); wall(x0, zb, D, -math.pi / 2)
     for sx, X in ((-1, x0), (1, x1)): m.box('stone', (min(X, X - sx * t), y, -.02), (max(X, X - sx * t), y + h1, .02), out, .7)
     with m.pen(x0, y, -3.2, -math.pi / 2), d.pen(x0, y, -3.2, -math.pi / 2): window(m, d, 1., .95, .8, .9, 3)
-    with m.pen(x0 + t, y, -1.4, math.pi / 2): m.box('wood', (-.1, .85, 0), (1., 1.95, .03), W * 1.5); pane(m, .1, .1, 1); m.quads('window', [[[0, .95, .035], [.9, .95, .035], [.9, 1.85, .035], [0, 1.85, .035]]], (.3, .6, 0))
+    with m.pen(x0 + t, y, -1.4, math.pi / 2): m.box('wood', (-.1, .85, 0), (1., 1.95, .03), W * 1.5); pane(m, .1, .1, 1); m.quads('window', [[[0, .95, .035], [.9, .95, .035], [.9, 1.85, .035], [0, 1.85, .035]]], (.3, .6, 1))
     m.face('wood', (x0, y + h1 - .02, zb), (w, 0, 0), (0, 0, D), W * 1.3, .8); [m.beam('wood', (x, y + h1 - .1, zb + .2), (x, y + h1 - .1, .1), .13, W * 1.6) for x in np.arange(x0 + .5, x1, .85)]
-    for x in (x0 + .12, -1.45, 1.45, x1 - .12): m.box('stone', (x - .15, y, -.15), (x + .15, y + .18, .15), STONE, skip='D'); m.beam('wood', (x, y + .18, 0), (x, y + h1 - .28, 0), .17, W * 1.9); m.box('wood', (x - .42, y + h1 - .36, -.07), (x + .42, y + h1 - .22, .07), W * 2.1); m.beam('wood', (x, y + 1.75, 0), (x, y + 1.95, 0), .21, W * 2.3)
+    for x in (x0 + .12, -1.45, 1.45, x1 - .12): m.box('stone', (x - .15, y, -.15), (x + .15, y + .18, .15), STONE, skip='D'); m.beam('wood', (x, y + .18, 0), (x, y + h1 - .28, 0), .25, W * 1.9); m.box('wood', (x - .42, y + h1 - .36, -.07), (x + .42, y + h1 - .22, .07), W * 2.1); m.beam('wood', (x, y + 1.75, 0), (x, y + 1.95, 0), .30, W * 2.3)
+    with m.pen(x0 - .3, -.6, 2.12): m.stones(w + .6, .82, (.30, .27, .24), size=.5, holes=[(2.9, 0, 6.3, .9)])
+    d.foot((x0 - .3, 0, 2.2), (-1.8, 0, 2.2), 5); d.foot((1.8, 0, 2.2), (x1 + .3, 0, 2.2), 5)
     m.box('wood', (x0, y + h1 - .22, -.12), (x1, y + h1, .12), W * 1.7, 1.)
     # upper floor: brick with three carved windows, tiled roof
     Y = y + h1; k = np.arange(x0, x1, .24); m.box('wood', (x0 - .08, Y - .02, zb - .08), (x1 + .08, Y + .14, .08), W * 1.5, 1.2, 'DU'); d.boxes('wood', np.stack([k, 0 * k + Y - .12, 0 * k + .1], 1), np.stack([k + .11, 0 * k + Y - .02, 0 * k + .17], 1), W * 2, 'BU')
     for ax, az, L, yaw in ((x0, 0, w, 0), (x1, 0, D, math.pi / 2), (x1, zb, w, math.pi), (x0, zb, D, -math.pi / 2)):
         with m.pen(ax, Y, az, yaw), d.pen(ax, Y, az, yaw), f.pen(ax, Y, az, yaw):
-            m.face('brick', (0, .1, 0), (L, 0, 0), (0, h2 - .1, 0), stain(BRICK, 0, .1, k=0), .7); f.quads('paint', [[[0, 0, 0], [L, 0, 0], [L, h2, 0], [0, h2, 0]]], BRICK)
-            if yaw == 0: [window(m, d, q - .5, .62, 1., 1.15, 3, far=f) for q in (1.4, 4.3, 7.2)]
-            elif L == D: window(m, d, 2.1, .7, .75, .95, 3, far=f)
-    rise = 1.55; Y2 = Y + h2
+            m.face('brick', (0, .1, 0), (L, 0, 0), (0, h2 - .1, 0), stain(BRICK, 0, .1, k=0), .7); m.stones(L, h2, np.array(BRICK) * 1.15, 'brick', .24, [(a - .4, .05, a + 1.4, 1.95) for a in ((.9, 3.8, 6.7) if yaw == 0 else (2.1,) if L == D else ())], .16, .03, .16); f.quads('paint', [[[0, 0, 0], [L, 0, 0], [L, h2, 0], [0, h2, 0]]], BRICK)
+            if yaw == 0: [window(m, d, q - .5, .36, 1., 1.15, 3, far=f, paint=(.03, .20, .22)) for q in (1.4, 4.3, 7.2)]
+            elif L == D: window(m, d, 2.1, .6, .75, .95, 3, far=f, paint=(.03, .20, .22))
+    rise = 2.1; Y2 = Y + h2
     with m.pen(0, 0, zb / 2), d.pen(0, 0, zb / 2), f.pen(0, 0, zb / 2):
         for x, o in ((x1, 1), (x0, -1)): gable(m, 'brick', x, D, Y2, rise, stain(BRICK, 0, .1, k=0), o); z = (D / 2, -D / 2) if o > 0 else (-D / 2, D / 2); f.tris('paint', [[[x, Y2, z[0]], [x, Y2, z[1]], [x, Y2 + rise, 0]]], BRICK)
-        roof(m, 'tile', TILE, w, D, Y2, rise, moss=.1); farroof(f, TILE, w, D, Y2, rise); [m.beam('wood', (x, Y2 - .95, q * (D / 2 + .02)), (x, Y2 - .38, q * (D / 2 + .62)), .09, W * 1.9) for x in np.linspace(x0 + .2, x1 - .2, 5) for q in (1, -1)]
+        roof(m, 'tile', TILE, w, D, Y2, rise, moss=.1); farroof(f, TILE, w, D, Y2, rise); [m.beam('wood', (x, Y2 - 1.3, q * (D / 2 + .02)), (x, Y2 - .82, q * (D / 2 + .66)), .15, W * 1.9) for x in np.linspace(x0 + .2, x1 - .2, 5) for q in (1, -1)]
     # tin roof over the front, on bamboo poles
     tin(m, (x0 - .4, y + 2.02, 2.35), (x1 + .4, y + 2.02, 2.35), (x1 + .4, y + h1 + .02, .1), (x0 - .4, y + h1 + .02, .1), 40); f.quads('paint', [[[x0 - .4, y + 2.02, 2.35], [x1 + .4, y + 2.02, 2.35], [x1 + .4, y + h1, .1], [x0 - .4, y + h1, .1]]], (.21, .21, .2)); f.box('paint', (x0, -2, zb), (x1, Y, -.1), (.12, .10, .08), skip='UD'); f.box('paint', (x0 - .3, -2, zb), (x1 + .3, by, 2.1), (.25, .22, .18), skip='D')
-    for x in (x0 - .1, -1.7, 1.7, x1 + .1): m.beam('wood', (x, by, 2.), (x, y + 2.02, 2.), .1, BAMBOO, sides=7); d.beam('wood', (x, by + 1., 2.), (x, by + 1.05, 2.), .115, np.array(BAMBOO) * .5, sides=7)
+    for x in (x0 - .1, -1.7, 1.7, x1 + .1): m.beam('wood', (x, by, 2.), (x, y + 2.02, 2.), .14, BAMBOO, sides=7); d.beam('wood', (x, by + 1., 2.), (x, by + 1.05, 2.), .16, np.array(BAMBOO) * .5, sides=7)
     m.beam('wood', (x0 - .4, y + 2., 2.), (x1 + .4, y + 2., 2.), .08, BAMBOO, sides=6); [m.beam('wood', (x, y + 1.99, 2.3), (x, y + h1 - .03, .1), .06, W * 1.8) for x in np.linspace(x0 - .2, x1 + .2, 8)]
     # inside: counter with jars, clay stove, benches, shelf, straw mats, the calendar
     m.box('wood', (-3.75, y, -1.5), (-1.75, y + .92, -.95), W * 2.0, .5, 'D'); m.box('wood', (-3.85, y + .92, -1.6), (-1.65, y + .97, -.85), W * 2.8, .5); [d.box('wood', (x, y + .08, -.95), (x + .42, y + .84, -.93), W * 2.6, skip='B') for x in (-3.68, -3.2, -2.72, -2.24)]
@@ -79,7 +81,7 @@ def tea():
     marigold(d, -1.75, by, 1.75, 1.1); marigold(d, 1.75, by, 1.75, 1.); pot(d, -4.1, by, 1.5, .24); pot(d, -3.75, by, 1.65, .18, (.36, .15, .08), 'plaster')
     c = solid('Shop', [((x0 - .3, -2, zb - .3), (x1 + .3, by, 2.1)), ((-1.6, -.3, 2.1), (1.6, .14, 2.5)), ((x0, by, zb), (x1, by + h1 + h2, zb + t)), ((x0, by, zb), (x0 + t, by + h1, 0)), ((x1 - t, by, zb), (x1, by + h1, 0)), ((x0, Y, zb), (x1, Y + h2 + .8, 0)), ((-3.85, by, -1.6), (-1.65, by + .97, -.85)), ((-3.15, by, -3.75), (-2.05, by + .6, -3.05)), ((-3.6, by, -4.7), (-1.5, by + .6, -3.95)), ((.2, by, -2.45), (1.8, by + .67, -1.65)), ((x1 - .9, by, .1), (x1 - .2, by + 1, 1.4))]
               + [((x - .1, by, -.1), (x + .1, by + 2.4, .1)) for x in (-1.45, 1.45)] + [((x - .06, by, 1.94), (x + .06, by + 2, 2.06)) for x in (x0 - .1, -1.7, 1.7, x1 + .1)] + [((x - a / 2, by, z - b / 2), (x + a / 2, by + .44, z + b / 2)) for x, z, a, b in ((1.0, -1.2, 1.7, .34), (1.0, -2.9, 1.7, .34), (3.3, -2.0, .34, 1.7), (2.75, 1.15, 2.2, .34), (-3., 1.15, 1.9, .34))])
-    write('tea_shop', [m, d, f, c], cell=.09)
+    write('tea_shop', [m, d, f, c], cell=.09, crooked=33)
     s = M('Wood_to60'); firewood(s, -.55, 0, 1.1, .82, .5); write('tea_wood', [s], reach=1., cell=.05)
     s = M('Fire_to60_noshadow'); [s.beam('glow', (G.uniform(-.09, .09), .02, G.uniform(-.1, .02)), (G.uniform(-.05, .05), G.uniform(.1, .2), -.05), .05, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04))]; write('stove_fire', [s], ao=False)
 
@@ -98,7 +100,7 @@ def chautari():
     with m.pen(-1.35, .84, 1.0, -.5): m.box('stone', (-.28, 0, -.2), (.28, .62, .2), (.25, .23, .21), .3, 'D'); m.box('stone', (-.34, .62, -.26), (.34, .7, .26), (.30, .28, .25)); m.quads('stone', [[[-.34, .7, .26], [.34, .7, .26], [0, .95, 0], [0, .95, 0]], [[.34, .7, .26], [.34, .7, -.26], [0, .95, 0], [0, .95, 0]], [[.34, .7, -.26], [-.34, .7, -.26], [0, .95, 0], [0, .95, 0]], [[-.34, .7, -.26], [-.34, .7, .26], [0, .95, 0], [0, .95, 0]]], (.28, .26, .23)); m.box('paint', (-.16, .1, .19), (.16, .5, .205), DARK); m.ball('paint', (0, .3, .2), (.05, .07, .02), (.55, .05, .03), 6, 4)
     with d.pen(-1.35, .84, 1.0, -.5): [d.ball('paint', (x, .72 - .02 * abs(x) * 10, .27), .03, (.8, .33, .02), 5, 3) for x in np.linspace(-.3, .3, 8)]; d.lathe('brass', [(0, .12), (.05, .12), (.06, .15), (0, .135)], BRASS, 7); [d.ball('paint', (G.normal(0, .15), .02, G.uniform(.28, .4)), .025, (.75, .1, .08), 5, 3) for _ in range(7)]
     for i in range(3): a = np.arange(0, 6.4, .42); X = np.stack([np.sin(a) * .62 - .75, 1.55 + i * .05 + .02 * np.sin(a * 5), np.cos(a) * .62], 1); [d.beam('cloth', p, q, .022, ((.62, .08, .05), (.72, .5, .08), (.65, .62, .55))[i], sides=3, caps=False) for p, q in zip(X[:-1], X[1:])]           # threads wound round the trunk
-    d.leaves(np.stack([G.normal(0, 2, 120), np.full(120, .86), G.normal(0, 2, 120)], 1) * [1, 1, 1], .07, (.30, .24, .06)); d.beam('wood', (1.9, .86, .3), (2.3, .86, 1.3), .035, BAMBOO, sides=5)
+    a, r = G.random(70) * 6.28, 2.85 * G.random(70) ** .5; d.litter(np.stack([np.cos(a) * r, np.where(r < 1.95, .875, .475), np.sin(a) * r], 1), .07, (.38, .28, .05)); d.foot((-2.6, 0, 2.2), (-.9, 0, 3.05), 4); d.foot((3.05, 0, -.6), (2.2, 0, -2.3), 5); d.foot((-2.3, 0, -2.2), (-3.05, 0, -.4), 5); d.beam('wood', (1.9, .86, .3), (2.3, .86, 1.3), .035, BAMBOO, sides=5)
     write('chautari', [m, d, solid('Platform', [((math.sin(a) * 0 - r * math.cos(a), -.6, -r * math.sin(a)), (r * math.cos(a), h, r * math.sin(a))) for r, h in ((2.95, .44), (2.05, .84)) for a in (.35, .785, 1.2)] + [((-.75, -.4, 2.85), (.75, .2, 3.3)), ((-.6, .3, 1.9), (.6, .64, 2.3))])], reach=2.5, cell=.08)
 def roadside():
     """a flat stone with the tiger and goat board scratched into it, and two seats"""
@@ -112,7 +114,7 @@ def roadside():
     for k in (-1, 1): m.box('stone', (-.55, .30, k * 1.05 - .22), (.55, .42, k * 1.05 + .22), (.34, .32, .28), .4); [m.box('stone', (x - .12, -.3, k * 1.05 - .17), (x + .12, .3, k * 1.05 + .17), (.25, .23, .20), skip='UD') for x in (-.36, .36)]
     write('baghchal', [m, d, solid('Board', [((-.5, 0, -.45), (.5, .48, .45))] + [((-.55, 0, k * 1.05 - .22), (.55, .42, k * 1.05 + .22)) for k in (-1, 1)])], reach=1.2, cell=.05)
     m = M('Wall_to200'); n = 15; a = np.linspace(-1.9, 1.9, n + 1); r = 3.0                          # half ring of stone seat behind the tree
-    for i in range(n): p = lambda q, rr, y: [math.sin(q) * rr, y, -math.cos(q) * rr]; u, v = a[i], a[i + 1]; c = vary((.28, .26, .23), 1, .1)[0]; m.quads('stone', [[p(v, r - .5, -.5), p(u, r - .5, -.5), p(u, r - .5, .44), p(v, r - .5, .44)], [p(u, r, -.5), p(v, r, -.5), p(v, r, .44), p(u, r, .44)]], c); m.quads('stone', [[p(u, r - .55, .46), p(u, r + .05, .46), p(v, r + .05, .46), p(v, r - .55, .46)], [p(v, r - .55, .36), p(u, r - .55, .36), p(u, r - .55, .46), p(v, r - .55, .46)], [p(u, r + .05, .36), p(v, r + .05, .36), p(v, r + .05, .46), p(u, r + .05, .46)]], np.array(c) * 1.2)
+    for i in range(n): p = lambda q, rr, y: [math.sin(q) * rr, y, -math.cos(q) * rr]; u, v = a[i], a[i + 1]; c = vary((.28, .26, .23), 1, .1)[0]; m.quads('stone', [[p(u, r - .5, -.5), p(v, r - .5, -.5), p(v, r - .5, .44), p(u, r - .5, .44)], [p(v, r, -.5), p(u, r, -.5), p(u, r, .44), p(v, r, .44)]], c); m.quads('stone', [[p(u, r - .6, .46), p(v, r - .6, .46), p(v, r + .1, .46), p(u, r + .1, .46)], [p(u, r - .6, .34), p(v, r - .6, .34), p(v, r - .6, .46), p(u, r - .6, .46)], [p(v, r + .1, .34), p(u, r + .1, .34), p(u, r + .1, .46), p(v, r + .1, .46)]], np.array(c) * 1.2)
     write('seat_ring', [m, solid('Wall', [], [[[math.sin(q) * (r - .5), .46, -math.cos(q) * (r - .5)], [math.sin(q) * r, .46, -math.cos(q) * r], [math.sin(q2) * r, .46, -math.cos(q2) * r], [math.sin(q2) * (r - .5), .46, -math.cos(q2) * (r - .5)]] for q, q2 in zip(a[:-1], a[1:])] + [[[math.sin(q) * (r - .5), -.5, -math.cos(q) * (r - .5)], [math.sin(q2) * (r - .5), -.5, -math.cos(q2) * (r - .5)], [math.sin(q2) * (r - .5), .46, -math.cos(q2) * (r - .5)], [math.sin(q) * (r - .5), .46, -math.cos(q) * (r - .5)]] for q, q2 in zip(a[:-1], a[1:])])], reach=1.5)
 def stones():
     """six loose stones of the lower footpath, all different"""

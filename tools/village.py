@@ -3,7 +3,7 @@ Then: "$GODOT" --headless --path . --import, and "$GODOT" --headless --path . re
 import sys, os
 from village_kit import OUT
 import village_homes as homes, village_props as props, village_places as places, village_market as market, village_farm as farm
-JOBS = {k: (lambda k=k, v=v: homes.home(k, **v)) for k, v in homes.HOMES.items()}
+JOBS = {k: (lambda k=k, v=v: homes.home(k, **v)) for k, v in homes.build().items()}
 JOBS.update(props.PROPS); JOBS.update(places.PLACES); JOBS.update(market.MARKET); JOBS.update(farm.FARM)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); want = sys.argv[1:]

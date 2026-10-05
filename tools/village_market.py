@@ -6,9 +6,9 @@ from village_places import stove, jar, cup
 RED, BLUE, YELLOW, CREAM, TEAL = (.50, .05, .045), (.06, .13, .33), (.66, .40, .05), (.62, .56, .44), (.05, .24, .24)
 def posts(m, w, dp, hf, hb):
     for x in (-w / 2, w / 2):
-        for z, h in ((dp / 2, hf), (-dp / 2, hb)): m.beam('wood', (x, -.4, z), (x + G.normal(0, .03), h, z), .085, BAMBOO, sides=6); m.beam('wood', (x, h * .5, z), (x, h * .5 + .05, z), .1, np.array(BAMBOO) * .5, sides=6)
+        for z, h in ((dp / 2, hf), (-dp / 2, hb)): m.beam('wood', (x, -.4, z), (x + G.normal(0, .03), h, z), .12, BAMBOO, sides=6); m.beam('wood', (x, h * .5, z), (x, h * .5 + .06, z), .15, np.array(BAMBOO) * .5, sides=6)
     m.beam('wood', (-w / 2 - .15, hf, dp / 2), (w / 2 + .15, hf, dp / 2), .07, BAMBOO, sides=6); m.beam('wood', (-w / 2 - .15, hb, -dp / 2), (w / 2 + .15, hb, -dp / 2), .07, BAMBOO, sides=6)
-def awning(m, w, dp, hf, hb, cols, over=.35, sag=.13, drop=.24):
+def awning(m, w, dp, hf, hb, cols, over=.35, sag=.13, drop=.34):
     """a cloth tied over the poles: striped, sagging, with a hanging hem"""
     nx, nz = 14, 6; u, v = np.linspace(0, 1, nx + 1), np.linspace(0, 1, nz + 1); U, V = np.meshgrid(u, v); Z = (dp / 2 + over) * (1 - 2 * V) ; Y = hf + (hb - hf) * V + .05 - sag * 4 * V * (1 - V) * (.6 + .4 * np.sin(U * math.pi)) - .07 * np.sin(U * math.pi) ; X = (U - .5) * (w + 2 * over * .8); P = np.stack([X, Y, Z], -1)
     q = np.stack([P[:-1, :-1], P[:-1, 1:], P[1:, 1:], P[1:, :-1]], 2).reshape(-1, 4, 3); k = np.array([cols[(i // 2) % len(cols)] for _ in range(nz) for i in range(nx)]) * G.uniform(.92, 1.06, (nx * nz, 1)); m.quads('flag', q, k)
@@ -35,11 +35,11 @@ def start(seed): import village_kit as kit; kit.G = globals()['G'] = np.random.d
 P4 = lambda w, dp: [((x - .06, 0, z - .06), (x + .06, 2, z + .06)) for x in (-w / 2, w / 2) for z in (-dp / 2, dp / 2)]
 
 def sell():
-    m, d = start(71); w, dp = 3.4, 2.0; posts(m, w, dp, 2.35, 2.0); thatch(m, w, dp, 2.35, 2.0); table(m, 3.0, .95, .74, .25); m.beam('wood', (-1.7, 2.12, .95), (1.7, 2.12, .95), .08, BAMBOO, sides=6); balance(m, 1.15, 2.1, .95, 1.15); weights(d, .85, .74, .55); basket(d, (-1.1, 0, 1.25), .34, .24); basket(d, (-.35, 0, 1.4), .3, .2); m.quads('cloth', [[[-1.5, .30, .735], [.6, .30, .735], [.6, .735, .735], [-1.5, .735, .735]]], (.44, .07, .06)); d.beam('wood', (-.9, 2.3, .98), (-.9, 1.9, .98), .008, W, sides=3)
+    m, d = start(71); w, dp = 3.4, 2.0; posts(m, w, dp, 2.45, 1.75); thatch(m, w, dp, 2.45, 1.75); table(m, 3.0, .95, .74, .25); m.beam('wood', (-1.7, 2.12, .95), (1.7, 2.12, .95), .08, BAMBOO, sides=6); balance(m, 1.15, 2.1, .95, 1.15); weights(d, .85, .74, .55); basket(d, (-1.1, 0, 1.25), .34, .24); basket(d, (-.35, 0, 1.4), .3, .2); m.quads('cloth', [[[-1.5, .30, .735], [.6, .30, .735], [.6, .735, .735], [-1.5, .735, .735]]], (.44, .07, .06)); d.beam('wood', (-.9, 2.3, .98), (-.9, 1.9, .98), .008, W, sides=3)
     d.box('wood', (1.05, .74, .1), (1.42, .755, .5), W * 3.2); d.quads('paint', [[[1.08, .757, .47], [1.39, .757, .47], [1.39, .757, .13], [1.08, .757, .13]]], (.62, .58, .48)); d.box('wood', (-1.4, 0, -.75), (-.9, .38, -.35), W * 2.2, skip='D')
     done('stall_sell', m, d, P4(w, dp) + [((-1.5, 0, -.2), (1.5, .76, .75))])
 def seeds():
-    m, d = start(72); w, dp = 3.0, 2.1; posts(m, w, dp, 2.25, 1.95); awning(m, w, dp, 2.25, 1.95, [YELLOW, CREAM])
+    m, d = start(72); w, dp = 3.0, 2.1; posts(m, w, dp, 2.45, 1.7); awning(m, w, dp, 2.45, 1.7, [YELLOW, CREAM])
     for i, (c, f) in enumerate((((.45, .37, .24), (.60, .44, .14)), ((.42, .34, .22), (.12, .06, .03)), ((.5, .42, .28), (.42, .10, .05)), ((.40, .33, .22), (.62, .56, .40)), ((.46, .38, .25), (.22, .26, .08)))): sack(m, -1.15 + i * .56, .72 + .1 * (i % 2), .23, .5, c, f)
     table(m, 2.4, .7, .7, -.35)
     for i in range(12): x, z = -1.0 + (i % 6) * .4, -.55 + (i // 6) * .34; c = ((.12, .25, .05), (.62, .45, .06), (.55, .06, .04), (.70, .30, .03), (.6, .55, .45), (.40, .08, .2))[i % 6]; d.box('paint', (x - .09, .7, z - .015), (x + .09, .92, z + .015), (.60, .54, .42), skip='D'); d.quads('paint', [[[x - .06, .75, z + .018], [x + .06, .75, z + .018], [x + .06, .87, z + .018], [x - .06, .87, z + .018]]], c)
@@ -59,11 +59,11 @@ def animals():
     done('stall_animals', m, d, [((math.sin((p + q) / 2) * R - .3, 0, math.cos((p + q) / 2) * R - .9), (math.sin((p + q) / 2) * R + .3, .95, math.cos((p + q) / 2) * R - .3)) for p, q in zip(a[:-1:1], a[1::1])] + [((1.82, 0, 1.12), (1.98, .95, 1.28)), ((-2.15, 0, .95), (-1.35, .6, 1.75)), ((-1.2, 0, 1.4), (-.5, .5, 2.1))])
 def ground_mat(m, w, d, z, c=(.40, .30, .14)): m.box('cloth', (-w / 2, 0, z - d / 2), (w / 2, .03, z + d / 2), c, .6, 'D')
 def greens():
-    m, d = start(74); w, dp = 3.6, 2.2; posts(m, w, dp, 2.2, 1.9); awning(m, w, dp, 2.2, 1.9, [BLUE, CREAM]); ground_mat(m, 3.3, 1.5, .4); table(m, 3.1, .6, .42, -.45); balance(d, -1.45, 1.75, .95, .8, -.06); done('stall_greens', m, d, P4(w, dp) + [((-1.55, 0, -.75), (1.55, .43, -.15))])
+    m, d = start(74); w, dp = 3.6, 2.2; posts(m, w, dp, 2.4, 1.65); awning(m, w, dp, 2.4, 1.65, [BLUE, CREAM]); ground_mat(m, 3.3, 1.5, .4); table(m, 3.1, .6, .42, -.45); balance(d, -1.45, 1.75, .95, .8, -.06); done('stall_greens', m, d, P4(w, dp) + [((-1.55, 0, -.75), (1.55, .43, -.15))])
 def cloths():
-    m, d = start(75); w, dp = 3.2, 2.0; posts(m, w, dp, 2.4, 2.1); awning(m, w, dp, 2.4, 2.1, [RED, RED, YELLOW]); table(m, 2.8, .8, .68, .3); cs = [RED, TEAL, YELLOW, (.36, .05, .20), BLUE, (.10, .24, .07), CREAM, (.60, .22, .05)]
+    m, d = start(75); w, dp = 3.2, 2.0; posts(m, w, dp, 2.6, 1.95); awning(m, w, dp, 2.6, 1.95, [RED, RED, YELLOW]); table(m, 2.8, .8, .68, .3); cs = [RED, TEAL, YELLOW, (.36, .05, .20), BLUE, (.10, .24, .07), CREAM, (.60, .22, .05)]
     for i in range(17): r = .075; k = i % 9; y = .68 + r + (i // 9) * .14; x = -1.2 + k * .29 + (i // 9) * .14; d.beam('cloth', (x, y, -.04), (x, y, .62), r * 2, vary(cs[i % 8], 1, .08)[0], sides=8, smooth=False)
-    m.beam('wood', (-1.6, 1.95, -.6), (1.6, 1.95, -.6), .05, BAMBOO, sides=5)
+    m.beam('wood', (-1.6, 1.95, -.6), (1.6, 1.95, -.6), .06, BAMBOO, sides=5)
     for i in range(6): x = -1.35 + i * .46; c = np.array(cs[(i * 3 + 1) % 8]); n = 4; X = np.linspace(x, x + .4, n + 1); Z = -.6 + .03 * np.sin(X * 14); A, B = np.stack([X, 0 * X + 1.95, Z], 1), np.stack([X + .01, 0 * X + 1.0, Z * 1.05], 1); C = A + (B - A) * .82; d.quads('flag', np.stack([C[:-1], C[1:], A[1:], A[:-1]], 1), vary(c, n, .05)); d.quads('flag', np.stack([B[:-1], B[1:], C[1:], C[:-1]], 1), np.array(cs[(i * 3 + 4) % 8]))
     done('stall_cloth', m, d, P4(w, dp) + [((-1.4, 0, -.1), (1.4, .8, .7))])
 def umbrella(m, x, z, h, r, c, lean=.12):
@@ -76,9 +76,9 @@ def potters():
         with d.pen(-1.25 + (i % 5) * .13, .03 + 0, 1.0 + (i // 5) * .13): d.lathe('plaster', [(0, .01), (.03, 0), (.055, .035), (.045, .035), (0, .015)], np.array(c) * 1.1, 8, False)          # little oil lamps (diyo)
     done('stall_pots', m, d, [((-1.4, 0, -1.0), (1.4, .4, .95))])
 def fruit():
-    m, d = start(77); w, dp = 3.0, 1.9; posts(m, w, dp, 2.3, 1.95); awning(m, w, dp, 2.3, 1.95, [(.10, .25, .08), CREAM, (.62, .25, .04)]); table(m, 2.8, .55, .62, -.05); table(m, 2.8, .5, .38, .55); balance(d, 1.1, 1.9, .8, .85, .1); done('stall_fruit', m, d, P4(w, dp) + [((-1.4, 0, -.35), (1.4, .62, .8))])
+    m, d = start(77); w, dp = 3.0, 1.9; posts(m, w, dp, 2.45, 1.7); awning(m, w, dp, 2.45, 1.7, [(.10, .25, .08), CREAM, (.62, .25, .04)]); table(m, 2.8, .55, .62, -.05); table(m, 2.8, .5, .38, .55); balance(d, 1.1, 1.9, .8, .85, .1); done('stall_fruit', m, d, P4(w, dp) + [((-1.4, 0, -.35), (1.4, .62, .8))])
 def snacks():
-    m, d = start(78); w, dp = 3.2, 2.2; posts(m, w, dp, 2.3, 2.0); thatch(m, w, dp, 2.3, 2.0); table(m, 1.7, .7, .7, .55)
+    m, d = start(78); w, dp = 3.2, 2.2; posts(m, w, dp, 2.45, 1.75); thatch(m, w, dp, 2.45, 1.75); table(m, 1.7, .7, .7, .55)
     with m.pen(1.05, 0, .1), d.pen(1.05, 0, .1): m.lathe('plaster', [(.36, 0), (.38, .4), (.33, .5), (.25, .5)], (.36, .18, .10), 12, False); d.lathe('metal', [(0, .43), (.2, .45), (.33, .55), (.35, .57), (.32, .56), (.2, .47), (0, .455)], IRON, 14, False); d.lathe('paint', [(.27, .51), (0, .51)], (.30, .17, .04), 12, False)
     ring = lambda q, p, r=.085: [q.beam('paint', np.array(p) + [math.cos(a) * r, 0, math.sin(a) * r], np.array(p) + [math.cos(a + .79) * r, 0, math.sin(a + .79) * r], .034, (.52, .22, .045), sides=5, caps=False) for a in np.arange(0, 6.28, .785)]
     [ring(d, (1.05 + .11 * math.cos(a), .53, .1 + .11 * math.sin(a)), .075) for a in (0, 2.1, 4.2)]; basket(d, (-.45, .7, .55), .27, .09); [ring(d, (-.45 + G.normal(0, .07), .75 + i * .032, .55 + G.normal(0, .07))) for i in range(9)]; basket(d, (.2, .7, .5), .2, .08); heap(d, (.2, .72, .5), .14, 14, lambda q, p: q.ball('paint', p + [0, .02, 0], .036, vary((.62, .32, .05), 1, .1)[0], 6, 4)); [cup(d, -.05 + i * .09, .7, .78, full=i % 2 == 0) for i in range(4)]
@@ -88,7 +88,7 @@ def snacks():
     done('stall_snacks', m, d, P4(w, dp) + [((-1.05, 0, .2), (.6, .72, .9)), ((.65, 0, -.3), (1.45, .55, .5)), ((-1.4, 0, 1.6), (.8, .42, 1.9))])
 def extras():
     m, d = start(79); [m.beam('wood', (math.sin(a) * .75, -.2, math.cos(a) * .75), (math.sin(a) * -.06, 2.7, math.cos(a) * -.06), .1, W * 1.7, sides=6) for a in (0, 2.09, 4.19)]; balance(m, 0, 2.5, 0, 2.1, .05); [m.rock('stone', (.25 + i * .22, .08, .65), (.1 + .02 * i, .1, .1), STONE, 0, 7, 4) for i in range(3)]; write('weighing_post', [m, d, solid('Post', [((-.4, 0, -.4), (.4, 2.4, .4))])], reach=1., cell=.05)
-    m, d = start(80); [m.beam('wood', (x, -.4, 0), (x, 2.15, 0), .11, W * 1.8, sides=6) for x in (-.95, .95)]; m.boxes('wood', [[-.95, .75 + i * .24, -.03] for i in range(4)], [[.95, .75 + i * .24 + .23, .03] for i in range(4)], vary(W * 2.5, 4, .1)); m.tiles('slate', (-1.2, 1.98, .42), (1.2, 1.98, .42), (-1.2, 2.32, -.02), (1.2, 2.32, -.02), SLATE, tw=.28, tl=.34); m.tiles('slate', (1.2, 1.98, -.42), (-1.2, 1.98, -.42), (1.2, 2.32, .02), (-1.2, 2.32, .02), SLATE, tw=.28, tl=.34)
+    m, d = start(80); [m.beam('wood', (x, -.4, 0), (x, 2.15, 0), .11, W * 1.8, sides=6) for x in (-.95, .95)]; m.boxes('wood', [[-.95, .75 + i * .24, -.03] for i in range(4)], [[.95, .75 + i * .24 + .23, .03] for i in range(4)], vary(W * 2.5, 4, .1)); m.tiles('slate', (-1.2, 1.98, .42), (1.2, 1.98, .42), (-1.2, 2.32, -.02), (1.2, 2.32, -.02), (.26, .10, .055), tw=.4, tl=.4, sag=.02); m.tiles('slate', (1.2, 1.98, -.42), (-1.2, 1.98, -.42), (1.2, 2.32, .02), (-1.2, 2.32, .02), (.26, .10, .055), tw=.4, tl=.4, sag=.02)
     for x, y, a, b, c in ((-.7, 1.28, .34, .3, (.62, .57, .45)), (-.25, 1.18, .28, .4, (.60, .50, .30)), (.12, 1.32, .4, .26, (.62, .58, .48)), (.62, 1.2, .26, .36, (.45, .52, .5)), (-.55, .9, .4, .22, (.60, .55, .42)), (.05, .92, .3, .26, (.62, .45, .38)), (.55, .86, .36, .24, (.62, .58, .48))):
         with d.pen(x, y, .034, 0, 0, G.normal(0, .05)): d.box('paint', (-a / 2, -b / 2, 0), (a / 2, b / 2, .006), c, skip='B'); [d.quads('paint', [[[-a * .38, b * (.26 - k * .17), .0075], [a * (.38 - .2 * (k == 3)), b * (.26 - k * .17), .0075], [a * (.38 - .2 * (k == 3)), b * (.30 - k * .17), .0075], [-a * .38, b * (.30 - k * .17), .0075]]], (.12, .11, .10)) for k in range(4)]; d.ball('metal', (0, b * .43, .01), .012, (.5, .08, .06), 5, 3)
     write('notice_board', [m, d, solid('Board', [((-1, 0, -.08), (1, 2.1, .08))])], reach=1., cell=.05)

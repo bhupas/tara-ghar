@@ -1,12 +1,12 @@
 shader_type spatial;
 // Leaves, straw, prayer flags and laundry of the village: both sides show, light comes through, the wind moves them.
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+#include "res://shaders/air.gdshaderinc"
 global uniform float wet;
 global uniform float wind;
 uniform float sway = 0.05;                  // metres at a light wind
 uniform float pace = 1.6;
 uniform float through : hint_range(0, 1) = 0.5;
-uniform float grow = 1.0;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME * pace + w.x * 0.7 + w.z * 0.9;
@@ -15,9 +15,10 @@ void vertex() {
 }
 void fragment() {
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
-	ALBEDO = COLOR.rgb * mix(0.5, 1.0, COLOR.a) * mix(1.0, 0.7, wet);
+	ALBEDO = COLOR.rgb * mix(vec3(0.50, 0.54, 0.74), vec3(1.0), COLOR.a) * mix(1.0, 0.7, wet);
 	BACKLIGHT = COLOR.rgb * through;
 	ROUGHNESS = 0.95;
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.2;
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }

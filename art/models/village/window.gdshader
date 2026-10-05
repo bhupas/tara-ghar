@@ -2,6 +2,7 @@ shader_type spatial;
 // Window glass. Dark by day; lamplight behind it from dusk until its people go to bed, each window at its own time.
 // Vertex colour: red = when, green = how bright, blue 1 = nobody lives here. village.gd keeps `hour` up to date.
 render_mode specular_schlick_ggx;
+#include "res://shaders/air.gdshaderinc"
 global uniform float night;
 uniform float hour = 12.0;
 uniform vec3 lamplight : source_color = vec3(1.0, 0.55, 0.2);
@@ -14,8 +15,9 @@ void vertex() {
 	on = max(evening, morning) * (1.0 - step(0.5, COLOR.b)) * COLOR.g;
 }
 void fragment() {
-	ALBEDO = vec3(0.022, 0.022, 0.024);
+	ALBEDO = vec3(0.030, 0.034, 0.052);
 	ROUGHNESS = 0.16;
 	SPECULAR = 0.6;
-	EMISSION = lamplight * on * 2.6;
+	EMISSION = lamplight * on * mix(1.1, 3.0, smoothstep(30.0, 250.0, length(VERTEX)));      // a far window is still a small light
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }
