@@ -12,3 +12,4 @@
 | 2026-10-03 | A 4.2 km ring road joins house, village, two hamlets, mine, lake and telescope | asked for: a ring road and a fuller map |
 | 2026-10-03 | A market where you sell your harvest and buy seeds and animals; villagers with visible daily lives | asked for: a living village |
 | 2026-10-05 | Only four settings: sound, music, mouse speed, picture; M hides the minimap | asked for: too many settings confuse |
+| 2026-10-05 | Stylised look: layers of coloured air, clean simple shapes, painted colour, chunky houses; lessons from nine games in style.md, nothing copied | asked for |

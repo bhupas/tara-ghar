@@ -1,7 +1,8 @@
 shader_type spatial;
 // Every built thing: houses, tools, furniture. Vertex colour = the real colour, vertex alpha = baked soft shadow.
-// The photo texture only adds grain on top, laid flat on each face in metres, so models need no UVs.
+// The photo texture is only a faint grain, laid flat on each face in metres, so models need no UVs. See docs/style.md.
 render_mode diffuse_lambert, specular_schlick_ggx;
+#include "res://shaders/air.gdshaderinc"
 global uniform float wet;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -32,11 +33,13 @@ void fragment() {
 	vec2 n = texture(normal_tex, uv).xy * 2.0 - 1.0;
 	float ao = COLOR.a;
 	float w = wet * outdoors * smoothstep(0.35, 0.8, ao) * (0.45 + 0.55 * up);
-	ALBEDO = COLOR.rgb * mix(vec3(1.0), t, grain) * mix(0.55, 1.0, ao) * mix(1.0, 0.55, w);
-	NORMAL = normalize(NORMAL + (normalize(u_dir) * n.x - normalize(v_dir) * n.y) * bump * (1.0 - 0.6 * w));
+	vec3 cool = mix(vec3(0.50, 0.52, 0.72), vec3(1.0), ao);          // corners go blue-violet, never black
+	ALBEDO = COLOR.rgb * mix(vec3(1.0), t, grain * 0.3) * cool * mix(1.0, 0.55, w);
+	NORMAL = normalize(NORMAL + (normalize(u_dir) * n.x - normalize(v_dir) * n.y) * bump * 0.45 * (1.0 - 0.6 * w));
 	ROUGHNESS = mix(rough, 0.22, w);
 	METALLIC = metal;
 	SPECULAR = mix(0.3, 0.5, w);
 	AO = ao;
-	AO_LIGHT_AFFECT = 0.25;
+	AO_LIGHT_AFFECT = 0.2;
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }

@@ -153,7 +153,7 @@ def build():
     def flat(cx, cz, r, soft, level=None):
         q = near(cx, cz, r + soft); w = fade((r + soft - np.hypot(x[q] - cx, z[q] - cz)) / soft); lv = float(at(h, cx, cz)) if level is None else level; h[q] = h[q] * (1 - w) + lv * w; fld[q] *= 1 - w; return lv
     # roads: smooth along their length, cut into the hill
-    hy = float(at(h, *HOUSE)); dry = wet[..., 0] < .02
+    edge = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; hy = float(at(h, *HOUSE)); dry = wet[..., 0] < .02
     for name in ('arrival', 'ring', 'valley'):
         P = ROADS[name]; c = curve(P); yy = at(h, c[:, 0], c[:, 1]); k = np.hanning(61); k /= k.sum(); yy = np.convolve(np.pad(yy, 30, 'edge'), k, 'valid')
         g = np.abs(np.arange(len(c))[:, None] - np.arange(len(c))) * np.linalg.norm(np.diff(c, axis=0), axis=1).mean() * .19          # never steeper than 0.19, and exact at the gate and the bridge
@@ -163,6 +163,8 @@ def build():
             if up: pins += [(int(i), float(river(RY, bz)) + up) for i in np.flatnonzero((abs(c[:, 0] - river(RX, c[:, 1])) < half + 1) & (abs(c[:, 1] - bz) < 40))]
         for i, lv in pins: yy = np.clip(yy, lv - g[i], lv + g[i])
         yy = ((yy + g).min(1) + (yy - g).max(1)) / 2
+        D, J = nearest(c[::5], N, 95.); cap = yy[::5][J] + 1 + .34 * np.maximum(D - 6, 0) + 400 * fade((D - 62) / 33) + 300 * fade((edge - .845) / .05)          # no trenches: the hill leans back from the road, so you can see out
+        h = gaussian_filter(np.minimum(h, cap), 2.2) * (D < 90) + h * (D >= 90)
         D, J = nearest(c, N, 26.); w = fade((22 - D) / 18.6) * (1 - fade((14 - a) / 5)); h = h * (1 - w) + yy[J] * w; g = fade((3.1 - D) / .9); kinds[..., 1] = np.maximum(kinds[..., 1], g); fld *= 1 - fade((7 - D) / 3)
         ruts = fade((.55 - abs(D - .95)) / .4) * g; h -= ruts * .07; out['roads'][name] = np.round(np.column_stack([c[:, 0], yy, c[:, 1]])[::2], 2).tolist()
     flat(*HOUSE, 21, 12, hy); flat(322, 134, 17, 9, hy - .15)               # house yard, then farm yard and pond to the south

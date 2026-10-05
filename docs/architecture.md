@@ -40,6 +40,8 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   brick, stone, tile, plaster, wood, floor, slate, paving, earth, paint, cloth, metal, brass, glow, glass. **Vertex colour is
   the real colour** (linear), vertex alpha is baked soft shadow (`glb.ao_from`). Node names ending in `-col` get collision,
   `-colonly` is collision without a picture. Prefer simple `-colonly` boxes and ramps to detailed collision.
+- **The look** is in [style.md](style.md). Every outdoor shader includes `shaders/air.gdshaderinc`; its globals `air_near`,
+  `air_far`, `air_sun`, `sun_dir`, `air_thick` are written by world.
 - **Shader globals:** `wet` 0..1, `snow` 0..1, `wind` 0..1, `night` 0..1 (written by world), `player_pos` (written by player).
 - **Collision layers:** 1 ground and walls, 2 people and animals, 3 things to use, 4 player. The player is a capsule 1.7 m
   tall, 0.3 m wide, climbs steps up to 0.3 m and slopes up to 45 degrees. Doors at least 0.9 x 1.95 m.
