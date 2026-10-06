@@ -2,8 +2,6 @@ class_name UI extends CanvasLayer
 ## Everything written on the screen. It stays small and quiet, and never puts a box over the valley.
 
 signal closed                       ## the letter was put away
-signal new_story
-signal go_on
 
 const OPTIONS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Mouse speed", "look", 0.3, 2.5], ["Picture", "quality"]]
 const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils"}
@@ -18,7 +16,6 @@ var _chosen := 0
 var _since := 0.0
 var _seen := Image.create_empty(64, 64, false, Image.FORMAT_L8)
 var _seen_texture: ImageTexture
-var _title := true
 
 func _ready() -> void:
 	_seen_texture = ImageTexture.create_from_image(_seen)
@@ -32,10 +29,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(func(_id: int) -> void: toast("Lamp %d of 108" % Game.lamps.size()))
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = "%s   %s" % [_key("use"), prompt] if prompt else "")
-	$Menu/Buttons/Resume.pressed.connect(func() -> void:
-		if _title: _title = false; go_on.emit()
-		else: mode = "play")
-	$Menu/Buttons/New.pressed.connect(func() -> void: _title = false; new_story.emit())
+	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = "talk" if Story.talk else "play")
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(func() -> void: get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST))
 	_make_options()
@@ -48,14 +42,12 @@ func _set_mode(value: String) -> void:
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
-	get_tree().paused = value == "menu" and not _title
+	get_tree().paused = value == "menu"
 	if player: player.frozen = value != "play"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value == "menu" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
-		$Menu/Dim.color.a = 0.25 if _title else 0.62
-		$Menu/Buttons/Quit.text = "Leave" if _title else "Save and leave"
-		$Menu/Buttons/Resume.visible = not _title or FileAccess.file_exists(Game.save_path)
-		(($Menu/Buttons/Resume if $Menu/Buttons/Resume.visible else $Menu/Buttons/New) as Button).grab_focus()
+		$Menu/Options.visible = false
+		$Menu/Buttons/Resume.grab_focus()
 	if value == "book": _fill_book()
 
 func _input(event: InputEvent) -> void:
@@ -63,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		match mode:
 			"play", "talk": mode = "menu"
-			"menu": if not _title: mode = "talk" if Story.talk else "play"
+			"menu": mode = "talk" if Story.talk else "play"
 			"book": mode = "play"
 	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
 		mode = "play" if mode == "book" else "book"

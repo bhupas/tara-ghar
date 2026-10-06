@@ -1,4 +1,4 @@
-extends Node3D
+class_name Main extends Node3D
 ## Puts the parts together: the opening, big story moments, sleeping, saving.
 
 const START := 14          ## how far down the arrival road the story begins, in road points
@@ -6,6 +6,8 @@ const START := 14          ## how far down the arrival road the story begins, in
 @onready var player: Player = $Player
 @onready var bike: Bike = $Bike
 @onready var ui: UI = $UI
+
+static var fresh := true   ## chosen on the title page: a new story, or go on
 
 var _saving := 0.0
 var _playing := false
@@ -16,9 +18,8 @@ func _ready() -> void:
 	Settings.apply(get_tree())
 	Story.moment.connect(_moment)
 	Story.sound.connect(func(id: String, at: Variant) -> void: Sound.play(id, at))
-	ui.new_story.connect(_new_story)
-	ui.go_on.connect(_go_on)
-	_title()
+	if fresh: _new_story()
+	else: _go_on()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -54,16 +55,6 @@ func keep() -> void:
 	Game.where = {"player": player.global_position, "yaw": player.yaw, "bike": bike.global_position, "bike_yaw": bike.rotation.y, "riding": player.bike != null}
 	if Game.save() != OK: ui.toast("Could not save. Is the disk full?")
 
-func _title() -> void:
-	Game.hour = 17.6
-	Game.clock_runs = false
-	var house: Array = Ground.world.house
-	player.put(Ground.on(house[0] - 24.0, house[2] + 16.0) + Vector3.UP * 0.1, -0.95)
-	player.pitch = 0.12
-	ui.mode = "menu"
-	Sound.mood("home")
-	ui.fade(0.0, 3.0)
-
 func _new_story() -> void:
 	Game.reset()
 	Story.start()
@@ -71,8 +62,6 @@ func _new_story() -> void:
 	var from: Array = road[START]
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
-	await ui.fade(1.0, 1.0)
-	player.stand_up()
 	if not player.bike: player.get_on(bike)
 	ui.show_letter()
 	await ui.closed
@@ -80,7 +69,6 @@ func _new_story() -> void:
 	Sound.mood("arrival")
 
 func _go_on() -> void:
-	await ui.fade(1.0, 1.0)
 	if not Game.load_save():
 		return _new_story()
 	var w := Game.where

@@ -10,7 +10,7 @@
 | village and farm | phase/village | starting | |
 | people and animals | phase/people | starting | |
 | sound | phase/sound | starting | |
-| core: player, bike, story, interface, saving | main | starting | integrator |
+| core: player, bike, story, market, interface, saving, title | main | done, waiting for the other parts | 10 logic tests; bot rides the whole ring road; exports to .exe |
 
 ## Left for later
 - Everything beyond the first day (chapters 2 to 5) in PLAN.md.
