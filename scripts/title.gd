@@ -1,0 +1,70 @@
+extends Control
+## The first thing you see: our valley at dusk. It is light enough to be here at once, and loads the real valley behind it.
+
+const VALLEY := "res://scenes/main.tscn"
+const DEPTH := {"Peaks": 6.0, "Far": 11.0, "Middle": 18.0, "Village": 30.0, "House": 46.0, "Front": 90.0}
+const PAWS := 13
+
+var _drift := Vector2.ZERO
+var _going := false
+
+func _ready() -> void:
+	Settings.read()
+	Settings.apply(get_tree())
+	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
+	$Buttons/Resume.pressed.connect(_go.bind(false))
+	$Buttons/New.pressed.connect(_go.bind(true))
+	$Buttons/Quit.pressed.connect(get_tree().quit)
+	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
+	for i in PAWS:
+		var paw := TextureRect.new()
+		paw.texture = preload("res://art/ui/paw.png")
+		paw.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		paw.size = Vector2(38, 38)
+		paw.pivot_offset = paw.size / 2.0
+		var x := 160.0 + i * 84.0
+		paw.position = Vector2(x, 985.0 - 14.0 * sin(i * 0.55) + (15.0 if i % 2 else -15.0))
+		paw.rotation = 1.45 + 0.12 * sin(i * 1.3)
+		paw.self_modulate = Color(9.0, 7.0, 5.0)       # the print is dark brown; here it has to shine
+		paw.modulate.a = 0.0
+		$Paws.add_child(paw)
+	ResourceLoader.load_threaded_request(VALLEY)
+	Sound.mood("arrival")
+	$Fade.color.a = 1.0
+	create_tween().tween_property($Fade, "color:a", 0.0, 1.8)
+
+func _process(delta: float) -> void:
+	var mouse := get_viewport().get_mouse_position() / get_viewport_rect().size - Vector2(0.5, 0.5)
+	var t := Time.get_ticks_msec() * 0.001
+	_drift = _drift.lerp(mouse.clampf(-0.5, 0.5) + Vector2(sin(t * 0.11), 0.0) * 0.35, 1.0 - exp(-2.0 * delta))
+	for layer: String in DEPTH:
+		var picture: Control = $Picture.get_node(layer)
+		picture.position = Vector2(-_drift.x * DEPTH[layer], -_drift.y * DEPTH[layer] * 0.35)
+	if _going: _walk(delta)
+
+func _go(fresh: bool) -> void:
+	if _going: return
+	_going = true
+	Main.fresh = fresh
+	var tween := create_tween().set_parallel()
+	tween.tween_property($Buttons, "modulate:a", 0.0, 0.5)
+	tween.tween_property($Name, "modulate:a", 0.0, 0.8)
+	tween.tween_property($Picture, "scale", Vector2(1.10, 1.10), 14.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	$Buttons.process_mode = Node.PROCESS_MODE_DISABLED
+
+## Kitler walks towards the house while the valley gets ready. When he arrives, so do you.
+var _steps := 0.0
+func _walk(delta: float) -> void:
+	var progress := []
+	var state := ResourceLoader.load_threaded_get_status(VALLEY, progress)
+	_steps = move_toward(_steps, progress[0] * PAWS if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS else float(PAWS), delta * 6.0)
+	for i in PAWS: $Paws.get_child(i).modulate.a = clampf(_steps - i, 0.0, 1.0) * 0.9
+	if state == ResourceLoader.THREAD_LOAD_LOADED and _steps >= PAWS:
+		_going = false
+		var tween := create_tween()
+		tween.tween_property($Fade, "color:a", 1.0, 0.8)
+		tween.tween_callback(func() -> void: get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(VALLEY)))
+	elif state == ResourceLoader.THREAD_LOAD_FAILED:
+		_going = false
+		$Name/Under.text = "The valley could not be opened. Please install the game again."
+		$Name.modulate.a = 1.0
