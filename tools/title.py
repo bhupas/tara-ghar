@@ -80,15 +80,9 @@ for x in rng.uniform(0, W, 900): k = rng.uniform(16, 52); b = rng.uniform(-14, 1
 flags = [(.20, .32, .52), (.86, .80, .74), (.72, .20, .22), (.24, .42, .32), (.90, .62, .22)]; t = np.linspace(0, 1, 30); fx = 1580 + t * 890; fy = 60 + t * 250 + 210 * t * (1 - t) * 2.1 - 60; l.line(list(zip(fx, fy)), c, 2.5)
 for i in range(29): x0, y0, x1, y1 = fx[i] + 3, fy[i], fx[i + 1] - 3, fy[i + 1]; s = rng.uniform(-7, 9); l.poly([(x0, y0), (x1, y1), (x1 + s, y1 + 37), (x0 + s * .8, y0 + 35)], np.array(flags[i % 5]) * .86)
 l.save('front')
-# Kitler, sitting on the ridge, looking over the valley; the tail is its own picture so it can move
+# the menu's oil lamp and its flame
 def small(name, w, h, draw):
     im = Image.new('RGBA', (w * 4, h * 4)); d = ImageDraw.Draw(im); draw(d, lambda *p: [v * 4 for v in p]); im.resize((w, h), Image.LANCZOS).save(f'art/ui/title/{name}.png')
-def cat(d, k):
-    b = (22, 12, 26, 255); w = (236, 214, 200, 255); d.ellipse(k(14, 40, 58, 98), fill=b); d.ellipse(k(14, 60, 66, 100), fill=b); d.ellipse(k(14, 34, 44, 74), fill=b); d.ellipse(k(6, 12, 44, 46), fill=b)
-    d.polygon(k(9, 24, 10, 1, 24, 14), fill=b); d.polygon(k(26, 13, 39, 1, 42, 24), fill=b); d.ellipse(k(13, 46, 27, 78), fill=w); d.ellipse(k(8, 29, 25, 43), fill=w); d.polygon(k(11, 34, 22, 34, 24, 39, 17, 36.5, 9, 39), fill=b); d.ellipse(k(14, 31, 18, 34), fill=(190, 110, 110, 255)); d.ellipse(k(11, 22, 16, 28), fill=(255, 205, 96, 255)); d.ellipse(k(23, 22, 28, 28), fill=(255, 205, 96, 255)); d.rectangle(k(13, 22, 14.4, 28), fill=b); d.rectangle(k(25, 22, 26.4, 28), fill=b); d.ellipse(k(12, 90, 30, 100), fill=w)
-small('cat', 70, 101, cat)
-def tail(d, k): t = np.linspace(0, 1, 40); [d.ellipse(k(10 + 16 * np.sin(a * 3.6) - (6.5 - 2 * a), 8 + 72 * a - (6.5 - 2 * a), 10 + 16 * np.sin(a * 3.6) + (6.5 - 2 * a), 8 + 72 * a + (6.5 - 2 * a)), fill=(22, 12, 26, 255)) for a in t]
-small('tail', 40, 92, tail)
 def lamp(d, k): d.pieslice(k(4, -8, 60, 40), 0, 180, fill=(150, 66, 40, 255)); d.ellipse(k(4, 11, 60, 21), fill=(94, 38, 30, 255)); d.polygon(k(50, 13, 66, 9, 58, 24), fill=(150, 66, 40, 255)); d.ellipse(k(20, 35, 44, 42), fill=(110, 46, 32, 255))
 small('lamp', 70, 44, lamp)
 def flame(d, k): t = np.linspace(0, np.pi * 2, 60); f = lambda s, c, dy: d.polygon([v * 4 for a in t for v in (20 + s * 12 * np.sin(a) * (1 - .55 * (np.cos(a) * .5 + .5)), 34 - dy - s * 22 * np.cos(a))], fill=c); f(1.25, (255, 150, 50, 255), 0); f(.85, (255, 206, 96, 255), -6); f(.45, (255, 246, 210, 255), -12)
@@ -97,4 +91,4 @@ small('flame', 40, 68, flame)
 if __name__ == '__main__':
     t = np.linspace(0, 1, H)[:, None]; stops = [0, .30, .48, .60, .68]; cols = np.array([(.17, .10, .27), (.46, .17, .37), (.86, .36, .38), (.99, .62, .40), (1, .82, .52)]); sky = np.stack([np.interp(t[:, 0], stops, cols[:, i]) for i in range(3)], 1)[:, None].repeat(W, 1); im = Image.fromarray((sky * 255).astype(np.uint8)).convert('RGBA')
     for n in ('peaks', 'far', 'middle', 'village', 'house', 'front'): p = Image.open(f'art/ui/title/{n}.png'); im.alpha_composite(p)
-    c = Image.open('art/ui/title/cat.png'); im.alpha_composite(c, (1760 + int(2.15 * m), 1096 - int(10.35 * m) - 88)); im.convert('RGB').resize((1600, 900), Image.LANCZOS).save('build/shots/title.png')
+    im.convert('RGB').resize((1600, 900), Image.LANCZOS).save('build/shots/title.png')

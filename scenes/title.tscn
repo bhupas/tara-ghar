@@ -24,10 +24,6 @@
 
 [ext_resource type="Texture2D" path="res://art/ui/title/front.png" id="12"]
 
-[ext_resource type="Texture2D" path="res://art/ui/title/cat.png" id="13"]
-
-[ext_resource type="Texture2D" path="res://art/ui/title/tail.png" id="14"]
-
 [ext_resource type="Theme" path="res://art/theme.tres" id="20"]
 
 [sub_resource type="ShaderMaterial" id="sky"]
@@ -162,28 +158,6 @@ texture = ExtResource("12")
 expand_mode = 1
 stretch_mode = 6
 material = SubResource("wind")
-
-[node name="Cat" type="TextureRect" parent="Picture/House"]
-layout_mode = 0
-offset_left = 1435.0
-offset_top = 575.0
-offset_right = 1490.0
-offset_bottom = 655.0
-mouse_filter = 2
-texture = ExtResource("13")
-expand_mode = 1
-
-[node name="Tail" type="TextureRect" parent="Picture/House/Cat"]
-show_behind_parent = true
-layout_mode = 0
-offset_left = 38.0
-offset_top = 68.0
-offset_right = 70.0
-offset_bottom = 140.0
-pivot_offset = Vector2(8, 6)
-mouse_filter = 2
-texture = ExtResource("14")
-expand_mode = 1
 
 [node name="Name" type="Control" parent="."]
 layout_mode = 0

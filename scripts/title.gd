@@ -40,7 +40,6 @@ func _process(delta: float) -> void:
 	for layer: String in DEPTH:
 		var picture: Control = $Picture.get_node(layer)
 		picture.position = Vector2(-_drift.x * DEPTH[layer], -_drift.y * DEPTH[layer] * 0.35)
-	$Picture/House/Cat/Tail.rotation = 0.22 * sin(t * 0.9) + 0.16 * maxf(0.0, sin(t * 0.37)) * sin(t * 6.0)
 	if _going: _walk(delta)
 
 func _go(fresh: bool) -> void:
