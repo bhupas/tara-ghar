@@ -6,7 +6,7 @@
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 gpu=(); size=1280x720; args=()
 for a in "$@"; do case $a in gpu=amd) gpu=(--gpu-index "${AMD_INDEX:-1}");; size=*) size=${a#size=};; *) args+=("$a");; esac; done
-mkdir -p build/shots; slot=
+mkdir -p build/shots; touch build/.gdignore; slot=
 for try in $(seq 1 300); do
   for n in 1 2; do
     lock=/tmp/tara-ghar-window-$n
@@ -16,4 +16,4 @@ for try in $(seq 1 300); do
 done
 [ -z "$slot" ] && { echo "no free window slot"; exit 1; }
 trap 'rmdir $slot 2>/dev/null' EXIT
-timeout 90 "$GODOT" --path . "${gpu[@]}" --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 res://tools/shot.tscn -- "${args[@]}" 2>&1 | grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp"
+timeout 90 "$GODOT" --path . "${gpu[@]}" --windowed --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 res://tools/shot.tscn -- "${args[@]}" 2>&1 | grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp"

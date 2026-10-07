@@ -1,0 +1,115 @@
+class_name Bike extends CharacterBody3D
+## The bicycle. Hills pull it, grass slows it, bends lean it. Falling off does not exist.
+
+class Saddle extends Interactable:
+	func _init() -> void:
+		super()
+		id = "bike"
+		prompt = "Ride"
+
+const DRAG := {"dirt": 0.22, "stone": 0.35, "wood": 0.25, "gravel": 0.7, "grass": 0.9, "leaves": 0.8, "mud": 1.3, "snow": 1.2, "water": 2.6}
+const ROUGH := {"dirt": 0.35, "stone": 1.0, "wood": 0.5, "gravel": 0.8, "grass": 0.55, "leaves": 0.45, "mud": 0.5, "snow": 0.2, "water": 0.4}
+
+@onready var body: Node3D = $Body
+@onready var handle: Node3D = $Body/Handle
+@onready var front: Node3D = $Body/Handle/FrontWheel
+@onready var back: Node3D = $Body/BackWheel
+@onready var pedals: Node3D = $Body/Pedals
+@onready var eyes: Node3D = $Body/Eyes
+
+var rider: Player
+var speed := 0.0
+var steer := 0.0
+var lean := 0.0
+var tilt := 0.0
+var under := "dirt"
+var _airborne := 0.0
+var _shake := 0.0
+var _noise := FastNoiseLite.new()
+
+func _ready() -> void:
+	add_to_group("bike")
+	var saddle := Saddle.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(0.7, 1.1, 1.8)
+	shape.position.y = 0.6
+	saddle.add_child(shape)
+	add_child(saddle)
+	_noise.frequency = 0.9
+
+func _physics_process(delta: float) -> void:
+	var here := global_position
+	var pedal := 0.0
+	var brake := 0.0
+	var turn := 0.0
+	if rider and not rider.frozen:
+		pedal = Input.get_action_strength("forward")
+		brake = Input.get_action_strength("back")
+		turn = Input.get_axis("right", "left")
+	elif absf(speed) < 0.05 and is_on_floor():
+		speed = 0.0
+		lean = lerpf(lean, 0.16, 0.1)          # leans on its stand
+		return
+	else:
+		brake = 0.6
+	under = Ground.surface(here.x, here.z) if here.y - Ground.height(here.x, here.z) < 0.35 else "wood"
+	var ahead := -global_basis.z
+	var grounded := is_on_floor()
+	if grounded:
+		var slope := ahead.slide(get_floor_normal()).normalized().y
+		speed += pedal * 3.4 * maxf(0.0, 1.0 - speed / 7.5) * delta
+		speed -= slope * 9.8 * 0.72 * delta
+		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.011 * speed * speed) * delta)
+		if speed > 0.1: speed = maxf(0.0, speed - brake * 7.5 * delta)
+		elif brake > 0.0 and rider: speed = maxf(speed - brake * 2.0 * delta, -1.2)
+		elif absf(slope) < 0.3 and pedal == 0.0: speed = move_toward(speed, 0.0, 4.0 * delta)
+		if Input.is_action_just_pressed("jump") and rider and not rider.frozen:
+			velocity.y = 3.4 + minf(speed, 8.0) * 0.08
+			grounded = false
+			Sound.play("hop", null)
+	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
+		speed = 0.0
+	speed = clampf(speed, -1.2, 15.0)
+	steer = lerpf(steer, turn, 1.0 - exp(-6.0 * delta))
+	rotation.y += steer * lerpf(1.7, 0.62, clampf(speed / 12.0, 0.0, 1.0)) * clampf(speed / 1.6, -0.6, 1.0) * delta
+	ahead = -global_basis.z
+	velocity = Vector3(ahead.x * speed, velocity.y - (0.0 if grounded else 11.0 * delta), ahead.z * speed)
+	floor_snap_length = 0.0 if velocity.y > 1.0 else 0.35 if speed < 6.5 else 0.12
+	var falling := velocity.y
+	move_and_slide()
+	if is_on_floor():
+		if _airborne > 0.35 or falling < -4.0:
+			_shake = 1.0
+			Sound.play("land", null)
+		_airborne = 0.0
+		velocity.y = 0.0
+	else:
+		_airborne += delta
+	for i in get_slide_collision_count():          # riding into something: slow down along its side
+		var normal := get_slide_collision(i).get_normal()
+		if normal.y < 0.5: speed *= 1.0 - 0.9 * absf(normal.dot(ahead)) * minf(1.0, 12.0 * delta)
+	var want := -asin(clampf(ahead.slide(get_floor_normal()).normalized().y, -0.7, 0.7)) if is_on_floor() else tilt
+	tilt = lerpf(tilt, -want, 1.0 - exp(-9.0 * delta))
+	lean = lerpf(lean, clampf(steer * speed * 0.05, -0.45, 0.45), 1.0 - exp(-6.0 * delta))
+	var roll := speed * delta / 0.33
+	front.rotate_x(-roll); back.rotate_x(-roll)
+	if pedal > 0.0: pedals.rotate_x(-roll * 0.4)
+	Sound.bike(absf(speed) if is_on_floor() else 0.0, under)
+
+func _process(delta: float) -> void:
+	body.rotation = Vector3(tilt, 0.0, lean)
+	handle.rotation.y = steer * lerpf(0.55, 0.12, clampf(speed / 9.0, 0.0, 1.0))
+	_shake = maxf(0.0, _shake - delta * 3.0)
+
+## Moves the rider's eyes with the bicycle: a little lean, a little shaking, and the head turns freely.
+func carry(p: Player, delta: float) -> void:
+	p.global_position = global_position
+	p.yaw = clampf(wrapf(p.yaw, -PI, PI), -2.4, 2.4)
+	if speed > 2.0 and Input.get_last_mouse_velocity().length() < 5.0 and Input.get_vector("look_left", "look_right", "look_up", "look_down") == Vector2.ZERO:
+		p.yaw = lerpf(p.yaw, steer * 0.25, 1.0 - exp(-1.2 * delta))
+	var bump: float = (ROUGH.get(under, 0.5) * clampf(speed / 9.0, 0.0, 1.0) * 0.016 + _shake * 0.05) if is_on_floor() else 0.0
+	var t := Time.get_ticks_msec() * 0.02
+	var seat := get_global_transform_interpolated() * Transform3D(Basis.from_euler(Vector3(tilt, 0, lean)), Vector3.ZERO) * eyes.position
+	seat += Vector3(_noise.get_noise_2d(t, 0.0) * 0.4, _noise.get_noise_2d(t * 1.7, 9.0), 0.0) * bump * 2.0
+	p.rig.global_transform = Transform3D(Basis.from_euler(Vector3(0, get_global_transform_interpolated().basis.get_euler().y, 0)) * Basis.from_euler(Vector3(p.pitch + tilt * 0.55, p.yaw, lean * 0.45)), seat)

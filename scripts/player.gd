@@ -1,0 +1,203 @@
+class_name Player extends CharacterBody3D
+## You: walk, look, climb, sit, ride and use things. There are no hands to see.
+
+signal aim_changed(thing: Interactable, prompt: String)
+
+const WALK := 3.0
+const RUN := 5.2
+const REACH := 2.6
+const EYES := 1.6
+const STEP := 0.32
+const DEEP := 1.05            ## metres of water you will not walk into
+
+@onready var rig: Node3D = $Rig
+@onready var camera: Camera3D = $Rig/Camera
+
+var yaw := 0.0
+var pitch := 0.0
+var aim: Interactable
+var aim_prompt := ""
+var seat: Interactable
+var bike: Bike
+var frozen := false           ## while someone talks, a page is open or the screen is dark
+var _eye := EYES
+var _walked := 0.0
+var _swing := 0.0
+var _seat_eyes := Transform3D()
+
+func _ready() -> void:
+	add_to_group("player")
+	rig.top_level = true
+	rig.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	yaw = rotation.y
+	rotation.y = 0.0
+	_eye = global_position.y + EYES
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_turn(event.relative * 0.0022)
+	elif frozen:
+		return
+	elif event.is_action_pressed("use"):
+		_use()
+	elif event.is_action_pressed("jump") and seat: stand_up()
+	elif event.is_action_pressed("bell") and bike: Sound.play("bell_bike", null)
+
+func _turn(by: Vector2) -> void:
+	by *= Settings.values.look
+	yaw -= by.x
+	pitch = clampf(pitch - by.y, -1.45, 1.45)
+
+func _use() -> void:
+	if bike:
+		if absf(bike.speed) < 4.0: get_off()
+	elif aim:
+		var thing := aim
+		if thing is Bike.Saddle: get_on(thing.get_parent())
+		else:
+			Story.use(thing)
+			if thing.is_in_group("seats") and not seat: sit(thing)
+	elif seat:
+		stand_up()
+
+func _process(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if stick and not frozen: _turn(stick * stick.length() * delta * 2.6)
+	if bike:
+		bike.carry(self, delta)
+	elif seat:
+		rig.global_transform = rig.global_transform.interpolate_with(Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), _seat_eyes.origin), 1.0 - exp(-7.0 * delta))
+	else:
+		var here := get_global_transform_interpolated().origin
+		_eye = lerpf(_eye, here.y + EYES, 1.0 - exp(-18.0 * delta)) if absf(_eye - here.y - EYES) < 0.6 else here.y + EYES
+		var bob := sin(_swing * TAU) * 0.018
+		rig.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), Vector3(here.x, _eye + bob, here.z))
+	RenderingServer.global_shader_parameter_set("player_pos", rig.global_position)
+	_look_for_things()
+
+func _physics_process(delta: float) -> void:
+	if seat or bike:
+		return
+	var wish := Vector2.ZERO if frozen else Input.get_vector("left", "right", "forward", "back")
+	var here := global_position
+	var on_ground := here.y - Ground.height(here.x, here.z) < 0.4
+	var depth := Ground.water_depth(here.x, here.z) if on_ground else 0.0
+	var pace := (RUN if Input.is_action_pressed("run") else WALK) * (1.0 - 0.45 * clampf(depth, 0.0, 1.0))
+	var go := Basis(Vector3.UP, yaw) * Vector3(wish.x, 0, wish.y) * pace
+	if on_ground and go and Ground.water_depth(here.x + go.x * 0.2, here.z + go.z * 0.2) > maxf(DEEP, depth):
+		go = Vector3.ZERO          # nobody drowns here; you simply stop at the edge of the deep part
+	var ease := 1.0 - exp(-(11.0 if is_on_floor() else 2.0) * delta)
+	velocity.x = lerpf(velocity.x, go.x, ease)
+	velocity.z = lerpf(velocity.z, go.z, ease)
+	if is_on_floor():
+		if Input.is_action_just_pressed("jump") and not frozen:
+			velocity.y = 4.2
+			Sound.play("hop", null, -8.0)
+	else:
+		velocity.y -= 11.0 * delta
+	var falling := velocity.y
+	_climb(delta)
+	move_and_slide()
+	if is_on_floor() and falling < -5.0: Sound.play("land", null, -4.0)
+	if here.y < Ground.height(here.x, here.z) - 3.0:       # should never happen; puts you back on your feet if it does
+		global_position = Ground.on(here.x, here.z) + Vector3.UP
+		velocity = Vector3.ZERO
+	var moved := Vector2(velocity.x, velocity.z).length() * delta
+	if is_on_floor() and moved > 0.005:
+		_walked += moved
+		_swing += moved / 1.5
+		if _walked > (1.05 if pace > 4.0 else 0.75):
+			_walked = 0.0
+			Sound.step(surface(), pace / WALK)
+
+## Lifts you over a low step: free above it, free in front of it, floor below it.
+func _climb(delta: float) -> void:
+	var ahead := Vector3(velocity.x, 0, velocity.z) * delta
+	if not is_on_floor() or ahead.length() < 0.004 or not test_move(global_transform, ahead * 2.0):
+		return
+	var up := global_transform.translated(Vector3.UP * STEP)
+	var far := ahead.normalized() * maxf(ahead.length(), 0.08)
+	if test_move(global_transform, Vector3.UP * STEP) or test_move(up, far):
+		return
+	var hit := KinematicCollision3D.new()
+	if test_move(up.translated(far), Vector3.DOWN * STEP, hit) and hit.get_normal().y > 0.75:
+		global_position.y += STEP - hit.get_travel().length() + 0.005
+
+func surface() -> String:
+	var here := global_position
+	if here.y - Ground.height(here.x, here.z) < 0.25:
+		return Ground.surface(here.x, here.z)
+	return "wood"
+
+func _look_for_things() -> void:
+	var found: Interactable = null
+	if not bike and not frozen:
+		var space := get_world_3d().direct_space_state
+		var from := camera.global_position
+		var to := from - camera.global_basis.z * REACH
+		var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4, [get_rid()])
+		ray.collide_with_areas = true
+		var hit := space.intersect_ray(ray)
+		if hit and hit.collider is Interactable:
+			found = hit.collider
+		else:                      # a little forgiving: something close beside the exact middle also counts
+			var near := PhysicsShapeQueryParameters3D.new()
+			var ball := SphereShape3D.new()
+			ball.radius = 0.28
+			near.shape = ball
+			near.collision_mask = 4
+			near.collide_with_areas = true
+			near.collide_with_bodies = false
+			near.transform.origin = (hit.position if hit else to) + camera.global_basis.z * 0.15
+			for other in space.intersect_shape(near, 4):
+				if other.collider is Interactable and other.collider != seat: found = other.collider
+	var prompt := Story.prompt(found) if found and found != seat else ""
+	if prompt == "": found = null
+	if found != aim or prompt != aim_prompt:
+		aim = found
+		aim_prompt = prompt
+		aim_changed.emit(aim, prompt)
+
+func sit(thing: Interactable) -> void:
+	var eyes := thing.get_node_or_null("Eyes") as Node3D
+	if eyes == null: return
+	seat = thing
+	_seat_eyes = eyes.global_transform
+	yaw = _seat_eyes.basis.get_euler().y
+	pitch = 0.0
+	velocity = Vector3.ZERO
+	Sound.play("sit", null)
+
+func stand_up() -> void:
+	if seat:
+		seat = null
+		_eye = global_position.y + EYES
+		Sound.play("stand", null)
+
+func get_on(b: Bike) -> void:
+	bike = b
+	b.rider = self
+	yaw = 0.0
+	pitch = -0.12
+	$Shape.disabled = true
+
+func get_off() -> void:
+	var b := bike
+	yaw = b.rotation.y + yaw
+	bike = null
+	b.rider = null
+	$Shape.disabled = false
+	for side: float in [-0.8, 0.8, 0.0]:
+		var spot := b.global_transform * Vector3(side, 0.15, 0.2)
+		if side == 0.0 or not test_move(Transform3D(Basis(), b.global_position + Vector3.UP * 0.3), spot - b.global_position):
+			put(spot, yaw)
+			break
+
+func put(at: Vector3, facing: float) -> void:
+	stand_up()
+	global_position = at
+	velocity = Vector3.ZERO
+	yaw = facing
+	pitch = 0.0
+	_eye = at.y + EYES
+	reset_physics_interpolation()

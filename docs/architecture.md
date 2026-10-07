@@ -40,6 +40,8 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   brick, stone, tile, plaster, wood, floor, slate, paving, earth, paint, cloth, metal, brass, glow, glass. **Vertex colour is
   the real colour** (linear), vertex alpha is baked soft shadow (`glb.ao_from`). Node names ending in `-col` get collision,
   `-colonly` is collision without a picture. Prefer simple `-colonly` boxes and ramps to detailed collision.
+- **The look** is in [style.md](style.md). Every outdoor shader includes `shaders/air.gdshaderinc`; its globals `air_near`,
+  `air_far`, `air_sun`, `sun_dir`, `air_thick` are written by world.
 - **Shader globals:** `wet` 0..1, `snow` 0..1, `wind` 0..1, `night` 0..1 (written by world), `player_pos` (written by player).
 - **Collision layers:** 1 ground and walls, 2 people and animals, 3 things to use, 4 player. The player is a capsule 1.7 m
   tall, 0.3 m wide, climbs steps up to 0.3 m and slopes up to 45 degrees. Doors at least 0.9 x 1.95 m.
@@ -58,6 +60,19 @@ Need a change in someone else's file? Do not make it. Put it in your report.
 Rooms wake with flags: `room_living`, `room_kitchen`, `room_bedroom`, and so on. Awake means: dust and webs gone, colour
 warmer, things in their place. People: `scripts/people/person.gd` offers `go_to(place)`, `talk(on)`, `look_at_player(on)`;
 routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(surface)`, `Sound.mood(name)`.
+
+## A living village and its market
+
+- The **market** (`world.places.market`, beside the road below the tea shop) is open from 7 to 11 and 15 to 18 h, in dry weather
+  or under its roofs in rain. Village phase builds the ground: 6 to 8 stalls with cloth or thatch roofs, scales, baskets,
+  a big tree, a weighing post, a noticeboard. People phase fills it: sellers, buyers, children, a dog, someone always arguing
+  kindly about onions. Core does buying and selling.
+- Things to use there: `market_sell` (the scales: sell your harvest), `market_seeds`, `market_animals`, `market_board` (what
+  people want today). Money is the item `rupees`. Prices and wishes live in `data/market.json` (core).
+- What you sell shows: the stall fills with it, and that evening somebody is seen cooking it.
+- **Living** means: smoke from kitchens at 6 and 18 h, people in the fields in the morning, water carried from the spout,
+  children walking to school, the forge ringing, tea at four, lights out one by one at night. At any time of day somebody is
+  doing something visible within 40 m of any point on the village road.
 
 ## Budgets (1080p, AMD Radeon integrated chip, whole frame 16 ms)
 

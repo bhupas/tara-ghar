@@ -69,8 +69,8 @@ PLACES = {'tara_ghar': HOUSE, 'chautari': (-116, 46), 'temple': (-368, 34), 'stu
           'pasture': (-170, -800), 'pass': (-520, -820), 'crater': (520, -800), 'bamboo': (300, -190), 'terraces': (-250, 330), 'hot_spring': (None, -330), 'roadside_chautari': (478, 246),
           'landslide': (846, 386), 'rhododendrons': (704, 430), 'miners_huts': (392, 622), 'charcoal_kiln': (300, 668), 'fishing_beach': (-34, 566), 'orange_orchard': (-318, 660), 'tea_garden': (-440, 520), 'kite_hill': (-500, 236), 'swing_tree': (-352, 214),
           'water_spout': (-184, 52), 'mani_wall': (-444, -40), 'prayer_flags': (-650, -290), 'honey_hut': (-300, -560), 'woodcutter': (222, -538), 'old_fort': (690, -330), 'monkey_grove': (716, -110), 'great_boulder': (540, -86), 'firefly_glade': (436, -60),
-          'lake': (690, 96), 'walnut_tree': (188, 236), 'herb_meadow': (150, 128), 'otter_beach': (30, 214), 'flying_hill': (-650, 70), 'yak_hut': (-400, -760), 'old_bus': (640, 408), 'forest_shrine': (610, 190), 'cave': (130, -628), 'haystacks': (-330, 330)}
-CLEAR = {'lake': 58, 'orange_orchard': 34, 'tea_garden': 46, 'kite_hill': 46, 'pasture': 80, 'flying_hill': 30, 'herb_meadow': 30, 'firefly_glade': 17, 'stupa': 26, 'telescope': 24, 'mine': 26, 'miners_huts': 20, 'old_fort': 24, 'crater': 34, 'rhododendrons': 0, 'monkey_grove': 0, 'bamboo': 0, 'cliffs': 0, 'waterfall': 0, 'hot_spring': 8, 'cave': 8}   # metres without forest; 13 if not named
+          'lake': (690, 96), 'walnut_tree': (188, 236), 'herb_meadow': (150, 128), 'otter_beach': (30, 214), 'flying_hill': (-650, 70), 'yak_hut': (-400, -760), 'old_bus': (640, 408), 'forest_shrine': (610, 190), 'cave': (130, -628), 'haystacks': (-330, 330), 'market': (-66, 122)}
+CLEAR = {'lake': 58, 'market': 26, 'orange_orchard': 34, 'tea_garden': 46, 'kite_hill': 46, 'pasture': 80, 'flying_hill': 30, 'herb_meadow': 30, 'firefly_glade': 17, 'stupa': 26, 'telescope': 24, 'mine': 26, 'miners_huts': 20, 'old_fort': 24, 'crater': 34, 'rhododendrons': 0, 'monkey_grove': 0, 'bamboo': 0, 'cliffs': 0, 'waterfall': 0, 'hot_spring': 8, 'cave': 8}   # metres without forest; 13 if not named
 FIELDS = [(-225, 70, 250, 330), (-190, 668, 130, 70), (-535, -262, 90, 70), (250, 20, 60, 40), (120, 470, 70, 80), (400, 430, 50, 36)]
 PATHS = [[(-116, 30), (-120, 24)], [(-116, 46), (-110, 60), (-108, 68)], [(-116, 46), (-130, 42), (-146, 38)], [(-152, 40), (-166, 60), (-172, 84), (-166, 110)], [(-166, 110), (-156, 122)],
          [(-108, 80), (-118, 104), (-140, 120)], [(-112, 180), (-128, 156), (-146, 134)], [(-152, 28), (-168, 4), (-164, -32)], [(-172, 84), (-200, 78), (-226, 60), (-236, 28)], [(-236, 28), (-262, 20), (-300, 2), (-326, -6)],
@@ -78,7 +78,7 @@ PATHS = [[(-116, 30), (-120, 24)], [(-116, 46), (-110, 60), (-108, 68)], [(-116,
          [(-172, 112), (-204, 140), (-230, 164)], [(-230, 164), (-262, 178), (-294, 172)], [(-338, 62), (-322, 90), (-314, 110)], [(-314, 124), (-344, 126), (-366, 122)], [(-176, 202), (-150, 210), (-116, 192)], [(-354, -76), (-420, -160), (-500, -290), (-550, -360)],
          [(352, 138), (344, 128), (326, 121), (321, 113)], [(321, 113), (316, 124), (322, 134)], [(300, 128), (240, 120), (170, 96), (90, 70), (48, 58)], [(-20, 52), (-60, 50), (-92, 48), (-116, 46)],
          [(340, 100), (380, 40), (360, -60), (310, -160), (330, -230), (400, -300), (500, -440)], [(410, 210), (440, 340), (462, 470), (492, 528)], [(566, 326), (600, 250), (610, 190)], [(598, 110), (630, 104), (644, 100)], [(652, -120), (600, -110), (548, -92)], [(540, -86), (490, -70), (436, -60), (366, -50)], [(640, -300), (664, -318), (684, -328)],
-         [(-436, 100), (-520, 96), (-590, 84), (-640, 72)], [(-404, 276), (-450, 256), (-494, 238)], [(-404, 276), (-376, 240), (-356, 218)], [(-484, -330), (-520, -350), (-552, -374)], [(-420, -262), (-470, -240), (-500, -232), (-530, -250), (-560, -242)], [(-560, -380), (-600, -330), (-644, -294)], [(-530, -268), (-546, -290)],
+         [(-94, 122), (-84, 122), (-74, 122)], [(-60, 112), (-62, 80), (-88, 52)], [(-436, 100), (-520, 96), (-590, 84), (-640, 72)], [(-404, 276), (-450, 256), (-494, 238)], [(-404, 276), (-376, 240), (-356, 218)], [(-484, -330), (-520, -350), (-552, -374)], [(-420, -262), (-470, -240), (-500, -232), (-530, -250), (-560, -242)], [(-560, -380), (-600, -330), (-644, -294)], [(-530, -268), (-546, -290)],
          [(-446, -492), (-470, -600), (-430, -700), (-404, -752)], [(-404, -752), (-450, -800), (-510, -818)], [(-400, -756), (-300, -790), (-180, -800)], [(-352, -530), (-318, -552), (-304, -560)], [(60, -508), (96, -560), (124, -618)], [(206, 292), (196, 262), (190, 244)], [(170, 96), (158, 112), (152, 124)],
          [(-80, 634), (-56, 604), (-40, 574)], [(-196, 662), (-200, 688), (-160, 690)], [(-270, 640), (-250, 660), (-206, 692)], [(420, 596), (400, 612), (394, 620)], [(510, -440), (540, -560), (530, -700), (522, -790)], [(-280, 634), (-306, 648), (-316, 656)], [(-398, 470), (-420, 500), (-436, 516)]]
 
@@ -153,7 +153,7 @@ def build():
     def flat(cx, cz, r, soft, level=None):
         q = near(cx, cz, r + soft); w = fade((r + soft - np.hypot(x[q] - cx, z[q] - cz)) / soft); lv = float(at(h, cx, cz)) if level is None else level; h[q] = h[q] * (1 - w) + lv * w; fld[q] *= 1 - w; return lv
     # roads: smooth along their length, cut into the hill
-    hy = float(at(h, *HOUSE)); dry = wet[..., 0] < .02
+    edge = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; hy = float(at(h, *HOUSE)); dry = wet[..., 0] < .02
     for name in ('arrival', 'ring', 'valley'):
         P = ROADS[name]; c = curve(P); yy = at(h, c[:, 0], c[:, 1]); k = np.hanning(61); k /= k.sum(); yy = np.convolve(np.pad(yy, 30, 'edge'), k, 'valid')
         g = np.abs(np.arange(len(c))[:, None] - np.arange(len(c))) * np.linalg.norm(np.diff(c, axis=0), axis=1).mean() * .19          # never steeper than 0.19, and exact at the gate and the bridge
@@ -163,6 +163,8 @@ def build():
             if up: pins += [(int(i), float(river(RY, bz)) + up) for i in np.flatnonzero((abs(c[:, 0] - river(RX, c[:, 1])) < half + 1) & (abs(c[:, 1] - bz) < 40))]
         for i, lv in pins: yy = np.clip(yy, lv - g[i], lv + g[i])
         yy = ((yy + g).min(1) + (yy - g).max(1)) / 2
+        D, J = nearest(c[::5], N, 95.); cap = yy[::5][J] + 1 + .34 * np.maximum(D - 6, 0) + 400 * fade((D - 62) / 33) + 300 * fade((edge - .845) / .05)          # no trenches: the hill leans back from the road, so you can see out
+        h = gaussian_filter(np.minimum(h, cap), 2.2) * (D < 90) + h * (D >= 90)
         D, J = nearest(c, N, 26.); w = fade((22 - D) / 18.6) * (1 - fade((14 - a) / 5)); h = h * (1 - w) + yy[J] * w; g = fade((3.1 - D) / .9); kinds[..., 1] = np.maximum(kinds[..., 1], g); fld *= 1 - fade((7 - D) / 3)
         ruts = fade((.55 - abs(D - .95)) / .4) * g; h -= ruts * .07; out['roads'][name] = np.round(np.column_stack([c[:, 0], yy, c[:, 1]])[::2], 2).tolist()
     flat(*HOUSE, 21, 12, hy); flat(322, 134, 17, 9, hy - .15)               # house yard, then farm yard and pond to the south
@@ -174,7 +176,7 @@ def build():
         out['homes'].append(dict(id=i, owner=o, x=round(hx, 2), y=round(lv, 2), z=hz, style=st, floors=fl, yaw=round(float(np.arctan2(-gx, -gz)), 3)))   # yaw: +z side turned downhill
     for k, (px, pz) in PLACES.items():
         if px is None: px = float(river(RX, pz)) + (18 if k == 'hot_spring' else 0)
-        if k not in ('tara_ghar', 'waterfall', 'hot_spring', 'terraces', 'bamboo', 'cliffs', 'pasture', 'lake', 'tea_garden', 'orange_orchard', 'rhododendrons', 'monkey_grove', 'fishing_beach', 'otter_beach', 'kite_hill', 'landslide', 'cave', 'haystacks'): flat(px, pz, 6 if 'chautari' in k else 11, 6)
+        if k not in ('tara_ghar', 'waterfall', 'hot_spring', 'terraces', 'bamboo', 'cliffs', 'pasture', 'lake', 'tea_garden', 'orange_orchard', 'rhododendrons', 'monkey_grove', 'fishing_beach', 'otter_beach', 'kite_hill', 'landslide', 'cave', 'haystacks'): flat(px, pz, 6 if 'chautari' in k else 16 if k == 'market' else 11, 7)
         out['places'][k] = [round(px, 2), round(float(at(h, px, pz)), 2), pz]
     C = [curve(P, 1.) for P in PATHS]; S = [np.convolve(np.pad(at(h, c[:, 0], c[:, 1]), 3, 'edge'), np.ones(7) / 7, 'valid') for c in C]; D, J = nearest(np.concatenate(C), N, 5.)
     w = fade((2.6 - D) / 1.7) * (1 - kinds[..., 1]) * dry; h = h * (1 - w) + np.concatenate(S)[J] * w; kinds[..., 1] = np.maximum(kinds[..., 1], .5 * fade((1.15 - D) / .5) * dry); fld *= 1 - fade((2.4 - D) / 1.2)
@@ -192,13 +194,19 @@ def build():
     out['river'] = np.round(np.column_stack([RX, RY, RZ, RW])[76:2125:3], 2).tolist()                     # x, water level, z, half width
     out['bridges'] = {}
     for name, (bz, half, up) in BRIDGES.items():
-        level = [float(at(h, float(river(RX, bz)) + q * half, bz)) for q in (1, -1)]; out['bridges'][name] = [[round(float(river(RX, bz)) + q * half, 1), round(lv, 2), bz] for q, lv in zip((1, -1), level)]          # east end, west end
+        ends = []
+        for q in (1, -1):                                                    # east end, west end; on the line of its road
+            ex = float(river(RX, bz)) + q * half; ez = bz; line = [c for c in map(np.array, out['roads'].values()) if abs(c[:, 2] - bz).min() < 40 and up]
+            if line: c = np.concatenate(line); c = c[abs(c[:, 2] - bz) < 40]; ez = float(c[np.argmin(abs(c[:, 0] - ex)), 2])
+            ends.append([round(ex, 1), round(float(at(h, ex, ez)), 2), round(ez, 2)])
+        out['bridges'][name] = ends
     return h.astype(np.float32), kinds, wet, out, steep
 
 def check(h, wet, out, steep):
     """you can walk to every place, and never to the edge of the map"""
     ok = (gaussian_filter(steep, .8) < 1.15) & (wet[..., 1] * 4 < 1.1)
-    for (x0, _, z0), (x1, _, _) in out['bridges'].values(): ok[int(z0) + H - 2:int(z0) + H + 3, int(x1) + H - 3:int(x0) + H + 4] = True
+    for (x0, _, z0), (x1, _, z1) in out['bridges'].values():
+        for t in np.linspace(-.1, 1.1, 90): i, j = int(x0 + (x1 - x0) * t) + H, int(z0 + (z1 - z0) * t) + H; ok[j - 2:j + 3, i - 1:i + 2] = True
     lab, _ = label(ok); here = lab == lab[int(out['house'][2]) + H + 14, int(out['house'][0]) + H]; edge = min(np.argwhere(here).min(), N - 1 - np.argwhere(here).max()); far = distance_transform_edt(~here)
     lost = {k: round(float(far[int(v[2]) + H, int(v[0]) + H]), 1) for k, v in list(out['places'].items()) + [(o['id'], (o['x'], 0, o['z'])) for o in out['homes']]}; lost = {k: v for k, v in lost.items() if v > (32 if k == 'lake' else 14)}
     print('walkable', round(here.mean() * 100), '% of the map, closest to the edge', edge, 'm, places you cannot reach', lost); return edge, lost, here
