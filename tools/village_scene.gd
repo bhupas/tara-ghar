@@ -226,7 +226,7 @@ func tea_shop() -> void:
 	var fire := model("stove_fire", "Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop); shown(fire, "", 2)
 	model("kitchen_smoke", "Smoke", Vector3(-2.6, 5.9, -3.6), 0.0, shop).add_to_group("kitchen_smoke", true)
 	indoors(Vector3(0, 1.6, -2.5), Vector3(8.4, 2.6, 5.0), shop)
-	lantern(24, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
+	lantern(25, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
 
 func chautari() -> void:
 	var at: Array = world.places.chautari
