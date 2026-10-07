@@ -5,6 +5,7 @@ extends Node
 const MODELS := "res://art/models/village/%s.glb"
 var world: Dictionary = Ground.world
 var top: Node3D
+var ways: PackedVector2Array        ## all points of roads and footpaths
 
 func _ready() -> void:
 	village()
@@ -78,11 +79,138 @@ func shown(node: Node3D, flag := "", number := 0) -> void:
 func village() -> void:
 	top = Node3D.new(); top.name = "Village"; top.set_script(load("res://scripts/village/village.gd"))
 	var homes := group("Homes")
+	for line: Array in world.paths + world.roads.values():
+		for p: Array in line: ways.append(Vector2(p[0], p[2]))
 	for home: Dictionary in world.homes:
-		if ResourceLoader.exists(MODELS % ("home_" + home.id)):
-			var place := group("Home_" + home.id, Vector3(home.x, home.y, home.z), home.yaw, homes)
-			model("home_" + home.id, "House", Vector3.ZERO, 0.0, place)
-	tea_shop(); chautari(); lower_path(); market()
+		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
+	between_the_two(homes)
+	slabs(); signposts()
+	tea_shop(); chautari(); lower_path(); market(); bridges()
+
+## how far the nearest road or footpath is
+func way_from(p: Vector3) -> float:
+	var best := INF
+	for w in ways: best = minf(best, w.distance_squared_to(Vector2(p.x, p.z)))
+	return sqrt(best)
+
+## the lamps of the neighbours, two each, in the order of PLAN.md
+const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54,
+	"n1": 34, "n2": 36, "n3": 38, "n4": 40, "n5": 42}        # Asha, Pema, Nima, Lal, Tashi have no home in world.json yet
+const SHIFT := {"n3": Vector3(-3.5, 0, -3.0)}        ## a footpath runs through this veranda
+const WING := ["hari", "anju", "n1", "high1", "high3", "n7"]
+
+func yard(home: Dictionary, homes: Node3D) -> void:
+	var move: Vector3 = SHIFT.get(home.id, Vector3.ZERO)
+	var place := group("Home_" + home.id, Vector3(home.x, home.y, home.z) + move, home.yaw, homes)
+	model("home_" + home.id, "House", Vector3.ZERO, 0.0, place)
+	var random := RandomNumberGenerator.new(); random.seed = hash(home.id)
+	var lived: bool = not home.id.begins_with("empty")
+	var s := 1.0 if random.randf() < 0.5 else -1.0
+	if home.id in WING: s = -1.0 if home.id in ["hari", "n1", "high3"] else 1.0        # the shed stands on side s
+	# a thing in the yard, if the ground there is level enough and no path runs through it
+	var put := func(file: String, x: float, z: float, yaw := 0.0, free := 1.4, by_day := false) -> bool:
+		var at := ground(place, x, z)
+		if absf(at.y) > 1.1 or way_from(place.transform * at) < free: return false
+		var node := model(file, file.capitalize().replace(" ", "_"), at, yaw, place, random.randf_range(0.94, 1.08))
+		if by_day: node.add_to_group("out_by_day", true)
+		return true
+	for i in 4:
+		var x: float = [-7.6, -3.5, 3.5, 7.6][i]
+		if random.randf() < 0.8: put.call("yard_wall", x, 9.6, random.randf_range(-0.03, 0.03), 1.9)
+	for z: float in [7.6, 3.4]: put.call("yard_wall", -9.8 * s, z, PI / 2, 2.2)
+	put.call("banana", -6.8 * s, -4.4); put.call("rock_%d" % random.randi_range(1, 2), 6.6 * s, 8.4, random.randf() * 6.0)
+	if not lived:
+		for i in 6: put.call("bed_weeds" if i % 2 else "rock_1", random.randf_range(-7, 7), random.randf_range(6, 9), random.randf() * 6.0)
+		return
+	put.call("tulsi", -2.6 * s, 7.4)
+	put.call("woodpile", -5.7 * s, 0.4, PI / 2 * -s)
+	put.call("haystack", -8.0 * s, -1.6, random.randf() * 6.0, 2.2)
+	put.call("mat_chilli" if random.randf() < 0.4 else "mat_grain", 3.4 * s, 7.4, random.randf_range(-0.3, 0.3), 1.6, true)
+	put.call("laundry", 7.4 * s, 6.0, random.randf_range(0.5, 1.0) * s, 1.8, true)
+	put.call("pots", 1.9 * s, 5.6, random.randf() * 6.0, 1.0)
+	put.call("doko", -4.2 * s, 5.5, random.randf() * 6.0, 1.0)
+	match random.randi_range(0, 2):
+		0: put.call("maize_rack", -7.4 * s, 6.4, 0.3 * s, 2.0)
+		1: put.call("buffalo_shed", 9.0 * s, -0.6, -PI / 2 * s, 3.2) if home.id not in WING else put.call("tree_orange", -7.4 * s, 5.6, 0.0, 2.2)
+		2: put.call("tree_orange", -7.2 * s, 5.4, 0.0, 2.2)
+	var low: bool = home.floors == 1
+	model("kitchen_smoke", "Kitchen_smoke", Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), 0.0, place).add_to_group("kitchen_smoke", true)
+	var who: String = home.owner if home.owner in FIRST_LAMP else home.id
+	if who in FIRST_LAMP:
+		var gate := ground(place, 1.75, 8.9)
+		lantern(FIRST_LAMP[who], "stone", gate, 0.0, place)
+		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
+		lamp(FIRST_LAMP[who] + 1, Vector3(-1.05, 1.98, 3.7), place, 6.0)
+
+## the wall between Hari and Dolma, with a gate that nobody uses, and lamp 58 on it
+func between_the_two(homes: Node3D) -> void:
+	var a := Vector2(-160.0, 112.5); var b := Vector2(-161.5, 136.5); var place := group("Wall_of_the_two_families", Vector3.ZERO, 0.0, homes)
+	var n := 6
+	for i in n:
+		var p := a.lerp(b, (i + 0.5) / n)
+		if i == 3: lantern(58, "stone", Ground.on(p.x, p.y), 0.0, place)
+		else: model("yard_wall", "Wall_%d" % (i + 1), Ground.on(p.x, p.y) + Vector3.UP * 0.25, atan2(a.y - b.y, b.x - a.x), place, 1.04)
+
+## Flat stones along the footpaths. One MultiMesh for every 48 m, so what is far away costs nothing.
+func slabs() -> void:
+	var holder := top; top = Node3D.new(); top.name = "Paths"
+	var meshes: Array[Mesh] = []
+	for i in 3: meshes.append((load(MODELS % ("path_slab_%d" % (i + 1))).instantiate().find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
+	var random := RandomNumberGenerator.new(); random.seed = 5; var count := 0
+	for k in world.paths.size():
+		var line: Array = world.paths[k]; var spots: Array[Transform3D] = []; var left := 0.4; var chunk := 0
+		for i in line.size() - 1:
+			var a := Vector3(line[i][0], 0, line[i][2]); var b := Vector3(line[i + 1][0], 0, line[i + 1][2]); var long := a.distance_to(b)
+			var ahead := (b - a) / maxf(long, 0.01); var side := Vector3(-ahead.z, 0, ahead.x)
+			while left < long:
+				var p := a + ahead * left + side * random.randf_range(-0.16, 0.16)
+				left += random.randf_range(0.62, 0.86)
+				if k == 1 and i >= 2 and i < 9: continue        # the six loose stones of the first day
+				var up := Vector3(Ground.height(p.x - 0.6, p.z) - Ground.height(p.x + 0.6, p.z), 1.2, Ground.height(p.x, p.z - 0.6) - Ground.height(p.x, p.z + 0.6)).normalized()
+				var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, atan2(-ahead.z, ahead.x) + PI / 2 + random.randf_range(-0.4, 0.4))
+				spots.append(Transform3D(turn.scaled(Vector3.ONE * random.randf_range(0.8, 1.2)), Ground.on(p.x, p.z) + up * 0.035))
+			left -= long
+			if spots.size() >= 60 or i == line.size() - 2: chunk += 1; count += spots.size(); _slab_mesh("Path_%d_%d" % [k, chunk], meshes[chunk % 3], spots); spots = []
+	print("path stones ", count)
+	var packed := PackedScene.new(); packed.pack(top); ResourceSaver.save(packed, "res://scenes/village/paths.scn", ResourceSaver.FLAG_COMPRESS); top.free(); top = holder
+	add(load("res://scenes/village/paths.scn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE), "Paths")
+
+func _slab_mesh(title: String, mesh: Mesh, spots: Array[Transform3D]) -> void:
+	if spots.is_empty(): return
+	var many := MultiMesh.new(); many.transform_format = MultiMesh.TRANSFORM_3D; many.mesh = mesh; many.instance_count = spots.size()
+	var middle := spots[spots.size() / 2].origin; var numbers := PackedFloat32Array()        # the buffer, because set_instance_transform is lost without a window
+	for t in spots:
+		var o := t.origin - middle; var b := t.basis
+		numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
+	many.buffer = numbers
+	var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), title); node.multimesh = many; node.position = middle
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; node.visibility_range_end = 70.0; node.visibility_range_end_margin = 10.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+## wooden signposts where footpaths leave the road
+func signposts() -> void:
+	var signs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")); var place := group("Signposts"); var posts := {}
+	for k: String in signs.by_path:
+		var line: Array = world.paths[int(k)]; var near := Vector2(line[0][0], line[0][2]); var on := Vector2(line[3][0], line[3][2]); var spot := ""
+		for id: String in posts:
+			if posts[id].at.distance_to(near) < 14.0: spot = id
+		if spot == "": spot = signs.by_path[k]; posts[spot] = {"at": near, "arms": [], "along": (on - near).normalized()}
+		posts[spot].arms.append([on, signs.by_path[k]])
+	for c: Dictionary in signs.crossings:
+		var at := Vector2(c.at[0], c.at[1]); var arms := []
+		for arm: Array in c.arms: arms.append([Vector2(arm[0], arm[1]), arm[2]])
+		posts["crossing_" + arms[0][1]] = {"at": at, "arms": arms, "along": Vector2(1, 0).rotated(hash(arms[0][1]) % 6)}
+	for id: String in posts:
+		var at: Vector2 = posts[id].at; var best := at; var room := 0.0
+		for i in 16:        # beside the road, not on it
+			var p := at + Vector2(3.4, 0).rotated(TAU * i / 16.0); var free := way_from(Vector3(p.x, 0, p.y)) - 0.1 * absf(Ground.height(p.x, p.y) - Ground.height(at.x, at.y))
+			if free > room: room = free; best = p
+		var post := model("signpost", "To_" + id, Ground.on(best.x, best.y), 0.0, place); var i := 0
+		for arm: Array in posts[id].arms:
+			var d: Vector2 = arm[0] - at; var board := model("signpost_arm", "Arm_%d" % (i + 1), Vector3(0, 1.95 - 0.33 * i, 0), atan2(-d.y, d.x), post, 1.15); i += 1
+			for back in 2:
+				var text: Label3D = add(Label3D.new(), "Words_%d" % (back + 1), board)
+				text.text = signs.places[arm[1]]; text.font_size = 64; text.pixel_size = 0.0021; text.outline_size = 0; text.modulate = Color(0.93, 0.87, 0.72); text.double_sided = false
+				text.position = Vector3(0.5, 0.02, -0.045 if back else 0.045); text.rotation.y = PI * back; text.visibility_range_end = 30.0; text.width = 420; text.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 func tea_shop() -> void:
 	var home: Dictionary = world.homes[0]
@@ -160,3 +288,10 @@ func market() -> void:
 	model("woodpile", "Firewood_to_sell", Vector3(-7.4, 0, 6.8), 2.2, place)
 	model("flag_line_10m", "Flags", Vector3(-2.4, 3.7, -6.6), 0.25, place)
 	lantern(72, "post", Vector3(-9.6, 0, 0.6), 1.2, place)
+
+func bridges() -> void:
+	var place := group("Bridges")
+	for id: String in ["bridge", "small_bridge", "south_bridge", "north_bridge"]:
+		var a: Array = world.bridges[id][0]; var b: Array = world.bridges[id][1]
+		var yaw := atan2(a[2] - b[2], b[0] - a[0])
+		model("bridge_" + (id.get_slice("_", 0) if "_" in id else "hanging"), id.capitalize().replace(" ", "_"), Vector3(a[0], a[1], a[2]), yaw, place)
