@@ -3,7 +3,6 @@ class_name UI extends CanvasLayer
 
 signal closed                       ## the letter was put away
 
-const OPTIONS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Mouse speed", "look", 0.3, 2.5], ["Picture", "quality"]]
 const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils"}
 
 @export var player: Player
@@ -32,7 +31,6 @@ func _ready() -> void:
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = "talk" if Story.talk else "play")
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(func() -> void: get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST))
-	_make_options()
 	_apply()
 
 func _set_mode(value: String) -> void:
@@ -222,32 +220,6 @@ func show_letter() -> void:
 func _key(action: String) -> String:
 	var pad := Input.get_connected_joypads().size() > 0
 	return {"use": "Ⓐ" if pad else "E"}.get(action, "")
-
-# ---- settings
-
-func _make_options() -> void:
-	for option: Array in OPTIONS:
-		var key: String = option[1]
-		var name_label := Label.new()
-		name_label.text = option[0]
-		$Menu/Options.add_child(name_label)
-		var control: Control
-		if option.size() == 4:
-			control = HSlider.new()
-			control.min_value = option[2]; control.max_value = option[3]; control.step = (option[3] - option[2]) / 20.0
-			control.value = Settings.values[key]
-			control.value_changed.connect(func(v: float) -> void: _set_option(key, v))
-		else:
-			control = OptionButton.new()
-			for q: String in ["Fast", "Normal", "Beautiful"]: control.add_item(q)
-			control.selected = Settings.values[key]
-			control.item_selected.connect(func(i: int) -> void: _set_option(key, i))
-		control.custom_minimum_size = Vector2(380, 44)
-		$Menu/Options.add_child(control)
-
-func _set_option(key: String, value: Variant) -> void:
-	Settings.put(key, value, get_tree())
-	_apply()
 
 func _apply() -> void:
 	$Hud/Minimap.visible = Settings.values.minimap

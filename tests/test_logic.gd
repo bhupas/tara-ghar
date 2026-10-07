@@ -158,3 +158,18 @@ func test_market_is_fair() -> void:
 func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
+
+func test_settings_are_kept() -> void:
+	Settings.path = "user://test_settings.cfg"
+	var before := Settings.values.duplicate()
+	var options: Options = load("res://scenes/options.tscn").instantiate()
+	add_child(options)
+	check(options.get_child_count() == 8, "four settings, each with its name")
+	(options.get_child(1) as HSlider).value = 0.5
+	Settings.values = before.duplicate()
+	Settings.read()
+	check(is_equal_approx(Settings.values.Master, 0.5), "the sound I chose is still there next time")
+	options.free()
+	Settings.values = before
+	Settings.apply(get_tree())
+	DirAccess.remove_absolute(Settings.path)

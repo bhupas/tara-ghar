@@ -14,6 +14,7 @@ func _ready() -> void:
 	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
 	$Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_go.bind(true))
+	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
 	for i in PAWS:
@@ -42,10 +43,21 @@ func _process(delta: float) -> void:
 		picture.position = Vector2(-_drift.x * DEPTH[layer], -_drift.y * DEPTH[layer] * 0.35)
 	if _going: _walk(delta)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if $Options.visible and event.is_action_pressed("ui_cancel"):
+		_settings(false)
+		$Buttons/Settings.grab_focus()
+
+## The valley steps back into the dark while you choose, so the words are easy to read.
+func _settings(open: bool) -> void:
+	$Options.visible = open
+	create_tween().tween_property($Picture, "modulate", Color(0.42, 0.36, 0.50) if open else Color.WHITE, 0.4)
+
 func _go(fresh: bool) -> void:
 	if _going: return
 	_going = true
 	Main.fresh = fresh
+	_settings(false)
 	var tween := create_tween().set_parallel()
 	tween.tween_property($Buttons, "modulate:a", 0.0, 0.5)
 	tween.tween_property($Name, "modulate:a", 0.0, 0.8)

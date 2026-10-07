@@ -12,6 +12,8 @@
 
 [ext_resource type="Shader" path="res://shaders/pause.gdshader" id="24"]
 
+[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="25"]
+
 [ext_resource type="Texture2D" path="res://art/ui/map.png" id="2"]
 
 [ext_resource type="Texture2D" path="res://art/ui/letter.png" id="3"]
@@ -503,13 +505,10 @@ text = "Save and leave"
 alignment = 0
 script = ExtResource("21")
 
-[node name="Options" type="GridContainer" parent="Menu"]
+[node name="Options" parent="Menu" instance=ExtResource("25")]
 visible = false
 layout_mode = 0
 offset_left = 760.0
 offset_top = 350.0
 offset_right = 1500.0
 offset_bottom = 660.0
-columns = 2
-theme_override_constants/h_separation = 44
-theme_override_constants/v_separation = 20
