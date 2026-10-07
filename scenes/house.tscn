@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://art/models/house/outside.glb" id="e1"]
+[ext_resource type="PackedScene" path="res://art/models/house/bump.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_living.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_library.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_hall0.glb" id="e5"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_bath.glb" id="e6"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_art.glb" id="e7"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_art2.glb" id="e8"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_nook.glb" id="e9"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_bedroom.glb" id="e10"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_hall1.glb" id="e11"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_guest.glb" id="e12"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_kitchen.glb" id="e13"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_prayer.glb" id="e14"]
+[ext_resource type="PackedScene" path="res://art/models/house/room_hall2.glb" id="e15"]
+
+
+[node name="House" type="Node3D"]
+
+[node name="Outside" parent="." instance=ExtResource("e1")]
+
+[node name="Bump" parent="." instance=ExtResource("e2")]
+
+[node name="Room_living" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_living" instance=ExtResource("e3")]
+
+[node name="Room_library" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_library" instance=ExtResource("e4")]
+
+[node name="Room_hall0" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_hall0" instance=ExtResource("e5")]
+
+[node name="Room_bath" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_bath" instance=ExtResource("e6")]
+
+[node name="Room_art" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_art" instance=ExtResource("e7")]
+
+[node name="Room_art2" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_art2" instance=ExtResource("e8")]
+
+[node name="Room_nook" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_nook" instance=ExtResource("e9")]
+
+[node name="Room_bedroom" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_bedroom" instance=ExtResource("e10")]
+
+[node name="Room_hall1" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_hall1" instance=ExtResource("e11")]
+
+[node name="Room_guest" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_guest" instance=ExtResource("e12")]
+
+[node name="Room_kitchen" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_kitchen" instance=ExtResource("e13")]
+
+[node name="Room_prayer" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_prayer" instance=ExtResource("e14")]
+
+[node name="Room_hall2" type="Node3D" parent="."]
+
+[node name="Walls" parent="Room_hall2" instance=ExtResource("e15")]
