@@ -94,8 +94,8 @@ func way_from(p: Vector3) -> float:
 	return sqrt(best)
 
 ## the lamps of the neighbours, two each, in the order of PLAN.md
-const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54,
-	"n1": 34, "n2": 36, "n3": 38, "n4": 40, "n5": 42}        # Asha, Pema, Nima, Lal, Tashi have no home in world.json yet
+const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54}
+const CHILD_LAMP := {"hajurba": 34, "dolma": 36, "gopal": 38}        ## Asha, Pema and Nima live with them
 const SHIFT := {"n3": Vector3(-3.5, 0, -3.0)}        ## a footpath runs through this veranda
 const WING := ["hari", "anju", "n1", "high1", "high3", "n7"]
 
@@ -135,12 +135,14 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 		2: put.call("tree_orange", -7.2 * s, 5.4, 0.0, 2.2)
 	var low: bool = home.floors == 1
 	model("kitchen_smoke", "Kitchen_smoke", Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), 0.0, place).add_to_group("kitchen_smoke", true)
-	var who: String = home.owner if home.owner in FIRST_LAMP else home.id
-	if who in FIRST_LAMP:
-		var gate := ground(place, 1.75, 8.9)
-		lantern(FIRST_LAMP[who], "stone", gate, 0.0, place)
+	if home.owner in FIRST_LAMP:
+		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 8.9), 0.0, place)
 		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
-		lamp(FIRST_LAMP[who] + 1, Vector3(-1.05, 1.98, 3.7), place, 6.0)
+		lamp(FIRST_LAMP[home.owner] + 1, Vector3(-1.05, 1.98, 3.7), place, 6.0)
+	if home.owner in CHILD_LAMP:
+		lantern(CHILD_LAMP[home.owner], "post", ground(place, -5.4 * s, 6.6), 0.6, place)
+		model("lantern_hanging", "Lantern_of_the_child", Vector3(2.5, 2.36, 3.7), 0.0, place, 0.9)
+		lamp(CHILD_LAMP[home.owner] + 1, Vector3(2.5, 2.07, 3.7), place, 5.0)
 
 ## the wall between Hari and Dolma, with a gate that nobody uses, and lamp 58 on it
 func between_the_two(homes: Node3D) -> void:

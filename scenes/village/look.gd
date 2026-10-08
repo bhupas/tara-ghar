@@ -2,6 +2,7 @@ extends Node3D
 ## Only for looking at village and farm before the world phase is merged: a sky, a sun and rough ground around the camera.
 
 func _ready() -> void:
+	if Game.has_flag("bare"): $Village.free(); $Farm.free()        # for measuring what the village costs: flags=bare
 	for i in 3: await get_tree().process_frame
 	var camera := get_viewport().get_camera_3d()
 	var at := camera.global_position.snappedf(1.0) if camera else Vector3.ZERO
