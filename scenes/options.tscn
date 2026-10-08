@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/options.gd" id="1"]
+
+[node name="Options" type="GridContainer"]
+offset_right = 740.0
+offset_bottom = 310.0
+theme_override_constants/h_separation = 44
+theme_override_constants/v_separation = 20
+columns = 2
+script = ExtResource("1")

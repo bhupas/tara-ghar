@@ -1,12 +1,12 @@
 class_name Settings
 ## What the player chose in the settings menu. Kept in its own file, so a new game does not lose it.
 
-const FILE := "user://settings.cfg"
+static var path := "user://settings.cfg"
 static var values := {"Master": 1.0, "Music": 0.8, "look": 1.0, "quality": 1, "minimap": true}
 
 static func read() -> void:
 	var file := ConfigFile.new()
-	if file.load(FILE) == OK:
+	if file.load(path) == OK:
 		for key: String in values:
 			var value: Variant = file.get_value("settings", key, values[key])
 			if typeof(value) == typeof(values[key]): values[key] = value
@@ -15,7 +15,7 @@ static func put(key: String, value: Variant, tree: SceneTree) -> void:
 	values[key] = value
 	var file := ConfigFile.new()
 	for k: String in values: file.set_value("settings", k, values[k])
-	file.save(FILE)
+	file.save(path)
 	apply(tree)
 
 static func apply(tree: SceneTree) -> void:

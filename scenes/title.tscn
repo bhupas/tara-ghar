@@ -26,6 +26,8 @@
 
 [ext_resource type="Theme" path="res://art/theme.tres" id="20"]
 
+[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="21"]
+
 [sub_resource type="ShaderMaterial" id="sky"]
 shader = ExtResource("3")
 
@@ -201,11 +203,25 @@ text = "New story"
 alignment = 0
 script = ExtResource("2")
 
+[node name="Settings" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Settings"
+alignment = 0
+script = ExtResource("2")
+
 [node name="Quit" type="Button" parent="Buttons"]
 layout_mode = 2
 text = "Leave"
 alignment = 0
 script = ExtResource("2")
+
+[node name="Options" parent="." instance=ExtResource("21")]
+visible = false
+layout_mode = 0
+offset_left = 760.0
+offset_top = 410.0
+offset_right = 1500.0
+offset_bottom = 720.0
 
 [node name="Paws" type="Control" parent="."]
 layout_mode = 0
