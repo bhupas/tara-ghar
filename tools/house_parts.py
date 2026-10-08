@@ -99,7 +99,7 @@ def tube(n, mat, pts, r, c, sides=6, r1=None):
     """A bent pipe or rope through points."""
     P = np.asarray(pts, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; u = np.cross(d[0], V(0, 0, 1) if abs(d[0][2]) < .9 else V(1, 0, 0)); R = np.linspace(r, r if r1 is None else r1, len(P)); ring, nor = [], []; a = np.arange(sides) * 2 * math.pi / sides
     for i in range(len(P)):
-        u = u - d[i] * (u @ d[i]); u /= np.linalg.norm(u); v = np.cross(d[i], u); m = np.outer(np.cos(a), u) + np.outer(np.sin(a), v); nor.append(m); ring.append(P[i] + m * R[i])
+        w = u - d[i] * (u @ d[i]); w = w if np.linalg.norm(w) > .05 else np.cross(d[i], V(.31, .74, .6)); u = w / np.linalg.norm(w); v = np.cross(d[i], u); m = np.outer(np.cos(a), u) + np.outer(np.sin(a), v); nor.append(m); ring.append(P[i] + m * R[i])
     ring, nor = np.array(ring), np.array(nor); j = np.roll(np.arange(sides), -1); q = lambda A: np.stack([A[:-1], A[:-1][:, j], A[1:][:, j], A[1:]], 2).reshape(-1, 4, 3); n.quads(mat, q(ring), c, q(nor))
     for A, s in ((ring[0], -1), (ring[-1], 1)): outward(n, mat, [np.stack([np.repeat(A[:1], sides - 2, 0), A[1:-1], A[2:]], 1)], P[len(P) // 2] if len(P) > 2 else P.mean(0), c)
 def bend(*pts, r=.08, k=4):

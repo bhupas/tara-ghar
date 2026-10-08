@@ -17,3 +17,7 @@ func _ready() -> void:
 	sky.ground_horizon_color = sky.sky_horizon_color
 	env.ambient_light_energy = 1.0
 	RenderingServer.global_shader_parameter_set("night", night)
+	var dusk := low * (1.0 - night)
+	RenderingServer.global_shader_parameter_set("air_near", Color(0.45, 0.62, 0.66).lerp(Color(0.80, 0.45, 0.42), dusk).lerp(Color(0.05, 0.10, 0.17), night))
+	RenderingServer.global_shader_parameter_set("air_far", Color(0.72, 0.84, 0.90).lerp(Color(0.98, 0.62, 0.38), dusk).lerp(Color(0.08, 0.15, 0.24), night))
+	RenderingServer.global_shader_parameter_set("sun_dir", $Sun.global_basis.z)
