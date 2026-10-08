@@ -112,7 +112,7 @@ func test_the_whole_first_day() -> void:
 	for i in [1, 2, 3]: _do("log_%d" % i)
 	_do("stove"); check(1 in Game.lamps and Game.count("log") == 0, "lamp 1")
 	_do("cat_bed"); _do("star_seat"); _do("my_bed"); _listen()
-	Story.advance(); _listen(); check(Story.step.id == "maya", "the second morning")
+	Story.advance(); _listen(); check(Story.step.id == "maya" and Game.has_flag("room_bedroom"), "the second morning, in a room that is awake")
 	_do("talk_maya")
 	for i in [1, 2, 3]: _do("log_%d" % i)
 	_do("maya_wood"); check(2 in Game.lamps, "lamp 2")

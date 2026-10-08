@@ -17,6 +17,7 @@ Title picture, paper map, letter, notebook, paw print and bicycle: made by `tool
 ## World
 
 ## House
+The house and everything in it: made for this game by `tools/house*.py`.
 
 ## Village and farm
 

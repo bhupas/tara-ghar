@@ -6,7 +6,7 @@
 |---|---|---|---|
 | ground rules, valley shape, state, screenshot tool | main | done | 6 logic tests pass; valley closed, every place reachable |
 | world | phase/world | starting | |
-| house | phase/house | starting | |
+| house | phase/house | first version merged | walk test passes at 58 places; still to do: style, light in asleep rooms, 209k triangles down to 120k |
 | village and farm | phase/village | starting | |
 | people and animals | phase/people | starting | |
 | sound | phase/sound | starting | |
