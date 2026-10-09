@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://art/models/village/soil.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/red_dirt_mud_01_diff.jpg" id="2"]
+[resource]
+resource_name = "soil"
+shader = ExtResource("1")
+shader_parameter/dirt = ExtResource("2")
