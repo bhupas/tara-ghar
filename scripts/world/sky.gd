@@ -1,26 +1,34 @@
 @tool
 extends Node3D
-## Sun, moon, sky, haze and weather, all from Game.hour and Game.weather. Also writes the shader globals night, wet, wind and snow.
+## Sun, moon, sky, coloured air and weather, all from Game.hour and Game.weather. The palettes are those of docs/style.md.
+## Writes the shader globals night, wet, wind, snow, sun_dir and air_*.
 
-## One row for each height of the sun in degrees; everything between two rows is mixed. Colours are linear light.
-## sun colour * strength, sky overhead, sky at the horizon, glow round the sun, haze, light from the sky, haze per metre
-const LIGHT := [
-	[-14.0, Vector3(0, 0, 0), Vector3(0.0035, 0.006, 0.016), Vector3(0.010, 0.016, 0.032), Vector3(0, 0, 0), Vector3(0.008, 0.013, 0.026), 1.2, 0.00026],
-	[-6.0, Vector3(0, 0, 0), Vector3(0.016, 0.030, 0.085), Vector3(0.12, 0.09, 0.12), Vector3(0.20, 0.07, 0.04), Vector3(0.050, 0.052, 0.085), 1.2, 0.00032],
-	[1.0, Vector3(0.9, 0.30, 0.10), Vector3(0.050, 0.105, 0.26), Vector3(0.52, 0.30, 0.22), Vector3(0.95, 0.36, 0.10), Vector3(0.24, 0.17, 0.17), 1.2, 0.00034],
-	[14.0, Vector3(2.7, 1.42, 0.58), Vector3(0.095, 0.20, 0.42), Vector3(0.66, 0.52, 0.40), Vector3(1.0, 0.55, 0.20), Vector3(0.44, 0.38, 0.34), 1.2, 0.00030],
-	[32.0, Vector3(3.5, 2.25, 1.15), Vector3(0.105, 0.235, 0.50), Vector3(0.60, 0.60, 0.56), Vector3(0.80, 0.55, 0.28), Vector3(0.46, 0.50, 0.52), 1.15, 0.00026],
-	[62.0, Vector3(3.7, 3.25, 2.55), Vector3(0.095, 0.235, 0.56), Vector3(0.52, 0.63, 0.74), Vector3(0.35, 0.32, 0.25), Vector3(0.46, 0.56, 0.66), 1.1, 0.00022]]
-## cloud cover, haze times, ground mist, wind
-const WEATHER := {"clear": [0.12, 1.0, 0.25, 0.28], "mist": [0.35, 3.2, 1.0, 0.12], "overcast": [0.88, 1.8, 0.35, 0.5], "rain": [1.0, 4.2, 0.55, 0.62]}
-const TURNING := 30.0           ## seconds for the weather to change
-@export var materials: Array[ShaderMaterial] = []     ## everything that must know where the sun is
+## hour: sky above, sky in the middle, air far (= the horizon), air near, air towards the sun, light, its strength, colour of the shade, its strength
+const HOURS := {
+	0.0: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42],
+	4.8: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42],
+	6.3: ["6f8bb0", "bda6c9", "f8cba6", "a994bd", "ffe0ac", "ffdf9f", 0.54, "8f8cc0", 0.62],
+	8.0: ["5f9fc2", "b9cfd6", "f9e0bf", "a5aecb", "ffeac0", "ffe6b4", 1.04, "8a97cc", 0.66],
+	10.5: ["2c93b4", "86cdd4", "e6efdd", "7fb9c4", "fff4d2", "fff2da", 1.29, "8199d4", 0.68],
+	14.5: ["2c93b4", "8ccdd0", "ecefd6", "86b9c0", "fff2c8", "fff0d2", 1.29, "8199d4", 0.68],
+	16.4: ["4c7fae", "c9b7b4", "fbd195", "b295a8", "ffe08e", "ffcf86", 1.33, "8687c4", 0.66],
+	17.4: ["6a4a86", "e07b6a", "fba65c", "b06a86", "ffd873", "ffa659", 1.38, "8272b8", 0.64],
+	18.4: ["4f3474", "d65f63", "f88a4c", "96527f", "ffc25c", "ff8344", 1.04, "7462ac", 0.58],
+	19.3: ["1f2152", "6d3a7c", "d8604f", "5a3f7e", "f58a55", "e07f94", 0.21, "5a5a9c", 0.50],
+	20.4: ["0a1a34", "17355a", "2c4f6c", "1c3a55", "335a72", "9fc4ff", 0.07, "35608c", 0.42],
+	21.5: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42]}
+## weather: its own sky and air, how much of them, light left, cloud cover, thickness of the air, wind
+const WEATHER := {
+	"clear": ["6f8f94", "8fa8a6", "a9bcb4", "748f89", "a9bcb4", 0.0, 1.0, 0.0, 0.5, 0.28],
+	"mist": ["cfc8b8", "e9e0cc", "f2ebda", "d8d2c6", "fff3d8", 0.72, 0.45, 0.55, 5.5, 0.12],
+	"overcast": ["6f8f94", "93aaa8", "b3c3ba", "7d9a94", "c0ccbf", 0.72, 0.30, 0.85, 1.0, 0.5],
+	"rain": ["5a7a7e", "7a9592", "9bb0a8", "67857f", "9bb0a8", 0.92, 0.10, 1.0, 2.2, 0.62]}
+const TURNING := 25.0           ## seconds for the weather to change
+@export var materials: Array[ShaderMaterial] = []     ## the world's own materials, which need the finer details below
 @export_range(0, 24, 0.1) var editor_hour := 17.4
-var _now: Array = [0.12, 1.0, 0.25, 0.28]
+var _now: Array = []            ## the weather as it is now, somewhere between two rows of WEATHER
 var _wet := 0.0
 var _rain := 0.0
-var _painted := [-1.0, -1.0]     ## hour and cloud that the soft sky light was last made for
-var _wait := 0.0
 var _here := -1.0
 @onready var sun: DirectionalLight3D = $Sun
 @onready var env: Environment = $Environment.environment
@@ -33,13 +41,14 @@ func _ready() -> void:
 
 ## Show the present weather at once: at the start and after loading a saved game.
 func _jump() -> void:
-	_now = WEATHER[_weather()].duplicate()
-	_rain = 1.0 if _weather() == "rain" else 0.0; _wet = _rain
+	_now = _read(WEATHER[_weather()])
+	_rain = 1.0 if _weather() == "rain" else 0.0; _wet = _rain; _here = -1.0
 	if _wet > 0.0: RenderingServer.global_shader_parameter_set("wet", _wet)
-	_painted = [-1.0, -1.0]; _wait = 0.0; _here = -1.0
 
 func _weather() -> String: return "clear" if Engine.is_editor_hint() else Game.weather
 func _hour() -> float: return editor_hour if Engine.is_editor_hint() else Game.hour
+static func _read(row: Array) -> Array: return row.map(func(v: Variant) -> Variant: return Color(v).srgb_to_linear() if v is String else v)
+static func _mix(a: Array, b: Array, t: float) -> Array: return range(a.size()).map(func(i: int) -> Variant: return lerp(a[i], b[i], t))
 
 static func way_to(compass: float, height: float) -> Vector3:
 	var a := deg_to_rad(compass); var h := deg_to_rad(height)
@@ -48,81 +57,62 @@ static func way_to(compass: float, height: float) -> Vector3:
 ## Compass and height of the sun in degrees. A winter sun: it stays in the south and sets in the river gorge, the only low gap in the walls.
 static func sun_at(hour: float) -> Vector2:
 	var t := (hour - 5.5) / 13.5
-	if t > 0.0 and t < 1.0: return Vector2(100.0 + 118.0 * t, 62.0 * pow(sin(PI * t), 0.7))
-	return Vector2(218.0 if hour > 12.0 else 100.0, -10.0 * minf(minf(fposmod(hour - 19.0, 24.0), fposmod(5.5 - hour, 24.0)), 2.0))
+	if t > 0.0 and t < 1.0: return Vector2(100.0 + 122.0 * t, 60.0 * pow(sin(PI * t), 0.75))
+	return Vector2(222.0 if hour > 12.0 else 100.0, -10.0 * minf(minf(fposmod(hour - 19.0, 24.0), fposmod(5.5 - hour, 24.0)), 2.0))
+
+## The palette at this hour: a mix of the row before and the row after.
+static func palette(hour: float) -> Array:
+	var keys := HOURS.keys()
+	var k := 0
+	while k < keys.size() - 1 and hour >= keys[k + 1]: k += 1
+	if k == keys.size() - 1: return _read(HOURS[keys[k]])
+	return _mix(_read(HOURS[keys[k]]), _read(HOURS[keys[k + 1]]), smoothstep(keys[k], keys[k + 1], hour))
 
 func _process(delta: float) -> void:
-	var target: Array = WEATHER[_weather()]
-	for i in 4: _now[i] = move_toward(_now[i], target[i], delta / TURNING * (3.2 if i == 1 else 1.0))
-	var raining := _weather() == "rain"
-	_rain = move_toward(_rain, 1.0 if raining and _now[0] > 0.8 else 0.0, delta / 14.0)
+	_now = _mix(_now, _read(WEATHER[_weather()]), 1.0 - exp(-delta * 4.0 / TURNING))
+	var raining: bool = _weather() == "rain" and _now[7] > 0.8
+	_rain = move_toward(_rain, 1.0 if raining else 0.0, delta / 14.0)
 	var before := _wet
 	_wet = move_toward(_wet, 1.0 if _rain > 0.3 else 0.0, delta / (45.0 if _rain > 0.3 else 300.0))
-	if _wet != before: RenderingServer.global_shader_parameter_set("wet", _wet)
-	RenderingServer.global_shader_parameter_set("wind", _now[3] * (0.85 + 0.3 * sin(Time.get_ticks_msec() * 0.00021)))
-	_wait -= delta
-	if _wait <= 0.0:
-		_wait = 0.1
-		_paint()
+	var tell := RenderingServer.global_shader_parameter_set
+	if _wet != before: tell.call("wet", _wet)
+	tell.call("wind", _now[9] * (0.85 + 0.3 * sin(Time.get_ticks_msec() * 0.00021)))
 
-func _paint() -> void:
-	var hour := _hour()
-	var s := sun_at(hour)
-	var k := 0
-	while k < LIGHT.size() - 2 and s.y > LIGHT[k + 1][0]: k += 1
-	var f := clampf(inverse_lerp(LIGHT[k][0], LIGHT[k + 1][0], s.y), 0.0, 1.0)
-	var row := []
-	for i in range(1, 8): row.append(lerp(LIGHT[k][i], LIGHT[k + 1][i], f))
-	var night := smoothstep(0.0, -10.0, s.y)
-	var cloud: float = _now[0]; var dull := smoothstep(0.3, 1.0, cloud)
-	var sun_way := way_to(s.x, s.y)
-	var h := fposmod(hour - 18.5, 24.0) / 11.5
-	var moon_way := way_to(105.0 + 150.0 * h, 14.0 + 40.0 * sin(PI * clampf(h, 0.0, 1.0)))
-	# clouds take the colour out of the sky
-	var grey := func(c: Vector3, amount: float) -> Vector3: return c.lerp(Vector3.ONE * (c.x * 0.3 + c.y * 0.5 + c.z * 0.2), amount)
-	var top: Vector3 = grey.call(row[1], dull * 0.85) * lerpf(1.0, 0.95, dull)
-	var low: Vector3 = grey.call(row[2], dull * 0.85) * lerpf(1.0, 0.62, dull)
-	var glow: Vector3 = row[3] * (1.0 - dull * 0.9)
-	var haze: Vector3 = grey.call(row[4], dull * 0.8) * lerpf(1.0, 0.62, dull)
+	var hour := _hour(); var row := palette(hour); var s := sun_at(hour); var cloud: float = _now[7]
+	var night := smoothstep(0.0, -9.0, s.y)
+	# weather paints over the hour, but never makes the night brighter
+	var over: float = _now[5]; var lit := lerpf(1.0, 0.10, night) * lerpf(1.0, 0.75, smoothstep(12.0, 0.0, s.y))
+	for i in 5: row[i] = (row[i] as Color).lerp(_now[i] * lit, over)
+	row[7] = (row[7] as Color).lerp((_now[3] as Color) * 1.25, over * 0.6 * (1.0 - night))
+	var light: float = row[6] * _now[6]; var thick: float = _now[8] * lerpf(1.0, 2.2, smoothstep(9.0, 6.5, hour) * smoothstep(4.5, 6.0, hour))
 	# one light: the sun by day, the moon by night. It is dimmed while a mountain hides it from where you stand
-	var by_moon := s.y < -5.0
-	var way := moon_way if by_moon else sun_way
-	var light: Vector3 = Vector3(0.10, 0.15, 0.27) * smoothstep(-5.0, -10.0, s.y) * smoothstep(1.0, 0.93, h) if by_moon else row[0]
-	light *= 1.0 - dull * 0.93
+	var h := fposmod(hour - 18.6, 24.0) / 11.2
+	var sun_way := way_to(s.x, s.y); var moon_way := way_to(120.0 + 110.0 * h, 22.0 + 34.0 * sin(PI * clampf(h, 0.0, 1.0)))
+	var by_moon := s.y < -4.0; var way := moon_way if by_moon else sun_way
+	light *= smoothstep(-4.0, -9.0, s.y) if by_moon else smoothstep(-4.0, 2.0, s.y)
 	var here := _sun_here(way)
-	_here = here if _here < 0.0 else lerpf(_here, here, 0.12); here = _here       # step out of a mountain's shadow slowly
-	var strength := maxf(maxf(light.x, light.y), light.z)
-	sun.light_energy = maxf(strength * here, 0.0001) ; sun.visible = strength > 0.001
-	sun.light_color = Color(light.x / maxf(strength, 0.0001), light.y / maxf(strength, 0.0001), light.z / maxf(strength, 0.0001)).linear_to_srgb()
-	sun.look_at_from_position(Vector3.ZERO, -way, Vector3.UP if absf(way.y) < 0.99 else Vector3.RIGHT)
-	var compass := fposmod(rad_to_deg(atan2(way.x, -way.z)), 360.0)
-	var at := [105.0, 150.0, 190.0, 215.0]; var mix_ := Vector4.ZERO
-	if compass <= 105.0: mix_.x = 1.0
-	elif compass >= 215.0: mix_.w = 1.0
+	_here = here if _here < 0.0 or Engine.is_editor_hint() else lerpf(_here, here, 1.0 - exp(-delta * 1.2))
+	sun.light_energy = maxf(light * _here, 0.0001)
+	sun.light_color = (row[5] as Color).linear_to_srgb()
+	sun.look_at_from_position(Vector3.ZERO, -way, Vector3.UP)
+	env.ambient_light_color = (row[7] as Color).linear_to_srgb()
+	env.ambient_light_energy = row[8] * lerpf(1.0, 1.15, over * (1.0 - night))
+	tell.call("night", night); tell.call("sun_dir", sun_way if not by_moon else moon_way); tell.call("air_thick", thick)
+	tell.call("air_far", (row[2] as Color).linear_to_srgb()); tell.call("air_near", (row[3] as Color).linear_to_srgb()); tell.call("air_sun", (row[4] as Color).linear_to_srgb())
+
+	var compass := fposmod(rad_to_deg(atan2(way.x, -way.z)), 360.0); var at := [105.0, 150.0, 190.0, 215.0]; var side := Vector4.ZERO
+	if compass <= at[0]: side.x = 1.0
+	elif compass >= at[3]: side.w = 1.0
 	else:
 		for i in 3:
-			if compass >= at[i] and compass <= at[i + 1]:
-				var g := inverse_lerp(at[i], at[i + 1], compass); mix_[i] = 1.0 - g; mix_[i + 1] = g
-	var clouds_lit: Vector3 = (row[0] * 0.20 + row[2] * 0.55 + Vector3(0.006, 0.008, 0.012)) if not by_moon else Vector3(0.016, 0.021, 0.034)
-	var said := {"horizon_mix": mix_, "sun_line": Vector2(way.y, 1.0 / here), "sky_top": top, "sky_low": low, "sky_glow": glow, "sun_dir": sun_way, "cloudy": dull, "night": night,
-		"moon_dir": moon_way, "sun_colour": row[0] * 0.5, "cloud_lit": grey.call(clouds_lit, dull) * lerpf(1.0, 0.62, dull), "cloud_dark": grey.call(row[1] * 0.9 + row[2] * 0.30, 0.3 + dull * 0.6) * lerpf(1.0, 0.72, dull), "haze": haze, "mist": _now[2], "rain": _rain}
+			if compass >= at[i] and compass <= at[i + 1]: side[i + 1] = inverse_lerp(at[i], at[i + 1], compass); side[i] = 1.0 - side[i + 1]
+	var pale := (row[2] as Color).lerp(row[4], 0.35).lerp(Color(1, 1, 1) * (0.05 if night > 0.5 else 0.8), 0.18 * (1.0 - over)); var shade := (row[1] as Color).lerp(row[0], 0.35).lerp(row[3], 0.3)
+	var said := {"horizon_mix": side, "sun_line": Vector2(way.y, 1.0 / _here), "sky_top": (row[0] as Color).linear_to_srgb(), "sky_mid": (row[1] as Color).linear_to_srgb(), "cloudy": cloud,
+		"moon_dir": moon_way, "cloud_lit": pale.linear_to_srgb(), "cloud_dark": shade.linear_to_srgb(), "rain": _rain}
 	for m in materials:
-		for name_: String in said: m.set_shader_parameter(name_, said[name_])
-	_soft_light(said, row, s, haze)
-	env.ambient_light_energy = row[5] * lerpf(1.0, 0.95, dull)
-	env.fog_light_color = Color(haze.x, haze.y, haze.z).linear_to_srgb()
-	env.fog_density = row[6] * _now[1]
-	RenderingServer.global_shader_parameter_set("night", night)
+		for what: String in said: m.set_shader_parameter(what, said[what])
 
-## The light the whole sky sends down. The engine blurs it again after every change, so only change it when it shows.
-func _soft_light(said: Dictionary, row: Array, s: Vector2, haze: Vector3) -> void:
-	if absf(_hour() - _painted[0]) < 0.04 and absf(_now[0] - _painted[1]) < 0.03: return
-	_painted = [_hour(), _now[0]]
-	var dome := env.sky.sky_material as ShaderMaterial
-	for name_: String in ["sky_top", "sky_low", "sky_glow", "sun_dir", "cloudy"]: dome.set_shader_parameter(name_, said[name_])
-	dome.set_shader_parameter("ground_glow", (row[0] * maxf(sin(deg_to_rad(maxf(s.y, 0.0))), 0.0) * Vector3(0.05, 0.055, 0.03) + haze * 0.18))
-
-## How much of the sun reaches the camera over the mountains, never quite 0 because the world's own shaders divide by it.
+## How much of the sun reaches the camera over the mountains. Never quite 0, because the world's own shaders divide by it.
 func _sun_here(way: Vector3) -> float:
 	var camera := Land.camera(self)
 	if camera == null: return 1.0
@@ -131,5 +121,5 @@ func _sun_here(way: Vector3) -> float:
 	while d < 1900.0:
 		var x := int(p.x + step.x * d) + 1024; var z := int(p.z + step.y * d) + 1024
 		if x < 0 or z < 0 or x > 2047 or z > 2047: break
-		worst = minf(worst, (p.y + rise * d - Land.heights[z * 2048 + x]) / d); d *= 1.04
+		worst = minf(worst, (p.y + rise * d - Land.heights[z * 2048 + x]) / d); d *= 1.06
 	return clampf(smoothstep(-0.02, 0.05, worst), 0.04, 1.0)

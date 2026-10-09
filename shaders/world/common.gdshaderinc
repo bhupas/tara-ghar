@@ -17,3 +17,6 @@ vec3 ripple(vec2 p, float t) {                                                  
 	float age = fract(t + h.x); vec2 q = f - (h - 0.5) * 0.5; float r = length(q); float w = sin((r - age * 0.45) * 60.0) * smoothstep(0.07, 0.0, abs(r - age * 0.45)) * (1.0 - age);
 	return vec3(q / max(r, 0.01) * w, w);
 }
+
+// Light in soft steps: a shade side, a turn and a lit side, like a poster.
+float painted(float l) { return 0.55 * smoothstep(0.0, 0.30, l) + 0.45 * smoothstep(0.30, 0.95, l); }

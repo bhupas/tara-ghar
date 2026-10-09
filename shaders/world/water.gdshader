@@ -8,7 +8,6 @@ render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx, shadow
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D flow_map : filter_linear, repeat_disable;
 uniform sampler2D ripples : filter_linear_mipmap, repeat_enable;
-uniform vec3 haze = vec3(0.5);
 uniform float rain = 0.0;
 varying vec3 w;
 varying float sun;
@@ -57,8 +56,7 @@ void fragment() {
 	float mirror = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
 	mirror *= mix(1.0, 0.55, rough);
 	vec3 r = reflect(-view, n);
-	float day = dot(sky_low, vec3(0.333));
-	vec3 hills = mix(vec3(0.10, 0.125, 0.065) * day * 1.6, haze, 0.28) * (0.75 + 0.5 * b.a);
+		vec3 hills = air_near.rgb * mix(0.55, 0.85, b.a);
 	vec3 seen = mix(hills, open_sky(normalize(vec3(r.x, abs(r.y), r.z))), smoothstep(0.30, 0.52, abs(r.y) + (b.a - 0.5) * 0.12));
 
 	float body = 1.0 - exp(-max(depth, 0.0) * mix(1.15, 0.9, runs));
@@ -72,11 +70,12 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ROUGHNESS = mix(0.10, 0.8, white);
 	SPECULAR = 0.0;
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }
 
 void light() {
 	float s = ATTENUATION * (LIGHT_IS_DIRECTIONAL ? sun : 1.0);
-	DIFFUSE_LIGHT += (clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * 0.75 + 0.25) * s * LIGHT_COLOR * 0.31831;
+	DIFFUSE_LIGHT += (painted(dot(NORMAL, LIGHT)) * 0.75 + 0.25) * s * LIGHT_COLOR * 0.31831;
 	float g = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 420.0);
 	SPECULAR_LIGHT += g * 7.0 * s * LIGHT_COLOR * (1.0 - smoothstep(0.1, 0.6, ROUGHNESS));
 }

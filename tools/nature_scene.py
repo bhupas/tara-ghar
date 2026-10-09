@@ -15,12 +15,11 @@ def material(name, shader, priority=0, **p):
     return own('ShaderMaterial', name, shader=ext('Shader', f'res://shaders/world/{shader}.gdshader'), render_priority=priority, **{'shader_parameter/' + k: v for k, v in p.items()})
 
 ground = material('ground', 'ground', 10, colour_map=tex('colour.png'), bump_map=tex('bumps.png'), way_map=tex('way.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'),
-                  detail=ext('Texture2DArray', 'res://art/nature/ground_detail.webp'), detail_bump=ext('Texture2DArray', 'res://art/nature/ground_bump.webp'), noise=tex('noise.png'))
-sky = material('sky', 'sky', 100, noise=tex('noise.png')); soft = material('sky_light', 'sky_light')
+                  detail=ext('Texture2DArray', 'res://art/nature/ground_detail.webp'), noise=tex('noise.png'))
+sky = material('sky', 'sky', 100, noise=tex('noise.png'))
 water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('ripples.png'))
 world = [ground, sky, water]
-env = own('Environment', 'environment', background_mode=1, background_color='Color(0.02, 0.03, 0.05, 1)', sky=own('Sky', 'soft_sky', sky_material=soft, radiance_size=1, process_mode=1), ambient_light_source=3, reflected_light_source=2,
-          tonemap_mode=4, tonemap_exposure=1.25, fog_enabled='true', fog_density=0.0005, fog_sun_scatter=0.08, fog_aerial_perspective=0.0, fog_sky_affect=0.0)
+env = own('Environment', 'environment', background_mode=1, background_color='Color(0.1, 0.15, 0.2, 1)', ambient_light_source=2, ambient_light_color='Color(0.5, 0.45, 0.72, 1)', reflected_light_source=1, tonemap_mode=0)
 quad = own('QuadMesh', 'whole_view', size='Vector2(2, 2)', material=sky)
 
 node('World', 'Node3D', None)

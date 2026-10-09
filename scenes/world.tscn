@@ -5,62 +5,44 @@
 [ext_resource type="Texture2D" path="res://art/nature/way.png" id="3"]
 [ext_resource type="Texture2D" path="res://art/ground/kinds.png" id="4"]
 [ext_resource type="Texture2DArray" path="res://art/nature/ground_detail.webp" id="5"]
-[ext_resource type="Texture2DArray" path="res://art/nature/ground_bump.webp" id="6"]
-[ext_resource type="Texture2D" path="res://art/nature/noise.png" id="7"]
-[ext_resource type="Shader" path="res://shaders/world/ground.gdshader" id="8"]
-[ext_resource type="Shader" path="res://shaders/world/sky.gdshader" id="9"]
-[ext_resource type="Shader" path="res://shaders/world/sky_light.gdshader" id="10"]
-[ext_resource type="Texture2D" path="res://art/nature/flow.png" id="11"]
-[ext_resource type="Texture2D" path="res://art/nature/ripples.png" id="12"]
-[ext_resource type="Shader" path="res://shaders/world/water.gdshader" id="13"]
-[ext_resource type="Script" path="res://scripts/world/sky.gd" id="14"]
-[ext_resource type="Script" path="res://scripts/world/ground_mesh.gd" id="15"]
-[ext_resource type="Script" path="res://scripts/world/water.gd" id="16"]
+[ext_resource type="Texture2D" path="res://art/nature/noise.png" id="6"]
+[ext_resource type="Shader" path="res://shaders/world/ground.gdshader" id="7"]
+[ext_resource type="Shader" path="res://shaders/world/sky.gdshader" id="8"]
+[ext_resource type="Texture2D" path="res://art/nature/flow.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/nature/ripples.png" id="10"]
+[ext_resource type="Shader" path="res://shaders/world/water.gdshader" id="11"]
+[ext_resource type="Script" path="res://scripts/world/sky.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/world/ground_mesh.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/world/water.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="ground"]
-shader = ExtResource("8")
+shader = ExtResource("7")
 render_priority = 10
 shader_parameter/colour_map = ExtResource("1")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/detail = ExtResource("5")
-shader_parameter/detail_bump = ExtResource("6")
-shader_parameter/noise = ExtResource("7")
+shader_parameter/noise = ExtResource("6")
 
 [sub_resource type="ShaderMaterial" id="sky"]
-shader = ExtResource("9")
+shader = ExtResource("8")
 render_priority = 100
-shader_parameter/noise = ExtResource("7")
-
-[sub_resource type="ShaderMaterial" id="sky_light"]
-shader = ExtResource("10")
-render_priority = 0
+shader_parameter/noise = ExtResource("6")
 
 [sub_resource type="ShaderMaterial" id="water"]
-shader = ExtResource("13")
+shader = ExtResource("11")
 render_priority = 0
-shader_parameter/flow_map = ExtResource("11")
-shader_parameter/ripples = ExtResource("12")
-
-[sub_resource type="Sky" id="soft_sky"]
-sky_material = SubResource("sky_light")
-radiance_size = 1
-process_mode = 1
+shader_parameter/flow_map = ExtResource("9")
+shader_parameter/ripples = ExtResource("10")
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
-background_color = Color(0.02, 0.03, 0.05, 1)
-sky = SubResource("soft_sky")
-ambient_light_source = 3
-reflected_light_source = 2
-tonemap_mode = 4
-tonemap_exposure = 1.25
-fog_enabled = true
-fog_density = 0.0005
-fog_sun_scatter = 0.08
-fog_aerial_perspective = 0.0
-fog_sky_affect = 0.0
+background_color = Color(0.1, 0.15, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.45, 0.72, 1)
+reflected_light_source = 1
+tonemap_mode = 0
 
 [sub_resource type="QuadMesh" id="whole_view"]
 size = Vector2(2, 2)
@@ -69,7 +51,7 @@ material = SubResource("sky")
 [node name="World" type="Node3D"]
 
 [node name="Sky" type="Node3D" parent="."]
-script = ExtResource("14")
+script = ExtResource("12")
 materials = Array[ShaderMaterial]([SubResource("ground"), SubResource("sky"), SubResource("water")])
 
 [node name="Sun" type="DirectionalLight3D" parent="Sky"]
@@ -93,7 +75,7 @@ custom_aabb = AABB(-5000, -5000, -5000, 10000, 10000, 10000)
 gi_mode = 0
 
 [node name="Ground" type="Node3D" parent="."]
-script = ExtResource("15")
+script = ExtResource("13")
 material = SubResource("ground")
 
 [node name="Body" type="StaticBody3D" parent="Ground"]
@@ -104,5 +86,5 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="Ground/Body"]
 
 [node name="Water" type="Node3D" parent="."]
-script = ExtResource("16")
+script = ExtResource("14")
 material = SubResource("water")
