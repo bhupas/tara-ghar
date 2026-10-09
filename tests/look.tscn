@@ -1,0 +1,27 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/bike.tscn" id="1"]
+[sub_resource type="ProceduralSkyMaterial" id="s"]
+[sub_resource type="Sky" id="k"]
+sky_material = SubResource("s")
+[sub_resource type="Environment" id="e"]
+background_mode = 2
+sky = SubResource("k")
+tonemap_mode = 3
+[sub_resource type="BoxMesh" id="f"]
+size = Vector3(20, 0.2, 20)
+[sub_resource type="BoxShape3D" id="fs"]
+size = Vector3(20, 0.2, 20)
+[node name="Look" type="Node3D"]
+[node name="Env" type="WorldEnvironment" parent="."]
+environment = SubResource("e")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7, -0.45, 0.55, 0, 0.77, 0.63, -0.71, -0.44, 0.54, 0, 5, 0)
+shadow_enabled = true
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 80.5, 0)
+[node name="M" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("f")
+[node name="C" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("fs")
+[node name="Bike" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 80.6, 0)

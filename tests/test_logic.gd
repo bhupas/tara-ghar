@@ -3,6 +3,13 @@ extends Node
 ## Each function starting with test_ runs by itself on a clean Game.
 
 var failed := 0
+var crashes := Crashes.new()
+
+## A test that crashes must not look like a test that passed.
+class Crashes extends Logger:
+	var count := 0
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _notify: bool, type: int, _traces: Array) -> void:
+		if type == ERROR_TYPE_SCRIPT: count += 1
 
 func check(ok: bool, what: String) -> void:
 	if not ok:
@@ -10,6 +17,7 @@ func check(ok: bool, what: String) -> void:
 		printerr("  FAILED: ", what)
 
 func _ready() -> void:
+	OS.add_logger(crashes)
 	Game.save_path = "user://test_save"
 	var count := 0
 	for method in get_method_list():
@@ -20,6 +28,7 @@ func _ready() -> void:
 			count += 1
 	for ending in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(Game.save_path + ending)
+	failed += crashes.count
 	print("%d tests, %d failed" % [count, failed])
 	get_tree().quit(1 if failed else 0)
 
@@ -67,3 +76,85 @@ func test_ground_knows_the_valley() -> void:
 	check(Ground.water_depth(river[0], river[2]) > 0.2, "there is water in the river")
 	check(Ground.water_depth(house[0], house[2]) == 0.0, "the house is dry")
 	check(Ground.surface(352, 138) == "dirt", "the road is dirt")
+
+# ---- the story and the market
+
+func _do(id: String) -> void:
+	var thing := Interactable.new()
+	thing.id = id
+	add_child(thing)
+	check(Story.prompt(thing) != "", "%s can be used in step %s" % [id, Story.step.id])
+	Story.use(thing)
+	thing.queue_free()
+	_listen()
+
+## Clicks through whatever is being said, always taking the last answer.
+func _listen() -> void:
+	for i in 20:
+		if Story.talk.is_empty(): return
+		var answers: Array = Story.talk.get("choose", [])
+		Story.finish_talk(answers.size() - 1)
+
+func test_the_whole_first_day() -> void:
+	Story.start()
+	var moments := []
+	var hear := func(moment: String) -> void:
+		moments.append(moment)
+		match moment:      # what main.gd shows on screen, without the picture
+			"door_falls": Game.set_flag("door_fell"); Story.say("kanchha_welcome")
+			"cat_on_ridge": Story.say("cat_seen")
+			"sleep": Game.day += 1; Game.hour = 6.5; Story.new_day()
+			"path_stone": Story.count_stones()
+			"cook": Game.set_flag("cooked")
+	Story.moment.connect(hear)
+	_do("talk_hajurba"); check(Game.has_flag("met_hajurba"), "met Hajurba")
+	_do("front_door"); check(Story.step.id == "fire", "the door is a floor now")
+	for i in [1, 2, 3]: _do("log_%d" % i)
+	_do("stove"); check(1 in Game.lamps and Game.count("log") == 0, "lamp 1")
+	_do("cat_bed"); _do("star_seat"); _do("my_bed"); _listen()
+	Story.advance(); _listen(); check(Story.step.id == "maya", "the second morning")
+	_do("talk_maya")
+	for i in [1, 2, 3]: _do("log_%d" % i)
+	_do("maya_wood"); check(2 in Game.lamps, "lamp 2")
+	_do("seed_sack"); Game.give("radish", 5)
+	for i in 3: Game.set_flag("bed_%d" % (i + 1), {"crop": "radish", "watered": true})
+	_listen(); check(3 in Game.lamps and Game.has_flag("path_open"), "lamp 3")
+	for i in 6: _do("path_stone_%d" % (i + 1))
+	check(4 in Game.lamps, "lamp 4")
+	Game.hour = 15.0
+	Story.run(["market:sell"]); Story.finish_talk(0); _listen(); check(Game.count("rupees") >= 45, "radishes pay for dinner: %d rupees" % Game.count("rupees"))
+	for food: String in ["rice", "lentils"]: check(Market.buy(food), "can afford " + food)
+	Story.advance(); _listen(); check(Game.weather == "rain", "surprise rain")
+	_do("kitchen_hearth"); check(5 in Game.lamps, "lamp 5")
+	_do("talk_hajurba"); _do("my_bed"); Story.advance(); _listen(); _do("doorstep")
+	check(Story.step.id == "home", "the first part is finished, at step " + Story.step.id)
+	check(Game.lamps == [1, 2, 3, 4, 5], "five lamps, in order")
+	Story.moment.disconnect(hear)
+
+func test_story_words_all_exist() -> void:
+	var rules := []
+	for id: String in Story.things: rules += Story.things[id]
+	var actions := []
+	for rule: Dictionary in rules: actions += rule.do
+	for step: Dictionary in Story.steps: actions += step.then + step.get("start", [])
+	for id: String in Story.talks:
+		var talk: Dictionary = Story.talks[id]
+		actions += talk.get("do", [])
+		for line: Array in talk.lines: check(line[0] in Story.names and line[1].length() < 130, "%s: a known speaker and a short line" % id)
+		for answer: Dictionary in talk.get("choose", []): check(answer.go in Story.talks, "%s leads to %s" % [id, answer.go])
+	for action: String in actions:
+		var words := action.split(":")
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure"], "known action " + action)
+		if words[0] == "say": check(words[1] in Story.talks, "a talk called " + words[1])
+
+func test_market_is_fair() -> void:
+	Game.give("potato", 3)
+	check(Market.price("potato") == Market.price("potato"), "one price all day")
+	check(Market.sell("potato", 3) and Game.count("potato") == 0 and Game.count("rupees") > 0, "sold")
+	check(not Market.sell("potato", 1), "cannot sell what you do not have")
+	Game.items["rupees"] = 5
+	check(not Market.buy("goat") and Game.count("rupees") == 5, "too poor for a goat, and nothing is lost")
+
+func test_dinner_is_never_out_of_reach() -> void:
+	Story.start(); Game.items = {}
+	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
