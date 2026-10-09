@@ -1,5 +1,5 @@
 extends Node3D
-## A bot rides the real bicycle down the arrival road to the gate, then once around the ring road, with real collisions.
+## A bot rides the real bicycle down the arrival road to the gate, then once around the ring road, over the real bridges and past the real homes.
 ## Run: "$GODOT" --headless --path . --fixed-fps 60 res://tests/ride.tscn
 
 @onready var bike: Bike = $Bike
@@ -10,11 +10,6 @@ func _ready() -> void:
 	shape.map_width = Ground.SIZE; shape.map_depth = Ground.SIZE; shape.map_data = Ground.heights
 	var body := StaticBody3D.new(); var c := CollisionShape3D.new()
 	c.shape = shape; c.position = Vector3(-0.5, 0, -0.5); body.add_child(c); add_child(body)
-	for b: Array in Ground.world.bridges.values():       # and plain planks for bridges
-		var plank := CollisionShape3D.new(); plank.shape = BoxShape3D.new()
-		var from := Vector3(b[0][0], b[0][1], b[0][2]); var to := Vector3(b[1][0], b[1][1], b[1][2])
-		plank.shape.size = Vector3(4, 0.4, from.distance_to(to) + 3.0)
-		body.add_child(plank); plank.look_at_from_position((from + to) / 2.0 - Vector3.UP * 0.2, to - Vector3.UP * 0.2)
 	var ok := await _ride("arrival", 8, 90.0)
 	ok = await _ride("ring", 0, 1100.0) and ok
 	print("RIDE ", "PASS" if ok else "FAIL")
