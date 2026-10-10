@@ -21,7 +21,17 @@ sky = material('sky', 'sky', 100, noise=tex('noise.png'))
 water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('ripples.png'))
 def plant(name, **p): return material(name, 'plant', 0, **p)
 trees = [plant(f'trees_{i}') for i in range(4)]; stones = [plant(f'stones_{i}', sway=0.0, small_ends=1.0 if i else 0.0) for i in range(2)]; ghost = plant('tree_shadow')
-world = [ground, sky, water] + trees + stones
+maps = dict(colour_map=tex('colour.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'), way_map=tex('way.png'), bump_map=tex('bumps.png'), noise=tex('noise.png'))
+# name: shape, plants on a square metre, reach, tile, then where it grows: meadow, forest, field, beside ways
+CARPETS = {'Grass': ('grass', 8., 42., 12., dict(likes='Vector4(1, 0.34, 1, 0.8)')),
+           'Ferns': ('fern', .55, 48., 16., dict(likes='Vector4(0.05, 0.75, 0, 0.35)', patches='Vector2(0.46, 1)', patch_size=.031, ground_colour=0.0, size=1.15)),
+           'Flowers': ('flower', .8, 38., 16., dict(likes='Vector4(0.8, 0.12, 0, 0.9)', patches='Vector2(0.52, 1)', patch_size=.043, ground_colour=0.0, petal_a='Color(1, 0.72, 0.2, 1)', petal_b='Color(0.98, 0.93, 0.86, 1)')),
+           'Violets': ('flower', .5, 30., 16., dict(likes='Vector4(0.3, 0.6, 0, 0.6)', patches='Vector2(0.55, 1)', patch_size=.057, ground_colour=0.0, size=.8, petal_a='Color(0.72, 0.5, 0.86, 1)', petal_b='Color(0.95, 0.55, 0.62, 1)')),
+           'Bushes': ('bush', .045, 95., 32., dict(likes='Vector4(0.35, 0.8, 0, 0.45)', patches='Vector2(0.40, 1)', patch_size=.017, ground_colour=0.0, size=1.25)),
+           'Mushrooms': ('mushroom', .22, 18., 16., dict(likes='Vector4(0, 0.7, 0, 0)', patches='Vector2(0.55, 1)', patch_size=.09, ground_colour=0.0)),
+           'Clover': ('clover', 1.6, 16., 16., dict(likes='Vector4(0.25, 0.3, 0, 1)', patches='Vector2(0.48, 1)', patch_size=.07, ground_colour=0.0))}
+carpets = {n: material(n.lower(), 'carpet', 0, **maps, **c[4]) for n, c in CARPETS.items()}
+world = [ground, sky, water] + trees + stones + list(carpets.values())
 env = own('Environment', 'environment', background_mode=1, background_color='Color(0.1, 0.15, 0.2, 1)', ambient_light_source=2, ambient_light_color='Color(0.5, 0.45, 0.72, 1)', reflected_light_source=1, tonemap_mode=0)
 quad = own('QuadMesh', 'whole_view', size='Vector2(2, 2)', material=sky)
 
@@ -39,6 +49,8 @@ import nature
 planted = ext('Script', 'res://scripts/world/planted.gd')
 node('Trees', 'Node3D', script=planted, file='"trees"', kinds=words(nature.TREES), levels=many(trees), reach=floats(38, 105, 300, 0), squares=ints(1, 1, 4, 8), shadow=ghost, thickness=floats(.3, .32, .26, .62, .4, .34, .3, .9, .36))
 node('Stones', 'Node3D', script=planted, file='"stones"', kinds=words(nature.STONES), levels=many(stones), reach=floats(45, 230), squares=ints(1, 4), thickness=floats(.5, .5, .5, .5, .5, .5, 0, 0, 0), tall=0.0, smallest=0.45)
+node('Plants', 'Node3D')
+for n, (shape, per, far, tile, _) in CARPETS.items(): node(n, 'Node3D', 'Plants', script=ext('Script', 'res://scripts/world/carpet.gd'), plant=f'"{shape}"', material=carpets[n], per_metre=per, reach=far, tile=tile)
 
 text = '[gd_scene format=3]\n\n' + ''.join(f'[ext_resource type="{k}" path="{p}" id="{i + 1}"]\n' for i, (k, p) in enumerate(res)) + '\n' + ''.join(f'[sub_resource type="{k}" id="{n}"]\n' + ''.join(f'{a} = {b}\n' for a, b in p.items()) + '\n' for k, n, p in sub) + '\n\n'.join(nodes) + '\n'
 open('scenes/world.tscn', 'w', newline='\n').write(text.replace('@materials', f'Array[ShaderMaterial]([{", ".join(world)}])')); print('scenes/world.tscn', len(nodes), 'nodes')
