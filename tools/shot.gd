@@ -14,6 +14,7 @@ func _ready() -> void:
 	var scene := load(o.scene) as PackedScene
 	if scene == null: return get_tree().quit(1)
 	add_child(scene.instantiate())
+	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # a new story starts with its own hour
 	var screens := find_children("UI", "CanvasLayer", true, false)
 	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
 		screens[0].get_node("Fade").color.a = 0.0

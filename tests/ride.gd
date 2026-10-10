@@ -1,15 +1,11 @@
 extends Node3D
-## A bot rides the real bicycle down the arrival road to the gate, then once around the ring road, over the real bridges and past the real homes.
+## A bot rides the real bicycle down the arrival road to the gate, then once around the ring road, with the real valley, trees, homes and bridges.
 ## Run: "$GODOT" --headless --path . --fixed-fps 60 res://tests/ride.tscn
 
 @onready var bike: Bike = $Bike
 @onready var player: Player = $Player
 
 func _ready() -> void:
-	var shape := HeightMapShape3D.new()          # the bare ground, without the world scene
-	shape.map_width = Ground.SIZE; shape.map_depth = Ground.SIZE; shape.map_data = Ground.heights
-	var body := StaticBody3D.new(); var c := CollisionShape3D.new()
-	c.shape = shape; c.position = Vector3(-0.5, 0, -0.5); body.add_child(c); add_child(body)
 	var ok := await _ride("arrival", 8, 90.0)
 	ok = await _ride("ring", 0, 1100.0) and ok
 	print("RIDE ", "PASS" if ok else "FAIL")
