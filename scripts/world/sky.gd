@@ -5,18 +5,18 @@ extends Node3D
 
 ## hour: sky above, sky in the middle, air far (= the horizon), air near, air towards the sun, light, its strength, colour of the shade, its strength
 const HOURS := {
-	0.0: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42],
-	4.8: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42],
-	6.3: ["6f8bb0", "bda6c9", "f8cba6", "a994bd", "ffe0ac", "ffdf9f", 0.54, "8f8cc0", 0.62],
-	8.0: ["5f9fc2", "b9cfd6", "f9e0bf", "a5aecb", "ffeac0", "ffe6b4", 1.04, "8a97cc", 0.66],
-	10.5: ["2c93b4", "86cdd4", "e6efdd", "7fb9c4", "fff4d2", "fff2da", 1.29, "8199d4", 0.68],
-	14.5: ["2c93b4", "8ccdd0", "ecefd6", "86b9c0", "fff2c8", "fff0d2", 1.29, "8199d4", 0.68],
-	16.4: ["4c7fae", "c9b7b4", "fbd195", "b295a8", "ffe08e", "ffcf86", 1.33, "8687c4", 0.66],
-	17.4: ["6a4a86", "e07b6a", "fba65c", "b06a86", "ffd873", "ffa659", 1.38, "8272b8", 0.64],
-	18.4: ["4f3474", "d65f63", "f88a4c", "96527f", "ffc25c", "ff8344", 1.04, "7462ac", 0.58],
-	19.3: ["1f2152", "6d3a7c", "d8604f", "5a3f7e", "f58a55", "e07f94", 0.21, "5a5a9c", 0.50],
-	20.4: ["0a1a34", "17355a", "2c4f6c", "1c3a55", "335a72", "9fc4ff", 0.07, "35608c", 0.42],
-	21.5: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.42]}
+	0.0: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.73],
+	4.8: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.73],
+	6.3: ["6f8bb0", "bda6c9", "f8cba6", "a994bd", "ffe0ac", "ffdf9f", 0.54, "8f8cc0", 1.08],
+	8.0: ["5f9fc2", "b9cfd6", "f9e0bf", "a5aecb", "ffeac0", "ffe6b4", 1.04, "8a97cc", 1.16],
+	10.5: ["2c93b4", "86cdd4", "e6efdd", "7fb9c4", "fff4d2", "fff2da", 1.29, "8199d4", 1.19],
+	14.5: ["2c93b4", "8ccdd0", "ecefd6", "86b9c0", "fff2c8", "fff0d2", 1.29, "8199d4", 1.19],
+	16.4: ["4c7fae", "c9b7b4", "fbd195", "b295a8", "ffe08e", "ffcf86", 1.33, "8687c4", 1.16],
+	17.4: ["6a4a86", "e07b6a", "fba65c", "b06a86", "ffd873", "ffa659", 1.38, "8272b8", 1.12],
+	18.4: ["4f3474", "d65f63", "f88a4c", "96527f", "ffc25c", "ff8344", 1.04, "7462ac", 1.01],
+	19.3: ["1f2152", "6d3a7c", "d8604f", "5a3f7e", "f58a55", "e07f94", 0.21, "5a5a9c", 0.88],
+	20.4: ["0a1a34", "17355a", "2c4f6c", "1c3a55", "335a72", "9fc4ff", 0.07, "35608c", 0.73],
+	21.5: ["071526", "0d2a3c", "1d4a5a", "123442", "24566a", "9fc4ff", 0.12, "2f5f86", 0.73]}
 ## weather: its own sky and air, how much of them, light left, cloud cover, thickness of the air, wind
 const WEATHER := {
 	"clear": ["6f8f94", "8fa8a6", "a9bcb4", "748f89", "a9bcb4", 0.0, 1.0, 0.0, 0.5, 0.28],

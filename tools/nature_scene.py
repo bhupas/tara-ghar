@@ -1,6 +1,7 @@
 """Writes scenes/world.tscn. Everything it writes is a plain node that can be moved in the editor;
 run it again only if you want to start over."""
-import json, sys
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 res, sub, nodes = [], [], []
 def ext(kind, path):
     for i, (k, p) in enumerate(res):
@@ -18,7 +19,9 @@ ground = material('ground', 'ground', 10, colour_map=tex('colour.png'), bump_map
                   detail=ext('Texture2DArray', 'res://art/nature/ground_detail.webp'), noise=tex('noise.png'))
 sky = material('sky', 'sky', 100, noise=tex('noise.png'))
 water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('ripples.png'))
-world = [ground, sky, water]
+def plant(name, **p): return material(name, 'plant', 0, **p)
+trees = [plant(f'trees_{i}') for i in range(4)]; stones = [plant(f'stones_{i}', sway=0.0, small_ends=1.0 if i else 0.0) for i in range(2)]; ghost = plant('tree_shadow')
+world = [ground, sky, water] + trees + stones
 env = own('Environment', 'environment', background_mode=1, background_color='Color(0.1, 0.15, 0.2, 1)', ambient_light_source=2, ambient_light_color='Color(0.5, 0.45, 0.72, 1)', reflected_light_source=1, tonemap_mode=0)
 quad = own('QuadMesh', 'whole_view', size='Vector2(2, 2)', material=sky)
 
@@ -31,6 +34,11 @@ node('Ground', 'Node3D', script=ext('Script', 'res://scripts/world/ground_mesh.g
 node('Body', 'StaticBody3D', 'Ground', transform='Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -0.5)', collision_layer=1, collision_mask=0)
 node('Shape', 'CollisionShape3D', 'Ground/Body')
 node('Water', 'Node3D', script=ext('Script', 'res://scripts/world/water.gd'), material=water)
+ints = lambda *a: f'PackedInt32Array({", ".join(map(str, a))})'; floats = lambda *a: f'PackedFloat32Array({", ".join(map(str, a))})'; words = lambda a: 'PackedStringArray(' + ', '.join(f'"{w}"' for w in a) + ')'; many = lambda a: f'Array[ShaderMaterial]([{", ".join(a)}])'
+import nature
+planted = ext('Script', 'res://scripts/world/planted.gd')
+node('Trees', 'Node3D', script=planted, file='"trees"', kinds=words(nature.TREES), levels=many(trees), reach=floats(38, 105, 300, 0), squares=ints(1, 1, 4, 8), shadow=ghost, thickness=floats(.3, .32, .26, .62, .4, .34, .3, .9, .36))
+node('Stones', 'Node3D', script=planted, file='"stones"', kinds=words(nature.STONES), levels=many(stones), reach=floats(45, 230), squares=ints(1, 4), thickness=floats(.5, .5, .5, .5, .5, .5, 0, 0, 0), tall=0.0, smallest=0.45)
 
 text = '[gd_scene format=3]\n\n' + ''.join(f'[ext_resource type="{k}" path="{p}" id="{i + 1}"]\n' for i, (k, p) in enumerate(res)) + '\n' + ''.join(f'[sub_resource type="{k}" id="{n}"]\n' + ''.join(f'{a} = {b}\n' for a, b in p.items()) + '\n' for k, n, p in sub) + '\n\n'.join(nodes) + '\n'
 open('scenes/world.tscn', 'w', newline='\n').write(text.replace('@materials', f'Array[ShaderMaterial]([{", ".join(world)}])')); print('scenes/world.tscn', len(nodes), 'nodes')

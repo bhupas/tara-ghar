@@ -1,6 +1,6 @@
 """Bakes what the world scene needs from the valley shape. Run after tools/valley.py:  "$PY" tools/nature.py [place] [flow] [maps] [ripples] [textures=folder]
-art/nature/trees.bin   float32 rows x y z yaw scale kind tint, sorted by 32 m cell   (kinds: TREES below)
-art/nature/rocks.bin   the same rows for stones                                      (kinds: ROCKS below)
+art/nature/trees.*     where every tree stands (kinds: TREES below), see write()
+art/nature/stones.*    the same for boulders, crags and path slabs (kinds: STONES below)
 art/nature/flow.png    river water in river space, z across the page, 0.25 m a pixel: r sideways speed, g speed, b foam, a streaks
 art/nature/colour.png  ground colour (what you see from far, and the tint of grass), alpha = open sky
 art/nature/bumps.png   ground normal x z
@@ -15,7 +15,7 @@ import valley as V
 from valley import N, H, fade, fbm, curve, nearest, at
 OUT = 'art/nature/'
 TREES = ['broad1', 'broad2', 'broad3', 'oak', 'pine1', 'pine2', 'rhododendron', 'bamboo', 'dead']
-ROCKS = ['boulder1', 'boulder2', 'boulder3', 'crag1', 'crag2', 'crag3', 'slab1', 'slab2', 'slab3']
+STONES = ['boulder1', 'boulder2', 'boulder3', 'crag1', 'crag2', 'crag3', 'slab1', 'slab2', 'slab3']
 
 def load():
     h = np.fromfile('art/ground/height.bin', 'f4').reshape(N, N).astype(np.float64)
@@ -26,7 +26,11 @@ def jitter(step, rng):
     g = np.arange(-H + step, H - step, step); x, z = np.meshgrid(g, g); return (x + rng.uniform(-.46, .46, x.shape) * step).ravel(), (z + rng.uniform(-.46, .46, x.shape) * step).ravel()
 def lines(world, which): return np.concatenate([np.array(p)[:, [0, 2]] for p in (world[which].values() if isinstance(world[which], dict) else world[which])])
 def write(path, rows):
-    rows = np.asarray(rows, np.float32); c = (np.floor(rows[:, 2] / 32) * 4096 + np.floor(rows[:, 0] / 32)); rows = rows[np.argsort(c, kind='stable')]; rows.tofile(OUT + path); print(path, len(rows))
+    """rows: x y z yaw scale kind tint. The file holds them ready for the graphics card: place and turn (3 x 4), then tint, scale, 0, kind; sorted by 32 m square and kind.
+    The .cells file says where each square starts: square x, square z, kind, first row, number of rows"""
+    x, y, z, yaw, scale, kind, tint = np.asarray(rows, float).T; cx, cz = np.floor(x / 32), np.floor(z / 32); o = np.lexsort((kind, cx, cz)); c, s = np.cos(yaw) * scale, np.sin(yaw) * scale; n = 0 * x
+    np.column_stack([c, n, s, x, n, scale, n, y, -s, n, c, z, tint, scale, n, kind])[o].astype(np.float32).tofile(OUT + path + '.bin')
+    key = np.column_stack([cx, cz, kind])[o].astype(np.int32); first = np.flatnonzero(np.r_[True, (np.diff(key, axis=0) != 0).any(1)]); np.column_stack([key[first], first, np.diff(np.r_[first, len(o)])]).astype(np.int32).tofile(OUT + path + '.cells'); print(path, len(o), 'in', len(first), 'groups')
 
 def keep_clear(x, z, world, homes=11., places=13., yard=27., road=5.2, path=2.4):
     """False where people live, walk or drive, and where the other phases build"""
@@ -52,7 +56,7 @@ def place():
     a, b = jitter(17., rng); ka = pick(k, a, b); s = pick(steep, a, b); lone = (ka[:, 2] < .3) & (ka[:, 3] < .3) & (pick(r[..., 0], a, b) < .1) & (s < 1.) & (at(h, a, b) < 380) & keep_clear(a, b, world, 12, 15, 30, 5.5, 3)
     lone &= rng.random(len(a)) < np.where(ka[:, 0] > .5, .26, .30); a, b = a[lone], b[lone]; q = rng.choice([0, 1, 2, 3, 4, 6, 6, 7], len(a), p=[.2, .16, .14, .08, .08, .14, .14, .06])
     x, z, kind = np.r_[x, a], np.r_[z, b], np.r_[kind, q]; scale = rng.uniform(.78, 1.22, len(x)) * np.where(rng.random(len(x)) < .12, .62, 1.)
-    write('trees.bin', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))]))
+    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))]))
     # stones: river boulders, crags on the slopes, slabs on the footpaths
     R = np.array(world['river']); rows = []
     def add(x, z, size, kind, sink=.25): rows.append(np.column_stack([x, at(h, x, z) - size * sink, z, rng.uniform(0, 2 * np.pi, len(x)), size, kind, rng.random(len(x))]))
@@ -66,7 +70,7 @@ def place():
     for path in world['paths']:                                                                       # uneven slabs, two abreast, turned at random
         c = curve(np.array(path)[:, [0, 2]], .62); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
         for side in (-.36, .36): m = len(c); q = c + np.column_stack([-t[:, 1], t[:, 0]]) * (side + rng.normal(0, .11, m))[:, None] + rng.normal(0, .09, (m, 2)); o = (rng.random(m) < .88) & (pick(r[..., 1], q[:, 0], q[:, 1]) < .01) & (pick(k[..., 1], q[:, 0], q[:, 1]) < .8); add(q[o, 0], q[o, 1], rng.uniform(.50, .84, m)[o], rng.integers(6, 9, m)[o], .035)
-    write('rocks.bin', np.concatenate(rows))
+    write('stones', np.concatenate(rows))
 
 # ---- the river: water finds its way round every boulder
 @njit(parallel=True, cache=True)
@@ -163,7 +167,7 @@ def maps():
     c = mix(c, tone(lin(202, 190, 178), lin(190, 180, 172)), fade((g - .5) * 5)); wetline = gaussian_filter((r[..., 1] > .004).astype(float), 1.1); c = mix(c, lin(132, 128, 122) * one, fade(wetline * 3.4) * fade((g - .4) * 4))
     dirt = mix(lin(214, 158, 108) * one, lin(200, 142, 98), fade((n2 - .5) * 8)); verge = mix(dirt, lin(172, 164, 92), fade((.36 - road) / .16)); c = mix(c, lin(188, 160, 100) * one, fade((4.3 - road + (n2 - .5)) / .5) * .7); c = mix(c, verge, fade((2.9 - road + (n2 - .5) * .7) / .5))
     c = mix(c, lin(206, 184, 150) * one, fade((1.5 - path + (n2 - .5) * .4) / .9) * .75 * (1 - fade(g * 2))); m = world['places']['market']; c = mix(c, lin(204, 162, 114) * one, fade((17 - np.hypot(x - m[0], z - m[2]) + (n2 - .5) * 8) / 1.5)); yard = np.hypot(x - 322, z - 122); c = mix(c, lin(190, 150, 104) * one, fade((13 - yard + (n2 - .5) * 14) / 1.5) * .8)
-    rows = np.fromfile(OUT + 'trees.bin', np.float32).reshape(-1, 7); shade = np.zeros((N, N)); np.add.at(shade, (np.clip(rows[:, 2] + H, 0, N - 1).astype(int), np.clip(rows[:, 0] + H, 0, N - 1).astype(int)), rows[:, 4]); shade = np.exp(-gaussian_filter(shade, 2.2) * 14)
+    rows = np.fromfile(OUT + 'trees.bin', np.float32).reshape(-1, 16); shade = np.zeros((N, N)); np.add.at(shade, (np.clip(rows[:, 11] + H, 0, N - 1).astype(int), np.clip(rows[:, 3] + H, 0, N - 1).astype(int)), rows[:, 13]); shade = np.exp(-gaussian_filter(shade, 2.2) * 14)
     Image.fromarray((np.dstack([srgb(c), np.clip(sky ** 1.4 * (.45 + .55 * shade), 0, 1)]) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'colour.png')
     Image.fromarray((np.clip(np.stack([road * side / 12 + .5, path / 6, g, field * tall * (1 - bank)], -1), 0, 1) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'way.png'); print('maps done,', len(fx), 'faces')
     s = np.clip(.62 + (-nx * -.2 + nz * .75) * l, .25, 1.3)[..., None]; Image.fromarray((np.clip(srgb(c * s), 0, 1) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save('build/tmp/map.png')
