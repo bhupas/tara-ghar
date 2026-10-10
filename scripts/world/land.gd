@@ -8,4 +8,4 @@ static var picture: ImageTexture = ImageTexture.create_from_image(Image.create_f
 
 ## The camera that looks at the valley now: the player's, or the editor's.
 static func camera(node: Node) -> Camera3D:
-	return EditorInterface.get_editor_viewport_3d(0).get_camera_3d() if Engine.is_editor_hint() else node.get_viewport().get_camera_3d()
+	return Engine.get_singleton("EditorInterface").get_editor_viewport_3d(0).get_camera_3d() if Engine.is_editor_hint() else node.get_viewport().get_camera_3d()
