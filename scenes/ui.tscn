@@ -1,0 +1,514 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui.gd" id="1"]
+
+[ext_resource type="Theme" path="res://art/theme.tres" id="20"]
+
+[ext_resource type="Script" path="res://scripts/lamp_button.gd" id="21"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/front.png" id="22"]
+
+[ext_resource type="Shader" path="res://shaders/flags.gdshader" id="23"]
+
+[ext_resource type="Shader" path="res://shaders/pause.gdshader" id="24"]
+
+[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="25"]
+
+[ext_resource type="Texture2D" path="res://art/ui/map.png" id="2"]
+
+[ext_resource type="Texture2D" path="res://art/ui/letter.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://art/ui/book.png" id="4"]
+
+[ext_resource type="Texture2D" path="res://art/ui/paw.png" id="5"]
+
+[ext_resource type="Shader" path="res://shaders/map.gdshader" id="6"]
+
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
+
+[ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
+
+[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="9"]
+
+[sub_resource type="LabelSettings" id="prompt"]
+font = ExtResource("7")
+font_size = 26
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 7
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="line"]
+font = ExtResource("7")
+font_size = 34
+font_color = Color(1, 0.97, 0.91, 1)
+outline_size = 9
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="speaker"]
+font = ExtResource("7")
+font_size = 26
+font_color = Color(0.98, 0.76, 0.32, 1)
+outline_size = 8
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="hand"]
+font = ExtResource("8")
+font_size = 30
+font_color = Color(1, 0.96, 0.86, 1)
+outline_size = 8
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="ink"]
+font = ExtResource("8")
+font_size = 36
+font_color = Color(0.24, 0.14, 0.09, 1)
+
+[sub_resource type="LabelSettings" id="inkbig"]
+font = ExtResource("8")
+font_size = 40
+font_color = Color(0.24, 0.14, 0.09, 1)
+
+[sub_resource type="LabelSettings" id="inksmall"]
+font = ExtResource("8")
+font_size = 29
+font_color = Color(0.42, 0.27, 0.18, 1)
+
+[sub_resource type="LabelSettings" id="letter"]
+font = ExtResource("8")
+font_size = 44
+font_color = Color(0.24, 0.14, 0.09, 1)
+
+[sub_resource type="ShaderMaterial" id="mm"]
+shader = ExtResource("6")
+shader_parameter/zoom = 0.16
+shader_parameter/round_edge = 1.0
+
+[sub_resource type="ShaderMaterial" id="bm"]
+shader = ExtResource("6")
+shader_parameter/zoom = 0.86
+shader_parameter/round_edge = 0.0
+
+[sub_resource type="ShaderMaterial" id="pause"]
+shader = ExtResource("24")
+
+[sub_resource type="ShaderMaterial" id="wind"]
+shader = ExtResource("23")
+
+[sub_resource type="LabelSettings" id="rest"]
+font = ExtResource("9")
+font_size = 84
+font_color = Color(1, 0.90, 0.72, 1)
+
+[node name="UI" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("20")
+
+[node name="Dot" type="ColorRect" parent="Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2
+offset_top = -2
+offset_right = 2
+offset_bottom = 2
+mouse_filter = 2
+color = Color(1, 0.96, 0.88, 0.55)
+
+[node name="Prompt" type="Label" parent="Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = 34
+offset_right = 300
+offset_bottom = 80
+label_settings = SubResource("prompt")
+horizontal_alignment = 1
+
+[node name="Goal" type="Label" parent="Hud"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 54
+offset_top = 40
+offset_right = 1000
+offset_bottom = 90
+label_settings = SubResource("hand")
+
+[node name="Toasts" type="VBoxContainer" parent="Hud"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -620
+offset_top = 44
+offset_right = -54
+offset_bottom = 400
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Minimap" type="TextureRect" parent="Hud"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -244
+offset_top = -244
+offset_right = -44
+offset_bottom = -44
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+material = SubResource("mm")
+
+[node name="You" type="TextureRect" parent="Hud/Minimap"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11
+offset_top = -11
+offset_right = 11
+offset_bottom = 11
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+modulate = Color(0.75, 0.16, 0.10, 1)
+self_modulate = Color(3, 1.2, 1, 1)
+
+[node name="Talk" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -760
+offset_top = -330
+offset_right = 760
+offset_bottom = -70
+mouse_filter = 2
+theme = ExtResource("20")
+alignment = 2
+theme_override_constants/separation = 2
+
+[node name="Speaker" type="Label" parent="Talk"]
+layout_mode = 2
+label_settings = SubResource("speaker")
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Talk"]
+layout_mode = 2
+label_settings = SubResource("line")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Answers" type="VBoxContainer" parent="Talk"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Book" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme = ExtResource("20")
+
+[node name="Dim" type="ColorRect" parent="Book"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.05, 0.45)
+
+[node name="Page" type="TextureRect" parent="Book"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -750
+offset_top = -470
+offset_right = 750
+offset_bottom = 470
+texture = ExtResource("4")
+expand_mode = 1
+
+[node name="Chapter" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 90
+offset_top = 70
+offset_right = 640
+offset_bottom = 110
+label_settings = SubResource("inksmall")
+
+[node name="Goals" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 90
+offset_top = 124
+offset_right = 630
+offset_bottom = 640
+label_settings = SubResource("ink")
+autowrap_mode = 3
+
+[node name="Lamps" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 90
+offset_top = -250
+offset_right = 630
+offset_bottom = -196
+label_settings = SubResource("inkbig")
+
+[node name="Bag" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 90
+offset_top = -190
+offset_right = 630
+offset_bottom = -60
+label_settings = SubResource("inksmall")
+autowrap_mode = 3
+
+[node name="Map" type="TextureRect" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -830
+offset_top = 70
+offset_right = -70
+offset_bottom = 830
+texture = ExtResource("2")
+expand_mode = 1
+material = SubResource("bm")
+
+[node name="You" type="TextureRect" parent="Book/Page/Map"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = -13
+offset_top = -13
+offset_right = 13
+offset_bottom = 13
+texture = ExtResource("5")
+expand_mode = 1
+self_modulate = Color(3, 0.8, 0.5, 1)
+
+[node name="Goal" type="Label" parent="Book/Page/Map"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = -20
+offset_top = -30
+offset_right = 20
+offset_bottom = 20
+label_settings = SubResource("inkbig")
+horizontal_alignment = 1
+text = "✕"
+
+[node name="Letter" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme = ExtResource("20")
+
+[node name="Sheet" type="TextureRect" parent="Letter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380
+offset_top = -490
+offset_right = 380
+offset_bottom = 490
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Words" type="Label" parent="Letter/Sheet"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 110
+offset_top = 150
+offset_right = 650
+offset_bottom = 620
+label_settings = SubResource("letter")
+text = "Free house.
+
+Good roof.
+
+Come quickly.
+
+Bring fish."
+
+[node name="Paw" type="TextureRect" parent="Letter/Sheet"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -300
+offset_top = -330
+offset_right = -90
+offset_bottom = -120
+texture = ExtResource("5")
+expand_mode = 1
+rotation = 0.22
+
+[node name="Hint" type="Label" parent="Letter"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -300
+offset_top = -80
+offset_right = 300
+offset_bottom = -30
+label_settings = SubResource("prompt")
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.03, 1)
+
+[node name="Menu" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+theme = ExtResource("20")
+
+[node name="Dim" type="ColorRect" parent="Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+material = SubResource("pause")
+
+[node name="Front" type="TextureRect" parent="Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("22")
+expand_mode = 1
+stretch_mode = 6
+material = SubResource("wind")
+
+[node name="Rest" type="Label" parent="Menu"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 150.0
+offset_right = 1300.0
+offset_bottom = 260.0
+text = "Sit down for a while"
+label_settings = SubResource("rest")
+
+[node name="Buttons" type="VBoxContainer" parent="Menu"]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 330.0
+offset_right = 640.0
+offset_bottom = 640.0
+theme_override_constants/separation = -4
+
+[node name="Resume" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+text = "Go on"
+alignment = 0
+script = ExtResource("21")
+
+[node name="Settings" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+text = "Settings"
+alignment = 0
+script = ExtResource("21")
+
+[node name="Quit" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+text = "Save and leave"
+alignment = 0
+script = ExtResource("21")
+
+[node name="Options" parent="Menu" instance=ExtResource("25")]
+visible = false
+layout_mode = 0
+offset_left = 760.0
+offset_top = 350.0
+offset_right = 1500.0
+offset_bottom = 660.0

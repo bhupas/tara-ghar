@@ -2,7 +2,7 @@ extends Node
 ## Takes one picture of a scene. Use tools/shot.sh; see AGENTS.md for the options.
 
 func _ready() -> void:
-	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": ""}
+	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "secs": "0", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": "", "mode": "", "say": ""}
 	for pair in OS.get_cmdline_user_args():
 		o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
@@ -14,6 +14,12 @@ func _ready() -> void:
 	var scene := load(o.scene) as PackedScene
 	if scene == null: return get_tree().quit(1)
 	add_child(scene.instantiate())
+	var screens := find_children("UI", "CanvasLayer", true, false)
+	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
+		screens[0].get_node("Fade").color.a = 0.0
+		screens[0].mode = o.mode
+		if o.say != "": Story.say(o.say)
+		if o.mode == "menu": screens[0].get_node("Menu/Options").visible = true
 	if o.cam != "":
 		var camera := Camera3D.new()
 		camera.fov = float(o.fov); camera.far = 4000.0; camera.near = 0.05
@@ -23,6 +29,7 @@ func _ready() -> void:
 		camera.make_current()
 		RenderingServer.global_shader_parameter_set("player_pos", camera.position)
 	for i in int(o.wait): await get_tree().process_frame
+	await get_tree().create_timer(float(o.secs)).timeout          # for things that fade in
 	if o.fps == "1":
 		var view := get_viewport().get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(view, true)

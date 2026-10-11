@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/title.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/lamp_button.gd" id="2"]
+
+[ext_resource type="Shader" path="res://shaders/title_sky.gdshader" id="3"]
+
+[ext_resource type="Shader" path="res://shaders/flags.gdshader" id="4"]
+
+[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
+
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/peaks.png" id="7"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/far.png" id="8"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/middle.png" id="9"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/village.png" id="10"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/house.png" id="11"]
+
+[ext_resource type="Texture2D" path="res://art/ui/title/front.png" id="12"]
+
+[ext_resource type="Theme" path="res://art/theme.tres" id="20"]
+
+[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="21"]
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="wind"]
+shader = ExtResource("4")
+
+[sub_resource type="LabelSettings" id="big"]
+font = ExtResource("5")
+font_size = 168
+font_color = Color(1, 0.90, 0.72, 1)
+shadow_size = 26
+shadow_color = Color(0.18, 0.05, 0.16, 0.28)
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="LabelSettings" id="under"]
+font = ExtResource("5")
+font_size = 52
+font_color = Color(1, 0.80, 0.58, 0.92)
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+content_margin_left = 92.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("20")
+script = ExtResource("1")
+
+[node name="Picture" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+pivot_offset = Vector2(1420, 760)
+mouse_filter = 2
+
+[node name="Sky" type="ColorRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = SubResource("sky")
+
+[node name="Peaks" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Far" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Middle" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Village" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="House" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("11")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Front" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -24.0
+offset_right = 50.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("12")
+expand_mode = 1
+stretch_mode = 6
+material = SubResource("wind")
+
+[node name="Name" type="Control" parent="."]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 84.0
+mouse_filter = 2
+
+[node name="Big" type="Label" parent="Name"]
+layout_mode = 0
+offset_right = 1100.0
+offset_bottom = 190.0
+text = "Tara Ghar"
+label_settings = SubResource("big")
+
+[node name="Under" type="Label" parent="Name"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 178.0
+offset_right = 1100.0
+offset_bottom = 250.0
+text = "तारा घर"
+label_settings = SubResource("under")
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 400.0
+offset_right = 620.0
+offset_bottom = 700.0
+theme_override_constants/separation = -4
+
+[node name="Resume" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Go on"
+alignment = 0
+script = ExtResource("2")
+
+[node name="New" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "New story"
+alignment = 0
+script = ExtResource("2")
+
+[node name="Settings" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Settings"
+alignment = 0
+script = ExtResource("2")
+
+[node name="Quit" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "Leave"
+alignment = 0
+script = ExtResource("2")
+
+[node name="Options" parent="." instance=ExtResource("21")]
+visible = false
+layout_mode = 0
+offset_left = 760.0
+offset_top = 410.0
+offset_right = 1500.0
+offset_bottom = 720.0
+
+[node name="Paws" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.06, 0.025, 0.08, 1)
