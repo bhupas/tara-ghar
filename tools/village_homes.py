@@ -49,8 +49,8 @@ def maize(d, x0, x1, y, z, gap=.13):
             p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); d.beam('paint', p, p + [G.normal(0, .015), -.21, 0], .075, vary((.68, .36, .04), 1, .16)[0], sides=5, w2=.5, caps=False); d.beam('cloth', p + [0, .05, 0], p + [0, -.04, 0], .035, (.55, .47, .28), sides=4, w2=2.2, caps=False)
 def firewood(m, x, z, w=1.5, h=.95, d=.5):
     """a neat stack; the cut ends show"""
-    for y in np.arange(.055, h, .1):
-        for a in np.arange(.05, w, .105): r = G.uniform(.075, .11); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5)
+    for y in np.arange(.075, h, .145):
+        for a in np.arange(.07, w, .15): r = G.uniform(.115, .155); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5)
 def pot(m, x, y, z, r=.2, c=BRASS, mat='brass'): 
     with m.pen(x, y, z): m.lathe(mat, [(0, 0), (.62 * r, 0), (r, .55 * r), (r * .92, 1.05 * r), (r * .45, 1.45 * r), (r * .42, 1.7 * r), (r * .62, 1.85 * r), (r * .5, 1.8 * r), (0, 1.5 * r)], c, 10)
 def marigold(m, x, y, z, k=1.):
