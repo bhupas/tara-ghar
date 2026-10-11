@@ -10,7 +10,7 @@ var ways: PackedVector2Array        ## all points of roads and footpaths
 func _ready() -> void:
 	village()
 	keep("village")
-	top = Node3D.new(); top.name = "Farm"
+	farm()
 	keep("farm")
 	get_tree().quit()
 
@@ -297,3 +297,70 @@ func bridges() -> void:
 		var a: Array = world.bridges[id][0]; var b: Array = world.bridges[id][1]
 		var yaw := atan2(a[2] - b[2], b[0] - a[0])
 		model("bridge_" + (id.get_slice("_", 0) if "_" in id else "hanging"), id.capitalize().replace(" ", "_"), Vector3(a[0], a[1], a[2]), yaw, place)
+
+## The farm of Tara Ghar. The house stands at x 324.5 to 335.5, z 103.5 to 116.5 and looks west.
+func farm() -> void:
+	top = Node3D.new(); top.name = "Farm"
+	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).places
+	var on := func(file: String, title: String, x: float, z: float, yaw := 0.0, parent: Node = null, size := 1.0) -> Node3D: return model(file, title, Ground.on(x, z), yaw, parent, size)
+	# the gate at the end of the road, with the name of the house
+	var gate: Node3D = on.call("farm_gate", "Gate", 350.2, 135.3, 0.577)
+	var plate: Label3D = add(Label3D.new(), "Nameplate", gate)
+	plate.text = words.tara_ghar; plate.font_size = 96; plate.pixel_size = 0.0026; plate.outline_size = 0; plate.modulate = Color(0.95, 0.80, 0.42); plate.position = Vector3(0, 2.21, 0.14); plate.double_sided = false; plate.visibility_range_end = 45.0
+	lantern(22, "post", Ground.on(347.4, 133.4), 2.2)
+	var fence := group("Fence")
+	_fence(fence, [Vector2(351.9, 134.2), Vector2(353.6, 128), Vector2(353.2, 116), Vector2(352.4, 104), Vector2(351, 97)], -1)
+	_fence(fence, [Vector2(348.5, 136.4), Vector2(343.4, 140), Vector2(337.5, 145.5), Vector2(330.5, 148.5)], 2)
+	# eight beds, two by four, south of the house
+	var beds := group("Beds")
+	for i in 8:
+		var bed := thing("bed_%d" % (i + 1), "", Ground.on(328.4 if i % 2 == 0 else 333.6, 128.4 + 1.95 * (i / 2)), Vector3(4.2, 0.7, 1.24), beds, "res://scripts/village/bed.gd")
+		for part: String in ["Weeds", "Bare", "Dug"]: model("bed_" + part.to_lower(), part, Vector3.ZERO, PI if i % 3 == 1 else 0.0, bed).visible = part != "Dug"
+	var field := group("First_field")
+	on.call("scarecrow", "Scarecrow", 325.0, 131.4, -0.5, field); lamp(3, Ground.on(325.0, 131.4) + Vector3(-0.93, 1.17, 0.02).rotated(Vector3.UP, -0.5), field, 9.0, 1.8)
+	lantern(23, "stone", Ground.on(331.0, 126.6), 0.0, field)
+	model("seed_sack", "Sack", Vector3.ZERO, 0.6, thing("seed_sack", "Take seeds", Ground.on(325.3, 127.6), Vector3(0.7, 0.8, 0.7), field))
+	var can: Interactable = thing("watering_can", "Take the watering can", Ground.on(324.4, 128.7), Vector3(0.8, 0.6, 0.6), field, "res://scripts/village/take.gd"); can.hide_itself = true
+	model("watering_can", "Can", Vector3.ZERO, 2.4, can)
+	on.call("compost", "Compost", 339.6, 131.6, -PI / 2, field); on.call("doko", "Doko", 338.4, 129.4, 0.0, field)
+	# firewood by the south wall of the house
+	var wood := group("Firewood")
+	for i in 3: model("log", "Log", Vector3.ZERO, 0.0, thing("log_%d" % (i + 1), "Take a log", Ground.on(327.3 + 1.15 * i, 118.3 + 0.15 * (i % 2)), Vector3(0.95, 0.5, 0.5), wood, "res://scripts/village/take.gd")).rotation.y = 0.4 - 0.5 * i
+	on.call("woodpile", "Woodpile", 332.6, 117.8, 0.0, wood)
+	# animals live to the east, near the road
+	var animals := group("Animals")
+	var cows: Node3D = on.call("cowshed", "Cowshed", 344.6, 117.6, -PI / 2, animals)
+	var rail := seat("cow_rail", Vector3(1.3, 0.95, 2.1), 0.0, cows, Vector3(2.4, 0.9, 0.5)); rail.prompt = "Lean on the rail"; rail.get_node("Eyes").position = Vector3(0, 0.45, 0.35)
+	lantern(16, "post", Ground.on(341.6, 114.6), 0.6, animals)
+	on.call("goat_pen", "Goat_pen", 346.8, 109.2, -PI / 2, animals); lantern(15, "post", Ground.on(343.4, 107.4), 1.0, animals)
+	on.call("coop", "Chicken_coop", 338.9, 120.4, 0.0, animals); lantern(14, "stone", Ground.on(337.2, 121.7), 0.0, animals)
+	on.call("haystack", "Haystack", 349.8, 122.0, 0.0, animals); on.call("haystack", "Haystack_2", 347.6, 124.0, 1.4, animals, 0.8)
+	on.call("beehives", "Beehives", 350.2, 101.6, -PI / 2, animals); lantern(20, "stone", Ground.on(348.6, 99.0), 0.0, animals)
+	# water
+	var pond: Array = world.pond; var water := group("Pond", Vector3(pond[0], pond[1], pond[2]))
+	model("pond_edge", "Stones_and_reeds", Vector3.ZERO, 0.0, water)
+	model("lotus", "Lotus", Vector3(-3.6, 0.02, -1.4), 0.4, water, 1.2); model("lotus", "Lotus_2", Vector3(1.4, 0.02, -3.3), 2.0, water); model("lotus", "Lotus_3", Vector3(-1.6, 0.02, 2.6), 4.0, water, 1.1)
+	seat("pond_edge", Vector3(pond[3] + 0.1, 0.74, 0.0), PI / 2, water, Vector3(1.1, 0.4, 2.0))
+	lantern(17, "stone", Ground.on(325.4, 143.4) - water.position, 0.0, water)
+	on.call("well", "Well", 312.4, 120.6, 0.3); lantern(13, "stone", Ground.on(314.2, 122.0), 0.0); on.call("pots", "Water_pots", 313.6, 119.2, 0.5)
+	# the west edge: tool shed, terrace wall, young orange trees
+	on.call("tool_shed", "Tool_shed", 307.4, 131.6, PI / 2); lantern(18, "post", Ground.on(309.4, 129.4), 2.0)
+	var wall := group("Terrace_wall")
+	for i in 4: on.call("yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
+	lantern(21, "stone", Ground.on(305.6, 141.6), 0.0, wall)
+	var orchard := group("Orchard")
+	for i in 6: on.call("tree_orange", "Orange_tree_%d" % (i + 1), 309.5 + 5.2 * (i % 3) + 0.6 * (i / 3), 149.6 + 4.6 * (i / 3), i * 1.1, orchard, 0.9 + 0.05 * (i % 3))
+	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
+	on.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
+	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
+
+## panels of 2.4 m along a line; the panel with the number `broken` has fallen over
+func _fence(parent: Node, line: Array, broken: int) -> void:
+	var left := 1.2; var n := 0
+	for i in line.size() - 1:
+		var a: Vector2 = line[i]; var d: Vector2 = line[i + 1] - a; var long := d.length(); d /= long
+		while left <= long:
+			var p := a + d * left; var h0 := Ground.height(p.x - d.x * 1.2, p.y - d.y * 1.2); var h1 := Ground.height(p.x + d.x * 1.2, p.y + d.y * 1.2)
+			var node := model("fence_broken" if n == broken else "fence_panel", "Panel_%d" % (n + 1), Vector3(p.x, (h0 + h1) / 2.0, p.y), atan2(-d.y, d.x), parent)
+			node.rotation.z = atan2(h1 - h0, 2.4); left += 2.4; n += 1
+		left -= long
