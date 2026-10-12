@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sound.gd" id="script"]
+[ext_resource type="AudioStream" uid="uid://4ip7m3apd6ng" path="res://audio/loop/birds_dawn.ogg" id="birds_dawn"]
+[ext_resource type="AudioStream" uid="uid://dxnsogr16j1lm" path="res://audio/loop/birds_day.ogg" id="birds_day"]
+[ext_resource type="AudioStream" uid="uid://dm3h6084pprgg" path="res://audio/loop/insects.ogg" id="insects"]
+[ext_resource type="AudioStream" uid="uid://bn28seaswc1h6" path="res://audio/loop/crickets.ogg" id="crickets"]
+[ext_resource type="AudioStream" uid="uid://cp64fix42yk78" path="res://audio/loop/wind.ogg" id="wind"]
+[ext_resource type="AudioStream" uid="uid://xy6jxc2dphrw" path="res://audio/loop/trees.ogg" id="trees"]
+[ext_resource type="AudioStream" uid="uid://bb7e32j3ujifw" path="res://audio/loop/rain.ogg" id="rain"]
+[ext_resource type="AudioStream" uid="uid://by3a2lve6j1d0" path="res://audio/loop/rain_roof.ogg" id="rain_roof"]
+[ext_resource type="AudioStream" uid="uid://pc1q7qi2ysrv" path="res://audio/loop/river.ogg" id="river"]
+[ext_resource type="AudioStream" uid="uid://dm6ps2cc8n00s" path="res://audio/loop/falls.ogg" id="falls"]
+[ext_resource type="AudioStream" uid="uid://bjxh005q7daet" path="res://audio/loop/market.ogg" id="market"]
+[ext_resource type="AudioStream" uid="uid://ct0xl7ctk00ij" path="res://audio/loop/tyre_dirt.ogg" id="tyre_dirt"]
+[ext_resource type="AudioStream" uid="uid://briwrhfwfn4fn" path="res://audio/loop/tyre_gravel.ogg" id="tyre_gravel"]
+[ext_resource type="AudioStream" uid="uid://jlib3tu1xhci" path="res://audio/loop/tyre_stone.ogg" id="tyre_stone"]
+[ext_resource type="AudioStream" uid="uid://bquw21fd3dq5i" path="res://audio/loop/tyre_grass.ogg" id="tyre_grass"]
+[ext_resource type="AudioStream" uid="uid://cupu47nrw6qa5" path="res://audio/loop/tyre_wet.ogg" id="tyre_wet"]
+[ext_resource type="AudioStream" uid="uid://brtfa5xgcsppm" path="res://audio/loop/freewheel.ogg" id="freewheel"]
+[ext_resource type="AudioStream" uid="uid://d3i4u3jjf5k1i" path="res://audio/loop/chain.ogg" id="chain"]
+[ext_resource type="AudioStream" uid="uid://caqaae4fnnytu" path="res://audio/loop/ride_wind.ogg" id="ride_wind"]
+[ext_resource type="AudioStream" uid="uid://c0b7rbrn7gd6y" path="res://audio/loop/purr.ogg" id="purr"]
+
+[node name="Sound" type="Node"]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Weather" type="Node" parent="."]
+
+[node name="birds_dawn" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("birds_dawn")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="birds_day" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("birds_day")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="insects" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("insects")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="crickets" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("crickets")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="wind" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("wind")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="trees" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("trees")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="rain" type="AudioStreamPlayer" parent="Weather"]
+stream = ExtResource("rain")
+volume_db = -80.0
+bus = &"Outside"
+
+[node name="Roof" type="Node" parent="."]
+
+[node name="rain_roof" type="AudioStreamPlayer" parent="Roof"]
+stream = ExtResource("rain_roof")
+volume_db = -80.0
+bus = &"World"
+
+[node name="Places" type="Node3D" parent="."]
+
+[node name="river" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("river")
+volume_db = -80.0
+unit_size = 9.0
+max_db = 0.0
+max_distance = 198.0
+bus = &"Outside"
+
+[node name="stream" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("river")
+volume_db = -80.0
+unit_size = 3.0
+max_db = 0.0
+pitch_scale = 1.3
+max_distance = 66.0
+bus = &"Outside"
+
+[node name="falls" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("falls")
+volume_db = -80.0
+unit_size = 26.0
+max_db = 0.0
+max_distance = 572.0
+bus = &"Outside"
+
+[node name="market" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("market")
+volume_db = -80.0
+unit_size = 10.0
+max_db = 0.0
+max_distance = 220.0
+bus = &"Outside"
+
+[node name="Bike" type="Node" parent="."]
+
+[node name="tyre_dirt" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("tyre_dirt")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="tyre_gravel" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("tyre_gravel")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="tyre_stone" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("tyre_stone")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="tyre_grass" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("tyre_grass")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="tyre_wet" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("tyre_wet")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="freewheel" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("freewheel")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="chain" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("chain")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="ride_wind" type="AudioStreamPlayer" parent="Bike"]
+stream = ExtResource("ride_wind")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="Kitler" type="Node" parent="."]
+
+[node name="purr" type="AudioStreamPlayer" parent="Kitler"]
+stream = ExtResource("purr")
+volume_db = -80.0
+bus = &"Effects"
+
+[node name="Music" type="Node" parent="."]
+
+[node name="MusicA" type="AudioStreamPlayer" parent="Music"]
+volume_db = -80.0
+bus = &"Music"
+
+[node name="MusicB" type="AudioStreamPlayer" parent="Music"]
+volume_db = -80.0
+bus = &"Music"
