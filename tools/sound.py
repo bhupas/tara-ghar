@@ -1,4 +1,4 @@
-"""Makes every sound file in audio/ from free recordings and a little maths. Run: "$PY" -I tools/sound.py <folder with the recordings> [name ...]"""
+"""Makes every sound file in audio/ from free recordings and a little maths. Run: "$PY" tools/sound.py <folder with the recordings> [name ...]"""
 import sys
 from pathlib import Path
 import numpy as np, soundfile as sf
@@ -31,6 +31,8 @@ def loudness(x, window=0.4, gate=True):
 def save(path, x, small=0.5):
     path.parent.mkdir(parents=True, exist_ok=True)
     x = np.clip(x, -1, 1).astype(np.float32)
+    if path.suffix == ".wav":
+        return sf.write(path, x, SR, subtype="PCM_16")
     with sf.SoundFile(path, "w", SR, 1 if x.ndim == 1 else x.shape[1], format="OGG", subtype="VORBIS", compression_level=small) as f:
         for i in range(0, len(x), 8192):                # the encoder overflows its stack on long writes
             f.write(x[i:i + 8192])
@@ -320,6 +322,8 @@ def shots():
         # the house
         "door_creak": (-23, lambda: [speed(src("qubodup-DoorOpen04.ogg", .16, .53), .55), speed(src("qubodup-DoorOpen03.ogg", .33, .54), .42), creak(r(1), 1.1, 14, 46), creak(r(2), .8, 20, 60)]),
         "door_open": (-23, lambda: many("qubodup-DoorOpen%02d.ogg", 1, 5, 7)),
+        "door": (-25, lambda: [mixed((x, 0, 1), (creak(r(40 + i), .6, 14, 40), .15, .16)) for i, x in enumerate(many("qubodup-DoorOpen%02d.ogg", 1, 5, 7))]),       # swings either way
+        "shutter": (-26, lambda: [mixed((creak(r(44 + i), .4, 24, 70), 0, .14), (lp(src("wood_close_0%d.ogg" % (1 + i % 2)), 5000), .3, 1), (lp(src("wood_misc_0%d.ogg" % (i + 1)), 4000), .05, .3)) for i in range(3)]),
         "door_close": (-21, lambda: [hit(x) for x in many("qubodup-DoorClose%02d.ogg", 1, 3, 5)]),
         "door_fall": (-14, lambda: [pressed(mixed((creak(r(3 + i), .7, 16, 70), 0, .30), (lp(hiss(r(5), .5), 500) * shape(.5, (0, 0), (.45, 1), (.5, 0)), .5, .25),
                                           (speed(src("wood_slam_01.ogg"), .72), .95, 1), (ring(.6, [(52, 1, .5), (83, .6, .3), (131, .4, .2)]), .95, .9),
@@ -340,9 +344,11 @@ def shots():
         "stand": (-31, lambda: [mixed((creak(r(i), .25, 14, 34), 0, .4), (cloth(r(i), .45, -1), .08, 1)) for i in (4, 5)]),
         "lamp_on": (-22, lambda: [mixed((lp(src("sfx100v2_switch_01.ogg"), 5000), 0, .35), (match(r(9 + i))[int(.17 * SR):], .1, .35),
                                         (ring(4.5, BOWL(hz, .8), .05), .28, .55), (ring(4.0, BOWL(hz * 1.5, .7), .09), .55, .35)) for i, hz in enumerate((392, 440, 349))]),
+        "lamp_off": (-28, lambda: [mixed((lp(src("sfx100v2_switch_0%d.ogg" % (1 + i)), 4000), 0, .6), (lp(hiss(r(48 + i), .35), 900) * shape(.35, (0, 0), (.04, 1), (.35, 0)) ** 2, .06, .5)) for i in (0, 1)]),
         # paper
         "paper": (-29, lambda: [hp(x, 120) for x in many("paper_0%d.ogg", 1, 2, 3)]),
-        "page": (-29, lambda: [hit(x) for x in many("book_flip.%d.ogg", 1, 4, 6, 9)]),
+        "page": (-29, lambda: many("book_flip.%d.ogg", 1, 4, 6, 9)),
+        "book": (-28, lambda: [mixed((lp(src("book_0%d.ogg" % i), 5000), 0, 1), (cloth(r(i), .3), .05, .3)) for i in (1, 2, 4)]),
         "notebook": (-27, lambda: many("book_0%d.ogg", 1, 2, 3)),
         # cooking and tea
         "pour_tea": (-26, lambda: [hp(src("pour_tea.wav", 1.8, 5.4), 150), speed(hp(src("pour_tea.wav", 1.8, 5.0), 150), 1.1)]),
@@ -511,7 +517,7 @@ def loops():
         "river": (-23, lambda: round_loop(hp(river(60, 42), 70), 40)),
         "falls": (-21, lambda: round_loop(many_layers(np.concatenate([lp(speed(river(100, 40), .62), 4000), np.zeros(1)]), 26, (0, 14, 30), (1, .8, .8)), 24)),
         "market": (-25, murmur),
-        "stove": (-27, lambda: level(round_loop(hp(src("fire.wav", 0, 14.4), 55), 13, 1), -21) + level(grains(r(70), 13, 2.2, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / q.uniform(25, 90)), .9), -29)),
+        "stove": (-27, lambda: level(round_loop(hp(src("fire.wav", 0, 14.4), 55), 13, 1), -21) + level(grains(r(70), 13, 2.2, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / q.uniform(25, 90)), .9), -26)),
         "kitchen": (-28, lambda: level(round_loop(lp(src("cooking_without_cover_01_0.ogg", 0, 9.9), 3500), 8.8, 1), -21) + level(round_loop(lp(src("boilingwater01.wav", 5, 15), 1800), 8.8, 1), -25)),
         "tap": (-26, lambda: round_loop(lp(hp(src("kitchensink01.wav", 6, 15), 200), 4000, 1), 8, .8)),
         "purr": (-26, lambda: round_loop(lp(warm_purr(src("cat_purractive_loop.wav")), 1100, 4), 7.2, .6)),
@@ -541,9 +547,10 @@ if __name__ == "__main__":
                 save(AUDIO / folder / f"{name}.ogg", x, .55)
                 print(f"{folder}/{name:14s} {len(x) / SR:6.1f} s  {loudness(x):6.1f} LUFS  peak {20 * np.log10(np.abs(x).max()):5.1f}")
                 continue
-            for old in (AUDIO / folder).glob(f"{name}_[0-9].ogg"):
+            kind = "wav" if folder == "step" else "ogg"      # Godot needs 0.9 ms to start an OGG and 0.01 ms for a WAV: too slow for every step
+            for old in (AUDIO / folder).glob(f"{name}_[0-9].{kind}"):
                 old.unlink()
             for i, x in enumerate(sounds, 1):
                 x = finish(x, lufs)
-                save(AUDIO / folder / f"{name}_{i}.ogg", x, .4)
+                save(AUDIO / folder / f"{name}_{i}.{kind}", x, .4)
                 print(f"{folder}/{name}_{i:<3d} {len(x) / SR:6.2f} s  {loudness(x, gate=False):6.1f} (wanted {lufs})  peak {20 * np.log10(np.abs(x).max()):5.1f}")

@@ -1,0 +1,259 @@
+extends Node
+## Tests for everything you hear. Run: "$GODOT" --headless --path . res://tests/sound_test.tscn
+
+const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock"
+const SURFACES := ["grass", "leaves", "dirt", "gravel", "stone", "mud", "snow", "water", "wood"]
+const MOODS := ["arrival", "house_dark", "home", "village", "forest", "rain", "night", "kitler", "market"]
+
+var failed := 0
+var log_count := Count.new()
+var sound: Node
+var camera := Camera3D.new()
+
+class Count extends Logger:
+	var crashes := 0
+	var warnings := 0
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _notify: bool, type: int, _traces: Array) -> void:
+		if type == ERROR_TYPE_WARNING: warnings += 1
+		else: crashes += 1
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+		printerr("  FAILED: ", what)
+
+func _ready() -> void:
+	OS.add_logger(log_count)
+	add_child(camera)
+	camera.make_current()
+	var count := 0
+	for method in get_method_list():
+		if method.name.begins_with("test_"):
+			Game.reset()
+			Game.weather = "clear"
+			camera.position = Vector3(330, 82, 110)
+			sound = load("res://scenes/sound.tscn").instantiate()
+			add_child(sound)
+			sound.set_process(false)       # the tests move the time themselves
+			print(method.name)
+			await call(method.name)
+			sound.free()
+			count += 1
+	failed += log_count.crashes
+	print("%d tests, %d failed" % [count, failed])
+	get_tree().quit(1 if failed else 0)
+
+func wait(seconds: float) -> void:
+	for i in int(seconds / 0.1): sound._process(0.1)
+
+func strength(id: String) -> float:
+	return (sound.find_child(id, true, false) as Node).volume_linear
+
+## The sound as numbers, left and right by turns.
+func samples(stream: AudioStream, from := 0.0, seconds := 1.0) -> PackedFloat32Array:
+	var playback := stream.instantiate_playback()
+	playback.start(from)
+	return playback.mix_audio(1.0, int(seconds * AudioServer.get_mix_rate())).to_byte_array().to_float32_array()
+
+func peak(x: PackedFloat32Array) -> float:
+	var all := Array(x)
+	return maxf(all.max(), -all.min())
+
+func level(x: PackedFloat32Array) -> float:
+	var sum := 0.0
+	for v in x: sum += v * v
+	return linear_to_db(sqrt(sum / x.size()))
+
+func files(folder: String) -> Array:
+	return Array(ResourceLoader.list_directory("res://audio/" + folder)).filter(func(f: String) -> bool: return f.get_extension() in ["ogg", "wav"])
+
+func test_every_name_core_needs() -> void:
+	for id in NAMES.split(" "):
+		check(sound._shots.has(id), id + " exists")
+	for surface: String in SURFACES:
+		check(sound._steps.has(surface) and sound._steps[surface].streams_count >= 3, surface + " has three steps or more")
+	for id: String in MOODS:
+		check(sound._songs.has(id) and sound._songs[id].get_length() >= 60.0 and sound._songs[id].get_length() <= 120.0, id + " lasts 60 to 120 s")
+
+func test_no_file_is_silent_or_clips() -> void:
+	for folder: String in ["fx", "step", "loop", "music"]:
+		for file: String in files(folder):
+			var stream: AudioStream = load("res://audio/%s/%s" % [folder, file])
+			var top := 0.0
+			for second in ceili(stream.get_length()):
+				top = maxf(top, peak(samples(stream, second)))
+			check(top > 0.03 and top < 0.9, "%s/%s peaks at %.2f" % [folder, file, top])
+
+func test_loops_have_no_seam() -> void:
+	for file: String in files("loop"):
+		var stream: AudioStreamOggVorbis = load("res://audio/loop/" + file)
+		check(stream.loop, file + " repeats")
+		var start := samples(stream, 0.0, 0.5)
+		var end := samples(stream, stream.get_length() - 0.5, 0.499)
+		check(absf(level(start) - level(end)) < 6.0, "%s starts at %.1f and ends at %.1f dB" % [file, level(start), level(end)])
+		var across := samples(stream, stream.get_length() - 0.1, 0.2)
+		var usual := 0.0
+		var worst := 0.0
+		for i in range(2, across.size()):
+			var jump := absf(across[i] - across[i - 2])
+			if absi(i - across.size() / 2) < 400: worst = maxf(worst, jump)
+			else: usual = maxf(usual, jump)
+		check(worst < maxf(usual * 2.0, 0.03), "%s jumps %.3f at the seam, %.3f elsewhere" % [file, worst, usual])
+
+func test_steps_start_fast() -> void:
+	var start := Time.get_ticks_usec()
+	for i in 20: sound.step("grass")
+	var each := (Time.get_ticks_usec() - start) / 20.0
+	check(each < 300.0, "a step costs %d microseconds" % each)
+
+func test_play() -> void:
+	var before := sound.get_child_count()
+	sound.play("cup")
+	sound.play("dog_bark", Vector3(300, 80, 100), -3.0)
+	sound.step("grass", 1.0)
+	check(sound.get_child_count() == before + 3, "three sounds are playing")
+	var far: AudioStreamPlayer3D = sound.get_child(before + 1)
+	check(far.global_position == Vector3(300, 80, 100) and far.playing, "the dog barks over there")
+	Game.weather = "rain"
+	sound.step("grass", 1.0)
+	check(sound.get_child_count() == before + 5, "rain adds a wet layer to a step")
+	await get_tree().create_timer(1.5).timeout
+	check(sound.get_child_count() == before, "finished sounds are gone")
+
+func test_unknown_name_warns_once() -> void:
+	var before := log_count.warnings
+	for i in 3: sound.play("no_such_sound")
+	check(log_count.warnings == before + 1, "one warning, no crash")
+	sound.mood("no_such_mood")
+	sound.loop("no_such_loop", true)
+	sound.step("no_such_ground")
+	check(log_count.warnings == before + 4, "the others warn as well")
+
+func test_indoors() -> void:
+	var room := Area3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(6, 3, 6)
+	room.add_child(shape)
+	add_child(room)
+	room.add_to_group("indoors")
+	room.position = Vector3(330, 82, 110)
+	Game.weather = "rain"
+	var outside := AudioServer.get_bus_index("Outside")
+	camera.position.x += 20.0
+	wait(5.0)
+	check(AudioServer.get_bus_volume_db(outside) == 0.0 and strength("rain") > 0.9 and strength("rain_roof") == 0.0, "outdoors: rain on leaves, clear")
+	camera.position.x -= 20.0
+	wait(0.2)
+	var part := AudioServer.get_bus_volume_db(outside)
+	check(part < 0.0 and part > -8.0, "the change is smooth")
+	wait(0.5)
+	check(AudioServer.get_bus_volume_db(outside) < -8.0 and AudioServer.get_bus_effect(outside, 0).cutoff_hz < 1000.0, "indoors: outside is dull and quiet")
+	check(strength("rain_roof") > 0.9, "indoors: rain on the roof")
+	check(sound.find_child("rain_roof").bus == &"World" and sound.find_child("rain").bus == &"Outside", "the roof itself is not muffled")
+	check(sound._bus(Vector3(331, 82, 111)) == &"Effects" and sound._bus(Vector3(340, 82, 110)) == &"Outside", "a cup in the room is clear, a dog in the yard is not")
+	room.free()
+	wait(0.6)
+	check(AudioServer.get_bus_volume_db(outside) == 0.0, "back outside")
+
+func test_the_valley_by_the_hour() -> void:
+	var yard := Vector3(330, 82, 110)
+	var at := func(hour: float, where := yard) -> Dictionary:
+		Game.hour = hour
+		return sound.levels(where)
+	check(at.call(6.5).birds_dawn > 0.5 and at.call(6.5).crickets < 0.1, "birds in the morning")
+	check(at.call(13.0).insects > 0.8 and at.call(13.0).birds_dawn == 0.0, "insects at midday")
+	check(at.call(23.0).crickets > 0.5 and at.call(23.0).birds_day == 0.0 and at.call(2.0).crickets > 0.5, "crickets at night")
+	check(at.call(23.0, Vector3(316, 81, 141)).crickets > at.call(23.0, Vector3(250, 81, 141)).crickets, "more of them at the pond")
+	check(at.call(13.0, Vector3(-520, 474, -820)).wind > at.call(13.0).wind + 0.5, "wind on the pass")
+	var square := Vector3(-66, 48, 122)
+	check(at.call(9.0, square).market == 1.0 and at.call(13.0, square).market == 0.0 and at.call(16.5, square).market == 1.0 and at.call(20.0, square).market == 0.0, "the market has its hours")
+	Game.weather = "rain"
+	check(at.call(6.5).birds_dawn < 0.2 and at.call(6.5).rain == 1.0, "rain quiets the birds")
+
+func test_water_is_where_the_river_is() -> void:
+	camera.position = Vector3(45, 60, -590)
+	wait(0.2)
+	check((sound.find_child("falls") as Node3D).global_position.distance_to(camera.position) < 40.0, "the waterfall roars at the waterfall")
+	var point: Array = Ground.world.river[400]
+	camera.position = Vector3(point[0], point[1] + 2.0, point[2])
+	wait(0.2)
+	check((sound.find_child("river") as Node3D).global_position.distance_to(camera.position) < 4.0, "the river runs in the river")
+	var market: Array = Ground.world.places.market
+	check((sound.find_child("market") as Node3D).global_position.distance_to(Vector3(market[0], market[1], market[2])) < 3.0, "the murmur is at the market")
+
+func test_loop_fades() -> void:
+	var kitchen := Vector3(325, 82, 118)
+	sound.loop("tap", true, kitchen)
+	sound.loop("tap", true, kitchen + Vector3(0, 3, 0))
+	wait(0.2)
+	var taps: Array = sound._loops.tap
+	check(taps.size() == 2 and taps[0].playing and taps[0].volume_linear < 0.9, "it comes softly")
+	wait(1.0)
+	sound.loop("tap", false, kitchen)
+	wait(1.0)
+	check(not taps[0].playing and taps[1].volume_linear > 0.9, "only the closed tap stops")
+	sound.loop("tap", false)
+	wait(1.0)
+	check(not taps[1].playing, "without a place, all of them stop")
+
+func test_bike_and_purr_stop_by_themselves() -> void:
+	sound.bike(6.0, "gravel")
+	wait(0.2)
+	check(strength("tyre_gravel") > 0.5 and strength("freewheel") > 0.0 and strength("tyre_dirt") == 0.0, "tyres on gravel")
+	wait(1.0)
+	check(strength("tyre_gravel") == 0.0, "no bike, no tyres")
+	sound.purr(2.0)
+	wait(2.0)
+	var near := strength("purr")
+	sound.purr(8.0)
+	wait(2.0)
+	check(near > strength("purr") and strength("purr") > 0.0, "fainter when he is further away")
+	wait(8.0)
+	check(strength("purr") == 0.0, "and it fades")
+
+func test_music() -> void:
+	var a: AudioStreamPlayer = sound.find_child("MusicA")
+	var b: AudioStreamPlayer = sound.find_child("MusicB")
+	var playing := func(id: String) -> bool:
+		return [a, b].any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream == sound._songs[id] and p.volume_linear > 0.4)
+	wait(1.0)
+	check(not a.playing and not b.playing, "silent until a mood is set")
+	sound.mood("arrival")
+	wait(1.0)
+	check(playing.call("arrival"), "arrival plays")
+	sound.mood("kitler")
+	wait(1.0)
+	check(a.playing and b.playing, "the two pieces cross")
+	wait(9.0)
+	check(playing.call("kitler") and not playing.call("arrival"), "then only the new one")
+	sound._singer.stop()
+	wait(20.0)
+	check(not a.playing and not b.playing, "music rests")
+	wait(130.0)
+	check(playing.call("kitler"), "a story mood comes back until the story moves on")
+	sound.mood("home")
+	wait(10.0)
+	sound._singer.stop()
+	Game.hour = 9.0
+	camera.position = Vector3(-66, 48, 122)
+	wait(40.0)
+	check(playing.call("market"), "everyday music follows the place")
+	sound.mood("")
+	wait(10.0)
+	check(not a.playing and not b.playing, "silence when asked")
+
+func test_choice_of_music() -> void:
+	var yard := Vector3(330, 82, 110)
+	Game.hour = 12.0
+	check(sound.choice(yard) == "home", "home at Tara Ghar")
+	check(sound.choice(Vector3(-152, 70, 34)) == "village", "village among the houses")
+	Game.hour = 23.0
+	check(sound.choice(yard) == "night", "night")
+	Game.weather = "rain"
+	check(sound.choice(yard) == "rain", "rain")
+
+func test_buses() -> void:
+	for bus: String in ["Master", "Music", "World", "Effects"]:
+		check(AudioServer.get_bus_index(bus) >= 0, bus + " can be turned up and down")
+	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "nothing clips")
