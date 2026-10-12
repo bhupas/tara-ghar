@@ -4,6 +4,7 @@ extends Node
 
 func _ready() -> void:
 	Game.save_path = "user://start_save"
+	Settings.path = "user://start_settings.cfg"
 	get_tree().current_scene = null          # so that changing the scene does not remove this test
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/title.tscn")
@@ -15,8 +16,11 @@ func _ready() -> void:
 		if Time.get_ticks_msec() - asked > 60000: return _end(false, "the valley never opened")
 	var main: Main = get_tree().current_scene
 	print("from New story to the letter: %.1f s" % ((Time.get_ticks_msec() - asked) / 1000.0))
-	await _wait(3.0); await _picture("start1")
+	for i in 20:                    # the first start also looks how fast this computer is
+		if main.ui.mode == "letter": break
+		await _wait(0.5)
 	if main.ui.mode != "letter": return _end(false, "no letter")
+	await _wait(2.0); await _picture("start1")
 	await _press("use")
 	await _wait(4.0)
 	if main.ui.mode != "play": return _end(false, "the letter does not go away")
@@ -43,4 +47,5 @@ func _picture(picture: String) -> void:
 func _end(ok: bool, what: String) -> void:
 	print(what, "\nSTART ", "PASS" if ok else "FAIL")
 	for ending: String in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
+	DirAccess.remove_absolute(Settings.path)
 	get_tree().quit(0 if ok else 1)

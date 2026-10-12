@@ -32,6 +32,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	if not _playing: return
+	Settings.keep_pace(delta, get_window())
 	_saving += delta
 	if _saving > 120.0 and ui.mode == "play": keep()
 	if Game.hour >= 23.8 and ui.mode == "play" and not Game.has_flag("late"):
@@ -67,6 +68,7 @@ func _new_story() -> void:
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
 	if not player.bike: player.get_on(bike)
+	await Settings.choose(get_tree())
 	ui.show_letter()
 	await ui.closed
 	_play()

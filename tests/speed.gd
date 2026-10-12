@@ -26,6 +26,7 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	Game.save_path = "user://shot_save"
 	Settings.path = "user://shot_settings.cfg"
+	Settings.put("quality", 1, get_tree())
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	for flag: String in ["door_fell", "stove_lit", "room_living", "room_kitchen"]: Game.set_flag(flag)
