@@ -86,7 +86,7 @@ func play(id: String, at: Variant = null, db := 0.0) -> void:
 ## One footstep. speed 1 is walking.
 func step(surface: String, speed := 1.0) -> void:
 	if not _steps.has(surface): return _miss("ground", surface)
-	var db := linear_to_db(clampf(speed, 0.3, 1.6))
+	var db := linear_to_db(clampf(speed, 0.3, 1.6)) - 3.0
 	_once(_steps[surface], null, db)
 	if Game.weather == "rain" and not _under_roof and surface not in ["snow", "water"]:
 		_once(_steps.wet, null, db - 5.0)
@@ -219,7 +219,7 @@ func levels(ear: Vector3) -> Dictionary:
 		"wind": minf(0.1 + 0.8 * high + 0.15 * rain, 1.0),
 		"trees": forest * lerpf(0.4, 0.8, high),
 		"rain": rain,
-		"rain_roof": rain * float(_under_roof),
+		"rain_roof": rain * float(_under_roof) * 0.7,
 		"market": float(_market_open()) * lerpf(1.0, 0.5, rain),
 	}
 

@@ -149,7 +149,7 @@ func test_indoors() -> void:
 	check(part < 0.0 and part > -8.0, "the change is smooth")
 	wait(0.5)
 	check(AudioServer.get_bus_volume_db(outside) < -8.0 and AudioServer.get_bus_effect(outside, 0).cutoff_hz < 1000.0, "indoors: outside is dull and quiet")
-	check(strength("rain_roof") > 0.9, "indoors: rain on the roof")
+	check(strength("rain_roof") > 0.6, "indoors: rain on the roof")
 	check(sound.find_child("rain_roof").bus == &"World" and sound.find_child("rain").bus == &"Outside", "the roof itself is not muffled")
 	check(sound._bus(Vector3(331, 82, 111)) == &"Effects" and sound._bus(Vector3(340, 82, 110)) == &"Outside", "a cup in the room is clear, a dog in the yard is not")
 	room.free()

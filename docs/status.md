@@ -9,7 +9,7 @@
 | house | phase/house | first version merged | walk test passes at 58 places; still to do: style, light in asleep rooms, 209k triangles down to 120k |
 | village and farm | phase/village | starting | |
 | people and animals | phase/people | starting | |
-| sound | phase/sound | starting | |
+| sound | phase/sound | ready to merge | 14 sound tests; nobody has listened yet; core must point the autoload at `scenes/sound.tscn` |
 | core: player, bike, story, market, interface, saving, title | main | done, waiting for the other parts | 10 logic tests; bot rides the whole ring road; exports to .exe |
 
 ## Left for later

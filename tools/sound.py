@@ -455,6 +455,11 @@ def loops():
     grit = lambda low, high, n: lambda q: bp(q.standard_normal(n), low, high) * np.exp(-np.arange(n) / (n / 5))
     river = lambda a, s, ears=1: src("02_River_High_Flow.mp3", a, a + s, ears)
 
+    def swell(x):
+        """Insects sing in waves, each side in its own time. The waves fit the loop."""
+        t = 2 * np.pi * np.arange(len(x)) / len(x)
+        return x * np.clip([.42 + .34 * np.cos(3 * t + a) + .24 * np.cos(7 * t + 2 * a) for a in (0, 1.9)], .04, 1).T
+
     def rolling(seed, density, low, high, size, bumps, s=5.0):
         """A tyre on the ground: small grit, a soft hum, some bumps."""
         q = r(seed)
@@ -506,8 +511,8 @@ def loops():
     return {
         # weather and nature, both ears
         "birds_dawn": (-24, lambda: round_loop(lp(hp(src("Reveil_des_oiseaux.ogg", 62, 107, 2), 900), 8500), 43)),
-        "birds_day": (-27, lambda: round_loop(lp(hp(src("Birdsong_mild_sunny_day.wav", 1, 34.8, 2), 1300, 6), 8500), 32)),
-        "insects": (-32, lambda: round_loop(lp(hp(src("04_Rainforest_Night_Guatemala.mp3", 100, 134, 2), 3500), 7000, 1), 32)),
+        "birds_day": (-27, lambda: round_loop(lp(hp(src("Birdsong_mild_sunny_day.wav", 1, 34.8, 2), 1300, 6), 6500, 4), 32)),
+        "insects": (-36, lambda: swell(round_loop(lp(hp(src("04_Rainforest_Night_Guatemala.mp3", 100, 134, 2), 3500), 5500, 4), 32))),
         "crickets": (-28, lambda: round_loop(lp(hp(src("09_Night_River_Crickets_Frogs.mp3", 20, 62, 2), 1700), 7000), 40)),
         "wind": (-25, lambda: round_loop(wind(50, 45, 220, 1300), 45, 2.5, 30)),
         "trees": (-28, lambda: round_loop(hp(src("08_Autumn_Forest_Morasko.mp3", 60, 97, 2), 130), 35)),

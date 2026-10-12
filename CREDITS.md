@@ -24,6 +24,37 @@ The house and everything in it: made for this game by `tools/house*.py`.
 ## People and animals
 
 ## Sound
+Everything in `audio/` is made by `tools/sound.py` and `tools/sound_music.py`: recordings are cut, filtered and mixed; the rest is
+computed. All music is composed for this game and synthesised, no samples.
+
+From [OpenGameArt](https://opengameart.org), all used under CC0:
+- rubberduck: [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX 2](https://opengameart.org/content/100-cc0-sfx-2),
+  [metal and wood](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [RPG](https://opengameart.org/content/80-cc0-rpg-sfx),
+  [water, splash, slime](https://opengameart.org/content/40-cc0-water-splash-slime-sfx)
+- qubodup: [doors](https://opengameart.org/content/door-open-door-close-set), [snow steps](https://opengameart.org/content/4-dry-snow-steps),
+  [snow and gravel steps](https://opengameart.org/content/42-snow-and-gravel-footsteps) (recorded by Corsica_S),
+  [Fantozzi's footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
+- TinyWorlds: [steps on six grounds](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud),
+  [boiling water](https://opengameart.org/content/boiling-water-loops), [cutlery](https://opengameart.org/content/cutlery-sounds)
+- AntumDeluge: [bicycle sounds](https://opengameart.org/content/bicycle-sounds). Kresiek The Furry: [rain loop](https://opengameart.org/content/amb-rain-loop-1).
+  PagDev: [fireplace](https://opengameart.org/content/fireplace-sound-loop). liltechdude: [teapot](https://opengameart.org/content/teapot-sounds).
+  bretbernhoft: [kitchen](https://opengameart.org/content/kitchen-sound-effects). VishwaJai: [blacksmith's hammer](https://opengameart.org/content/blacksmiths-hammer).
+  StarNinjas: [page flips](https://opengameart.org/content/10-book-page-flips). Vinrax: [coin](https://opengameart.org/content/coin-drop).
+  Almitory: [digging](https://opengameart.org/content/digging-underground)
+- Animals: Kerzoven: [cat](https://opengameart.org/content/cat-purr-meow). IgnasD: [meow](https://opengameart.org/content/meow),
+  [crows](https://opengameart.org/content/crows-singing). HaelDB: [dog](https://opengameart.org/content/dog-barking-mono).
+  zeroisnotnull: [crow](https://opengameart.org/content/crow-caw). EZduzziteh: [frogs](https://opengameart.org/content/frog-croaks),
+  [more frogs](https://opengameart.org/content/ribbit-frog-sounds)
+
+From the [AustralWaves](https://australwaves.com) CC0 Ambience Pack, curated by yorgen, CC0: river, forest wind, night insects, crickets,
+forest steps, fire after rain.
+
+From [Wikimedia Commons](https://commons.wikimedia.org) (search the title there):
+- Public domain: alys (Hen announcing shes lain an egg, Chickens demanding food, Medium rooster crowing, Small rooster crowing);
+  stephan (Herd of goats bleating, Striking a bell 15cm large, Birdsong mild sunny day, Flea market in the rain); Freddythehat (Cowbell);
+  US National Park Service (Barred Owl, Yellowstone National Park)
+- CC0: Bert76 (Ducks snatching); Joseph Sardin (Réveil des oiseaux); Aishatu98 (Audio recording of market activities, Market activities
+  taking place record, Market recorded audio, Market recorded audio of transaction)
 
 ## Tools
 [Godot Engine](https://godotengine.org) 4.8, MIT licence.
