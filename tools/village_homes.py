@@ -186,7 +186,8 @@ HOMES = dict(hajurba=dict(paint=SUN, front='balcony', hip=0., rise=2.2), hari=di
     rajan=dict(paint=RED_, w=6.8, d=4.9, front='wide', rise=2.3), ram=dict(paint=RED_, wall=(.64, .40, .12), hip=1., w=8.0), anju=dict(paint=SKY, wing=1, w=7.4, rise=2.4), empty1=dict(empty=True, w=7.6, paint=TEAL), empty2=dict(empty=True, w=7.0, paint=RUST, front='balcony'), empty3=dict(empty=True, w=8.0, paint=PLUM, hip=1.),
     n1=dict(paint=TEAL, w=7.6, wing=-1, wall=(.60, .30, .12)), n2=dict(front='bay', paint=TEAL, w=8.4), n3=dict(front='balcony', paint=RUST, w=7.4), low1=dict(paint=LEAF, w=7.2, front='balcony'), low2=dict(paint=ROSE, w=7.8, hip=1.), low3=dict(paint=SKY, thatch=True, w=7.4, d=4.7), low4=dict(paint=SUN, w=7.2, d=5.0),
     high1=dict(paint=SUN, wing=1, w=7.2), high2=dict(paint=RED_, thatch=True, w=6.8, d=4.6), high3=dict(paint=SKY, w=7.6, wing=-1, rise=2.4), high4=dict(paint=PLUM, w=7.0, hip=1.), n4=dict(paint=LEAF, w=8.2, front='wide', wall=(.62, .42, .20)), n5=dict(paint=RUST, front='balcony', w=8.4), n6=dict(paint=TEAL, thatch=True, w=7.0, d=4.6),
-    n7=dict(paint=ROSE, w=7.8, wing=1), n8=dict(front='bay', paint=LEAF, w=8.0, d=5.0), n9=dict(paint=SUN, thatch=True, w=6.6, d=4.6))
+    n7=dict(paint=ROSE, w=7.8, wing=1), n8=dict(front='bay', paint=LEAF, w=8.0, d=5.0), n9=dict(paint=SUN, thatch=True, w=6.6, d=4.6),
+    forge=dict(paint=RUST, w=6.4, d=4.8), mill=dict(paint=LEAF, w=7.4, d=5.0), school=dict(paint=SKY, w=11., d=5.6, front='wide', rise=2.2))
 def build():
     import json; world = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'world.json')))
     return {'home_' + o['id']: dict(style=o['style'], floors=o['floors'], seed=101 + i, **HOMES[o['id']]) for i, o in enumerate(world['homes']) if o['id'] in HOMES}

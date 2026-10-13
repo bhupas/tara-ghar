@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://kdmcq603ij3g"
-path="res://.godot/imported/path_slab_1.glb-0a8ea22629e25a5aa2d0ff2d232dcb1a.scn"
+uid="uid://1ufvf87qxn4a"
+path="res://.godot/imported/home_school.glb-c084cf47efd3aa979d9375d0546a1203.scn"
 
 [deps]
 
-source_file="res://art/models/village/path_slab_1.glb"
-dest_files=["res://.godot/imported/path_slab_1.glb-0a8ea22629e25a5aa2d0ff2d232dcb1a.scn"]
+source_file="res://art/models/village/home_school.glb"
+dest_files=["res://.godot/imported/home_school.glb-c084cf47efd3aa979d9375d0546a1203.scn"]
 
 [params]
 

@@ -103,8 +103,7 @@ def signpost():
     """arms are separate so each junction can point its own way"""
     m = M('Post_to90'); m.beam('wood', (0, -.4, 0), (0, 2.1, 0), .12, W * 1.9, sides=6); m.rock('stone', (0, 0, 0), (.26, .16, .24), STONE, .4, 7, 4); m.beam('wood', (0, 2.1, 0), (0, 2.2, 0), .16, W * 1.4, sides=6, w2=.2); write('signpost', [m, solid('Post', [((-.08, 0, -.08), (.08, 2, .08))])], reach=1., cell=.05)
     m = M('Arm_to90'); m.tris('wood', [[[.95, -.11, .03], [1.1, .02, .03], [.95, .15, .03]], [[.95, .15, -.02], [1.1, .02, -.02], [.95, -.11, -.02]]], W * 2.6); m.box('wood', (.02, -.11, -.02), (.95, .15, .03), W * 2.6, .5); m.quads('wood', [[[.95, .15, .03], [1.1, .02, .03], [1.1, .02, -.02], [.95, .15, -.02]], [[1.1, .02, .03], [.95, -.11, .03], [.95, -.11, -.02], [1.1, .02, -.02]]], W * 2); write('signpost_arm', [m], ground=None, reach=.6, cell=.05)
-def slabs():
-    for i in range(3): m = M('Slab_to45_noshadow'); m.slab('stone', (0, 0, 0), .44, .33, .16, (.33, .31, .28), sides=7); write(f'path_slab_{i + 1}', [m], ao=False)
+
 def rocks():
     for i, (r, mo) in enumerate((((.5, .35, .42), .3), ((.8, .6, .7), .4))): m = M('Rock_to120'); m.rock('stone', (0, r[1] * .4, 0), r, STONE, mo, 9, 6); write(f'rock_{i + 1}', [m, solid('Rock', [((-r[0] * .7, 0, -r[2] * .7), (r[0] * .7, r[1] * 1.2, r[2] * .7))])], reach=1.)
 def banana():
@@ -127,6 +126,6 @@ def flagpole():
     write('flag_pole', [m, c], reach=1.)
 def flagline(): m = M('Flags_to250_noshadow'); m.flags((-5, 0, 0), (5, 0, 0), .8, .42, .5); [m.beam('wood', (x * 1.02, -4.6, 0), (x, .15, 0), .1, BAMBOO, sides=6) for x in (-5, 5)]; write('flag_line_10m', [m], ao=False)
 PROPS = dict(haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
-             lanterns=lanterns, signpost=signpost, path_slabs=slabs, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
+             lanterns=lanterns, signpost=signpost, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
              tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.075, .145, .032), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.065, .125, .03), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.10, .16, .035), 8, leaves=700, size=.24),
              tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.055, .12, .03), 9, leaves=90, size=.15, fruit=(.72, .25, .02), to=30, cut=(7, 4), limbs=5), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})
