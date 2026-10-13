@@ -20,6 +20,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 |---|---|
 | `"$GODOT" --headless --path . --import` | import new art (needed once in a fresh worktree) |
 | `"$GODOT" --headless --path . res://tests/tests.tscn` | logic tests |
+| `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
 | `"$PY" tools/valley.py` | rebuild height map, ground types and `data/world.json` |
 

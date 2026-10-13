@@ -1,0 +1,300 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/nature/colour.png" id="1"]
+[ext_resource type="Texture2D" path="res://art/nature/bumps.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/nature/way.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/ground/kinds.png" id="4"]
+[ext_resource type="Texture2DArray" path="res://art/nature/ground_detail.webp" id="5"]
+[ext_resource type="Texture2D" path="res://art/nature/noise.png" id="6"]
+[ext_resource type="Shader" path="res://shaders/world/ground.gdshader" id="7"]
+[ext_resource type="Shader" path="res://shaders/world/sky.gdshader" id="8"]
+[ext_resource type="Texture2D" path="res://art/nature/flow.png" id="9"]
+[ext_resource type="Texture2D" path="res://art/nature/ripples.png" id="10"]
+[ext_resource type="Shader" path="res://shaders/world/water.gdshader" id="11"]
+[ext_resource type="Shader" path="res://shaders/world/plant.gdshader" id="12"]
+[ext_resource type="Shader" path="res://shaders/world/carpet.gdshader" id="13"]
+[ext_resource type="Script" path="res://scripts/world/sky.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/world/ground_mesh.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/world/water.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/world/planted.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/world/carpet.gd" id="18"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("7")
+render_priority = 10
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/detail = ExtResource("5")
+shader_parameter/noise = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="sky"]
+shader = ExtResource("8")
+render_priority = 100
+shader_parameter/noise = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("11")
+render_priority = 0
+shader_parameter/flow_map = ExtResource("9")
+shader_parameter/ripples = ExtResource("10")
+
+[sub_resource type="ShaderMaterial" id="trees_0"]
+shader = ExtResource("12")
+render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="trees_1"]
+shader = ExtResource("12")
+render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="trees_2"]
+shader = ExtResource("12")
+render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="trees_3"]
+shader = ExtResource("12")
+render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="stones_0"]
+shader = ExtResource("12")
+render_priority = 0
+shader_parameter/sway = 0.0
+shader_parameter/small_ends = 0.0
+
+[sub_resource type="ShaderMaterial" id="stones_1"]
+shader = ExtResource("12")
+render_priority = 0
+shader_parameter/sway = 0.0
+shader_parameter/small_ends = 1.0
+
+[sub_resource type="ShaderMaterial" id="tree_shadow"]
+shader = ExtResource("12")
+render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="grass"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(1, 0.34, 1, 0.8)
+
+[sub_resource type="ShaderMaterial" id="ferns"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0.05, 0.75, 0, 0.35)
+shader_parameter/patches = Vector2(0.46, 1)
+shader_parameter/patch_size = 0.031
+shader_parameter/ground_colour = 0.0
+shader_parameter/size = 1.15
+
+[sub_resource type="ShaderMaterial" id="flowers"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0.8, 0.12, 0, 0.9)
+shader_parameter/patches = Vector2(0.52, 1)
+shader_parameter/patch_size = 0.043
+shader_parameter/ground_colour = 0.0
+shader_parameter/petal_a = Color(1, 0.72, 0.2, 1)
+shader_parameter/petal_b = Color(0.98, 0.93, 0.86, 1)
+
+[sub_resource type="ShaderMaterial" id="violets"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0.3, 0.6, 0, 0.6)
+shader_parameter/patches = Vector2(0.55, 1)
+shader_parameter/patch_size = 0.057
+shader_parameter/ground_colour = 0.0
+shader_parameter/size = 0.8
+shader_parameter/petal_a = Color(0.72, 0.5, 0.86, 1)
+shader_parameter/petal_b = Color(0.95, 0.55, 0.62, 1)
+
+[sub_resource type="ShaderMaterial" id="bushes"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0.35, 0.8, 0, 0.45)
+shader_parameter/patches = Vector2(0.40, 1)
+shader_parameter/patch_size = 0.017
+shader_parameter/ground_colour = 0.0
+shader_parameter/size = 1.25
+
+[sub_resource type="ShaderMaterial" id="mushrooms"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0, 0.7, 0, 0)
+shader_parameter/patches = Vector2(0.55, 1)
+shader_parameter/patch_size = 0.09
+shader_parameter/ground_colour = 0.0
+
+[sub_resource type="ShaderMaterial" id="clover"]
+shader = ExtResource("13")
+render_priority = 0
+shader_parameter/colour_map = ExtResource("1")
+shader_parameter/kinds_map = ExtResource("4")
+shader_parameter/way_map = ExtResource("3")
+shader_parameter/bump_map = ExtResource("2")
+shader_parameter/noise = ExtResource("6")
+shader_parameter/likes = Vector4(0.25, 0.3, 0, 1)
+shader_parameter/patches = Vector2(0.48, 1)
+shader_parameter/patch_size = 0.07
+shader_parameter/ground_colour = 0.0
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.1, 0.15, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.45, 0.72, 1)
+reflected_light_source = 1
+tonemap_mode = 0
+
+[sub_resource type="QuadMesh" id="whole_view"]
+size = Vector2(2, 2)
+material = SubResource("sky")
+
+[node name="World" type="Node3D"]
+
+[node name="Sky" type="Node3D" parent="."]
+script = ExtResource("14")
+materials = Array[ShaderMaterial]([SubResource("ground"), SubResource("sky"), SubResource("water"), SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3"), SubResource("stones_0"), SubResource("stones_1"), SubResource("grass"), SubResource("ferns"), SubResource("flowers"), SubResource("violets"), SubResource("bushes"), SubResource("mushrooms"), SubResource("clover")])
+
+[node name="Sun" type="DirectionalLight3D" parent="Sky"]
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 1.4
+shadow_blur = 1.2
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.22
+directional_shadow_max_distance = 95.0
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.75
+
+[node name="Environment" type="WorldEnvironment" parent="Sky"]
+environment = SubResource("environment")
+
+[node name="Dome" type="MeshInstance3D" parent="Sky"]
+mesh = SubResource("whole_view")
+cast_shadow = 0
+custom_aabb = AABB(-5000, -5000, -5000, 10000, 10000, 10000)
+gi_mode = 0
+
+[node name="Ground" type="Node3D" parent="."]
+script = ExtResource("15")
+material = SubResource("ground")
+
+[node name="Body" type="StaticBody3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -0.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Ground/Body"]
+
+[node name="Water" type="Node3D" parent="."]
+script = ExtResource("16")
+material = SubResource("water")
+
+[node name="Trees" type="Node3D" parent="."]
+script = ExtResource("17")
+file = "trees"
+kinds = PackedStringArray("broad1", "broad2", "broad3", "oak", "pine1", "pine2", "rhododendron", "bamboo", "dead")
+levels = Array[ShaderMaterial]([SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3")])
+reach = PackedFloat32Array(38, 105, 300, 0)
+squares = PackedInt32Array(1, 1, 4, 8)
+shadow = SubResource("tree_shadow")
+thickness = PackedFloat32Array(0.3, 0.32, 0.26, 0.62, 0.4, 0.34, 0.3, 0.9, 0.36)
+
+[node name="Stones" type="Node3D" parent="."]
+script = ExtResource("17")
+file = "stones"
+kinds = PackedStringArray("boulder1", "boulder2", "boulder3", "crag1", "crag2", "crag3", "slab1", "slab2", "slab3")
+levels = Array[ShaderMaterial]([SubResource("stones_0"), SubResource("stones_1")])
+reach = PackedFloat32Array(45, 230)
+squares = PackedInt32Array(1, 4)
+thickness = PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0)
+tall = 0.0
+smallest = 0.45
+
+[node name="Plants" type="Node3D" parent="."]
+
+[node name="Grass" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "grass"
+material = SubResource("grass")
+per_metre = 8.0
+reach = 42.0
+tile = 12.0
+
+[node name="Ferns" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "fern"
+material = SubResource("ferns")
+per_metre = 0.55
+reach = 48.0
+tile = 16.0
+
+[node name="Flowers" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "flower"
+material = SubResource("flowers")
+per_metre = 0.8
+reach = 38.0
+tile = 16.0
+
+[node name="Violets" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "flower"
+material = SubResource("violets")
+per_metre = 0.5
+reach = 30.0
+tile = 16.0
+
+[node name="Bushes" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "bush"
+material = SubResource("bushes")
+per_metre = 0.045
+reach = 95.0
+tile = 32.0
+
+[node name="Mushrooms" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "mushroom"
+material = SubResource("mushrooms")
+per_metre = 0.22
+reach = 18.0
+tile = 16.0
+
+[node name="Clover" type="Node3D" parent="Plants"]
+script = ExtResource("18")
+plant = "clover"
+material = SubResource("clover")
+per_metre = 1.6
+reach = 16.0
+tile = 16.0
