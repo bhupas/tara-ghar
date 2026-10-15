@@ -5,6 +5,7 @@ extends Node
 const MODELS := "res://art/models/village/%s.glb"
 var world: Dictionary = Ground.world
 var top: Node3D
+var clear: PackedStringArray
 var ways: PackedVector2Array        ## all points of roads and footpaths
 
 func _ready() -> void:
@@ -12,9 +13,24 @@ func _ready() -> void:
 	keep("village")
 	farm()
 	keep("farm")
+	FileAccess.open("res://data/clear.json", FileAccess.WRITE).store_string("[\n" + ",\n".join(clear) + "\n]\n")
 	get_tree().quit()
 
+## Where no grass or bush may grow: every solid thing wider than a post, as x, z, yaw, half width, half depth. World reads data/clear.json.
+func keep_clear() -> void:
+	for shape: CollisionShape3D in top.find_children("*", "CollisionShape3D", true, false):
+		var bed: bool = shape.get_parent() is Interactable
+		if (bed and not shape.get_parent().name.begins_with("bed_")) or top.get_node("Bridges" if top.has_node("Bridges") else "Fence").is_ancestor_of(shape): continue
+		var box := AABB(); var points: PackedVector3Array = shape.shape.get_faces() if shape.shape is ConcavePolygonShape3D else PackedVector3Array([-shape.shape.size / 2, shape.shape.size / 2])
+		for i in points.size(): box = AABB(points[i], Vector3.ZERO) if i == 0 else box.expand(points[i])
+		var node: Node = shape; var to := Transform3D.IDENTITY
+		while node != top: to = node.transform * to; node = node.get_parent()
+		if minf(box.size.x, box.size.z) < 0.9: continue
+		var at := to * box.get_center()
+		clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [at.x, at.z, to.basis.get_euler().y, box.size.x / 2 * to.basis.get_scale().x, box.size.z / 2 * to.basis.get_scale().z])
+
 func keep(file: String) -> void:
+	keep_clear()
 	var packed := PackedScene.new()
 	print(file, " pack ", packed.pack(top), " save ", ResourceSaver.save(packed, "res://scenes/%s.tscn" % file), " nodes ", top.find_children("*", "", true, false).size())
 	top.free()
@@ -84,8 +100,9 @@ func village() -> void:
 	for home: Dictionary in world.homes:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes)
-	slabs(); signposts()
+	signposts()
 	tea_shop(); chautari(); lower_path(); market(); bridges()
+	forge(); mill(); school(); water_spout(); temple()
 
 ## how far the nearest road or footpath is
 func way_from(p: Vector3) -> float:
@@ -96,7 +113,8 @@ func way_from(p: Vector3) -> float:
 ## the lamps of the neighbours, two each, in the order of PLAN.md
 const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54}
 const CHILD_LAMP := {"hajurba": 34, "dolma": 36, "gopal": 38}        ## Asha, Pema and Nima live with them
-const SHIFT := {"n3": Vector3(-3.5, 0, -3.0)}        ## a footpath runs through this veranda
+const SHIFT := {"n3": Vector3(-3.5, 0, -3.0), "forge": Vector3(-2.5, 0, 2.0), "school": Vector3(-3.0, 0, 1.3)}        ## off a footpath, off the road, and room for a school yard
+const WORK := ["forge", "mill", "school"]        ## their yards are full of work already
 const WING := ["hari", "anju", "n1", "high1", "high3", "n7"]
 
 func yard(home: Dictionary, homes: Node3D) -> void:
@@ -110,6 +128,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	# a thing in the yard, if the ground there is level enough and no path runs through it
 	var put := func(file: String, x: float, z: float, yaw := 0.0, free := 1.4, by_day := false) -> bool:
 		var at := ground(place, x, z)
+		if home.id in WORK and (absf(x) > 4.5 or home.id == "school"): return false
 		if absf(at.y) > 1.1 or way_from(place.transform * at) < free: return false
 		var node := model(file, file.capitalize().replace(" ", "_"), at, yaw, place, random.randf_range(0.94, 1.08))
 		if by_day: node.add_to_group("out_by_day", true)
@@ -136,7 +155,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	var low: bool = home.floors == 1
 	model("kitchen_smoke", "Kitchen_smoke", Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), 0.0, place).add_to_group("kitchen_smoke", true)
 	if home.owner in FIRST_LAMP:
-		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 8.9), 0.0, place)
+		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 5.9 if home.id in WORK else 8.9), 0.0, place)
 		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
 		lamp(FIRST_LAMP[home.owner] + 1, Vector3(-1.05, 1.98, 3.7), place, 6.0)
 	if home.owner in CHILD_LAMP:
@@ -152,41 +171,6 @@ func between_the_two(homes: Node3D) -> void:
 		var p := a.lerp(b, (i + 0.5) / n)
 		if i == 3: lantern(58, "stone", Ground.on(p.x, p.y), 0.0, place)
 		else: model("yard_wall", "Wall_%d" % (i + 1), Ground.on(p.x, p.y) + Vector3.UP * 0.25, atan2(a.y - b.y, b.x - a.x), place, 1.04)
-
-## Flat stones along the footpaths. One MultiMesh for every 48 m, so what is far away costs nothing.
-func slabs() -> void:
-	var holder := top; top = Node3D.new(); top.name = "Paths"
-	var meshes: Array[Mesh] = []
-	for i in 3: meshes.append((load(MODELS % ("path_slab_%d" % (i + 1))).instantiate().find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
-	var random := RandomNumberGenerator.new(); random.seed = 5; var count := 0
-	for k in world.paths.size():
-		var line: Array = world.paths[k]; var spots: Array[Transform3D] = []; var left := 0.4; var chunk := 0
-		for i in line.size() - 1:
-			var a := Vector3(line[i][0], 0, line[i][2]); var b := Vector3(line[i + 1][0], 0, line[i + 1][2]); var long := a.distance_to(b)
-			var ahead := (b - a) / maxf(long, 0.01); var side := Vector3(-ahead.z, 0, ahead.x)
-			while left < long:
-				var p := a + ahead * left + side * random.randf_range(-0.16, 0.16)
-				left += random.randf_range(0.62, 0.86)
-				if k == 1 and i >= 2 and i < 9: continue        # the six loose stones of the first day
-				var up := Vector3(Ground.height(p.x - 0.6, p.z) - Ground.height(p.x + 0.6, p.z), 1.2, Ground.height(p.x, p.z - 0.6) - Ground.height(p.x, p.z + 0.6)).normalized()
-				var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, atan2(-ahead.z, ahead.x) + PI / 2 + random.randf_range(-0.4, 0.4))
-				spots.append(Transform3D(turn.scaled(Vector3.ONE * random.randf_range(0.8, 1.2)), Ground.on(p.x, p.z) + up * 0.035))
-			left -= long
-			if spots.size() >= 60 or i == line.size() - 2: chunk += 1; count += spots.size(); _slab_mesh("Path_%d_%d" % [k, chunk], meshes[chunk % 3], spots); spots = []
-	print("path stones ", count)
-	var packed := PackedScene.new(); packed.pack(top); ResourceSaver.save(packed, "res://scenes/village/paths.scn", ResourceSaver.FLAG_COMPRESS); top.free(); top = holder
-	add(load("res://scenes/village/paths.scn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE), "Paths")
-
-func _slab_mesh(title: String, mesh: Mesh, spots: Array[Transform3D]) -> void:
-	if spots.is_empty(): return
-	var many := MultiMesh.new(); many.transform_format = MultiMesh.TRANSFORM_3D; many.mesh = mesh; many.instance_count = spots.size()
-	var middle := spots[spots.size() / 2].origin; var numbers := PackedFloat32Array()        # the buffer, because set_instance_transform is lost without a window
-	for t in spots:
-		var o := t.origin - middle; var b := t.basis
-		numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
-	many.buffer = numbers
-	var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), title); node.multimesh = many; node.position = middle
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; node.visibility_range_end = 70.0; node.visibility_range_end_margin = 10.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 ## wooden signposts where footpaths leave the road
 func signposts() -> void:
@@ -297,6 +281,48 @@ func bridges() -> void:
 		var a: Array = world.bridges[id][0]; var b: Array = world.bridges[id][1]
 		var yaw := atan2(a[2] - b[2], b[0] - a[0])
 		model("bridge_" + (id.get_slice("_", 0) if "_" in id else "hanging"), id.capitalize().replace(" ", "_"), Vector3(a[0], a[1], a[2]), yaw, place)
+
+## a lantern on a hook, with its lamp
+func hanging(number: int, at: Vector3, parent: Node, reach := 6.0, size := 1.2) -> void:
+	model("lantern_hanging", "Lantern_%d" % number, at, 0.0, parent, size)
+	lamp(number, at - Vector3(0, 0.32 * size, 0), parent, reach)
+
+## Bir's open smithy beside his home; the lower footpath ends under its roof
+func forge() -> void:
+	var place := group("Forge", Vector3(-109.5, 57.8, 67.3), 1.36)
+	model("forge", "Smithy", Vector3.ZERO, 0.0, place)
+	shown(model("forge_fire", "Fire", Vector3.ZERO, 0.0, place), "", 71)
+	hanging(71, Vector3(0.3, 2.5, 0.9), place, 9.0)
+
+## the wheel stands north of the miller's home, the water comes from the slope behind it
+func mill() -> void:
+	var home: Node3D = top.get_node("Homes/Home_mill")
+	var place := group("Mill", home.transform * Vector3(5.5, 0, 0), home.rotation.y)
+	model("mill_channel", "Channel", Vector3.ZERO, 0.0, place)
+	var wheel := model("mill_wheel", "Wheel", Vector3(0, 1.55, 0), -PI / 2, place); wheel.set_script(load("res://scripts/village/wheel.gd"))
+	shown(model("mill_fall", "Falling_water", Vector3.ZERO, 0.0, place), "", 63)
+	model("mill_stones", "Millstones", Vector3(-9.0, 0, 6.4), 0.5, place)
+	lantern(63, "stone", ground(place, 1.9, 6.2), 0.0, place); lantern(64, "post", Vector3(-1.7, 0, 3.4), 0.6, place); lantern(65, "stone", Vector3(-7.0, 0, 7.4), 0.0, place)
+
+func school() -> void:
+	var place := group("School_yard", top.get_node("Homes/Home_school").position, 1.983)
+	model("school_board", "Blackboard", Vector3(-4.0, 0, 6.2), 0.0, place)
+	for i in 6: model("school_desk", "Desk_%d" % (i + 1), Vector3(-4.8 + 1.6 * (i % 2), 0, 7.9 + 1.35 * (i / 2)), 0.05 * (i % 3 - 1), place)
+	model("school_flag", "Flag_of_Nepal", Vector3(3.2, 0, 9.4), 0.0, place)
+	model("school_bell", "Bell", Vector3(5.4, 0, 6.0), -0.4, place)
+	hanging(66, Vector3(-4.4, 2.3, 4.0), place); hanging(67, Vector3(0.6, 2.3, 4.0), place); lantern(68, "stone", Vector3(0.4, 0, 9.4), 0.0, place)
+
+func water_spout() -> void:
+	var at: Array = world.places.water_spout
+	var place := group("Water_spout", Vector3(at[0] - 5.0, at[1], at[2]), PI / 2)
+	model("water_spout", "Stone_spouts", Vector3.ZERO, 0.0, place)
+	lantern(69, "stone", Vector3(4.7, 0, 2.6), 0.0, place)
+
+func temple() -> void:
+	var at: Array = world.places.temple
+	var place := group("Temple", Vector3(at[0] - 3.5, at[1], at[2]), 1.25)
+	model("temple", "Pagoda", Vector3.ZERO, 0.0, place)
+	lantern(73, "stone", Vector3(-2.7, 0, 7.4), 0.0, place)
 
 ## The farm of Tara Ghar. The house stands at x 324.5 to 335.5, z 103.5 to 116.5 and looks west.
 func farm() -> void:

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b1v3jircbfb8d"
-path="res://.godot/imported/path_slab_2.glb-a08db2d859cbb277087f359e990b5695.scn"
+uid="uid://bvpydur4os52g"
+path="res://.godot/imported/school_board.glb-7c786590aa3940a494059ba00bc03e3e.scn"
 
 [deps]
 
-source_file="res://art/models/village/path_slab_2.glb"
-dest_files=["res://.godot/imported/path_slab_2.glb-a08db2d859cbb277087f359e990b5695.scn"]
+source_file="res://art/models/village/school_board.glb"
+dest_files=["res://.godot/imported/school_board.glb-7c786590aa3940a494059ba00bc03e3e.scn"]
 
 [params]
 
