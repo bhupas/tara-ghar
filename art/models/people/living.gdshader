@@ -31,7 +31,10 @@ void fragment() {
 		vec2 e = rest.xy;
 		float r = length(e);
 		float f = fwidth(r) + 0.02;
-		if (edge.x > 0.5) {                                       // a cat's
+		if (edge.x > 1.5) {                                       // the robot's: a teal light behind old glass
+			glow = COLOR.rgb * (0.9 + shine) * smoothstep(0.66 + f, 0.60 - f, r) * mix(0.35, 1.0, smoothstep(0.14, 0.24, r));
+			c = vec3(0.02, 0.03, 0.03);
+		} else if (edge.x > 0.5) {                                // a cat's
 			float slit = length(e * vec2(3.6, 1.15));
 			c = mix(c * 1.25, c * 0.55, smoothstep(0.3, 0.95, r));
 			c *= smoothstep(1.0 - f, 1.0 - f * 3.0, slit) * -1.0 + 1.0;
@@ -44,23 +47,24 @@ void fragment() {
 		c += vec3(0.9) * smoothstep(0.955, 0.975, dot(NORMAL, normalize(vec3(-0.35, 0.5, 0.85))));
 		rough = 0.25; ao = mix(ao, 1.0, 0.4); rim = 0.0;
 	} else {
-		c = mix(c, edge.yzw, smoothstep(-0.5, 0.5, edge.x / max(fwidth(edge.x), 1e-6)));
+		if (k == 3) { float s = abs(fract(edge.x) - 0.5); c = mix(c, edge.yzw, smoothstep(0.26 + fwidth(edge.x), 0.26, s)); }      // stripes: edge counts them
+		else { c = mix(c, edge.yzw, smoothstep(-0.5, 0.5, edge.x / max(fwidth(edge.x), 1e-6))); }
 		if (k == 0) { rough = 0.62; rim = 0.2; c *= mix(0.94, 1.05, g); }
 		else if (k == 5) { rough = 0.72; rim = 0.3; c *= mix(0.75, 1.3, texture(grain, vec2(rest.x * 9.0 + rest.y * 4.0, rest.z * 2.5 + rest.y * 3.0)).g); }
 		else if (k == 12) { rough = 0.5; rim = 0.15; c *= mix(0.6, 1.45, texture(grain, vec2(atan(rest.x, rest.z + 0.02) * 1.3, rest.y * 1.2)).g); }
-		else if (k == 7) { rough = mix(0.28, 0.5, g); metal = 0.75; c *= mix(0.7, 1.15, g); rim = 0.0; }
+		else if (k == 7) { rough = mix(0.3, 0.5, g); metal = 0.5; c *= mix(0.72, 1.15, g); rim = 0.0; }
 		else if (k == 8) { glow = c * (0.6 + shine); }
 		else if (k == 10) { rough = 0.55; c *= mix(0.8, 1.15, g); }
 		else {
 			c *= mix(0.86, 1.1, g);
 			float around = atan(rest.x, -rest.z);
 			if (k == 2) {                                         // Dhaka cloth: small stepped diamonds in rows
-				vec2 q = vec2(around * 5.1, rest.y * 58.0);
+				vec2 q = vec2(around * 7.0, rest.y * 74.0);
 				float row = mod(floor(q.y), 3.0);
 				vec2 u = fract(q + vec2(row * 0.5, 0.0)) - 0.5;
 				float d = floor((abs(u.x) + abs(u.y)) * 5.0) / 5.0;
 				vec3 thread = row < 0.5 ? vec3(0.62, 0.10, 0.05) : (row < 1.5 ? vec3(0.72, 0.42, 0.06) : vec3(0.04, 0.16, 0.13));
-				float far = smoothstep(0.7, 0.25, fwidth(q.x) + fwidth(q.y));
+				float far = smoothstep(0.8, 0.3, fwidth(q.x) + fwidth(q.y)) * smoothstep(0.055, 0.075, length(rest.xz));
 				c = mix(mix(c, thread, 0.42), d < 0.35 ? thread : (d < 0.5 ? vec3(0.75, 0.68, 0.55) : c), far);
 			} else if (k == 3) {                                  // knitted
 				vec2 q = vec2(around * 13.0, rest.y * 105.0);

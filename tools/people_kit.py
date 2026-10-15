@@ -167,7 +167,7 @@ class Body:
     def raw(s, v, n, t, color, kind, bone=None, soft=.015, edge=None, color2=(0, 0, 0), only=None, place=None):
         v = np.asarray(v, np.float32); lc = lambda c: lin(c) if isinstance(c, str) else np.asarray(c, np.float32)
         c = lc(color(v)) if callable(color) else np.broadcast_to(lc(color), (len(v), 3))
-        e = np.full(len(v), -1, np.float32) if edge is None else edge(v)
+        e = np.full(len(v), 0 if kind == KNIT else -1, np.float32) if edge is None else edge(v)
         s.parts.append(dict(v=v, v0=v, n=np.asarray(n, np.float32), t=np.asarray(t), c=c, k=np.full(len(v), kind, np.float32), e=np.column_stack([e, np.broadcast_to(lc(color2), (len(v), 3))]).astype(np.float32),
                             w=s.weights(v, bone, soft, only), rest=v if place is None else np.asarray(place, np.float32)))
     def eye(s, bone, r, iris, slit=0., segs=14, rings=8):

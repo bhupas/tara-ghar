@@ -16,6 +16,7 @@ var ease_speed := 6.0       ## how quickly one pose becomes the next
 var clock := randf() * 100.0
 var speed := 0.0            ## metres per second, now
 var stride := 0.0           ## how far through the step, 0 to 1
+var _last := 0.0           ## seconds since the bones were last moved
 var walking := 0.0          ## 0 standing, 1 in full step
 var look_at_point: Variant = null      ## a Vector3 in the world, or null
 var looking := 0.0
@@ -116,6 +117,7 @@ func snap(title: String, at_clock := 0.0) -> void:
 
 func _animate(delta: float) -> void:
 	clock += delta
+	_last = delta
 	var goal: PackedVector3Array = poses[pose]
 	var k := 1.0 - exp(-delta * ease_speed)
 	for i in COUNT:
