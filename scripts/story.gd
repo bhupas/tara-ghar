@@ -1,0 +1,154 @@
+extends Node
+## Runs the story in data/story.json and data/talk.json. It knows what comes next; it does not know how it looks.
+## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "lamp:1", "market_open"; "!" in front turns one around.
+## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone.
+
+signal step_changed(step: Dictionary)
+signal talk_changed(talk: Dictionary)       ## somebody starts speaking; {} when they are done
+signal moment(id: String)                   ## something to show that is bigger than words
+signal toast(text: String)
+signal sound(id: String, at: Variant)
+
+var steps: Array = _read("story").steps
+var things: Dictionary = _read("story").things
+var talks: Dictionary = _read("talk").talks
+var names: Dictionary = _read("talk").names
+var called: Dictionary = _read("talk").called
+var step: Dictionary = steps[0]
+var talk := {}
+var _next: Array[String] = []               ## talks waiting for this one to end
+var _used: Interactable
+var _busy := false
+
+static func _read(file: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
+
+func _ready() -> void:
+	Game.flag_set.connect(func(_f, _v) -> void: advance())
+	Game.item_changed.connect(func(_i, _n) -> void: advance())
+	Game.loaded.connect(start)
+
+## Picks up wherever the saved game is, or at the beginning.
+func start() -> void:
+	talk = {}; _next.clear()
+	step = steps[0]
+	for s: Dictionary in steps:
+		if s.id == Game.flags.get("step", ""):
+			step = s
+	step_changed.emit(step)
+
+func holds(condition: String) -> bool:
+	if condition.begins_with("!"):
+		return not holds(condition.substr(1))
+	if ">=" in condition:
+		var name := condition.get_slice(">=", 0)
+		var have: float = Game.hour if name == "hour" else float(Game.day) if name == "day" else _beds() if name == "beds" else float(Game.count(name))
+		return have >= float(condition.get_slice(">=", 1))
+	if condition.begins_with("lamp:"):
+		return int(condition.get_slice(":", 1)) in Game.lamps
+	if condition == "market_open":
+		return Market.open()
+	return Game.has_flag(condition)
+
+func _beds() -> float:
+	var ready := 0.0
+	for flag: String in Game.flags:
+		var bed: Variant = Game.flags[flag]
+		if flag.begins_with("bed_") and bed is Dictionary and bed.get("crop", "") != "" and bed.get("watered", false):
+			ready += 1.0
+	return ready
+
+## The rule that applies to this thing now, or {} if the story has nothing to say about it.
+func rule(id: String) -> Dictionary:
+	for r: Dictionary in things.get(id, []):
+		if r.when.all(holds):
+			return r
+	return {}
+
+func prompt(thing: Interactable) -> String:
+	if not thing.enabled:
+		return ""
+	return rule(thing.id).get("prompt", "") if thing.id in things else thing.prompt
+
+func use(thing: Interactable) -> void:
+	var r := rule(thing.id)
+	if thing.id in things and r.is_empty():
+		return
+	_used = thing
+	thing.use()
+	run(r.get("do", []))
+
+func run(actions: Array) -> void:
+	for action: String in actions:
+		var words := action.split(":")
+		var amount := int(words[2]) if words.size() > 2 else 1
+		match words[0]:
+			"flag": Game.set_flag(words[1])
+			"!flag": Game.set_flag(words[1], false)
+			"give": Game.give(words[1], amount)
+			"take": Game.take(words[1], amount)
+			"ensure": Game.give(words[1], maxi(0, amount - Game.count(words[1])))
+			"lamp": Game.light(int(words[1])); sound.emit("lamp_on", null)
+			"weather": Game.weather = words[1]
+			"hour": Game.hour = float(words[1])
+			"sound": sound.emit(words[1], _used.global_position if is_instance_valid(_used) and _used.is_inside_tree() else null)
+			"say": say(words[1])
+			"moment": moment.emit(words[1])
+			"market": _open_talk(Market.talk(words[1]) if Market.open() or words[1] == "board" else talks.market_closed)
+			"sell": if Market.sell(words[1], amount): sound.emit("coins", null)
+			"buy":
+				if Market.buy(words[1]): sound.emit("coins", null)
+				else: toast.emit("Not enough rupees yet")
+			"gone": Game.set_flag("gone:" + _used.id)
+			"save": Game.save()
+
+func say(id: String) -> void:
+	if talk.is_empty():
+		_open_talk(talks[id])
+	else:
+		_next.append(id)
+
+func _open_talk(t: Dictionary) -> void:
+	talk = t
+	talk_changed.emit(talk)
+
+## The last line was read. answer is the number of the chosen reply, or -1 if there was nothing to choose.
+func finish_talk(answer := -1) -> void:
+	var done := talk
+	var reply: Dictionary = done.choose[answer] if answer >= 0 and "choose" in done else {}
+	talk = {}
+	run(done.get("do", []) + reply.get("do", []))
+	var go: String = reply.get("go", "")
+	if go.begins_with("market_"):
+		_open_talk(Market.talk(go.trim_prefix("market_")))
+	elif go != "":
+		_open_talk(talks[go])
+	elif talk.is_empty() and _next.size():
+		_open_talk(talks[_next.pop_front()])
+	if talk.is_empty():
+		talk_changed.emit(talk)
+	advance()
+
+## Moves on while the current step is finished. One change can finish several steps.
+func advance() -> void:
+	if _busy:
+		return
+	_busy = true
+	while step.until.all(holds):
+		var finished := step
+		step = steps[steps.find(step) + 1]
+		Game.set_flag("step", step.id)
+		run(step.get("start", []) + finished.then)
+		step_changed.emit(step)
+	_busy = false
+
+func count_stones() -> void:
+	if range(1, 7).all(func(i: int) -> bool: return Game.has_flag("path_stone_%d" % i)):
+		Game.set_flag("path_done")
+
+## Called every morning: the wall has logs again, beds are thirsty.
+func new_day() -> void:
+	for flag: String in Game.flags.keys():
+		if flag.begins_with("gone:log"):
+			Game.set_flag(flag, false)
+	advance()

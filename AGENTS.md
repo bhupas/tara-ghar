@@ -7,7 +7,8 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 
 1. [docs/status.md](docs/status.md): what is happening now. Update your row when you start and when you finish.
 2. [docs/architecture.md](docs/architecture.md): how the parts fit together, coordinates, names and contracts.
-3. [HOUSE_AND_VILLAGE.md](HOUSE_AND_VILLAGE.md) and the pictures in `design/`: **the look to match.**
+3. [docs/style.md](docs/style.md): **the look**, layers of coloured air. [HOUSE_AND_VILLAGE.md](HOUSE_AND_VILLAGE.md) and the pictures in `design/`: the shapes to
+   match.
 4. [STORY.md](STORY.md), [PLAN.md](PLAN.md), [docs/decisions.md](docs/decisions.md).
 
 ## Commands (Git Bash, from the project or worktree root)

@@ -1,0 +1,53 @@
+class_name Market
+## Buying and selling. Prices change a little every day; each day somebody badly wants one thing.
+
+static var goods: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/market.json"))
+
+static func open() -> bool:
+	return Game.hour >= 7.0 and Game.hour < 18.0
+
+static func wanted() -> String:
+	return goods.sell.keys()[hash("wish%d" % Game.day) % goods.sell.size()]
+
+static func price(crop: String) -> int:
+	var today: float = goods.sell[crop].price * (0.85 + (hash("%s%d" % [crop, Game.day]) % 40) / 100.0)
+	return roundi(today * (1.6 if crop == wanted() else 1.0))
+
+static func sell(crop: String, amount: int) -> bool:
+	if not Game.take(crop, amount):
+		return false
+	Game.give("rupees", price(crop) * amount)
+	Game.set_flag("sold_" + crop, Game.day)
+	return true
+
+static func buy(item: String) -> bool:
+	var stall: Dictionary = goods.animals if item in goods.animals else goods.buy
+	var cost: int = stall[item].price
+	if not Game.take("rupees", cost):
+		if item not in ["rice", "lentils"]:
+			return false
+		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach
+	Game.give(item, stall[item].get("amount", 1))
+	return true
+
+## The answers to choose from at a stall, in the same form as any other talk.
+static func talk(stall: String) -> Dictionary:
+	var answers := []
+	match stall:
+		"sell":
+			for crop: String in goods.sell:
+				var have := Game.count(crop)
+				if have:
+					var it: Dictionary = goods.sell[crop]
+					answers.append({"text": "Sell %d %s for %d rupees" % [have, it.one if have == 1 else it.many, have * price(crop)], "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
+		"buy", "animals":
+			var shelf: Dictionary = goods.animals if stall == "animals" else goods.buy
+			for item: String in shelf:
+				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
+		"board":
+			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]]]}
+	var line := "You have %d rupees." % Game.count("rupees")
+	if stall == "sell" and answers.is_empty():
+		return {"lines": [["market", "Nothing to sell? Then sit. Sitting is free."]]}
+	answers.append({"text": "That is all, thank you"})
+	return {"lines": [["market", line]], "choose": answers}
