@@ -200,7 +200,7 @@ class Body:
         for p in s.parts: w = p['w'][:, i].sum(1, keepdims=True); p['v'] = (p['v'] + (p['v'] - c) * (k - 1) * w).astype(np.float32)
 
     def save(s, reach=.05):
-        P = s.parts; v = np.concatenate([p['v'] for p in P]); n = np.concatenate([p['n'] for p in P]); w = np.concatenate([p['w'] for p in P]); rest = np.concatenate([p['rest'] for p in P])
+        P = s.parts; v = np.concatenate([p['v'] for p in P]); n = np.concatenate([p['n'] for p in P]); w = np.concatenate([np.pad(p['w'], ((0, 0), (0, len(s.bones) - p['w'].shape[1]))) for p in P]); rest = np.concatenate([p['rest'] for p in P])
         o = np.cumsum([0] + [len(p['v']) for p in P]); t = np.concatenate([p['t'] + o[i] for i, p in enumerate(P)]).astype(np.uint32)
         world = lambda q: np.min([f(q) for f in s.fields], 0); ao = np.ones(len(v), np.float32); at0 = np.concatenate([p['v0'] for p in P])
         for h, a in ((reach * .25, .35), (reach * .6, .35), (reach, .3)): ao -= a * np.clip(1 - np.maximum(world(at0 + n * h), 0) / h, 0, 1)
