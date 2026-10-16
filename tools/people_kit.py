@@ -136,6 +136,7 @@ class Body:
     def bone(s, name, parent, at, to=None, r=.03):
         """to and r: the flesh round this bone, which decides what moves with it."""
         s.bones.append((name, parent, A(*at)))
+        for p in s.parts: p['w'] = np.pad(p['w'], ((0, 0), (0, 1)))
         if to is not None: s.flesh.append((s.id(name), cone(at, to, r)))
     def id(s, name): return [b[0] for b in s.bones].index(name)
     def at(s, name): return s.bones[s.id(name)][2]
@@ -192,15 +193,15 @@ class Body:
         t = [(i, sides, (i + 1) % sides) for i in range(sides)]; v = np.concatenate([a + n * r, b[None]]); f = np.cross(v[sides] - v[0], v[1] - v[0]) @ n[0]
         s.raw(v, np.concatenate([n, d[None]]), t if f > 0 else [q[::-1] for q in t], color, kind, bone)
 
-    def big(s, bone, k):
+    def big(s, bone, k, move=(0, 0, 0)):
         """Make this part and everything that hangs on it k times bigger. Call it last, before save."""
         kin = [bone]; c = s.at(bone).copy()
         for n, q, _ in s.bones: kin += [n] if q in kin else []
-        s.bones = [(n, q, c + (a - c) * k if n in kin else a) for n, q, a in s.bones]; i = [s.id(n) for n in kin]
-        for p in s.parts: w = p['w'][:, i].sum(1, keepdims=True); p['v'] = (p['v'] + (p['v'] - c) * (k - 1) * w).astype(np.float32)
+        m = A(*move); s.bones = [(n, q, c + (a - c) * k + m if n in kin else a) for n, q, a in s.bones]; i = [s.id(n) for n in kin]
+        for p in s.parts: w = p['w'][:, i].sum(1, keepdims=True); p['v'] = (p['v'] + ((p['v'] - c) * (k - 1) + m) * w).astype(np.float32)
 
     def save(s, reach=.05):
-        P = s.parts; v = np.concatenate([p['v'] for p in P]); n = np.concatenate([p['n'] for p in P]); w = np.concatenate([np.pad(p['w'], ((0, 0), (0, len(s.bones) - p['w'].shape[1]))) for p in P]); rest = np.concatenate([p['rest'] for p in P])
+        P = s.parts; v = np.concatenate([p['v'] for p in P]); n = np.concatenate([p['n'] for p in P]); w = np.concatenate([p['w'] for p in P]); rest = np.concatenate([p['rest'] for p in P])
         o = np.cumsum([0] + [len(p['v']) for p in P]); t = np.concatenate([p['t'] + o[i] for i, p in enumerate(P)]).astype(np.uint32)
         world = lambda q: np.min([f(q) for f in s.fields], 0); ao = np.ones(len(v), np.float32); at0 = np.concatenate([p['v0'] for p in P])
         for h, a in ((reach * .25, .35), (reach * .6, .35), (reach, .3)): ao -= a * np.clip(1 - np.maximum(world(at0 + n * h), 0) / h, 0, 1)

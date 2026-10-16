@@ -1,6 +1,7 @@
 shader_type spatial;
 // Everyone alive, in one material. What the numbers in the mesh mean is written in tools/people_kit.py.
 render_mode diffuse_lambert_wrap, specular_schlick_ggx;
+#include "res://shaders/air.gdshaderinc"
 global uniform float wet;
 global uniform float night;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
@@ -9,11 +10,13 @@ instance uniform float shine = 0.0;        // eyes in the dark, robot lamps
 varying vec3 rest;
 varying float kind;
 varying vec4 edge;
+varying float up;
 
 void vertex() {
 	rest = vec3(UV, UV2.x);
 	kind = UV2.y;
 	edge = CUSTOM0;
+	up = (MODEL_NORMAL_MATRIX * NORMAL).y * 0.5 + 0.5;
 }
 float line(float v, float w) { float f = fwidth(v); return smoothstep(w + f, w - f, abs(v)) * smoothstep(1.2, 0.3, f); }
 vec3 paint(vec3 a, vec3 b, float m) { return mix(a, b, clamp(m, 0.0, 1.0)); }
@@ -91,7 +94,8 @@ void fragment() {
 		}
 	}
 	float w = k == 6 || k == 8 ? 0.0 : wet * 0.6 * smoothstep(0.4, 0.9, ao);
-	ALBEDO = c * tint.rgb * mix(0.5, 1.0, ao) * mix(1.0, 0.62, w);
+	vec3 paintlight = k == 6 ? vec3(1.0) : mix(vec3(0.80, 0.80, 1.0), vec3(1.08, 1.05, 0.98), up) * mix(vec3(0.52, 0.50, 0.74), vec3(1.0), ao);   // warm on top, blue-violet below and in corners
+	ALBEDO = c * tint.rgb * paintlight * mix(1.0, 0.62, w);
 	ROUGHNESS = mix(rough, 0.35, w);
 	METALLIC = metal;
 	SPECULAR = 0.35;
@@ -99,5 +103,6 @@ void fragment() {
 	RIM_TINT = 0.6;
 	EMISSION = glow;
 	AO = ao;
-	AO_LIGHT_AFFECT = 0.3;
+	AO_LIGHT_AFFECT = 0.25;
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }

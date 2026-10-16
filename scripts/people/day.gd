@@ -1,20 +1,24 @@
 class_name Day
-## Who is where, when. The plan is data/people.json; a place is a marker under Places in people.tscn, a home, or a place of world.json.
+## Who is where, when. The plan is data/people.json. A place is a marker under Places in people.tscn, a home, or a place of
+## world.json; "road" means: wherever the village road needs somebody (people.gd). The pose "home" means: indoors.
 
 static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
 
-## [place, pose, what is carried on the way] for this hour. Rows are [from hour, place, pose, carried], in order.
-static func plan(who: String, hour: float, weather := "clear", day := 1) -> Array:
+## [place, pose, what is carried on the way]. The story comes first, then rain, then the hour.
+static func plan(who: String) -> Array:
 	var them: Dictionary = people[who]
-	var rows: Array = them.get("day_%d" % day, them.day)
+	for beat: Dictionary in them.get("story", []):
+		if beat.when.all(Story.holds): return beat.be
+	var rows: Array = them.get("day_%d" % Game.day, them.day)
 	var now: Array = rows[-1]                          # before the first row it is still last night
 	for row: Array in rows:
-		if hour >= row[0]: now = row
-	if weather == "rain" and them.has("rain") and not now[1] in ["home", "sleep"]: now = [0] + them.rain
+		if Game.hour >= row[0]: now = row
+	if Game.weather == "rain" and them.has("rain") and now[-1] != "home": return them.rain
+	if now[1] is Array: return now[1][int(Game.hour * 4.0) % now[1].size()]      # several things in turn, a new one every quarter
 	return now.slice(1)
 
-static func spot(place: String, beside: Node) -> Transform3D:
-	var marker := beside.get_node_or_null("Places/" + place) as Node3D if beside else null
+static func spot(place: String, all: Node) -> Transform3D:
+	var marker := all.get_node_or_null("Places/" + place) as Node3D
 	if marker: return marker.global_transform
 	var world := Ground.world
 	for home: Dictionary in world.homes:
@@ -26,3 +30,10 @@ static func spot(place: String, beside: Node) -> Transform3D:
 		return Transform3D(Basis(), Vector3(p[0], Ways.height(p[0], p[2]), p[2]))
 	push_error("nobody knows the place '%s'" % place)
 	return Transform3D()
+
+## Markers inside a marker are doors to go through, in order.
+static func doors(place: String, all: Node) -> PackedVector3Array:
+	var way := PackedVector3Array()
+	var marker := all.get_node_or_null("Places/" + place)
+	if marker: for door: Node3D in marker.get_children(): way.append(door.global_position)
+	return way

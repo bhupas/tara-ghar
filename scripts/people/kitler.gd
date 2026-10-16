@@ -20,7 +20,7 @@ const WALK := 0.55
 const TROT := 1.7
 
 @export var at_home := false     ## later: he lives here now, and picks his own places
-@export var far_size := 0.011    ## seen from far away he is never drawn smaller than this part of the distance
+@export var far_size := 0.022    ## seen from far away he is never smaller than this part of the picture (up to 11 times his size)
 
 var _slow_blink := -1.0
 var _until := 0.0
@@ -103,22 +103,14 @@ func _think(delta: float) -> void:
 	stride += speed * delta / lerpf(0.24, 0.42, clampf((speed - WALK) / (TROT - WALK), 0.0, 1.0))
 	var eye := get_viewport().get_camera_3d()
 	if eye:
-		_size = maxf(1.0, eye.global_position.distance_to(global_position) * far_size / 0.36)
+		_size = clampf(eye.global_position.distance_to(global_position) * tan(deg_to_rad(eye.fov) * 0.5) * 2.0 * far_size / 0.36, 1.0, 11.0)
 		scale = Vector3.ONE * _size
 	if _leaving:
 		_leaving_for += delta
-		if _leaving_for > 0.8 and not _seen(eye):
+		if _leaving_for > 0.8 and not seen(global_position + Vector3(0, 0.2 * _size, 0), 400.0):
 			_leaving = false; visible = false; _path = []
 			gone.emit()
 	else: _attention(delta)
-
-## Can the player see him: in the picture, and nothing solid between?
-func _seen(eye: Camera3D) -> bool:
-	if eye == null: return false
-	var middle := global_position + Vector3(0, 0.2 * _size, 0)
-	if eye.global_position.distance_to(global_position) > 400.0 or not eye.is_position_in_frustum(middle): return false
-	var ray := PhysicsRayQueryParameters3D.create(eye.global_position, middle, 1)
-	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 ## Looks at you. Then finds something better to look at.
 func _attention(_delta: float) -> void:

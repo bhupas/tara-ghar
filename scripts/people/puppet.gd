@@ -100,9 +100,16 @@ func _process(delta: float) -> void:
 	_think(delta)
 	_skip += delta
 	_turn = (_turn + 1) % 4
-	if far > FAR or (far > FULL * 2.4 and _turn != 0) or (far > FULL and _turn % 2 != 0): return
+	if not visible or far > FAR or (far > FULL * 2.4 and _turn != 0) or (far > FULL and _turn % 2 != 0): return
 	_animate(_skip)
 	_skip = 0.0
+
+## Can you see this spot: near enough, in the picture, and nothing solid between?
+func seen(spot: Vector3, far := FAR) -> bool:
+	var eye := get_viewport().get_camera_3d()
+	if eye == null: return false
+	if eye.global_position.distance_to(spot) > far or not eye.is_position_in_frustum(spot + Vector3.UP): return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye.global_position, spot + Vector3.UP, 1)).is_empty()
 
 ## What this creature decides and where it goes. Runs every frame, also far away.
 func _think(_delta: float) -> void: pass

@@ -7,11 +7,12 @@ signal beat(what: String)           ## the hammer strikes, the hoe bites, the st
 ## Hands are places in front of a grown-up who stands (metres); "hands" and "turns" are the right one, the left mirrors it.
 const HANG := Vector3(0, 0, -25)
 const POSES := {
-	"stand": {"hands": Vector3(0.232, 0.835, -0.04), "turns": HANG, "eyes": Vector3(58, 0, 0)},
+	"stand": {"hands": Vector3(0.232, 0.835, -0.04), "turns": HANG, "eyes": Vector3(51, 0, -3)},
 	"sit": {"hip_at": Vector3(0, -0.375, 0.03), "hips": Vector3(-3, 0, 0), "hands": Vector3(0.115, 1.0, -0.28), "turns": Vector3(2, 95, 46), "feet": Vector3(0, 0, -0.36), "toes": Vector3(0, 0, 0.1)},
 	"floor": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-2, 0, 0), "chest": Vector3(-3, 0, 0), "hands": Vector3(0.17, 0.99, -0.25), "turns": Vector3(2, 95, 46), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4)},
 	"play": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-8, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-34, 0, 0), "hands": Vector3(0.17, 0.99, -0.25), "turns": Vector3(2, 95, 46), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4), "eyes": Vector3(46, 0, 7)},
 	"draw": {"hip_at": Vector3(0, -0.6, 0.12), "hips": Vector3(-24, 0, 0), "chest": Vector3(-16, 0, 0), "head": Vector3(-38, 0, 0), "hand_l": Vector3(-0.13, 1.04, -0.3), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.06, 0.86, -0.38), "turn_r": Vector3(34, 50, -6), "feet": Vector3(0.03, 0, -0.08), "toes": Vector3(0, 0, 0.5)},
+	"mend": {"hip_at": Vector3(0, -0.58, 0.14), "hips": Vector3(-34, 0, 0), "chest": Vector3(-16, 0, 0), "head": Vector3(-34, 0, 0), "hands": Vector3(0.14, 0.94, -0.36), "turns": Vector3(34, 50, -6), "feet": Vector3(0.09, 0, -0.1), "toes": Vector3(0, 0, 0.6), "eyes": Vector3(48, 0, 4)},
 	"wave": {"hand_r": Vector3(0.33, 1.56, -0.12), "turn_r": Vector3(174, -90, -31), "head": Vector3(3, 0, 4), "eyes": Vector3(60, 0, -4)},
 	"namaste": {"hips": Vector3(-5, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-13, 0, 0), "hands": Vector3(0.022, 1.2, -0.2), "turns": Vector3(162, 0, -28), "elbows": Vector3(0.7, 0, -0.6), "eyes": Vector3(44, 0, -4)},
 	"give": {"hips": Vector3(-4, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.085, 1.09, -0.34), "turns": Vector3(0, -79, -110), "eyes": Vector3(56, 0, -5)},
@@ -27,7 +28,7 @@ const POSES := {
 	"pot": {"spine": Vector3(0, 0, -6), "hips": Vector3(0, 0, 3), "chest": Vector3(0, 0, -2), "hand_l": Vector3(-0.21, 1.05, -0.24), "turn_l": Vector3(-71, -180, 31), "elbows": Vector3(0.6, 0, 0), "hand_r": Vector3(0.26, 0.85, -0.05), "turn_r": HANG},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs", "p_anvil"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
 const WALK := 1.15
 const RUN := 2.7
 
@@ -49,6 +50,10 @@ var _shown := {}
 var _beat := 0.0
 var _size := 1.0
 var _has_day := false
+var on_road := false              ## people.gd gave them a place beside the road
+var _work_pose := "stand"
+var _planned := randf() * 0.5
+var _grown := 1.0
 var _aside := randf_range(0.25, 0.6)
 
 func _poses() -> Dictionary: return POSES
@@ -116,30 +121,80 @@ func free_again() -> void:
 
 # ---- the day
 
+## Where the plan says, at once. For the start, after sleeping and after loading.
 func _be_there() -> void:
 	if borrowed: return
-	var now_at := Day.plan(who, Game.hour, Game.weather, Game.day)
-	place = now_at[0]; steps = []; speed = 0.0; walking = 0.0
-	var spot := Day.spot(place, get_parent())
+	var plan := Day.plan(who)
+	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""
+	visible = plan[1] != "home" and place != "road"
+	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
+	_put(Day.spot(place, get_parent()))
+	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
+
+func _put(spot: Transform3D) -> void:
 	global_position = spot.origin
 	rotation = Vector3(0, spot.basis.get_euler().y, 0)
-	snap(now_at[1] if poses.has(now_at[1]) else "stand", clock)
+
+## people.gd: work beside the road here. Whoever carries something walks to and fro.
+func work_at(spot: Transform3D) -> void:
+	on_road = true; steps = []; speed = 0.0
+	_put(spot)
+	visible = true; _grown = 0.0
+	snap(_work_pose if poses.has(_work_pose) else "stand", clock)
+
+func _stroll() -> void:
+	var all: Array = get_parent().spots
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var from := player.global_position if player else global_position
+	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 80.0 and s.origin.distance_to(global_position) > 25.0)
+	if near.is_empty(): return
+	steps = Ways.route(global_position, near.pick_random().origin)
+	_then = "stand"; _face = null; carrying = _work_pose if _work_pose in ["doko", "pot"] else ""
 
 func _walk_to(where: Variant, then: String) -> void:
-	var spot := Transform3D(Basis(), where) if where is Vector3 else Day.spot(where, get_parent())
+	var here := get_parent()
+	var spot := Transform3D(Basis(), where) if where is Vector3 else Day.spot(where, here)
+	var out := Day.doors(place, here) if place != "" and steps.is_empty() else PackedVector3Array()
+	out.reverse()
 	place = where if where is String else ""
 	_face = null if where is Vector3 else spot.basis.get_euler().y
 	_then = then if poses.has(then) else "stand"
-	carrying = "" if IN_HAND.get(then, []).is_empty() or then not in ["doko", "pot"] else then
-	steps = Ways.route(global_position, spot.origin)
+	on_road = false
+	var into := Day.doors(place, here) if place != "" else PackedVector3Array()
+	var from := out[-1] if out.size() else global_position
+	steps = out + Ways.route(from, into[0] if into.size() else spot.origin)
+	if into.size(): steps.append_array(into.slice(1)); steps.append(spot.origin)
+
+func _follow_the_day() -> void:
+	var plan := Day.plan(who)
+	if plan[0] != place:
+		if plan[0] == "road":
+			place = "road"; _work_pose = plan[1]; on_road = false
+			_stroll()                                          # until people.gd has a better idea
+			return
+		if not seen(global_position) and not seen(Day.spot(plan[0], get_parent()).origin) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
+			return _be_there()                                 # the story does not wait for tired legs
+		if not visible: visible = true; _grown = 0.0
+		_walk_to(plan[0], plan[1])
+		carrying = plan[2] if plan.size() > 2 else ""
+	elif steps.is_empty():
+		if place == "road":
+			_work_pose = plan[1]
+			if _work_pose in ["doko", "pot", "walk"]: _stroll()
+			elif on_road: pose = _work_pose
+		elif plan[1] == "home":
+			if visible and not seen(global_position): visible = false
+		else: pose = plan[1]
 
 func _think(delta: float) -> void:
-	if not borrowed and _gesture <= 0.0 and not talking and _has_day:
-		var plan := Day.plan(who, Game.hour, Game.weather, Game.day)
-		if plan[0] != place:
-			_walk_to(plan[0], plan[1])
-			if plan.size() > 2: carrying = plan[2]
-		elif steps.is_empty(): pose = plan[1] if poses.has(plan[1]) else "stand"
+	_planned -= delta
+	if _planned < 0.0:
+		_planned = 0.5
+		if _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
+	if not visible: return
+	if _grown < 1.0:
+		_grown = minf(1.0, _grown + delta * 1.4)
+		$Model.scale = Vector3.ONE * maxf(smoothstep(0.0, 1.0, _grown), 0.01)
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var far := player.global_position.distance_to(global_position) if player else 0.0
 	if not steps.is_empty(): _walk(delta, player, far)
@@ -153,7 +208,7 @@ func _think(delta: float) -> void:
 func _walk(delta: float, player: Node3D, far: float) -> void:
 	if talking: speed = move_toward(speed, 0.0, delta * 5.0); return
 	if player and far > FAR:                                   # nobody sees it: be there, or as near as 120 m from you
-		while not steps.is_empty() and player.global_position.distance_to(global_position) > 120.0:
+		while not steps.is_empty() and player.global_position.distance_to(global_position) > FAR - 25.0:
 			global_position = steps[0]; steps.remove_at(0)
 		if steps.is_empty(): return _arrive()
 	var wet := Game.weather == "rain" and part.has("p_sack") and carrying == ""
@@ -174,7 +229,9 @@ func _walk(delta: float, player: Node3D, far: float) -> void:
 	rotation.y = rotate_toward(rotation.y, heading, delta * 4.0)
 	if absf(angle_difference(rotation.y, heading)) < 1.0:
 		global_position += Vector3(way.x, 0, way.z) / flat * minf(speed * delta, flat)
-	global_position.y = lerpf(Ways.height(global_position.x, global_position.z), goal.y, smoothstep(1.2, 0.0, flat) if steps.size() == 1 else 0.0)
+	var ground := Ways.height(global_position.x, global_position.z)                # floors are higher than the ground: step up onto them, stay on them
+	var up := steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.15 and (flat < 1.2 or global_position.y > ground + 0.2)
+	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * maxf(1.2, speed * 0.9))
 
 func _arrive() -> void:
 	speed = 0.0; carrying = ""
@@ -193,6 +250,10 @@ func _notice(player: Node3D, far: float) -> void:
 	else: look_at_point = null
 
 # ---- small movements
+
+func snap(title: String, at_clock := 0.0) -> void:
+	super(title, at_clock)
+	_props(9.0)
 
 func _motion(delta: float) -> void:
 	add[CHEST].x -= stoop
@@ -247,7 +308,7 @@ func _step() -> void:
 ## The rhythm of each job. The hand goes where the work is; beat() tells the others when it lands.
 func _work(_delta: float) -> void:
 	if walking > 0.3 or _gesture > 0.0: return
-	var every: float = {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}.get(pose, 0.0)
+	var every: float = {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}.get(pose, 0.0)
 	if every == 0.0: return
 	var t := fposmod(clock, every) / every
 	if t < _beat and pose in ["hammer", "hoe", "sweep", "play"]: beat.emit(pose)
@@ -271,8 +332,8 @@ func _work(_delta: float) -> void:
 			add[CHEST].y -= sin(t * TAU) * 6.0
 		"play":                                                  # thinks, moves a stone, then looks at the other side with suspicion
 			var move := smoothstep(0.45, 0.55, t) - smoothstep(0.68, 0.8, t)
-			add[HAND_R] += Vector3(-0.1, -0.12, -0.2) * move * s
-			add[CHEST].x -= 7.0 * move
+			add[HAND_R] += Vector3(-0.12, -0.1, -0.24) * move * s
+			add[CHEST].x -= 12.0 * move
 			var doubt := smoothstep(0.82, 0.88, t) - smoothstep(0.97, 1.0, t)
 			add[HEAD] += Vector3(30.0, 0, 7.0) * doubt
 			add[EYES] += Vector3(-14.0, 0, 9.0) * doubt
@@ -280,6 +341,10 @@ func _work(_delta: float) -> void:
 			var tip := smoothstep(0.2, 0.35, t) - smoothstep(0.7, 0.85, t)
 			add[TURN_R].x -= 40.0 * tip
 			add[HAND_R].y += 0.1 * tip * s
+		"mend":                                                  # lifts his end of the stone, sets it down, looks at it
+			var lift := smoothstep(0.1, 0.45, t) - smoothstep(0.6, 0.85, t)
+			for hand in [HAND_L, HAND_R]: add[hand].y += 0.12 * lift * s
+			add[HIPS].x += 9.0 * lift
 		"draw": add[HAND_R] += Vector3(sin(t * TAU), 0, cos(t * TAU)) * 0.055 * s
 		"beads": add[HAND_R] += Vector3(sin(t * TAU) * 0.012, cos(t * TAU) * 0.016, 0) * s; add[TURN_R].x += sin(t * TAU) * 9.0
 		"wave": add[HAND_R].x += sin(t * TAU) * 0.075 * s; add[TURN_R].z += sin(t * TAU) * 16.0

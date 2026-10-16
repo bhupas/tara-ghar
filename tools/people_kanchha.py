@@ -7,7 +7,7 @@ def topi(c, r, h, lean=8, squash=1.12):
     """A Nepali cap: straight sides, soft folded crown, a little higher on one side."""
     M = turn(lean, 0, -5).astype(np.float32); c = A(*c)
     side = lathe((0, 0, 0), [(0, r), (h * .4, r * .99), (h * .72, r * .93), (h * .84, r * .86), (h * .93, r * .7), (h * .96, r * .4)], squash)
-    f = both(blend(h * .1, side, box((0, h * .5, 0), (r * .8, h * .46, r * .8), r * .5)), lambda p: (p[:, 1] - h * .9 + .22 * p[:, 0] - .1 * p[:, 2] + h * .55 * np.exp(-((p[:, 0] - r * .15) / (r * .2)) ** 2) * .3) * .9, k=h * .12)
+    f = both(blend(h * .1, side, box((0, h * .5, 0), (r * .8, h * .46, r * .8), r * .5)), lambda p: (p[:, 1] - h * .9 + .22 * p[:, 0] - .1 * p[:, 2] + h * .1 * np.exp(-((p[:, 0] - r * .15) / (r * .28)) ** 2)) * .9, k=h * .12)
     return lambda p: f((p - c) @ M)
 
 def kanchha():
@@ -61,9 +61,9 @@ def kanchha():
     end = blend(.015, ball((-.075, .775, -.14), (.04, .034, .028)), cone((-.082, .755, -.152), (-.09, .68, -.19), .036, .033, (1, 1, .45)), cone((-.09, .68, -.19), (-.097, .555, -.213), .033, .036, (1, 1, .45)))
     b.add(both(end, above(.548)), '#a83a22', 340, KNIT, only=('tail1', 'tail2'), soft=.02, cell=.006, edge=lambda p: p[:, 1] * 15, color2='#e6c98a')
     for i in range(5): b.spike((-.122 + i * .0125, .555, -.212), (-.124 + i * .0135, .515, -.216), .005, '#e6c98a', 'tail2', KNIT)
-    P = b.at('p_broom')                                          # a kucho, the small grass hand broom
-    b.add(cone(P + A(0, .07, .02), P + A(.0, -.06, -.02), .011, .014), '#a8432a', 60, CLOTH, 'p_broom', cell=.006, shadow=False)
-    b.add(cone(P + A(0, -.05, -.02), P + A(0, -.27, -.07), .014, .062, (1, 1, .4)), '#c9a65a', 200, HAIR, 'p_broom', cell=.009, folds=lambda p: .004 * np.sin(p[:, 0] * 420), shadow=False)
+    P = b.at('p_broom'); M = turn(34, 0, -10).astype(np.float32); held = lambda f: lambda p: f((p - P) @ M.T + P)                                          # a kucho, the small grass hand broom
+    b.add(held(cone(P + A(0, .07, .02), P + A(.0, -.06, -.02), .011, .014)), '#a8432a', 60, CLOTH, 'p_broom', cell=.006, shadow=False)
+    b.add(held(cone(P + A(0, -.05, -.02), P + A(0, -.27, -.07), .014, .062, (1, 1, .4))), '#c9a65a', 200, HAIR, 'p_broom', cell=.009, folds=lambda p: .004 * np.sin(p[:, 0] * 420), shadow=False)
     b.save(.08)
 
 if __name__ == '__main__': kanchha()

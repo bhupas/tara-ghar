@@ -1,0 +1,51 @@
+"""Writes scenes/people.tscn: everybody, and the places they use. Numbers come from world.json and from where the house and
+village scenes put doors, seats and stalls. Move markers by hand in the editor afterwards if you like; run this again and
+they go back. Run from the project root: python tools/people_scene.py"""
+import json, math
+import numpy as np
+W = json.load(open('data/world.json')); H = np.fromfile('art/ground/height.bin', np.float32).reshape(2048, 2048)
+def ground(x, z):
+    u, v = x + 1024, z + 1024; i, j = int(u), int(v); f, g = u - i, v - j
+    return float((H[j, i] * (1 - f) + H[j, i + 1] * f) * (1 - g) + (H[j + 1, i] * (1 - f) + H[j + 1, i + 1] * f) * g)
+def to(x, z, tx, tz): return math.degrees(math.atan2(x - tx, z - tz))          # the turn that looks from here to there
+def home(id, out=4.6, side=0.):
+    h = next(h for h in W['homes'] if h['id'] == id); s, c = math.sin(h['yaw']), math.cos(h['yaw']); return h['x'] + s * out + c * side, h['z'] + c * out - s * side, h
+hx, hy, hz = W['house']; floor = hy + .5; door = [(hx - 1.1, hy + .42, hz - 6.5), (hx + 1.0, floor, hz - 6.5)]
+S = {}                                                                          # name: (x, y or None, z, turn, doors)
+def put(n, x, z, look, y=None, doors=()): S[n] = (x, ground(x, z) if y is None else y, z, to(x, z, *look) if isinstance(look, tuple) else look, doors)
+def room(n, x, z, look): put(n, hx + x, hz + z, (hx + look[0], hz + look[1]), floor, door)
+room('beside_front_door', 1.4, -5.2, (-1, -6.2)); room('by_the_stove', 3.1, -7.6, (2.6, -4.7)); room('dust_chair', 2.9, -5.6, (3., -4.7)); room('kanchha_guests', 1.5, -5.1, (3.6, -6.6))
+room('fire_maya', 2.5, -7.4, (4.2, -6.4)); room('fire_hajurba', 1.9, -6.2, (4.2, -6.4)); room('fire_bir', 1.7, -7.7, (4.2, -6.4)); room('fire_asha', 3.1, -8.2, (4.2, -6.4))
+px, py, pz, pr, ps = W['pond']; put('pond_side', px - 3.2, pz - ps - .9, (px, pz)); put('yard', px + 3, pz - 14, (px, pz))
+rx, _, rz = W['places']['roadside_chautari']; a = min(W['roads']['arrival'], key=lambda p: math.dist((p[0], p[2]), (rx, rz))); d = math.dist((a[0], a[2]), (rx, rz)); k = max(0, d - 3.4) / d
+put('roadside_board', rx + (a[0] - rx) * k, rz + (a[2] - rz) * k, (a[0], a[2]))
+t = (-123., 59.11, 18.); shop = lambda n, x, z, look, y=.3: put(n, t[0] + z, t[2] - x, look, t[1] + y)      # the shop looks east: its x is our -z
+shop('tea_shop', -1.3, -2.2, -90); shop('tea_counter', .3, -.6, -90); shop('tea_bench_1', 2.9, 1.1, -90); shop('tea_bench_2', 2.3, 1.1, -90); shop('tea_bench_3', -3., 1.1, -90)
+shop('rain_1', 2.3, -2., -90); shop('rain_2', 1.6, -.4, -60); shop('rain_3', -.6, .7, -110); put('tea_front', -119.6, 16.4, 60)
+put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-112.6, 54.), 58.92); put('path_work', -112.9, 54.2, (-111.7, 55.3)); put('chautari_dust', -114.6, 44.2, (-117., 46.))
+x, z, h = home('forge', 4.4, 1.6); put('anvil', x, z, math.degrees(h['yaw']) + 180 - 25); x, z, h = home('forge', 3.4, -1.6); put('forge_rest', x, z, math.degrees(h['yaw']) + 180); fx, fz, h = home('forge', 6.6, .4); put('forge_watch', fx, fz, (S['anvil'][0], S['anvil'][2]))
+mx, my, mz = W['places']['market']
+def stall(n, x, z, yaw, lx, lz, front):
+    s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); put(n, mx + x + lx * c + lz * s, mz + z - lx * s + lz * c, yaw + (0 if front else 180))
+stall('stall_sell', -5., -5.4, 32, .1, -.55, False); stall('stall_greens', 0, -7., 6, .1, -.7, False); stall('greens_front', 0, -7., 6, -.1, 1.7, True)
+put('market_kid', mx + 5.6, mz + 3.4, (mx + 7.6, mz + 4.2)); put('market_kid_2', mx + 5.4, mz + 5., (mx + 7.6, mz + 4.2))
+for n, side in (('school_1', -1.2), ('school_2', .8)): x, z, h = home('school', 5.4, side); put(n, x, z, math.degrees(h['yaw']) + 180 + side * 30)
+x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
+forge = next(h for h in W['homes'] if h['id'] == 'forge'); put('Cat_ridge', forge['x'], forge['z'], (hx, hz), forge['y'] + 7.0)
+
+T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
+WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
+      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'schoolboy', 'schoolgirl')]
+try: from people_animals import WHERE; WHO += [(n, f, (x, ground(x, z), z, turn)) for n, f, x, z, turn in WHERE(W)]
+except ImportError: pass
+files = sorted({f for _, f, _ in WHO}); out = ['[gd_scene format=3]', '[ext_resource type="Script" path="res://scripts/people/people.gd" id="s"]']
+out += [f'[ext_resource type="PackedScene" path="res://scenes/people/{f}.tscn" id="{f}"]' for f in files]
+out += ['[node name="People" type="Node3D"]', 'script = ExtResource("s")', '[node name="Places" type="Node3D" parent="."]']
+for n, (x, y, z, a, doors) in S.items():
+    out += [f'[node name="{n}" type="Marker3D" parent="Places"]', 'transform = ' + T(x, y, z, a)]
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    for i, (dx, dy, dz) in enumerate(doors): u, v = dx - x, dz - z; out += [f'[node name="Door{i + 1}" type="Marker3D" parent="Places/{n}"]', 'position = Vector3(%.3f, %.3f, %.3f)' % (u * c - v * s, dy - y, u * s + v * c)]
+for i, (name, f, at) in enumerate(WHO):
+    x, y, z, a = (S[at][:4] if isinstance(at, str) else at) if at else (W['places']['market'][0] + i * 1.5, ground(W['places']['market'][0] + i * 1.5, W['places']['market'][2] + 6), W['places']['market'][2] + 6, 0)
+    out += [f'[node name="{name}" parent="." instance=ExtResource("{f}")]', 'transform = ' + T(x, y, z, a)]
+open('scenes/people.tscn', 'w', encoding='utf8', newline='\n').write('\n'.join(out) + '\n'); print(len(S), 'places,', len(WHO), 'living things')
