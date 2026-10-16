@@ -67,7 +67,7 @@ void fragment() {
 				vec2 u = fract(q + vec2(row * 0.5, 0.0)) - 0.5;
 				float d = floor((abs(u.x) + abs(u.y)) * 5.0) / 5.0;
 				vec3 thread = row < 0.5 ? vec3(0.62, 0.10, 0.05) : (row < 1.5 ? vec3(0.72, 0.42, 0.06) : vec3(0.04, 0.16, 0.13));
-				float far = smoothstep(0.8, 0.3, fwidth(q.x) + fwidth(q.y)) * smoothstep(0.055, 0.075, length(rest.xz));
+				float far = smoothstep(0.8, 0.3, fwidth(q.x) + fwidth(q.y)) * smoothstep(0.85, 0.65, abs(normalize(cross(dFdx(rest), dFdy(rest))).y));      // the flat top is plain
 				c = mix(mix(c, thread, 0.42), d < 0.35 ? thread : (d < 0.5 ? vec3(0.75, 0.68, 0.55) : c), far);
 			} else if (k == 3) {                                  // knitted
 				vec2 q = vec2(around * 13.0, rest.y * 105.0);

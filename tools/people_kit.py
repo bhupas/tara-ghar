@@ -171,14 +171,14 @@ class Body:
         e = np.full(len(v), 0 if kind == KNIT else -1, np.float32) if edge is None else edge(v)
         s.parts.append(dict(v=v, v0=v, n=np.asarray(n, np.float32), t=np.asarray(t), c=c, k=np.full(len(v), kind, np.float32), e=np.column_stack([e, np.broadcast_to(lc(color2), (len(v), 3))]).astype(np.float32),
                             w=s.weights(v, bone, soft, only), rest=v if place is None else np.asarray(place, np.float32)))
-    def eye(s, bone, r, iris, slit=0., segs=14, rings=8):
-        """The picture of the eye (white, iris, pupil) is drawn in the shader from the place on the ball."""
+    def eye(s, bone, r, iris, slit=0., segs=14, rings=8, big=1.):
+        """The picture of the eye (white, iris, pupil) is drawn in the shader from the place on the ball. big < 1: more iris."""
         c = s.at(bone); u = np.linspace(0, 2 * np.pi, segs, endpoint=False); th = np.linspace(0, np.pi * .62, rings)
         L = np.concatenate([[[0, 0, -1.]]] + [np.column_stack([np.cos(u) * np.sin(a), np.sin(u) * np.sin(a), -np.full(segs, np.cos(a))]) for a in th[1:]])
         t = [(0, 1 + i, 1 + (i + 1) % segs) for i in range(segs)]
         for j in range(rings - 2): a = 1 + j * segs; t += [q for i in range(segs) for q in ((a + i, a + i + segs, a + (i + 1) % segs), (a + (i + 1) % segs, a + i + segs, a + segs + (i + 1) % segs))]
         t = np.array(t); f = np.cross(L[t[:, 1]] - L[t[:, 0]], L[t[:, 2]] - L[t[:, 0]]); t = np.where((np.einsum('ij,ij->i', f, L[t[:, 0]]) < 0)[:, None], t[:, ::-1], t)
-        s.raw(c + L * r, L, t, iris, EYE, bone, place=L, edge=lambda p: np.full(len(p), slit, np.float32))
+        s.raw(c + L * r, L, t, iris, EYE, bone, place=L * big, edge=lambda p: np.full(len(p), slit, np.float32))
     def lid(s, bone, r, color, line, kind=SKIN, low=-8, segs=14, rings=7, lower=False):
         """Half a shell on the eye's middle. Unturned it covers the eye down to `low` degrees; turned up it hides under the brow."""
         c = s.at(bone); a = np.linspace(0, np.pi, segs); b = np.linspace(np.radians(low), np.radians(112), rings); y = -1 if lower else 1
