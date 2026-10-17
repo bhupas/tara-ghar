@@ -1,0 +1,239 @@
+"""The people of the valley. One body, many lives: age, build, face and clothes are choices. Run from the project root:
+   people_folk.py            everybody
+   people_folk.py maya bir   only these"""
+import sys
+from people_kit import *
+from people_kanchha import topi
+
+P = lambda q, x, y, z: (q * x, y, z)
+
+class Folk(Body):
+    def __init__(s, name, skin='#b27c56', hair='#1a1412', build=1., belly=0., size=1., head=1.4, hand=1.45, fine=1., woman=False, thin=False, smile=1., brow=.0052, eye='#2a170d', jaw=1., nose=1., lips='#94533f'):
+        super().__init__(name, ((-.85, -.02, -.95), (.85, 1.85, .62))); s.skin, s.hair, s.w, s.size, s.bighead, s.bighand, s.fine, s.woman, s.thin = skin, hair, build, size, head, hand, fine, woman, thin or woman
+        w, sh = build, (.150 if woman else .165) * build
+        s.bone('hips', None, (0, .9, 0), (0, .99, 0), .12 * w); s.bone('spine', 'hips', (0, 1., 0), (0, 1.11, 0), .115 * w); s.bone('chest', 'spine', (0, 1.15, 0), (0, 1.29, 0), .12 * w)
+        s.bone('neck', 'chest', (0, 1.345, .012), (0, 1.4, .01), .048); s.bone('head', 'neck', (0, 1.425, .005), (0, 1.55, 0), .085); s.bone('mouth', 'head', (0, 1.4535, -.0865))
+        for d, q in (('l', -1), ('r', 1)):
+            for n in ('eye_', 'lid_'): s.bone(n + d, 'head', P(q, .033, 1.5165, -.0595))
+            s.bone('brow_' + d, 'head', P(q, .032, 1.548, -.078))
+            s.bone('arm_' + d, 'chest', P(q, sh, 1.283, .004), P(q, sh + .1, 1.09, .012), .045); s.bone('fore_' + d, 'arm_' + d, P(q, sh + .12, 1.062, .018), P(q, sh + .2, .9, -.003), .036); s.bone('paw_' + d, 'fore_' + d, P(q, sh + .22, .857, -.01), P(q, sh + .255, .775, -.02), .03)
+            s.bone('thigh_' + d, 'hips', P(q, .086, .875, 0), P(q, .094, .53, -.008), .075 * w); s.bone('shin_' + d, 'thigh_' + d, P(q, .095, .48, -.01), P(q, .099, .13, .015), .05); s.bone('foot_' + d, 'shin_' + d, P(q, .1, .078, .018), P(q, .104, .035, -.08), .045)
+        s.sh = sh; s.hairline = .073; s.parting = 0. if woman else .034; T = lambda n: max(40, int(n * fine))
+        # ---- the face
+        skull = blend(.03, ball((0, 1.553, .006), (.077, .086, .092)), ball((0, 1.487, -.022), (.063 * jaw, .073, .066)), ball((0, 1.428, -.052), (.029 * jaw, .02, .026)), *[ball(P(q, .037, 1.487, -.053), .029) for q in (-1, 1)])
+        skull = blend(.012, skull, cone((-.043, 1.549, -.066), (0, 1.541, -.080), .0115), cone((.043, 1.549, -.066), (0, 1.541, -.080), .0115), cone((0, 1.532, -.081), (0, 1.493, -.099 - .004 * (nose - 1)), .0085, .0115 * nose))
+        skull = cut(skull, *[ball(P(q, .033, 1.5155, -.0665), (.0245, .0195, .019)) for q in (-1, 1)], k=.008)
+        skull = blend(.005, skull, ball((0, 1.4895, -.102 - .004 * (nose - 1)), .0128 * nose), *[ball(P(q, .0118 * nose, 1.4865, -.0935), .0082 * nose) for q in (-1, 1)])
+        up = 9. * smile
+        skull = blend(.006, skull, *[cone(P(q, 0, 1.4588, -.0835), P(q, .019, 1.456 + up * .0005, -.0735), .0062, .003) for q in (-1, 1)], *[cone(P(q, 0, 1.448, -.0815), P(q, .016, 1.4505 + up * .0005, -.0735), .0072, .003) for q in (-1, 1)])
+        skull = blend(.004, skull, *[cut(ball(P(q, .079, 1.507, .012), (.0085, .027, .0175), (8, q * 18, q * 8)), ball(P(q, .091, 1.51, .004), (.008, .017, .010)), k=.004) for q in (-1, 1)])
+        neck = cone((0, 1.31, .014), (0, 1.45, .008), .05 if not s.thin else .043, .045 if not s.thin else .038)
+        s.face = blend(.02, skull, neck); line = lambda x: 1.4532 + up * x * x
+        def lip(p):
+            x, y = np.abs(p[:, 0]), p[:, 1]; return np.maximum(np.maximum(y - np.interp(x, [0, .006, .017, .0265], [1.4618, 1.4628, 1.4583 + up * .0002, 1.4535 + up * .00062]), np.interp(x, [0, .015, .0265], [1.4437, 1.4462 + up * .0001, 1.4530 + up * .00062]) - y), p[:, 2] + .055)
+        s.add(s.face, skin, T(1150), SKIN, only=('head', 'neck', 'chest'), soft=.02, cell=.0036)
+        s.add(both(lip, grow(s.face, .0005), k=.0006), lips, T(170), SKIN, 'head', cell=.0012, shadow=False)
+        s.add(both(lambda p: np.maximum(np.maximum(np.abs(p[:, 1] - line(p[:, 0])) - .0011, np.abs(p[:, 0]) - .0275), p[:, 2] + .055), grow(s.face, .0009), k=.0003), '#3a1713', T(150), SKIN, 'head', cell=.0011, shadow=False)
+        s.add(both(ball((0, 1.4535, -.0865), (.0125, .0085, .012)), grow(s.face, .0014), k=.001), '#2a0d0c', T(90), SKIN, 'mouth', cell=.0016, shadow=False)
+        for d, q in (('l', -1), ('r', 1)):
+            n = 14 if fine > .7 else 10
+            s.eye('eye_' + d, .0202, eye, segs=n, rings=8 if fine > .7 else 5); s.lid('lid_' + d, .0213, np.array(lin(skin)) * .92, '#1a0f0c', low=-34, segs=n, rings=7 if fine > .7 else 5)
+            arch = lambda p, q=q: np.maximum(np.maximum(np.abs(p[:, 1] - np.interp(p[:, 0] * q, [.012, .03, .054], [1.5478, 1.5545, 1.5475])) - np.interp(p[:, 0] * q, [.012, .03, .054], [brow * .75, brow * .8, brow * .25]), np.abs(p[:, 0] * q - .033) - .0205), p[:, 2] + .03)
+            s.add(both(arch, grow(s.face, .0022), k=.0014), hair, T(110), HAIR, 'brow_' + d, cell=.0016, shadow=False)
+            s.hand(d, q)
+
+    def hand(s, d, q):
+        W = s.at('paw_' + d); g = lambda x, y, z: W + A(q * x, y, z)
+        f = blend(.012, cone(g(-.004, .008, .001), g(.004, -.014, 0), .0135, .019, (.85, 1, 1.05)), ball(g(.017, -.042, -.001), (.0135, .034, .029), (0, 0, q * 25)))
+        f = blend(.005, f, *[cone(g(.027, -.062, -.021 + .0142 * i), g(.036 - .003 * abs(i - 1.3), -.112 + .007 * abs(i - 1.2), -.024 + .0148 * i), .0083, .0066) for i in range(4)], path([g(.004, -.03, -.02), g(.006, -.054, -.041), g(.011, -.08, -.048)], [.0105, .0095, .0072]))
+        s.add(f, s.skin, max(110, int(330 * s.fine)), SKIN, 'paw_' + d, cell=.0042)
+
+    # ---- clothes
+    def trunk(s, r=0.):
+        w = s.w; k = .92 if s.woman else 1.
+        f = blend(.06, cone((-.075 * w, 1.235, .004), (.075 * w, 1.235, .004), .082 * k, None, (1, 1, .92)), cone((0, 1.2, 0), (0, 1.02, 0), .112 * w * k, .1 * w * k, (1.16, 1, .86)), cone((0, 1.02, 0), (0, .9, .004), .1 * w * k, .118 * w, (1.14, 1, .92)))
+        f = blend(.05, f, *[cone((0, 1.296, .006), (q * s.sh, 1.256, .006), .046 * w) for q in (-1, 1)], cone((0, 1.28, .01), (0, 1.335, .012), .062, .052))
+        if s.woman: f = blend(.045, f, *[ball(P(q, .05, 1.178, -.075), (.05, .05, .042)) for q in (-1, 1)])
+        return grow(f, r)
+    def on(s, x, y, out=0.):
+        """The place on the front of the clothes here."""
+        z = np.linspace(-.3, 0, 301); return x, y, float(z[np.argmax(s.body(np.column_stack([np.full(301, x), np.full(301, y), z]).astype(np.float32)) < 0)]) - out
+    def sleeve(s, q, r=.05, end=.94, cuff=.036):
+        S, E, W = A(q * (s.sh - .008), 1.262, .004), A(q * (s.sh + .12), 1.062, .018), A(q * (s.sh + .22), .857, -.01)
+        t = np.clip((1.283 - end) / .426, 0, 1); far = S + (E - S) * min(t * 1.95, 1) if t < .513 else E + (W - E) * ((t - .513) / .487)
+        return blend(.02, cone(S, E if t >= .513 else far, (r - .004) * s.w, (r - .007) * s.w), *([cone(E, far, (r - .007) * s.w, cuff)] if t > .513 else []))
+    def shirt(s, color, tris=1100, kind=CLOTH, hem=.86, r=0., cuff=.036, end=.89, **o):
+        """Trunk and sleeves in one."""
+        s.body = blend(.035, s.trunk(r), s.sleeve(-1, .05 + r, end, cuff), s.sleeve(1, .05 + r, end, cuff)); neck = cone((0, 1.3, .0), (0, 1.5, .006), .049 if not s.thin else .055)
+        s.add(cut(both(s.body, above(hem), k=.01), neck, k=.012), color, int(tris * s.fine), kind, cell=.0095, folds=lambda p: .0022 * np.sin(p[:, 1] * 70 + p[:, 0] * 40) * (np.abs(p[:, 0]) > s.sh * .9), **o)
+    def forearm(s, y=1.02):
+        for d, q in (('l', -1), ('r', 1)): s.add(cone(P(q, s.sh + .135, y, .012), P(q, s.sh + .226, .846, -.011), .036 * min(s.w, 1.1), .0152 * s.bighand), s.skin, int(110 * s.fine), SKIN, 'fore_' + d, cell=.008)
+    def collar(s, color, high=.03, r=.054):
+        s.add(both(cone((0, 1.325, .010), (0, 1.325 + high, .006), r + .008, r + .003), below(1.334 + high), k=.008), color, int(260 * s.fine), CLOTH, only=('neck', 'chest'), cell=.0045)
+    def flare(s, color, top, hem, r0, r1, kind=CLOTH, tris=700, pleats=11, deep=.012, squash=.86, move=('hips', 'thigh_l', 'thigh_r', 'shin_l', 'shin_r'), **o):
+        """A skirt, or the long tail of a daura."""
+        f = lathe((0, 0, .002), [(hem, r1), (hem + (top - hem) * .5, r0 + (r1 - r0) * .62), (hem + (top - hem) * .82, r0 + (r1 - r0) * .25), (top, r0)], squash)
+        folds = lambda p: deep * np.clip((top - p[:, 1]) / (top - hem), 0, 1) * np.sin(np.arctan2(p[:, 0], p[:, 2]) * pleats + 1.3 * np.sin(p[:, 1] * 5))
+        s.add(f, color, int(tris * s.fine), kind, cell=.011, soft=.045, only=move, folds=folds, **o)
+    def trousers(s, color, wide=.082, cuff=.05, end=.1, tris=700, **o):
+        legs = [blend(.03, cone(P(q, .084, .89, .0), P(q, .095, .49, -.006), .098 * s.w, wide * .9), cone(P(q, .095, .49, -.006), P(q, .1, end + .02, .014), wide * .86, cuff)) for q in (-1, 1)]
+        s.add(both(blend(.03, cone((0, .93, .004), (0, .88, .004), .112 * s.w, .118 * s.w, (1.16, 1, .95)), *legs), above(end), k=.008), color, int(tris * s.fine), CLOTH, cell=.0105, soft=.03, folds=lambda p: .003 * np.sin(p[:, 1] * 55 + 20 * p[:, 0]) * (p[:, 1] < .8), **o)
+    def legs(s, color, top=.42):
+        for d, q in (('l', -1), ('r', 1)): s.add(blend(.02, cone(P(q, .0995, .15, .013), P(q, .0955, .44, -.004), .033, .044), cone(P(q, .0955, .44, -.004), P(q, .09, .62, 0), .043, .055)), s.skin, int(260 * s.fine), SKIN, cell=.009, only=('thigh_' + d, 'shin_' + d), edge=lambda p: top - p[:, 1], color2=color)
+    def feet(s, color=None, sole='#d8cfc0', sock=None):
+        """Bare feet in slippers, or shoes."""
+        for d, q in (('l', -1), ('r', 1)):
+            foot = blend(.022, cone(P(q, .1, .082, .018), P(q, .1, .05, .03), .036, .037), ball(P(q, .1, .036, .034), (.034, .036, .04)), cone(P(q, .102, .042, .0), P(q, .108, .028, -.092), .036, .026, (1.12, .9, 1)), ball(P(q, .108, .026, -.115), (.042, .022, .036)))
+            foot = both(foot, above(.008), k=.006)
+            if color: s.add(grow(foot, .006), color, int(300 * s.fine), CLOTH, 'foot_' + d, cell=.0065, edge=lambda p: .022 - p[:, 1], color2=sole)
+            else:
+                s.add(foot, s.skin, int(300 * s.fine), SKIN, 'foot_' + d, cell=.0065)
+                s.add(both(grow(foot, .012), below(.018), k=.004), sole, int(110 * s.fine), LEATHER, 'foot_' + d, cell=.007)
+                s.add(cone(P(q, .068, .02, -.062), P(q, .148, .02, -.062), .037, None, (1, 1, .42)), '#2c4a7a', int(90 * s.fine), LEATHER, 'foot_' + d, cell=.007)
+            s.add(cone(P(q, .1, .075, .017), P(q, .099, .17, .014), .032, .031), sock or s.skin, int(100 * s.fine), CLOTH if sock else SKIN, 'shin_' + d, cell=.009)
+    def patuka(s, color, y0=.965, y1=1.075, r=.022, kind=CLOTH, **o):
+        s.add(both(both(s.trunk(r + .004), above(y0), k=.012), below(y1), k=.012), color, int(420 * s.fine), kind, only=('hips', 'spine', 'chest'), soft=.03, cell=.009, folds=lambda p: .0035 * np.sin(p[:, 1] * 170 + 2.2 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 2)), **o)
+    def vest(s, color, hem=.93, open=.03, r=.02, tris=700, kind=CLOTH, deep=1.2, **o):
+        """A waistcoat: open in front, holes for the arms."""
+        v = lambda p: np.maximum(np.abs(p[:, 0]) - (open + .32 * np.maximum(p[:, 1] - deep, 0)), p[:, 2] + .01) if open >= 0 else np.maximum(np.abs(p[:, 0]) - .5 * np.maximum(p[:, 1] - deep, 0), p[:, 2] + .01)
+        s.add(cut(both(both(s.trunk(r), above(hem), k=.006), below(1.345), k=.01), v, cone((0, 1.3, .0), (0, 1.5, .004), .066), *[cone(P(q, s.sh + .005, 1.262, .004), P(q, s.sh + .2, 1.21, .004), .07 * s.w, .09) for q in (-1, 1)], k=.007), color, int(tris * s.fine), kind, cell=.0088, only=('hips', 'spine', 'chest'), soft=.03, **o)
+    def cap(s, *more, side=.0, **o):
+        """Hair close to the head, off the face."""
+        top = grow(ball((0, 1.553, .008), (.077, .086, .092)), .013); part = path([(s.parting, 1.553 + .101 * np.sin(a), .008 - .107 * np.cos(a)) for a in np.radians([20, 45, 70, 95, 120])], [.0055] * 5); face = lambda p: np.maximum(np.hypot(p[:, 0] * .98, (p[:, 1] - 1.498 - side) * .86) - s.hairline - (.013 * np.exp(-((p[:, 0] - s.parting) / .022) ** 2) if s.woman else 0), p[:, 2] + .014)
+        s.add(blend(.012, cut(both(blend(.02, top, ball((0, 1.5, .045), (.069, .06, .058))), above(1.452), k=.01), face, part, k=.009), *more), s.hair, int(700 * s.fine), HAIR, 'head', cell=.0055, folds=lambda p: .0016 * np.sin(np.arctan2(p[:, 0], p[:, 1] - 1.52) * 26 + 40 * p[:, 2]), **o)
+    def done(s):
+        s.big('head', s.bighead, (0, -.032, .0))
+        for d in 'lr': s.big('paw_' + d, s.bighand); s.big('foot_' + d, 1.12)
+        if s.size != 1:
+            for p in s.parts: p['v'] = p['v'] * np.float32(s.size)
+            s.bones = [(n, q, a * s.size) for n, q, a in s.bones]
+        s.save(.08)
+
+def hajurba():
+    b = Folk('hajurba', '#a9744f', '#d9d4c8', build=.95, brow=.0072, smile=.6, jaw=.96, nose=1.12)
+    cream = '#dccfb2'
+    b.shirt(cream); b.collar(cream, .034); b.flare(cream, .955, .6, .135, .2, pleats=9, deep=.009, tris=520); b.trousers(cream, .078, .038, .1); b.feet('#4a4038', '#c9bfae')
+    b.vest('#3d3a3c', open=.034, edge=lambda p: np.where(p[:, 2] < 0, .004 - np.abs(np.abs(p[:, 0]) - .085) - 9 * np.maximum(np.abs(p[:, 1] - 1.03) - .003, 0) * 0 + np.where(np.abs(p[:, 1] - 1.03) < .004, .03, -.1), -1), color2='#232123')
+    b.hairline = .082; b.cap(); b.add(topi((0, 1.566, .008), .0925, .11, lean=7), '#b09a80', 460, DHAKA, 'head', cell=.005)
+    tash = blend(.004, *[path([P(q, .002, 1.4725, -.0975), P(q, .017, 1.4685, -.0915), P(q, .034, 1.4555, -.0735)], [.0062, .0068, .003]) for q in (-1, 1)])
+    b.add(tash, '#e4dfd4', 260, HAIR, 'head', cell=.0028, shadow=False)
+    b.bone('p_board', None, (0, 0, -.62))                                                       # bagh-chal: four tigers, twenty goats
+    b.add(box((0, .012, -.62), (.13, .012, .13), .004), '#7a4a26', 60, CLOTH, 'p_board', cell=.008, shadow=False)
+    for x in range(-2, 3):
+        for a, c in (((x * .055, .0245, -.73), (x * .055, .0245, -.51)), ((-.11, .0245, -.62 + x * .055), (.11, .0245, -.62 + x * .055))): b.spike(a, c, .0018, '#e0c890', 'p_board')
+    for i, (x, z) in enumerate(((-2, -2), (2, -2), (-2, 2), (1, 1), (0, 0), (-1, 0), (0, 1), (1, -1), (2, 0), (-1, -2))): b.add(cone((x * .055, .028, -.62 + z * .055), (x * .055, .05 if i < 4 else .036, -.62 + z * .055), .0095, .005), '#d9a441' if i < 4 else '#e8e0d0', 26, BRASS if i < 4 else SKIN, 'p_board', cell=.006, shadow=False)
+    b.done()
+
+def maya():
+    b = Folk('maya', '#b67e56', '#1d1512', build=.96, woman=True, smile=1.7, brow=.0046, jaw=.93, nose=.92, lips='#a04a40')
+    b.shirt('#a3243b', hem=.93, end=.955, cuff=.047); b.forearm(); b.flare('#2a5a86', 1.03, .115, .125, .24, PRINT, 1000, pleats=12, deep=.016, color2='#e8b79a'); b.patuka('#c9992e', .975, 1.085); b.feet(None, '#4a2f22')
+    b.cap(cone((0, 1.545, .085), (0, 1.535, .118), .034, .03), ball((0, 1.538, .125), (.043, .04, .034)), side=-.004)
+    b.add(cut(ball((0, 1.538, .108), (.047, .045, .012)), ball((0, 1.538, .125), .036), k=.004), '#c22a35', 120, CLOTH, 'head', cell=.005, shadow=False)
+    b.add(path([b.on(x, 1.335 - .125 * np.cos(x * 21), .004) for x in np.linspace(-.066, .066, 9)], [.0085] * 9), '#23894e', 220, SKIN, 'chest', cell=.005, shadow=False)          # pote, green glass beads
+    b.add(cone(b.on(0, 1.222, .008), b.on(0, 1.188, .008), .0105), '#eab545', 60, BRASS, 'chest', cell=.005, shadow=False)
+    for q in (-1, 1): b.add(ball(P(q, .0835, 1.482, .006), (.0055, .0085, .0055)), '#e8b545', 50, BRASS, 'head', cell=.003, shadow=False)
+    b.add(ball((-.0165, 1.489, -.0985), .0028), '#e8b545', 24, BRASS, 'head', cell=.0014, shadow=False); broom(b); sack(b)
+    tool(b, 'p_kettle', 'paw_r', lambda c: blend(.006, lathe(c + A(0, -.19, -.01), [(0, .06), (.02, .073), (.07, .07), (.1, .05), (.112, .02)]), path([c + A(0, -.14, -.07), c + A(0, -.11, -.115), c + A(0, -.07, -.14)], [.016, .012, .009]), path([c + A(0, -.1, .05), c + A(0, -.02, .05), c + A(0, .004, .0), c + A(0, -.02, -.05), c + A(0, -.1, -.065)], [.0075] * 5)), '#c2c6ca', 420, BRASS, .0055)
+    tool(b, 'p_glass', 'paw_l', lambda c: cone(c + A(0, -.02, 0), c + A(0, .045, 0), .02, .027), '#c4702a', 90, LEATHER, .006)
+    b.done()
+
+def checked_cloth(b, color, color2, y0=1.322, r=.078):
+    """A gamchha, the cotton cloth everybody has round the neck."""
+    ring = blend(.02, *[cone((np.sin(t) * r, y0 + .022 * np.cos(t + np.pi), .012 - np.cos(t) * r * 1.1), (np.sin(t + .63) * r, y0 + .022 * np.cos(t + .63 + np.pi), .012 - np.cos(t + .63) * r * 1.1), .025) for t in np.arange(10) * .6283])
+    end = both(both(b.trunk(.045), lambda p: np.maximum(np.abs(p[:, 0] - .06) - .03, p[:, 2] + .02), k=.008), lambda p: np.abs(p[:, 1] - 1.19) - .13, k=.008)
+    b.add(blend(.015, ring, end), color, int(520 * b.fine), CHECK, 'chest', cell=.0085, color2=color2)
+
+GRIP = (84, 0, -47)
+def tool(b, name, hand, shape, color, tris, kind=CLOTH, cell=.007, grip=GRIP, **o):
+    """Something held. shape(middle of the fist) is drawn as it looks in use, when the hand is turned by `grip` (see POSES in person.gd)."""
+    q = -1 if hand == 'paw_l' else 1; c = b.at(hand) + A(q * .012, -.05, -.012)
+    if name not in [n for n, _, _ in b.bones]: b.bone(name, hand, c)
+    M = turn(grip[0], q * grip[1], q * grip[2]).astype(np.float32); f = shape(c)
+    b.add(lambda p: f((p - c) @ M.T + c), color, tris, kind, name, cell=cell, shadow=False, **o)
+
+def bir():
+    b = Folk('bir', '#96613f', '#1b1614', build=1.24, size=1.07, head=1.3, hand=1.6, jaw=1.16, brow=.0068, smile=.3, nose=1.15, lips='#7c4433')
+    b.shirt('#5f7f8c', hem=.86, end=1.09, cuff=.055); b.forearm(1.045); b.trousers('#39404f', .086, .06, .11); b.feet(None, '#3a2a20')
+    b.cap(side=.012); b.add(blend(.005, *[path([P(q, .003, 1.4735, -.0985), P(q, .021, 1.4695, -.0905), P(q, .036, 1.449, -.0725)], [.0078, .0085, .0035]) for q in (-1, 1)]), '#1b1614', 260, HAIR, 'head', cell=.003, shadow=False)
+    front = blend(.05, b.trunk(.02), lathe((0, 0, 0), [(.5, .19), (.75, .172), (.95, .16)], .86)); bib = lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - np.interp(p[:, 1], [.95, 1.08, 1.24], [.165, .13, .085]), p[:, 2] + .045), np.maximum(.62 - p[:, 1], p[:, 1] - 1.24))
+    b.add(both(front, bib, k=.008), '#7b4a2a', 520, LEATHER, only=('hips', 'spine', 'chest', 'thigh_l', 'thigh_r'), soft=.05, cell=.009, edge=lambda p: np.maximum(.0035 - np.abs(np.abs(p[:, 0]) - np.interp(p[:, 1], [.95, 1.08, 1.24], [.15, .115, .07])), -1), color2='#4f2d18')
+    b.add(both(grow(blend(.02, b.trunk(.008), both(front, bib)), .008), lambda p: np.abs(p[:, 1] - .985) - .014, k=.004), '#4f2d18', 260, LEATHER, only=('hips', 'spine'), cell=.009)
+    checked_cloth(b, '#b8402f', '#f0dcb8')
+    b.bone('p_anvil', None, (0, 0, -.72)); b.add(blend(.01, both(cone((0, 0, -.72), (0, .1, -.72), .13, .125), above(.004)), cone((0, .1, -.72), (0, .2, -.72), .125, .12), box((0, .245, -.72), (.075, .05, .13), .015)), '#4a4f5c', 240, BRASS, 'p_anvil', cell=.011, edge=lambda p: .2 - p[:, 1], color2='#7a5636', shadow=False)
+    tool(b, 'p_hammer', 'paw_r', lambda c: cone(c + A(0, .01, .1), c + A(0, .0, -.27), .0135, .0125), '#a5774a', 60); tool(b, 'p_hammer', 'paw_r', lambda c: box(c + A(0, 0, -.28), (.032, .068, .032), .01), '#5b6472', 80, BRASS)
+    tool(b, 'p_tongs', 'paw_l', lambda c: blend(.008, cone(c + A(-.015, 0, .1), c + A(.012, -.05, -.3), .008), cone(c + A(.015, 0, .1), c + A(-.012, -.05, -.3), .008)), '#5b6472', 110, BRASS); tool(b, 'p_tongs', 'paw_l', lambda c: box(c + A(0, -.05, -.34), (.018, .011, .07), .005), '#ff7a2a', 50, GLOW)
+    b.done()
+
+def pupil(name, girl, skin, size, build=.94, shirt='#8fc3e0', dark='#22335c', **o):
+    """School clothes: light blue shirt, navy jersey, tie."""
+    b = Folk(name, skin, '#16110f', build=build, size=size, thin=True, smile=1.9, jaw=.95, nose=.8, brow=.0044, **o)
+    b.shirt(shirt, hem=.965, end=.93, cuff=.042); b.forearm(1.); b.collar('#a9d3ea', .022, .056); b.vest(dark, hem=.965, open=-1, deep=1.19, r=.022, kind=CLOTH)
+    b.add(blend(.004, box((0, 1.292, -.088), (.012, .012, .008), .004), box((0, 1.225, -.112), (.014, .062, .006), .004, (6, 0, 0))), '#b8303a', 100, CLOTH, 'chest', cell=.005, shadow=False)
+    if girl: b.flare(dark, .99, .5, .13, .245, tris=620, pleats=12, deep=.013, move=('hips', 'thigh_l', 'thigh_r')); b.legs('#f2ede2', .3)
+    else: b.trousers(dark, .082, .055, .1)
+    b.feet('#2b2528', '#4a4246', sock='#f2ede2' if girl else None)
+    return b
+
+def asha():
+    b = pupil('asha', True, '#b57d55', .77, head=1.62, eye='#2e180c')
+    b.cap(side=-.002)
+    for q in (-1, 1):                                                                  # two plaits, folded up and tied, as for school
+        plait = blend(.006, *[ball(P(q, .083 + .02 * np.sin(t), 1.49 - .03 * i, .035 - .006 * i), (.0165 - .001 * i, .019, .0165 - .001 * i)) for i, t in enumerate((0, .5, .9, 1.1, 1.1))], *[ball(P(q, .104, 1.375 + .028 * i, .028 + .003 * i), (.013, .018, .013)) for i in range(4)])
+        b.add(plait, b.hair, 330, HAIR, 'head', cell=.0045)
+        bow = blend(.004, ball(P(q, .1, 1.487, .052), .011), *[ball(P(q, .1 + .004 * abs(e), 1.489 + .012 * (e > 0) - .006, .05 + e * .03), (.0085, .019, .026), (e * 25, 0, 0)) for e in (-1, 1)])
+        b.add(bow, '#e0322f', 200, CLOTH, 'head', cell=.0038)
+    tool(b, 'p_stick', 'paw_r', lambda c: cone(c + A(0, .12, .03), c + A(0, -.3, -.05), .01, .007), '#8a6238', 40, grip=(34, 50, -6))
+    b.done()
+
+# ---- the quiet villagers: the same body, other clothes, half the triangles
+def doko(b):
+    """The carrying basket: it hangs from a band over the head."""
+    b.bone('p_doko', 'chest', (0, 1.15, .2)); c = A(0, .83, .235)
+    b.add(cut(lathe(c, [(0, .11), (.1, .135), (.3, .185), (.44, .215), (.455, .222)]), lathe(c + A(0, .03, 0), [(0, .1), (.27, .172), (.5, .215)]), k=.006), '#d0a45c', 420, WICKER, 'p_doko', cell=.013, shadow=False)
+    b.add(blend(.05, *[ball(c + A(.085 * np.sin(i * 2.4), .43 + .02 * (i % 2), .085 * np.cos(i * 2.4)), (.085, .06, .085)) for i in range(5)]), '#5f9a3c', 220, CLOTH, 'p_doko', cell=.016, shadow=False)
+    b.add(path([(-.2, 1.2, .15), (-.13, 1.42, .06), (-.09, 1.655, -.025), (0, 1.712, -.045), (.09, 1.655, -.025), (.13, 1.42, .06), (.2, 1.2, .15)], [.012, .012, .018, .02, .018, .012, .012], (1, .55, 1), k=.02), '#b98a4a', 170, WICKER, 'p_doko', cell=.009, shadow=False)
+def pot(b):
+    b.bone('p_pot', 'chest', (-.2, 1.04, -.02)); c = A(-.265, .93, -.03)
+    b.add(blend(.008, lathe(c, [(0, .05), (.03, .1), (.09, .125), (.15, .11), (.19, .065), (.21, .05), (.235, .052), (.25, .068)])), '#dda63f', 320, BRASS, 'p_pot', cell=.01, edge=lambda p: .004 - np.abs(p[:, 1] - 1.025), color2='#7a4c1a', shadow=False)
+def head_shawl(b, color, color2=None, kind=CLOTH):
+    """A light shawl over hair and shoulders."""
+    hood = both(grow(blend(.03, ball((0, 1.553, .006), (.077, .086, .092)), ball((0, 1.5, .05), (.07, .07, .06))), .02), lambda p: 1.42 - p[:, 1]); face = lambda p: np.maximum(np.hypot(p[:, 0] * .94, (p[:, 1] - 1.49) * .82) - .083, p[:, 2] + .02)
+    b.add(cut(hood, face, k=.008), color, int(700 * b.fine), kind, 'head', cell=.0085, color2=color2 or color)
+    cape = both(grow(blend(.05, b.trunk(.018), b.sleeve(-1, .06, 1.13, .066), b.sleeve(1, .06, 1.13, .066)), .004), lambda p: 1.1 - .22 * np.clip(-p[:, 2], 0, .2) + .25 * np.abs(p[:, 0]) - p[:, 1], k=.012)
+    b.add(cut(cape, cone((0, 1.33, -.02), (0, 1.6, -.02), .05), k=.01), color, int(900 * b.fine), kind, cell=.012, soft=.04, folds=lambda p: .004 * np.sin(p[:, 0] * 45 + p[:, 1] * 25), color2=color2 or color)
+def beads(b):
+    tool(b, 'p_beads', 'paw_r', lambda c: path([c + A(.045 * np.sin(t), -.085 - .085 * np.cos(t), -.01) for t in np.linspace(0, 2 * np.pi, 13)], [.0075] * 13), '#7a3b22', 150, LEATHER, .0055)
+def broom(b): tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, .1, .02), c + A(0, -.1, -.03), .013, .016), '#b8402f', 50, grip=(34, 20, -20)); tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, -.09, -.03), c + A(0, -.46, -.13), .016, .075, (1, 1, .4)), '#d0ae62', 150, HAIR, .013, grip=(34, 20, -20))
+def hoe(b): tool(b, 'p_hoe', 'paw_r', lambda c: cone(c + A(.05, .1, .34), c + A(-.12, -.3, -.6), .0135, .0125), '#a5774a', 60, cell=.009); tool(b, 'p_hoe', 'paw_r', lambda c: box(c + A(-.12, -.4, -.56), (.065, .115, .009), .006, (-24, 0, 0)), '#5b6472', 60, BRASS, .009)
+def sack(b):
+    """A sack folded into a hood: the hill raincoat."""
+    b.bone('p_sack', 'head', (0, 1.56, .02)); f = grow(blend(.05, ball((0, 1.565, .015), (.1, .105, .11)), cone((0, 1.5, .1), (0, 1.3, .15), .1, .13, (1.25, 1, .5))), .02); inside = grow(blend(.05, ball((0, 1.54, -.03), (.1, .1, .11)), cone((0, 1.45, .05), (0, 1.2, .09), .1, .15, (1.25, 1, .5))), .008)
+    b.add(both(cut(f, inside, k=.008), above(1.24), k=.01), '#b59a6a', int(420 * max(b.fine, .7)), WICKER, 'p_sack', cell=.012, shadow=False)
+
+def woman(name, skin, hair, cholo, gunyu, patuka, flower, bun=True, **o):
+    b = Folk(name, skin, hair, woman=True, smile=1.4, brow=.0046, jaw=.95, nose=.92, **({'fine': .5, 'build': .98} | o))
+    b.shirt(cholo, hem=.93, end=.92, cuff=.044); b.flare(gunyu, 1.03, .115, .127, .235, PRINT, 900, pleats=11, deep=.015, color2=flower); b.forearm(.99); b.patuka(patuka, .965, 1.085); b.feet(None, '#4a2f22')
+    b.cap(*([ball((0, 1.54, .115), (.042, .04, .036))] if bun else [])); return b
+def man(name, skin, hair, shirt, pants, vest, cap=True, **o):
+    b = Folk(name, skin, hair, **({'fine': .5, 'smile': .9, 'brow': .0058, 'nose': 1.08} | o))
+    b.shirt(shirt, hem=.965, end=.9); b.forearm(.97); b.collar(shirt, .022); b.trousers(pants, .08, .05, .1); b.feet('#4a4038', '#c9bfae')
+    if vest: b.vest(vest, open=.032)
+    if cap: b.hairline = .082
+    b.cap()
+    if cap: b.add(topi((0, 1.566, .008), .0925, .108, lean=7), cap, 300, DHAKA, 'head', cell=.006)
+    return b
+def suntali(): b = woman('suntali', '#ad7650', '#4a4442', '#2f7a5c', '#8a2f4a', '#e0a838', '#f0cfa0', build=1.1, head=1.42); checked_cloth(b, '#e8dcc0', '#b8402f'); broom(b); sack(b); b.done()
+def farmer(): b = man('farmer', '#935f3e', '#241c18', '#d8a24a', '#5a5f4a', None, '#a07a62', size=1.02); hoe(b); sack(b); b.done()
+def carrier(): b = woman('carrier', '#b07a54', '#1a1412', '#c65a2e', '#3c6b4a', '#7a2f5c', '#f2dc9a', size=.98); doko(b); broom(b); b.done()
+def waterwoman(): b = woman('waterwoman', '#b88560', '#17110f', '#4a5fa8', '#c04a52', '#e8d9b0', '#f6d8a8', size=.99); pot(b); sack(b); b.done()
+def grandmother(): b = woman('grandmother', '#a06c4a', '#cfc9bd', '#6a2f3f', '#4a3f5c', '#a88a5c', '#c9a8b8', bun=False, size=.93, build=1.04); head_shawl(b, '#e6b8a8', '#b8503f', CHECK); beads(b); b.bone('p_mudha', None, (0, 0, .06)); b.add(lathe((0, 0, .06), [(0, .2), (.05, .2), (.2, .145), (.36, .2), (.42, .2), (.43, .1)]), '#d8b070', 160, WICKER, 'p_mudha', cell=.014, shadow=False); b.done()          # a mudha, the bamboo stool
+def buyer(): b = man('buyer', '#a87450', '#8a8580', '#b9c6c0', '#4a4a5c', '#7a4a3a', '#8a6a7a', belly=1, build=1.12); b.add(blend(.004, *[path([P(q, .003, 1.4735, -.0975), P(q, .019, 1.4685, -.0905), P(q, .032, 1.458, -.0755)], [.006, .006, .003]) for q in (-1, 1)]), '#8a8580', 120, HAIR, 'head', cell=.0034, shadow=False); sack(b); b.done()
+def schoolboy(): b = pupil('schoolboy', False, '#a56f4b', .8, head=1.55, fine=.5); b.cap(side=.006); b.done()
+def schoolgirl():
+    b = pupil('schoolgirl', True, '#b98660', .72, head=1.62, fine=.5); b.cap(ball((0, 1.55, .11), (.03, .034, .03)), cone((0, 1.545, .125), (0, 1.43, .14), .024, .012), side=-.002)
+    b.add(ball((0, 1.553, .118), (.026, .017, .017)), '#e0322f', 60, CLOTH, 'head', cell=.006); b.done()
+
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, schoolboy, schoolgirl]
+if __name__ == '__main__':
+    for f in ALL:
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

@@ -1,0 +1,162 @@
+class_name Kitler extends Puppet
+## Small, black and white, very serious. He comes when he likes: core calls appear() and leave(), never anything else.
+
+signal gone                 ## nobody can see him any more
+
+const SAT := {"hip_at": Vector3(0, -0.122, -0.03), "hips": Vector3(42, 0, 0), "spine": Vector3(6, 0, 0), "chest": Vector3(2, 0, 0), "hand_l": Vector3(0.014, 0, 0), "hand_r": Vector3(-0.014, 0, 0),
+	"foot_l": Vector3(-0.012, -0.045, -0.06), "foot_r": Vector3(0.012, -0.045, -0.06), "toes": Vector3(62, 0, 0.22), "tail": Vector3(62, 96, 0), "curl": Vector3(0, 23, -62), "head": Vector3(-3, 0, 0), "eyes": Vector3(22, 34, 9)}
+const POSES := {
+	"stand": {"eyes": Vector3(24, 34, 9), "tail": Vector3(14, 0, 0), "curl": Vector3(-9, 0, 0)},
+	"sit": SAT,
+	"loaf": {"hip_at": Vector3(0, -0.139, -0.01), "spine": Vector3(-3, 0, 0), "chest": Vector3(3, 0, 0), "hand_l": Vector3(0.012, -0.016, 0.022), "hand_r": Vector3(-0.012, -0.016, 0.022), "turn_l": Vector3(-80, 0, 0), "turn_r": Vector3(-80, 0, 0),
+		"foot_l": Vector3(-0.012, -0.045, -0.045), "foot_r": Vector3(0.012, -0.045, -0.045), "toes": Vector3(62, 0, 0.2), "tail": Vector3(58, 92, 0), "curl": Vector3(0, 20, -58), "head": Vector3(-4, 0, 0), "eyes": Vector3(13, 24, 7)},
+	"sleep": {"hip_at": Vector3(-0.05, -0.147, -0.03), "hips": Vector3(0, 0, 74), "spine": Vector3(-50, 0, 0), "chest": Vector3(-52, 0, 0), "neck": Vector3(-34, 0, 0), "head": Vector3(-12, -172, 0), "hand_l": Vector3(0.05, -0.008, 0.1), "hand_r": Vector3(0.0, 0.0, 0.09),
+		"foot_l": Vector3(0.09, -0.045, -0.09), "foot_r": Vector3(0.02, -0.03, -0.08), "toes": Vector3(70, 0, 0), "tail": Vector3(38, 48, 0), "curl": Vector3(0, 27, -38), "eyes": Vector3(0, 0, 4)},
+	"crouch": {"hip_at": Vector3(0, -0.075, 0.02), "hips": Vector3(9, 0, 0), "chest": Vector3(6, 0, 0), "head": Vector3(22, 0, 0), "tail": Vector3(16, 0, 0), "curl": Vector3(-4, 0, 0), "eyes": Vector3(34, 40, 6)},
+	"leap": {"hip_at": Vector3(0, 0.05, 0), "hips": Vector3(30, 0, 0), "spine": Vector3(-6, 0, 0), "chest": Vector3(-8, 0, 0), "hand_l": Vector3(0, 0.15, -0.1), "hand_r": Vector3(0, 0.14, -0.09), "turn_l": Vector3(40, 0, 0), "turn_r": Vector3(40, 0, 0),
+		"foot_l": Vector3(0, -0.04, 0.09), "foot_r": Vector3(0, -0.035, 0.1), "toes": Vector3(-70, 0, 0), "tail": Vector3(10, 0, 0), "curl": Vector3(-5, 0, 0), "head": Vector3(12, 0, 0), "eyes": Vector3(36, 40, 6)},
+}
+const WALK := 0.55
+const TROT := 1.7
+
+@export var at_home := false     ## later: he lives here now, and picks his own places
+@export var far_size := 0.022    ## seen from far away he is never smaller than this part of the picture (up to 11 times his size)
+
+var _slow_blink := -1.0
+var _until := 0.0
+var _mood := 0
+var _path: Array = []            ## places still to walk to
+var _pace := WALK
+var _then := ""
+var _leaving := false
+var _leaving_for := 0.0
+var _size := 1.0
+
+func _poses() -> Dictionary:
+	return POSES.merged({"groom": SAT.merged({"spine": Vector3(2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_r": Vector3(-0.022, 0.172, -0.105), "turn_r": Vector3(-60, 0, 0), "head": Vector3(-30, -8, 0), "eyes": Vector3(6, 14, 6)}, true)})
+
+func _ready() -> void:
+	hands_on_ground = true
+	super()
+	if get_tree().current_scene != self and not at_home: visible = false
+
+## He is there: on a wall, a roof, a cushion. facing is a point he looks towards, pose one of POSES.
+func appear(place: Vector3, facing: Vector3, how := "sit") -> void:
+	global_position = place
+	var way := facing - place
+	rotation = Vector3(0, atan2(-way.x, -way.z), 0)
+	_leaving = false; _path = []; speed = 0.0; walking = 0.0; visible = true
+	snap(how, randf() * 20.0)
+	_until = 3.0; _mood = 0
+
+## He gets up, walks away from you and is gone once something hides him. He never just vanishes.
+func leave() -> void:
+	if not visible or _leaving: return
+	_leaving = true; _leaving_for = 0.0; look_at_point = null
+	var player := _player()
+	var away := (global_position - player.global_position) if player else global_basis.z * -1.0
+	away.y = 0.0
+	var on_roof := global_position.y > Ground.height(global_position.x, global_position.z) + 1.5
+	var to := global_position + away.normalized() * (6.0 if on_roof else 40.0)
+	to.y = global_position.y - 4.0 if on_roof else Ground.height(to.x, to.z)   # over the ridge and down the other side
+	walk([to], WALK if on_roof else TROT, "stand")
+
+func walk(places: Array, pace := WALK, then := "sit") -> void:
+	_path = places.duplicate(); _pace = pace; _then = then; pose = "stand"
+
+## Up onto a wall, or down.
+func jump_to(place: Vector3, then := "sit") -> void:
+	var from := global_position
+	var way := place - from
+	rotation.y = atan2(-way.x, -way.z)
+	pose = "crouch"; ease_speed = 9.0
+	var high := maxf(from.y, place.y) + 0.25 - from.y
+	var tween := create_tween()
+	tween.tween_interval(0.45)
+	tween.tween_callback(func() -> void: pose = "leap"; ease_speed = 16.0)
+	tween.tween_method(func(t: float) -> void:
+		global_position = Vector3(lerpf(from.x, place.x, t), from.y + way.y * t + 4.0 * (high - way.y * 0.5) * t * (1.0 - t), lerpf(from.z, place.z, t)), 0.0, 1.0, 0.42)
+	tween.tween_callback(func() -> void: pose = "crouch")
+	tween.tween_interval(0.25)
+	tween.tween_callback(func() -> void: pose = then; ease_speed = 5.0)
+
+func slow_blink() -> void: _slow_blink = 0.0
+
+func _player() -> Node3D: return get_tree().get_first_node_in_group("player") as Node3D
+
+func _think(delta: float) -> void:
+	if not visible: return
+	if at_home and _path.is_empty() and clock > _until and _mood == 0: _live()
+	if _path.is_empty(): speed = move_toward(speed, 0.0, delta * 3.0)
+	else:
+		var way: Vector3 = _path[0] - global_position
+		var flat := Vector2(way.x, way.z).length()
+		if flat < 0.05:
+			_path.remove_at(0)
+			if _path.is_empty(): pose = _then
+		else:
+			speed = move_toward(speed, _pace, delta * 2.5)
+			rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), delta * 4.0)
+			if absf(angle_difference(rotation.y, atan2(-way.x, -way.z))) < 0.8:
+				global_position += way * minf(1.0, speed * delta / flat)
+	walking = move_toward(walking, 1.0 if speed > 0.1 else 0.0, delta * 4.0)
+	stride += speed * delta / lerpf(0.24, 0.42, clampf((speed - WALK) / (TROT - WALK), 0.0, 1.0))
+	var eye := get_viewport().get_camera_3d()
+	if eye:
+		_size = clampf(eye.global_position.distance_to(global_position) * tan(deg_to_rad(eye.fov) * 0.5) * 2.0 * far_size / 0.36, 1.0, 11.0)
+		scale = Vector3.ONE * _size
+		var skin := $Model/Skeleton3D/Shape as MeshInstance3D
+		skin.set_instance_shader_parameter("clear_air", smoothstep(1.0, 6.0, _size) * 0.85)      # a dark shape in the evening haze, with two small lights
+		skin.set_instance_shader_parameter("shine", smoothstep(1.0, 6.0, _size) * 1.5)
+	if _leaving:
+		_leaving_for += delta
+		if _leaving_for > 0.8 and not seen(global_position + Vector3(0, 0.2 * _size, 0), 400.0):
+			_leaving = false; visible = false; _path = []
+			gone.emit()
+	else: _attention(delta)
+
+## Looks at you. Then finds something better to look at.
+func _attention(_delta: float) -> void:
+	if clock < _until or pose == "sleep": return
+	var player := _player()
+	var near := player != null and player.global_position.distance_to(global_position) < 40.0
+	_mood = (_mood + 1) % 2
+	if _mood == 1 and near:
+		look_at_point = player.global_position + Vector3(0, 1.6, 0)
+		_until = clock + randf_range(2.2, 4.0)
+		if randf() < 0.5: slow_blink()
+	else:
+		look_at_point = global_transform * Vector3(randf_range(-3, 3), randf_range(-0.3, 0.8), -2.0) if randf() < 0.7 else null
+		_until = clock + randf_range(5.0, 11.0)
+
+func _live() -> void:
+	pose = ["sit", "loaf", "groom", "sleep", "sit"].pick_random()
+
+func _motion(delta: float) -> void:
+	if _slow_blink >= 0.0:
+		_slow_blink += delta
+		add[EYES] = -now[EYES] * Vector3(1, 0.6, 0) * smoothstep(0.0, 0.5, _slow_blink) * (1.0 - smoothstep(1.0, 1.7, _slow_blink))
+		if _slow_blink > 1.7: _slow_blink = -1.0
+	var flick := maxf(0.0, sin(clock * 0.9)) ** 12.0                     # now and then the end of the tail has an opinion
+	add[CURL].y += sin(clock * 9.0) * 7.0 * flick
+	if pose == "groom":
+		var lick := sin(clock * 13.0)
+		add[HEAD].x += lick * 7.0
+		add[HAND_R].y += lick * 0.004
+	if walking > 0.0:
+		var trot := clampf((speed - WALK) / (TROT - WALK), 0.0, 1.0)
+		var long := lerpf(0.14, 0.23, trot); var high := lerpf(0.03, 0.05, trot)
+		for i in 4:                                                       # left hind, left front, right hind, right front
+			var t: float = stride + [0.0, lerpf(0.25, 0.5, trot), 0.5, lerpf(0.75, 1.0, trot)][i]
+			var foot := Puppet.step(t, long, high, lerpf(0.62, 0.52, trot)) * walking
+			add[[FOOT_L, HAND_L, FOOT_R, HAND_R][i]] += foot
+			var tip := -foot.y / high * 38.0
+			if i % 2: add[TURN_L if i == 1 else TURN_R].x += tip
+			elif i == 0: add[TOES].x += tip
+			else: add[TOES].y += tip
+		add[HIP_AT].y += sin(stride * TAU * 2.0) * 0.004 * walking
+		add[HIPS] += Vector3(sin(stride * TAU * 2.0) * 1.0, sin(stride * TAU) * 4.0, 0) * walking
+		add[SPINE].y -= sin(stride * TAU) * 7.0 * walking
+		add[HEAD].x += (sin(stride * TAU * 2.0) * 1.5 - 4.0) * walking
+		add[TAIL].x -= 34.0 * walking                                     # carried high
+		add[CURL].x -= 6.0 * walking
