@@ -20,7 +20,7 @@ px, py, pz, pr, ps = W['pond']; put('pond_side', px - 3.2, pz - ps - .9, (px, pz
 rx, _, rz = W['places']['roadside_chautari']; a = min(W['roads']['arrival'], key=lambda p: math.dist((p[0], p[2]), (rx, rz))); d = math.dist((a[0], a[2]), (rx, rz)); k = max(0, d - 3.4) / d
 put('roadside_board', rx + (a[0] - rx) * k, rz + (a[2] - rz) * k, (a[0], a[2]))
 t = (-123., 59.11, 18.); shop = lambda n, x, z, look, y=.3: put(n, t[0] + z, t[2] - x, look, t[1] + y)      # the shop looks east: its x is our -z
-shop('tea_shop', -1.3, -2.2, -90); shop('tea_counter', .3, -.6, -90); shop('tea_bench_1', 2.9, 1.1, -90); shop('tea_bench_2', 2.3, 1.1, -90); shop('tea_bench_3', -3., 1.1, -90)
+shop('tea_shop', -1.3, -2.2, -90); shop('maya', -1.9, -2.6, -90); shop('tea_counter', .3, -.6, -90); shop('tea_bench_1', 2.9, 1.1, -90); shop('tea_bench_2', 2.3, 1.1, -90); shop('tea_bench_3', -3., 1.1, -90)
 shop('rain_1', 2.3, -2., -90); shop('rain_2', 1.6, -.4, -60); shop('rain_3', -.6, .7, -110); put('tea_front', -119.6, 16.4, 60)
 put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-112.6, 54.), 58.92); put('path_work', -112.9, 54.2, (-111.7, 55.3)); put('chautari_dust', -114.6, 44.2, (-117., 46.))
 x, z, h = home('forge', 4.4, 1.6); put('anvil', x, z, math.degrees(h['yaw']) + 180 - 25); x, z, h = home('forge', 3.4, -1.6); put('forge_rest', x, z, math.degrees(h['yaw']) + 180); fx, fz, h = home('forge', 6.6, .4); put('forge_watch', fx, fz, (S['anvil'][0], S['anvil'][2]))
@@ -31,7 +31,7 @@ stall('stall_sell', -5., -5.4, 32, .1, -.55, False); stall('stall_greens', 0, -7
 put('market_kid', mx + 5.6, mz + 3.4, (mx + 7.6, mz + 4.2)); put('market_kid_2', mx + 5.4, mz + 5., (mx + 7.6, mz + 4.2))
 for n, side in (('school_1', -1.2), ('school_2', .8)): x, z, h = home('school', 5.4, side); put(n, x, z, math.degrees(h['yaw']) + 180 + side * 30)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
-forge = next(h for h in W['homes'] if h['id'] == 'forge'); put('Cat_ridge', forge['x'], forge['z'], (hx, hz), forge['y'] + 7.0)
+x, z, h = home('n1', 0); put('Cat_ridge', x, z, (hx, hz), h['y'] + 7.02)          # the nearest roof you can see from the star seat: trees hide the forge
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \

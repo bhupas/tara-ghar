@@ -144,9 +144,8 @@ func work_at(spot: Transform3D) -> void:
 
 func _stroll() -> void:
 	var all: Array = get_parent().spots
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var from := player.global_position if player else global_position
-	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 80.0 and s.origin.distance_to(global_position) > 25.0)
+	var from: Vector3 = get_parent().ahead
+	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 60.0 and s.origin.distance_to(global_position) > 25.0)
 	if near.is_empty(): return
 	steps = Ways.route(global_position, near.pick_random().origin)
 	_then = "stand"; _face = null; carrying = _work_pose if _work_pose in ["doko", "pot"] else ""

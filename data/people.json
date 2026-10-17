@@ -46,11 +46,11 @@
 		"rain": ["greens_front", "bargain"]
 	},
 	"schoolboy": {
-		"day": [[0, "n4", "home"], [6.4, "road", "walk"], [9.4, "school_1", "stand"], [15.6, "road", "walk"], [19.2, "n4", "home"]],
+		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.4, "school_1", "stand"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
 		"rain": ["school_1", "stand"]
 	},
 	"schoolgirl": {
-		"day": [[0, "n3", "home"], [6.6, "road", "walk"], [9.4, "school_2", "stand"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "n3", "home"]],
+		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.4, "school_2", "stand"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
 		"rain": ["school_2", "stand"]
 	}
 }

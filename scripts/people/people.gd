@@ -10,6 +10,9 @@ var spots: Array[Transform3D] = []       ## places beside it where somebody can 
 var villagers: Array[Person] = []
 var _hour := -1.0
 var _wait := 0.0
+var _was := Vector3.ZERO
+var _way := Vector3.ZERO
+var ahead := Vector3.ZERO                ## where you will be soon
 
 func _ready() -> void:
 	for one in get_children(): if one is Person: villagers.append(one)
@@ -52,12 +55,13 @@ func _fill_road(at_once: bool) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null: return
 	var here := player.global_position
+	if here.distance_to(_was) > 0.5: _way = (here - _was).normalized() if here.distance_to(_was) < 20.0 else Vector3.ZERO; _was = here
+	ahead = here + _way * 45.0
 	for one in villagers:
 		if one.place != "road" or one.borrowed or one.talking: continue
 		if one.on_road and not at_once:
 			var away := here.distance_to(one.global_position)
 			if away < 34.0 or (away < UNSEEN and one.seen(one.global_position)): continue
-			if away < UNSEEN * 0.75 and get_viewport().get_camera_3d() == null: continue
 		var best := -1
 		var best_score := -1e9
 		for i in spots.size():
@@ -66,7 +70,7 @@ func _fill_road(at_once: bool) -> void:
 			var room := 70.0
 			for other in villagers:
 				if other != one and other.visible: room = minf(room, other.global_position.distance_to(spots[i].origin))
-			var score := room - far * 0.35
+			var score := room - ahead.distance_to(spots[i].origin) * 0.6
 			if room > 5.0 and score > best_score: best_score = score; best = i
 		if best >= 0 and (at_once or not one.on_road or here.distance_to(one.global_position) > here.distance_to(spots[best].origin) + 12.0): one.work_at(spots[best])
 

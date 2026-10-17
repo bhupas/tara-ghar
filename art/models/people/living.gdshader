@@ -5,6 +5,7 @@ render_mode diffuse_lambert_wrap, specular_schlick_ggx;
 global uniform float wet;
 global uniform float night;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+instance uniform float clear_air = 0.0;      // 1: the haze does not hide it (Kitler on a far roof)
 instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform float shine = 0.0;        // eyes in the dark, robot lamps
 varying vec3 rest;
@@ -105,4 +106,5 @@ void fragment() {
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.25;
 	FOG = air(VERTEX, INV_VIEW_MATRIX);
+	FOG.a *= 1.0 - clear_air;
 }

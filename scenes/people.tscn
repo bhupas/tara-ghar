@@ -73,6 +73,8 @@ transform = Transform3D(-0.97780, 0, 0.20953, 0, 1, 0, -0.20953, 0, -0.97780, 31
 transform = Transform3D(0.89219, 0, -0.45166, 0, 1, 0, 0.45166, 0, 0.89219, 480.114, 113.273, 241.823)
 [node name="tea_shop" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125.200, 59.410, 19.300)
+[node name="maya" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125.600, 59.410, 19.900)
 [node name="tea_counter" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -123.600, 59.410, 17.700)
 [node name="tea_bench_1" type="Marker3D" parent="Places"]
@@ -120,7 +122,7 @@ transform = Transform3D(0.73866, 0, -0.67408, 0, 1, 0, 0.67408, 0, 0.73866, -247
 [node name="water_spout" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.349, 52.000)
 [node name="Cat_ridge" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.09779, 0, -0.99521, 0, 1, 0, 0.99521, 0, -0.09779, -108.000, 64.650, 74.000)
+transform = Transform3D(0.17984, 0, -0.98370, 0, 1, 0, 0.98370, 0, 0.17984, -176.000, 88.960, 208.000)
 [node name="Kitler" parent="." instance=ExtResource("kitler")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -66.000, 46.974, 128.000)
 [node name="Kanchha" parent="." instance=ExtResource("kanchha")]

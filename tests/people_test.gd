@@ -29,6 +29,10 @@ func _long(way: PackedVector3Array) -> float:
 	for i in range(1, way.size()): sum += way[i].distance_to(way[i - 1])
 	return sum
 
+func test_core_finds_who_it_calls() -> void:
+	var ids := people.find_children("*", "Interactable", true, false).map(func(a: Interactable) -> String: return a.id)
+	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "kitler"]: check(id in ids, id + " is there")
+
 func test_maya_can_walk_to_the_forge() -> void:
 	var from := Day.spot("maya", people).origin
 	var to := Day.spot("forge", people).origin
@@ -118,6 +122,10 @@ func test_the_road_is_alive() -> void:
 	var rider := Node3D.new()
 	rider.add_to_group("player")
 	add_child(rider)
+	var eyes := Camera3D.new()                                             # nobody may appear where you look
+	eyes.position.y = 1.6
+	rider.add_child(eyes)
+	eyes.make_current()
 	Game.day = 5
 	var road: Array = people.road
 	check(road.size() > 60, "there is a village road")
@@ -126,9 +134,10 @@ func test_the_road_is_alive() -> void:
 		rider.global_position = road[0]
 		for one: Person in people.villagers: one._be_there()
 		people._fill_road(true)
-		var alone := 0.0; var worst := 0.0; var bad := 0
+		var alone := 0.0; var worst := 0.0; var where := Vector3.ZERO
 		for i in range(1, road.size()):
 			var before: Vector3 = road[i - 1]
+			if before.distance_to(road[i]) > 0.1: rider.look_at(before + (road[i] - before) * Vector3(1, 0, 1))
 			var parts := maxi(1, int(before.distance_to(road[i]) / 2.5))
 			for j in parts:                                              # 5 m/s, half a second at a time
 				rider.global_position = before.lerp(road[i], float(j) / parts)
@@ -137,8 +146,8 @@ func test_the_road_is_alive() -> void:
 				for one: Person in people.villagers:
 					one._think(0.5)
 					if one.visible: near = minf(near, one.global_position.distance_to(rider.global_position))
-				if near > 40.0: alone += 2.5; bad += 1
-				worst = maxf(worst, near)
-		print("  %4.1f h: nearest person at worst %.0f m, alone for %.0f m of the road" % [hour, worst, alone])
+				if near > 40.0: alone += 2.5
+				if near > worst: worst = near; where = rider.global_position
+		print("  %4.1f h: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, worst, where, alone])
 		check(worst < 60.0 and alone < 30.0, "somebody is near at %.1f h" % hour)
 	rider.free()

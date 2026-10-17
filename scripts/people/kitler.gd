@@ -105,6 +105,9 @@ func _think(delta: float) -> void:
 	if eye:
 		_size = clampf(eye.global_position.distance_to(global_position) * tan(deg_to_rad(eye.fov) * 0.5) * 2.0 * far_size / 0.36, 1.0, 11.0)
 		scale = Vector3.ONE * _size
+		var skin := $Model/Skeleton3D/Shape as MeshInstance3D
+		skin.set_instance_shader_parameter("clear_air", smoothstep(1.0, 6.0, _size) * 0.85)      # a dark shape in the evening haze, with two small lights
+		skin.set_instance_shader_parameter("shine", smoothstep(1.0, 6.0, _size) * 1.5)
 	if _leaving:
 		_leaving_for += delta
 		if _leaving_for > 0.8 and not seen(global_position + Vector3(0, 0.2 * _size, 0), 400.0):
