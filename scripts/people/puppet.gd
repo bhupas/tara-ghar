@@ -22,6 +22,7 @@ var walking := 0.0          ## 0 standing, 1 in full step
 var look_at_point: Variant = null      ## a Vector3 in the world, or null
 var looking := 0.0
 var slope := 0.0            ## degrees, nose up
+var elbow_bend := Vector3(0, 0, 1)     ## where the elbows of a four-legged animal point
 var now := PackedVector3Array()
 var add := PackedVector3Array()
 var poses := {}
@@ -158,7 +159,7 @@ func _animate(delta: float) -> void:
 		if arm:
 			var to: Vector3 = arm.rest + now[HAND_L + right] + add[HAND_L + right]
 			var end := _spin(now[TURN_L + right] + add[TURN_L + right])
-			var bend := Vector3(0, 0, 1)
+			var bend := elbow_bend
 			if not hands_on_ground:
 				to = chest + chest_turn * (to - rest.chest)
 				end = chest_turn * end

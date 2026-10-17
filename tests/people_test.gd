@@ -117,6 +117,39 @@ func test_somebody_walks_home() -> void:
 	check(asha.global_position.distance_to(Day.spot("forge", people).origin) < 0.5, "she arrived")
 	asha.free_again()
 
+func test_the_dog_goes_where_you_go() -> void:
+	var you := Node3D.new()
+	you.add_to_group("player")
+	add_child(you)
+	var dog: Dog = people.get_node("Dog")
+	var way := Ways.route(Vector3(150, 40, 330), Vector3(20, 40, 330))          # over the river by the bridge
+	you.global_position = way[0]
+	dog.global_position = way[0] + Vector3(3, 0, 0)
+	dog.pet()
+	for i in 80: dog._think(0.05)
+	check(Game.has_flag("dog_friend"), "one pat and he is yours")
+	var lost := 0.0
+	for i in range(1, way.size()):
+		var parts := maxi(1, int(way[i - 1].distance_to(way[i]) / 0.3))          # 6 m/s: beside the bicycle
+		for j in parts:
+			you.global_position = way[i - 1].lerp(way[i], float(j) / parts)
+			dog._think(0.05)
+			if i > 4: lost = maxf(lost, dog.global_position.distance_to(you.global_position))
+			if Ways.height(dog.global_position.x, dog.global_position.z) > Ground.height(dog.global_position.x, dog.global_position.z) + 1.0: check(dog.global_position.y > Ground.height(dog.global_position.x, dog.global_position.z) + 0.6, "he runs on the bridge, not under it")
+	for i in 400: dog._think(0.05)
+	check(lost < 6.0, "he keeps up with a bicycle: %.0f m behind" % lost)
+	check(dog.global_position.distance_to(you.global_position) < 4.0, "he stands beside you")
+	check(dog.pose in ["sit", "lie"], "and sits down when you stay")
+	you.free()
+
+func test_bought_animals_arrive() -> void:
+	var hen: Beast = people.get_node("Bought_hen1")
+	hen._think(0.1)
+	check(not hen.visible, "no hen before you buy one")
+	Game.give("hen")
+	hen._think(0.1)
+	check(hen.visible, "she is in the yard")
+
 ## Ride along the whole village road at every hour: somebody is always near and busy.
 func test_the_road_is_alive() -> void:
 	var rider := Node3D.new()

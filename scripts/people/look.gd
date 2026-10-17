@@ -21,7 +21,10 @@ func _ready() -> void:
 func _hold(one: Puppet, title: String, t: float) -> void:
 	seed(5)
 	one._next_blink = 9.0
-	if title in ["walk", "trot", "run"]:
+	if one is Beast and title in ["walk", "trot", "run"]:
+		one.stride = t; one.walking = 1.0; one.gait = ["walk", "trot", "run"].find(title); one.speed = 1.0
+		title = "stand"
+	elif title in ["walk", "trot", "run"]:
 		one.stride = t; one.walking = 1.0
 		one.speed = {"walk": 0.5, "trot": 1.7, "run": 3.0}[title]
 		title = "stand"

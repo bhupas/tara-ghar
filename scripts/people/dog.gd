@@ -3,10 +3,10 @@ class_name Dog extends Beast
 ## uses doors and bridges as you do. He runs beside the bicycle, sits when you sit, and lies down when you stay.
 
 const DOG := {
-	"stand": {"tail": Vector3(-42, 0, 0), "curl": Vector3(-30, 0, 0), "eyes": Vector3(52, 0, -4)},
+	"stand": {"tail": Vector3(-42, 0, 0), "curl": Vector3(-30, 0, 0), "eyes": Vector3(68, 0, -5)},
 	"sit": {"hip_at": Vector3(0, -0.24, -0.02), "hips": Vector3(37, 0, 0), "spine": Vector3(4, 0, 0), "foot_l": Vector3(-0.02, -0.1, -0.07), "foot_r": Vector3(0.02, -0.1, -0.07), "toes": Vector3(62, 0, 0.32), "head": Vector3(4, 0, 0),
-		"tail": Vector3(18, 0, 0), "curl": Vector3(-14, 0, -8), "eyes": Vector3(52, 0, -5)},
-	"lie": {"hip_at": Vector3(0, -0.315, 0), "hand_l": Vector3(0, -0.02, -0.17), "hand_r": Vector3(0, -0.02, -0.2), "turn_l": Vector3(82, 0, 0), "turn_r": Vector3(82, 0, 0), "foot_l": Vector3(-0.03, -0.1, -0.09), "foot_r": Vector3(0.03, -0.1, -0.09), "toes": Vector3(68, 0, 0.5),
+		"tail": Vector3(18, 0, 0), "curl": Vector3(-14, 0, -8), "eyes": Vector3(66, 0, -6)},
+	"lie": {"hip_at": Vector3(0, -0.275, 0), "hand_l": Vector3(0, -0.012, -0.13), "hand_r": Vector3(0, -0.012, -0.17), "turn_l": Vector3(82, 0, 0), "turn_r": Vector3(82, 0, 0), "foot_l": Vector3(-0.03, -0.1, -0.09), "foot_r": Vector3(0.03, -0.1, -0.09), "toes": Vector3(68, 0, 0.5),
 		"head": Vector3(-14, 0, 0), "tail": Vector3(20, 30, 0), "curl": Vector3(0, 16, -10), "eyes": Vector3(30, 0, -4)},
 	"happy": {"hip_at": Vector3(0, -0.24, -0.02), "hips": Vector3(37, 0, 0), "spine": Vector3(4, 0, 0), "foot_l": Vector3(-0.02, -0.1, -0.07), "foot_r": Vector3(0.02, -0.1, -0.07), "toes": Vector3(62, 0, 0.32), "head": Vector3(26, 0, 9),
 		"tail": Vector3(18, 0, 0), "curl": Vector3(-14, 0, -8), "eyes": Vector3(10, 0, -10)},
@@ -18,6 +18,8 @@ var warm := 0.0                      ## running makes him pant
 var _still := 0.0
 var _petted := 0.0
 var _wag := 0.0
+var _pace := 0.0                     ## how fast you go
+var _you := Vector3.ZERO
 
 func _poses() -> Dictionary: return DOG
 func _unit() -> float: return 1.0
@@ -41,16 +43,22 @@ func _think(delta: float) -> void:
 	_wag = move_toward(_wag, 1.0 if _petted > 0.0 or far < 4.0 else 0.25, delta * 1.5)
 	warm = clampf(warm + delta * (0.12 if speed > 2.5 else -0.05), 0.0, 1.0)
 	look_at_point = you + Vector3(0, 1.5, 0) if far < 9.0 and (_petted > 0.0 or fposmod(clock, 12.0) < 7.0) else null
+	if trail.is_empty() or trail[-1].distance_to(you) > 0.7: trail.append(you); trail = trail.slice(-200)
+	_pace = lerpf(_pace, minf(you.distance_to(_you) / maxf(delta, 0.001), 12.0), minf(1.0, delta * 3.0)); _you = you
+	if far > 4.0: _petted = 0.0
 	if _petted > 0.0:
 		_petted -= delta
 		pose = "happy" if _petted > 0.0 else "sit"
 		speed = 0.0; _legs(delta)
 		return
-	if not Game.has_flag("dog_friend"): return super(delta)
+	if not Game.has_flag("dog_friend"):
+		var place := get_parent().get_node_or_null("Places/dog_village") as Node3D
+		if Game.day > 1 and place and home != place.global_position and not seen(global_position) and not seen(place.global_position):      # he waits at the tree for a second chance
+			home = place.global_position; global_position = home; to = null
+		return super(delta)
 	_follow(delta, player, you, far)
 
 func _follow(delta: float, player: Node3D, you: Vector3, far: float) -> void:
-	if trail.is_empty() or trail[-1].distance_to(you) > 0.7: trail.append(you)
 	if far > 45.0 and not seen(global_position):                 # you slept, or took a lift: he found a short cut
 		while trail.size() > 24: trail.remove_at(0)
 		if trail[0].distance_to(you) > 45.0: trail = [you]
@@ -61,9 +69,8 @@ func _follow(delta: float, player: Node3D, you: Vector3, far: float) -> void:
 	var goal := trail[0]
 	if trail.size() > 1: goal += (trail[1] - trail[0]).cross(Vector3.UP).normalized() * side
 	var way := goal - global_position; way.y = 0.0
-	var close := NEAR + (1.2 if riding else 0.0)
-	var left := maxf(far, trail.size() * 0.6) - close
-	var want := clampf(left * 1.5, 0.0, 8.5) if left > (0.0 if speed > 0.1 else 0.9) else 0.0
+	var left := maxf(far, trail.size() * 0.6) - (1.6 if riding and _pace > 1.5 else NEAR)
+	var want := clampf(_pace + left * 1.5, 0.0, 10.0) if left > (0.0 if speed > 0.1 else 0.9) else 0.0
 	speed = move_toward(speed, want, delta * (5.0 if want > speed else 7.0))
 	gait = move_toward(gait, clampf(remap(speed, 0.9, 4.0, 0.0, 2.0), 0.0, 2.0), delta * 3.0)
 	if speed > 0.05 and way.length() > 0.05:
