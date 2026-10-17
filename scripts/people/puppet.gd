@@ -182,7 +182,7 @@ func _head(delta: float, chest: Vector3, chest_turn: Basis) -> void:
 	looking = move_toward(looking, 1.0 if look_at_point != null else 0.0, delta * 2.5)
 	var eyes_to := Vector2.ZERO
 	if look_at_point != null:
-		var way: Vector3 = global_transform.affine_inverse() * (look_at_point as Vector3) - (chest + chest_turn * (rest.head - rest.chest))
+		var way: Vector3 = global_transform.affine_inverse() * (look_at_point as Vector3) - (chest + chest_turn * (rest.head - rest.get("chest", rest.hips)))
 		eyes_to = Vector2(rad_to_deg(atan2(way.y, Vector2(way.x, way.z).length())), rad_to_deg(atan2(-way.x, -way.z)))
 		if absf(eyes_to.y) > 125.0: eyes_to.y = 0.0; eyes_to.x = 0.0
 		_gaze = _gaze.lerp(Vector2(clampf(eyes_to.x, -45, 45), clampf(eyes_to.y, -72, 72)), 1.0 - exp(-delta * 5.0) if delta > 0.0 else 1.0)
