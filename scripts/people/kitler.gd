@@ -37,6 +37,7 @@ func _poses() -> Dictionary:
 
 func _ready() -> void:
 	hands_on_ground = true
+	detail = 1.0
 	super()
 	if get_tree().current_scene != self and not at_home: visible = false
 

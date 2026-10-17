@@ -5,12 +5,13 @@ class_name Puppet extends AnimatableBody3D
 
 enum { HIP_AT, HIPS, SPINE, CHEST, NECK, HEAD, HAND_L, HAND_R, TURN_L, TURN_R, FOOT_L, FOOT_R, TOES, TAIL, CURL, EYES, ELBOWS, COUNT }
 const PARTS := ["hip_at", "hips", "spine", "chest", "neck", "head", "hand_l", "hand_r", "turn_l", "turn_r", "foot_l", "foot_r", "toes", "tail", "curl", "eyes", "elbows"]
-const FULL := 25.0          ## metres: nearer than this every frame, then every 2nd, then every 4th
+const FULL := 12.0          ## metres: nearer than this every frame, then every 2nd, then every 4th
 const FAR := 150.0          ## farther than this nothing moves
 
 @export var pose := "stand"
 @export var hands_on_ground := false   ## four legs: the front feet are places on the ground, not in front of the chest
 @export var breath := 1.0              ## how big a breath is
+@export var detail := 0.4              ## smaller: the simpler meshes come nearer to you
 
 var ease_speed := 6.0       ## how quickly one pose becomes the next
 var clock := randf() * 100.0
@@ -41,6 +42,7 @@ func _ready() -> void:
 	sync_to_physics = false
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF   # we move in _process
 	bones = find_children("*", "Skeleton3D", true, false)[0]
+	(bones.get_node("Shape") as MeshInstance3D).lod_bias = detail
 	for i in bones.get_bone_count():
 		part[bones.get_bone_name(i)] = i
 		rest[bones.get_bone_name(i)] = bones.get_bone_global_rest(i).origin
@@ -100,7 +102,7 @@ func _process(delta: float) -> void:
 	_think(delta)
 	_skip += delta
 	_turn = (_turn + 1) % 4
-	if not visible or far > FAR or (far > FULL * 2.4 and _turn != 0) or (far > FULL and _turn % 2 != 0): return
+	if not visible or far > FAR or (far > FULL * 3.0 and _turn != 0) or (far > FULL and _turn % 2 != 0): return
 	_animate(_skip)
 	_skip = 0.0
 
