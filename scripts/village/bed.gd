@@ -1,0 +1,112 @@
+extends Interactable
+## A vegetable bed: clear, dig, plant, water, pick. Its state is the flag named like the bed, for example Game.flags.bed_3:
+## step wild, bare, dug or growing; crop; watered; grown 0..1 at the time `at`; wet = dry again after that time (both in days).
+## Dry crops grow slowly, they never die. Ripe crops wait for you.
+
+static var FARM: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/farm.json"))
+const NEW := {"step": "wild", "crop": "", "watered": false, "grown": 0.0, "at": 0.0, "wet": 0.0}
+const WET_FOR := 1.0        ## days
+const DRY_PACE := 0.35
+const MODEL := "res://art/models/village/crop_%s.glb"
+
+var plant: Node3D           ## the crop model; its children Stage1 to Stage4 are shown in turn
+var wait := 0.0
+var raining := Game.weather == "rain"
+
+func _ready() -> void:
+	Game.weather_changed.connect(_weather)
+	Game.item_changed.connect(func(_i, _n) -> void: _show())
+	Game.loaded.connect(func() -> void: raining = Game.weather == "rain"; _show())
+	_show()
+
+func _process(delta: float) -> void:
+	wait -= delta
+	if wait <= 0.0:
+		wait = 1.0
+		tick()
+
+func state() -> Dictionary:
+	return Game.flags.get(id, NEW)
+
+static func now() -> float:
+	return Game.day + Game.hour / 24.0
+
+## 0 to 1 at this moment, if it rained (or not) since `at`
+func grown(rain := Game.weather == "rain") -> float:
+	var s := state()
+	if s.crop == "": return 0.0
+	var passed := maxf(now() - s.at, 0.0)
+	var wet := passed if rain else clampf(s.wet - s.at, 0.0, passed)
+	return minf(s.grown + (wet + (passed - wet) * DRY_PACE) / FARM.crops[s.crop].days, 1.0)
+
+func _change(what: Dictionary) -> void:
+	var s := state().duplicate()
+	s.merge(what, true)
+	Game.set_flag(id, s)
+	_show()
+
+## the soil dries by itself
+func tick() -> void:
+	if state().watered and Game.weather != "rain" and now() > state().wet:
+		_change({"grown": grown(), "at": now(), "watered": false})
+	else:
+		_show()
+
+## rain waters the bed when it starts, and again when it stops
+func _weather(weather: String) -> void:
+	if weather == "rain" or raining:
+		_change({"grown": grown(raining), "at": now(), "wet": now() + WET_FOR, "watered": true})
+	raining = weather == "rain"
+
+## the seed you have most of
+static func seed_in_pocket() -> String:
+	var best := ""
+	for crop: String in FARM.crops:
+		if Game.count("seed_" + crop) > (Game.count("seed_" + best) if best else 0): best = crop
+	return best
+
+func _show() -> void:
+	var s := state()
+	var words: Dictionary = FARM.prompts
+	match s.step:
+		"wild", "bare": prompt = words[s.step]
+		"dug":
+			var crop := seed_in_pocket()
+			prompt = words.dug % FARM.crops[crop].many if crop else words.no_seeds
+		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else "" if s.watered else words.dry
+	if not has_node("Weeds"): return
+	$Weeds.visible = s.step == "wild"
+	$Bare.visible = s.step in ["wild", "bare"]
+	$Dug.visible = s.step in ["dug", "growing"]
+	for soil: Node in [$Bare, $Dug]:
+		for mesh: MeshInstance3D in soil.find_children("*", "MeshInstance3D", true, false): mesh.set_instance_shader_parameter("soaked", 1.0 if s.watered else 0.0)
+	if plant and plant.name != "Crop_" + s.crop:
+		plant.free()
+		plant = null
+	if s.crop == "": return
+	if plant == null:
+		plant = load(MODEL % s.crop).instantiate()
+		plant.name = "Crop_" + s.crop
+		$Dug.add_child(plant)
+	var g := grown()
+	var stage := clampi(1 + int(g * 3.0), 1, 4)          # four sizes; between them the plants stretch, so nothing jumps
+	for i in range(1, 5): plant.get_node("Stage%d" % i).visible = i == stage
+	plant.scale = Vector3.ONE * (1.0 if stage == 4 else lerpf(0.8, 1.15, fposmod(g * 3.0, 1.0)))
+
+func use() -> void:
+	var s := state()
+	match s.step:
+		"wild": _change({"step": "bare"})
+		"bare": _change({"step": "dug"})
+		"dug":
+			var crop := seed_in_pocket()
+			if crop:
+				Game.take("seed_" + crop)
+				_change({"step": "growing", "crop": crop, "grown": 0.0, "at": now()})
+		"growing":
+			if grown() >= 1.0:
+				Game.give(s.crop, int(FARM.crops[s.crop].gives))
+				_change({"step": "bare", "crop": "", "grown": 0.0})
+			elif not s.watered:
+				_change({"grown": grown(), "at": now(), "wet": now() + WET_FOR, "watered": true})
+	super()

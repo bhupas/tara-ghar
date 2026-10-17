@@ -1,0 +1,24 @@
+class_name Options extends GridContainer
+## The four settings, the same on the title and on the pause page.
+
+const ROWS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Mouse speed", "look", 0.3, 2.5], ["Picture", "quality"]]
+
+func _ready() -> void:
+	for row: Array in ROWS:
+		var key: String = row[1]
+		var name_label := Label.new()
+		name_label.text = row[0]
+		add_child(name_label)
+		var control: Control
+		if row.size() == 4:
+			control = HSlider.new()
+			control.min_value = row[2]; control.max_value = row[3]; control.step = (row[3] - row[2]) / 20.0
+			control.value = Settings.values[key]
+			control.value_changed.connect(func(v: float) -> void: Settings.put(key, v, get_tree()))
+		else:
+			control = OptionButton.new()
+			for q: String in ["Fast", "Normal", "Beautiful"]: control.add_item(q)
+			control.selected = Settings.values[key]
+			control.item_selected.connect(func(i: int) -> void: Settings.put(key, i, get_tree()))
+		control.custom_minimum_size = Vector2(380, 44)
+		add_child(control)

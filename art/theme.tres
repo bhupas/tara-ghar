@@ -1,0 +1,72 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="1"]
+[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="2"]
+[ext_resource type="Texture2D" path="res://art/ui/title/flame.png" id="3"]
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+content_margin_left = 92.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="tight"]
+content_margin_left = 6.0
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 0.85, 0.7, 0.22)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="filled"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 0.72, 0.34, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="list"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.07, 0.17, 0.97)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 30
+Button/fonts/font = ExtResource("2")
+Button/font_sizes/font_size = 44
+Button/colors/font_color = Color(1, 0.9, 0.78, 1)
+Button/colors/font_hover_color = Color(1, 0.93, 0.78, 1)
+Button/colors/font_focus_color = Color(1, 0.93, 0.78, 1)
+Button/constants/outline_size = 14
+Button/colors/font_outline_color = Color(0.2, 0.06, 0.18, 0.75)
+Label/constants/outline_size = 12
+Label/colors/font_outline_color = Color(0.2, 0.06, 0.18, 0.5)
+Label/colors/font_color = Color(1, 0.93, 0.82, 1)
+Button/colors/font_pressed_color = Color(1, 0.8, 0.45, 1)
+Button/styles/normal = SubResource("none")
+Button/styles/hover = SubResource("none")
+Button/styles/focus = SubResource("none")
+Button/styles/pressed = SubResource("none")
+OptionButton/font_sizes/font_size = 34
+OptionButton/styles/normal = SubResource("tight")
+OptionButton/styles/hover = SubResource("tight")
+OptionButton/styles/focus = SubResource("tight")
+OptionButton/styles/pressed = SubResource("tight")
+PopupMenu/styles/panel = SubResource("list")
+HSlider/styles/slider = SubResource("track")
+HSlider/styles/grabber_area = SubResource("filled")
+HSlider/styles/grabber_area_highlight = SubResource("filled")
+HSlider/icons/grabber = ExtResource("3")
+HSlider/icons/grabber_highlight = ExtResource("3")
