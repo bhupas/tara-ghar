@@ -24,7 +24,7 @@ static func buy(item: String) -> bool:
 	var stall: Dictionary = goods.animals if item in goods.animals else goods.buy
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
-		if item not in ["rice", "lentils"]:
+		if item not in ["rice", "lentils"] or Game.count(item) > 0:
 			return false
 		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach
 	Game.give(item, stall[item].get("amount", 1))

@@ -158,6 +158,7 @@ func test_market_is_fair() -> void:
 func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
+	check(not Market.buy("rice") and Game.count("rice") == 1, "but only one bag at a time")
 
 func test_settings_are_kept() -> void:
 	Settings.path = "user://test_settings.cfg"

@@ -13,7 +13,7 @@ static func plan(who: String) -> Array:
 	var now: Array = rows[-1]                          # before the first row it is still last night
 	for row: Array in rows:
 		if Game.hour >= row[0]: now = row
-	if Game.weather == "rain" and them.has("rain") and now[-1] != "home": return them.rain
+	if Game.weather == "rain" and them.has("rain") and (now[-1] is Array or now[-1] != "home"): return them.rain
 	if now[1] is Array: return now[1][int(Game.hour * 4.0) % now[1].size()]      # several things in turn, a new one every quarter
 	return now.slice(1)
 

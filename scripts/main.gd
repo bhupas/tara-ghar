@@ -133,11 +133,27 @@ func _cat_on_ridge() -> void:
 	if Game.hour < 19.6 and Game.hour > 12.0:
 		create_tween().tween_property(Game, "hour", 19.6, 5.0)
 	Sound.mood("kitler")
-	await get_tree().create_timer(5.5).timeout
+	await get_tree().create_timer(3.0).timeout
+	var ridge: Vector3 = $People/Places/Cat_ridge.global_position
+	var wide := player.camera.fov
+	$People/Kitler.appear(ridge, player.global_position, "sit")
+	await _look_at(ridge, 14.0)
 	Sound.purr(6.0)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(4.0).timeout
+	$People/Kitler.leave()
+	await get_tree().create_timer(2.5).timeout
+	await _look_at(ridge, wide)
 	player.frozen = false
 	Story.say("cat_seen")
+
+## Turns the player's head slowly towards something, and narrows the eyes when it is far.
+func _look_at(at: Vector3, fov: float) -> void:
+	var to := player.camera.global_position.direction_to(at)
+	var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(player, "yaw", player.yaw + angle_difference(player.yaw, atan2(-to.x, -to.z)), 3.0)
+	turn.tween_property(player, "pitch", asin(to.y), 3.0)
+	turn.tween_property(player.camera, "fov", fov, 3.0)
+	await turn.finished
 
 func _sleep() -> void:
 	player.frozen = true

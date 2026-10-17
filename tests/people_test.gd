@@ -151,3 +151,14 @@ func test_the_road_is_alive() -> void:
 		print("  %4.1f h: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, worst, where, alone])
 		check(worst < 60.0 and alone < 30.0, "somebody is near at %.1f h" % hour)
 	rider.free()
+
+func test_everybody_has_a_plan_in_every_weather() -> void:
+	for weather: String in ["clear", "rain"]:
+		Game.weather = weather
+		for who: String in Day.people:
+			for quarter in 96:
+				Game.hour = quarter * 0.25
+				var plan := Day.plan(who)
+				if plan.size() < 2 or not plan[0] is String or not plan[1] is String:
+					return check(false, "%s has no plan at %.2f in %s: %s" % [who, Game.hour, weather, plan])
+	Game.weather = "clear"
