@@ -41,8 +41,8 @@ void vertex() {
 	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);
 	tall *= mix(1.0, 0.65, beside);
 	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
-	float end = reach * mix(1.0, 0.22, sqrt(INSTANCE_CUSTOM.r));                    // the tile thins out evenly
-	float show = smoothstep(end, end * 0.72, d) * step(r1, grows);
+	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
+	float show = smoothstep(end, end * 0.75, d) * step(r1, grows);
 	vec3 v = VERTEX * vec3(1.0 + d * 0.022, 1.0, 1.0 + d * 0.022) * size * mix(1.0, tall, 0.85) * show;
 	vec3 world = (MODEL_MATRIX * vec4(v, 1.0)).xyz;
 	world.y = textureLod(height_map, map_uv(world.xz), 0.0).r + v.y;
@@ -64,7 +64,7 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = tint * mix(1.0, 0.72, wet);
-	NORMAL = normalize(NORMAL);
+	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);          // leaves are lit like the ground they grow from, on both sides
 	AO = UV.x;
 	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }

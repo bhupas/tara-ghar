@@ -36,8 +36,14 @@ var _here := -1.0
 func _ready() -> void:
 	for m in materials: m.set_shader_parameter("horizon_map", preload("res://art/nature/horizon.png"))
 	RenderingServer.global_shader_parameter_set("snow", 0.0)
+	add_to_group("quality")
+	set_quality(1)
 	if not Engine.is_editor_hint(): Game.loaded.connect(_jump)
 	_jump()
+
+## Shadows with a clean edge suit the painted look and are the cheapest kind.
+func set_quality(quality: int) -> void:
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if quality == 2 else RenderingServer.SHADOW_QUALITY_HARD)
 
 ## Show the present weather at once: at the start and after loading a saved game.
 func _jump() -> void:

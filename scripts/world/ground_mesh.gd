@@ -1,12 +1,12 @@
 @tool
 extends Node3D
-## The ground you see: square patches of 16 x 16 cells, small near the camera and twice as big each step further away.
+## The ground you see: square patches of 8 x 8 cells, small near the camera and twice as big each step further away.
 ## Corners slide into place in ground.gdshader before a patch is swapped, so nothing cracks or pops.
 
-const CELLS := 16
-const TOP := 7                     ## 2^7 * 16 = 2048 m
+const CELLS := 8
+const TOP := 8                     ## 2^8 * 8 = 2048 m
 @export var material: ShaderMaterial
-@export var reach := 64.0          ## metres that 1 m cells are used for
+@export var reach := 40.0          ## metres that 1 m cells are used for
 var _mesh := ArrayMesh.new()
 var _live := {}                    ## patch -> RID
 var _low: Array[PackedFloat32Array] = []
@@ -40,8 +40,8 @@ func _measure() -> void:
 	for j in n:
 		for i in n:
 			var a := INF; var b := -INF
-			for q in range(0, 17, 4):
-				for p in range(0, 17, 4):
+			for q in range(0, 9, 4):
+				for p in range(0, 9, 4):
 					var y := Land.heights[mini(j * CELLS + q, 2047) * 2048 + mini(i * CELLS + p, 2047)]
 					a = minf(a, y); b = maxf(b, y)
 			low[j * n + i] = a - 6.0; high[j * n + i] = b + 6.0
