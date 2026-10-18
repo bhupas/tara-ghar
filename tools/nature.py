@@ -62,7 +62,7 @@ def place():
     def add(x, z, size, kind, sink=.25): rows.append(np.column_stack([x, at(h, x, z) - size * sink, z, rng.uniform(0, 2 * np.pi, len(x)), size, kind, rng.random(len(x))]))
     n = 9000; zz = rng.uniform(-1000, 1010, n); i = (zz + 1100).astype(int); fast, w = V.FAST[i], V.RW[i]; d = rng.uniform(-1.5, 1.5, n); edge = np.exp(-((abs(d) - 1.05) / .22) ** 2)
     ok = rng.random(n) < (.10 + .62 * fast) * (.35 + edge) ; ok &= ~((abs(zz - 58) < 3) | (abs(zz - 338) < 5) | (abs(zz - 630) < 5) | (abs(zz + 500) < 6)); ok &= ~((zz < -596) & (zz > -616)) & ~((zz < -940) & (zz > -958))
-    zz, d, w, fast = zz[ok], d[ok], w[ok], fast[ok]; xx = V.river(V.RX, zz) + d * w / V.river(V.LEAN, zz); size = np.clip(rng.pareto(2.1, len(zz)) * .34 + .26, 0, 2.1) * (1 + .35 * fast); add(xx, zz, size, rng.integers(0, 3, len(zz)), .28)
+    zz, d, w, fast = zz[ok], d[ok], w[ok], fast[ok]; xx = V.river(V.RX, zz) + d * w / V.river(V.LEAN, zz); size = np.clip(rng.pareto(2.1, len(zz)) * .34 + .26, 0, 2.1) * (1 + .35 * fast); big = rng.random(len(zz)) < .10 * fade((fast - .25) * 3); size[big] = rng.uniform(1.5, 3.1, big.sum()); add(xx, zz, size, rng.integers(0, 3, len(zz)), .28)
     np.save('build/tmp/boulders.npy', np.column_stack([zz, d * w, size]))
     a, b = jitter(2.7, rng); g = pick(r[..., 0], a, b); ok = (g > .5) & (pick(r[..., 1], a, b) < .02) & (rng.random(len(a)) < .30) & keep_clear(a, b, world, 10, 5, 27, 4, 1.8); a, b = a[ok], b[ok]; add(a, b, np.clip(rng.pareto(2.6, len(a)) * .22 + .16, 0, 1.3), rng.integers(0, 3, len(a)), .3)
     a, b = jitter(12., rng); s = pick(steep, a, b); ok = rng.random(len(a)) < np.where(s > .75, .34, .10) * (1 - .8 * pick(k[..., 0], a, b)); ok &= (pick(r[..., 0], a, b) < .1) & keep_clear(a, b, world, 11, 12, 27, 4.6, 2.2); a, b = a[ok], b[ok]
@@ -148,7 +148,7 @@ def facets(h):
     return face, sx, sz, (ya + yb + yc) / 3, rng.random(len(ya)), P[D.simplices].mean(1)
 def maps():
     h, k, r, world = load(); x, z = np.meshgrid(np.arange(N) - H + 0., np.arange(N) - H + 0.); gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
-    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); g = r[..., 0]; field = k[..., 0]
+    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.minimum(path, np.clip(np.minimum(np.hypot(x - m[0], z - m[2]) - 17, np.hypot(x - 324, z - 121) - 13) + wob, 0, None)); g = r[..., 0]; field = k[..., 0]
     # light falls on flat faces; roads, fields and the river bed stay smooth
     cut = np.clip(fade((steep - .12) / .22), .25, 1) * (1 - fade((5.5 - road) / 3)) * (1 - fade((2.5 - path) / 1.5)) * (1 - field) * (1 - g); far = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; cut = np.maximum(cut, fade((far - .80) / .05))
     nx, nz = gx * (1 - cut) + fx[face] * cut, gy * (1 - cut) + fz[face] * cut; l = 1 / np.sqrt(1 + nx * nx + nz * nz)
@@ -166,7 +166,7 @@ def maps():
     white = (fs < .75 + np.clip((fy - 430) / 260, -1, 3.2) + (dice - .5) * .9) & (fy > 400 + (m1 - .5) * 160); snow = white[face] * fade((far - .78) / .02); bare = np.maximum(fade((fs[face] - .92) / .06) * (1 - field), fade((far - .84) / .02) * (steep > .7)); c = mix(c, stone[face], bare); c = mix(c, lin(238, 240, 248) * one, np.maximum(snow, fade((k[..., 3] - .5) * 8)))
     c = mix(c, tone(lin(202, 190, 178), lin(190, 180, 172)), fade((g - .5) * 5)); wetline = gaussian_filter((r[..., 1] > .004).astype(float), 1.1); c = mix(c, lin(132, 128, 122) * one, fade(wetline * 3.4) * fade((g - .4) * 4))
     dirt = mix(lin(214, 158, 108) * one, lin(200, 142, 98), fade((n2 - .5) * 8)); verge = mix(dirt, lin(172, 164, 92), fade((.36 - road) / .16)); c = mix(c, lin(188, 160, 100) * one, fade((4.3 - road + (n2 - .5)) / .5) * .7); c = mix(c, verge, fade((2.9 - road + (n2 - .5) * .7) / .5))
-    c = mix(c, lin(206, 184, 150) * one, fade((1.5 - path + (n2 - .5) * .4) / .9) * .75 * (1 - fade(g * 2))); m = world['places']['market']; c = mix(c, lin(204, 162, 114) * one, fade((17 - np.hypot(x - m[0], z - m[2]) + (n2 - .5) * 8) / 1.5)); yard = np.hypot(x - 322, z - 122); c = mix(c, lin(190, 150, 104) * one, fade((13 - yard + (n2 - .5) * 14) / 1.5) * .8)
+    c = mix(c, lin(206, 184, 150) * one, fade((1.5 - path + (n2 - .5) * .4) / .9) * .75 * (1 - fade(g * 2)));
     rows = np.fromfile(OUT + 'trees.bin', np.float32).reshape(-1, 16); shade = np.zeros((N, N)); np.add.at(shade, (np.clip(rows[:, 11] + H, 0, N - 1).astype(int), np.clip(rows[:, 3] + H, 0, N - 1).astype(int)), rows[:, 13]); shade = np.exp(-gaussian_filter(shade, 2.2) * 14)
     Image.fromarray((np.dstack([srgb(c), np.clip(sky ** 1.4 * (.45 + .55 * shade), 0, 1)]) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'colour.png')
     Image.fromarray((np.clip(np.stack([road * side / 12 + .5, path / 6, g, field * tall * (1 - bank)], -1), 0, 1) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'way.png'); print('maps done,', len(fx), 'faces')

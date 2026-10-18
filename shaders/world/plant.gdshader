@@ -32,7 +32,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = tint * (FRONT_FACING ? 1.0 : 0.62) * mix(1.0, 0.75, wet);
+	ALBEDO = tint * (FRONT_FACING ? 1.0 : 0.93) * mix(1.0, 0.75, wet);
 	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	AO = UV.x;
 	AO_LIGHT_AFFECT = 0.45;

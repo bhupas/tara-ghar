@@ -38,6 +38,8 @@ void vertex() {
 	float grows = mix(mix(likes.x, likes.y, kind.b), likes.z * step(0.1, way.a), kind.r);
 	grows = max(grows, likes.w * beside * (1.0 - kind.r)) * smoothstep(patches.x - 0.03, patches.x + 0.03, slow) * smoothstep(patches.y + 0.03, patches.y - 0.03, slow);
 	grows *= step(2.7 + 0.5 * r2, road) * step(0.95 + 0.35 * r2, path) * step(way.b, 0.35) * (1.0 - kind.a);
+	vec2 b = textureLod(bump_map, uv, 0.0).rg * 2.0 - 1.0;
+	grows *= step(dot(b, b), 0.42);                                                    // nothing holds on to a rock wall
 	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);
 	tall *= mix(1.0, 0.65, beside);
 	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
@@ -56,7 +58,6 @@ void vertex() {
 	vec3 under = textureLod(colour_map, uv, 0.0).rgb;
 	tint = mix(mine, mine * 1.25 * under, ground_colour) * mix(0.88, 1.12, r2);
 	tint = mix(tint, mix(petal_a, petal_b, step(0.5, dice(floor(root * 0.35) + 0.5))), UV.y);
-	vec2 b = textureLod(bump_map, uv, 0.0).rg * 2.0 - 1.0;
 	vec3 n = normalize(vec3(b.x, 1.0, b.y));
 	NORMAL = normalize(transpose(mat3(MODEL_MATRIX)) * mix(n, normalize(mat3(MODEL_MATRIX) * NORMAL), 1.0 - ground_colour * 0.9));
 	sun = sun_over_hills(root);

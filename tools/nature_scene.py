@@ -19,6 +19,8 @@ ground = material('ground', 'ground', 10, colour_map=tex('colour.png'), bump_map
                   detail=ext('Texture2DArray', 'res://art/nature/ground_detail.webp'), noise=tex('noise.png'))
 sky = material('sky', 'sky', 100, noise=tex('noise.png'))
 water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('ripples.png'))
+falling = material('waterfall', 'fall', 1, noise=tex('noise.png')); spray = material('spray', 'puff', 2, noise=tex('noise.png')); mist = material('mist', 'puff', 3, noise=tex('noise.png'), strand=1.0)
+rain = material('rain', 'rain', 4); peaks = material('far_peaks', 'far', 90)
 def plant(name, **p): return material(name, 'plant', 0, **p)
 trees = [plant(f'trees_{i}') for i in range(4)]; stones = [plant(f'stones_{i}', sway=0.0, small_ends=1.0 if i else 0.0) for i in range(2)]; ghost = plant('tree_shadow')
 maps = dict(colour_map=tex('colour.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'), way_map=tex('way.png'), bump_map=tex('bumps.png'), noise=tex('noise.png'))
@@ -31,7 +33,7 @@ CARPETS = {'Grass': ('grass', 11., 40., 8., dict(likes='Vector4(1, 0.34, 1, 0.8)
            'Mushrooms': ('mushroom', .22, 18., 16., dict(likes='Vector4(0, 0.7, 0, 0)', patches='Vector2(0.55, 1)', patch_size=.09, ground_colour=0.0)),
            'Clover': ('clover', 1.6, 16., 16., dict(likes='Vector4(0.25, 0.3, 0, 1)', patches='Vector2(0.48, 1)', patch_size=.07, ground_colour=0.0))}
 carpets = {n: material(n.lower(), 'carpet', 0, **maps, **c[4]) for n, c in CARPETS.items()}
-world = [ground, sky, water] + trees + stones + list(carpets.values())
+world = [ground, sky, water, falling, spray, mist, rain, peaks] + trees + stones + list(carpets.values())
 env = own('Environment', 'environment', background_mode=1, background_color='Color(0.1, 0.15, 0.2, 1)', ambient_light_source=2, ambient_light_color='Color(0.5, 0.45, 0.72, 1)', reflected_light_source=1, tonemap_mode=0)
 quad = own('QuadMesh', 'whole_view', size='Vector2(2, 2)', material=sky)
 
@@ -40,10 +42,12 @@ node('Sky', 'Node3D', script=ext('Script', 'res://scripts/world/sky.gd'), materi
 node('Sun', 'DirectionalLight3D', 'Sky', shadow_enabled='true', shadow_bias=0.06, shadow_normal_bias=1.4, shadow_blur=0.6, directional_shadow_mode=0, directional_shadow_max_distance=75.0, directional_shadow_fade_start=0.7)
 node('Environment', 'WorldEnvironment', 'Sky', environment=env)
 node('Dome', 'MeshInstance3D', 'Sky', mesh=quad, cast_shadow=0, custom_aabb='AABB(-5000, -5000, -5000, 10000, 10000, 10000)', gi_mode=0)
+every = 'AABB(-5000, -5000, -5000, 10000, 10000, 10000)'
+for name, script, paint in (('FarPeaks', 'far_peaks', peaks), ('Mist', 'mist', mist), ('Rain', 'rain', rain)): node(name, 'MeshInstance3D', 'Sky', script=ext('Script', f'res://scripts/world/{script}.gd'), material_override=paint, cast_shadow=0, custom_aabb=every)
 node('Ground', 'Node3D', script=ext('Script', 'res://scripts/world/ground_mesh.gd'), material=ground)
 node('Body', 'StaticBody3D', 'Ground', transform='Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -0.5)', collision_layer=1, collision_mask=0)
 node('Shape', 'CollisionShape3D', 'Ground/Body')
-node('Water', 'Node3D', script=ext('Script', 'res://scripts/world/water.gd'), material=water)
+node('Water', 'Node3D', script=ext('Script', 'res://scripts/world/water.gd'), material=water, falling=falling, spray=spray)
 ints = lambda *a: f'PackedInt32Array({", ".join(map(str, a))})'; floats = lambda *a: f'PackedFloat32Array({", ".join(map(str, a))})'; words = lambda a: 'PackedStringArray(' + ', '.join(f'"{w}"' for w in a) + ')'; many = lambda a: f'Array[ShaderMaterial]([{", ".join(a)}])'
 import nature
 planted = ext('Script', 'res://scripts/world/planted.gd')
