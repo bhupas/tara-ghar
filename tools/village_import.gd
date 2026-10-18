@@ -1,0 +1,15 @@
+@tool
+extends "res://tools/import_model.gd"
+## Village models: also uses the materials in art/models/village/, and a node called Roof_to80 vanishes beyond 80 m, Far_from80 appears there.
+
+func _post_import(scene: Node) -> Object:
+	super(scene)
+	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			var path := "res://art/models/village/%s.tres" % node.mesh.surface_get_material(i).resource_name
+			if ResourceLoader.exists(path): node.mesh.surface_set_material(i, load(path))
+		for part in node.name.split("_"):
+			if part.begins_with("to") and part.substr(2).is_valid_int(): node.visibility_range_end = float(part.substr(2)); node.visibility_range_end_margin = 4.0
+			if part.begins_with("from") and part.substr(4).is_valid_int(): node.visibility_range_begin = float(part.substr(4)); node.visibility_range_begin_margin = 4.0
+			if part == "noshadow": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return scene

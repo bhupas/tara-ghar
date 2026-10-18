@@ -112,7 +112,7 @@ func test_the_whole_first_day() -> void:
 	for i in [1, 2, 3]: _do("log_%d" % i)
 	_do("stove"); check(1 in Game.lamps and Game.count("log") == 0, "lamp 1")
 	_do("cat_bed"); _do("star_seat"); _do("my_bed"); _listen()
-	Story.advance(); _listen(); check(Story.step.id == "maya", "the second morning")
+	Story.advance(); _listen(); check(Story.step.id == "maya" and Game.has_flag("room_bedroom"), "the second morning, in a room that is awake")
 	_do("talk_maya")
 	for i in [1, 2, 3]: _do("log_%d" % i)
 	_do("maya_wood"); check(2 in Game.lamps, "lamp 2")
@@ -158,3 +158,18 @@ func test_market_is_fair() -> void:
 func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
+
+func test_settings_are_kept() -> void:
+	Settings.path = "user://test_settings.cfg"
+	var before := Settings.values.duplicate()
+	var options: Options = load("res://scenes/options.tscn").instantiate()
+	add_child(options)
+	check(options.get_child_count() == 8, "four settings, each with its name")
+	(options.get_child(1) as HSlider).value = 0.5
+	Settings.values = before.duplicate()
+	Settings.read()
+	check(is_equal_approx(Settings.values.Master, 0.5), "the sound I chose is still there next time")
+	options.free()
+	Settings.values = before
+	Settings.apply(get_tree())
+	DirAccess.remove_absolute(Settings.path)
