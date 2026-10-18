@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqd5kt263u4t4"
-path="res://.godot/imported/schoolgirl.glb-9255a75a19ebef09f73976e63e63e32f.scn"
+uid="uid://bhfqg8616j3kx"
+path="res://.godot/imported/pema.glb-56438fe061f840e8d927be11eb72efd1.scn"
 
 [deps]
 
-source_file="res://art/models/people/schoolgirl.glb"
-dest_files=["res://.godot/imported/schoolgirl.glb-9255a75a19ebef09f73976e63e63e32f.scn"]
+source_file="res://art/models/people/pema.glb"
+dest_files=["res://.godot/imported/pema.glb-56438fe061f840e8d927be11eb72efd1.scn"]
 
 [params]
 

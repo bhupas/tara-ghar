@@ -12,6 +12,7 @@ collision_mask = 0
 sync_to_physics = false
 script = ExtResource("1")
 
+tint = Color(0.88, 0.52, 0.3, 1)
 roams = 3.0
 pace = 0.4
 shy = 1.5

@@ -4,14 +4,21 @@
 [ext_resource type="PackedScene" path="res://scenes/people/bir.tscn" id="bir"]
 [ext_resource type="PackedScene" path="res://scenes/people/buyer.tscn" id="buyer"]
 [ext_resource type="PackedScene" path="res://scenes/people/carrier.tscn" id="carrier"]
+[ext_resource type="PackedScene" path="res://scenes/people/cow.tscn" id="cow"]
+[ext_resource type="PackedScene" path="res://scenes/people/crow.tscn" id="crow"]
+[ext_resource type="PackedScene" path="res://scenes/people/dog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/people/duck.tscn" id="duck"]
 [ext_resource type="PackedScene" path="res://scenes/people/farmer.tscn" id="farmer"]
+[ext_resource type="PackedScene" path="res://scenes/people/goat.tscn" id="goat"]
 [ext_resource type="PackedScene" path="res://scenes/people/grandmother.tscn" id="grandmother"]
 [ext_resource type="PackedScene" path="res://scenes/people/hajurba.tscn" id="hajurba"]
+[ext_resource type="PackedScene" path="res://scenes/people/hen.tscn" id="hen"]
 [ext_resource type="PackedScene" path="res://scenes/people/kanchha.tscn" id="kanchha"]
 [ext_resource type="PackedScene" path="res://scenes/people/kitler.tscn" id="kitler"]
 [ext_resource type="PackedScene" path="res://scenes/people/maya.tscn" id="maya"]
-[ext_resource type="PackedScene" path="res://scenes/people/schoolboy.tscn" id="schoolboy"]
-[ext_resource type="PackedScene" path="res://scenes/people/schoolgirl.tscn" id="schoolgirl"]
+[ext_resource type="PackedScene" path="res://scenes/people/nima.tscn" id="nima"]
+[ext_resource type="PackedScene" path="res://scenes/people/pema.tscn" id="pema"]
+[ext_resource type="PackedScene" path="res://scenes/people/sparrow.tscn" id="sparrow"]
 [ext_resource type="PackedScene" path="res://scenes/people/suntali.tscn" id="suntali"]
 [ext_resource type="PackedScene" path="res://scenes/people/waterwoman.tscn" id="waterwoman"]
 [node name="People" type="Node3D"]
@@ -123,6 +130,10 @@ transform = Transform3D(0.73866, 0, -0.67408, 0, 1, 0, 0.67408, 0, 0.73866, -247
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.349, 52.000)
 [node name="Cat_ridge" type="Marker3D" parent="Places"]
 transform = Transform3D(0.17984, 0, -0.98370, 0, 1, 0, 0.98370, 0, 0.17984, -176.000, 88.960, 208.000)
+[node name="dog_first" type="Marker3D" parent="Places"]
+transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
+[node name="dog_village" type="Marker3D" parent="Places"]
+transform = Transform3D(0.67828, 0, 0.73480, 0, 1, 0, -0.73480, 0, 0.67828, -114.400, 58.736, 49.400)
 [node name="Kitler" parent="." instance=ExtResource("kitler")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -66.000, 46.974, 128.000)
 [node name="Kanchha" parent="." instance=ExtResource("kanchha")]
@@ -147,7 +158,74 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -52.
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -51.000, 46.971, 128.000)
 [node name="Buyer" parent="." instance=ExtResource("buyer")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -49.500, 46.706, 128.000)
-[node name="Schoolboy" parent="." instance=ExtResource("schoolboy")]
+[node name="Nima" parent="." instance=ExtResource("nima")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -48.000, 46.142, 128.000)
-[node name="Schoolgirl" parent="." instance=ExtResource("schoolgirl")]
+[node name="Pema" parent="." instance=ExtResource("pema")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -46.500, 45.359, 128.000)
+[node name="Dog" parent="." instance=ExtResource("dog")]
+transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
+[node name="Cow" parent="." instance=ExtResource("cow")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -126.500, 60.396, 40.500)
+[node name="Goat1" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -147.200, 63.940, -48.900)
+[node name="Goat2" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -148.600, 64.153, -50.600)
+tint = Color(0.62, 0.5, 0.42, 1)
+[node name="Hen1" parent="." instance=ExtResource("hen")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -117.200, 59.074, 26.600)
+[node name="Hen2" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -115.900, 58.999, 28.200)
+tint = Color(1, 1, 1, 1)
+[node name="Hen3" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -118.200, 59.005, 29.300)
+tint = Color(0.42, 0.34, 0.34, 1)
+[node name="Hen4" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -147.800, 68.696, 30.300)
+[node name="Hen5" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -146.400, 68.696, 34.600)
+tint = Color(1, 1, 1, 1)
+[node name="Duck1" parent="." instance=ExtResource("duck")]
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 314.000, 80.360, 141.000)
+[node name="Duck2" parent="." instance=ExtResource("duck")]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 317.600, 80.360, 142.200)
+[node name="Bought_hen1" parent="." instance=ExtResource("hen")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 320.000, 80.764, 128.000)
+owned = "hen"
+nth = 1
+[node name="Bought_hen2" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.50000, 322.000, 80.764, 129.500)
+tint = Color(1, 1, 1, 1)
+owned = "hen"
+nth = 2
+[node name="Bought_hen3" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.50000, 318.600, 80.764, 130.000)
+tint = Color(0.42, 0.34, 0.34, 1)
+owned = "hen"
+nth = 3
+[node name="Bought_goat1" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 340.000, 80.906, 117.000)
+owned = "goat"
+nth = 1
+[node name="Bought_goat2" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, 343.000, 80.905, 121.000)
+tint = Color(0.62, 0.5, 0.42, 1)
+owned = "goat"
+nth = 2
+[node name="Crow1" parent="." instance=ExtResource("crow")]
+transform = Transform3D(0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, 0.86603, 333.000, 80.764, 132.000)
+[node name="Crow2" parent="." instance=ExtResource("crow")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -120.600, 58.801, 51.200)
+[node name="Sparrow1" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 318.600, 80.764, 121.000)
+[node name="Sparrow2" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 319.400, 80.764, 122.300)
+[node name="Sparrow3" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, -0.76604, 320.200, 80.764, 120.600)
+[node name="Sparrow4" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.86603, 0, -0.50000, 0, 1, 0, 0.50000, 0, -0.86603, 318.200, 80.764, 123.400)
+[node name="Sparrow5" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -63.400, 46.974, 126.200)
+[node name="Sparrow6" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -64.800, 46.974, 126.900)
+[node name="Sparrow7" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -62.600, 46.974, 127.400)

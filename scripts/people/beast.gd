@@ -4,14 +4,14 @@ class_name Beast extends Puppet
 
 ## Written for hips one metre high; _packed makes it fit.
 const POSES := {
-	"stand": {"tail": Vector3(70, 0, 0), "curl": Vector3(3, 0, 0), "eyes": Vector3(46, 0, -5)},
+	"stand": {"tail": Vector3(70, 0, 0), "curl": Vector3(3, 0, 0), "eyes": Vector3(56, 0, -7)},
 	"graze": {"hip_at": Vector3(0, -0.06, 0), "hips": Vector3(-8, 0, 0), "chest": Vector3(-30, 0, 0), "head": Vector3(-46, 0, 0), "tail": Vector3(74, 0, 0), "curl": Vector3(3, 0, 0), "eyes": Vector3(38, 0, -4)},
 	"lie": {"hip_at": Vector3(0, -0.6, 0), "hand_l": Vector3(0, -0.05, -0.1), "hand_r": Vector3(0, -0.05, -0.16), "turn_l": Vector3(80, 0, 0), "turn_r": Vector3(80, 0, 0), "foot_l": Vector3(-0.05, -0.33, -0.08), "foot_r": Vector3(0.05, -0.33, -0.08), "toes": Vector3(76, 0, 0.5),
-		"head": Vector3(-6, 0, 0), "tail": Vector3(30, 40, 0), "curl": Vector3(0, 24, -20), "eyes": Vector3(26, 0, -4)},
+		"head": Vector3(-6, 0, 0), "tail": Vector3(30, 40, 0), "curl": Vector3(0, 24, -20), "eyes": Vector3(38, 0, -9)},
 	"peck": {"hip_at": Vector3(0, -0.08, -0.05), "hips": Vector3(-34, 0, 0), "neck": Vector3(-88, 0, 0), "head": Vector3(-62, 0, 0)},
 	"roost": {"hip_at": Vector3(0, -0.5, 0), "neck": Vector3(24, 0, 0)},
-	"swim": {"hip_at": Vector3(0, -0.62, 0)},
-	"dabble": {"hip_at": Vector3(0, -0.5, 0.1), "hips": Vector3(-72, 0, 0), "neck": Vector3(-30, 0, 0), "head": Vector3(-120, 0, 0)},
+	"swim": {"hip_at": Vector3(0, -0.8, 0)},
+	"dabble": {"hip_at": Vector3(0, -0.7, 0.1), "hips": Vector3(-72, 0, 0), "neck": Vector3(-30, 0, 0), "head": Vector3(-120, 0, 0)},
 }
 
 @export var roams := 5.0                                         ## metres round the place where it starts
@@ -21,6 +21,8 @@ const POSES := {
 @export var shy := 0.0                                           ## runs from you when you are nearer than this
 @export var swims := false
 @export var tint := Color.WHITE
+@export var owned := ""                                          ## "hen": only here once you have bought `nth` of them
+@export var nth := 1
 
 var home := Vector3.ZERO
 var to: Variant = null
@@ -34,6 +36,7 @@ func _unit() -> float: return rest.hips.y
 
 func _ready() -> void:
 	hands_on_ground = true
+	elbow_bend = Vector3(0, 0.35, 1)
 	add_to_group("animals")
 	super()
 	_birdlike = not part.has("spine")
@@ -55,6 +58,9 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 func _player() -> Node3D: return get_tree().get_first_node_in_group("player") as Node3D
 
 func _think(delta: float) -> void:
+	if owned != "":
+		visible = Game.count(owned) >= nth
+		if not visible: return
 	var player := _player()
 	var far := player.global_position.distance_to(global_position) if player else 1e9
 	if far > FAR: return

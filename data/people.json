@@ -45,11 +45,11 @@
 		"day": [[0, "n2", "home"], [5.9, "road", "walk"], [7.4, "greens_front", "bargain"], [10, "road", "chat"], [16.6, "greens_front", "bargain"], [18, "road", "walk"], [20.2, "n2", "home"]],
 		"rain": ["greens_front", "bargain"]
 	},
-	"schoolboy": {
+	"nima": {
 		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.4, "school_1", "stand"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
 		"rain": ["school_1", "stand"]
 	},
-	"schoolgirl": {
+	"pema": {
 		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.4, "school_2", "stand"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
 		"rain": ["school_2", "stand"]
 	}

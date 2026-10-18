@@ -122,7 +122,7 @@ def hajurba():
     for x in range(-2, 3):
         for a, c in (((x * .055, .0245, -.73), (x * .055, .0245, -.51)), ((-.11, .0245, -.62 + x * .055), (.11, .0245, -.62 + x * .055))): b.spike(a, c, .0018, '#e0c890', 'p_board')
     for i, (x, z) in enumerate(((-2, -2), (2, -2), (-2, 2), (1, 1), (0, 0), (-1, 0), (0, 1), (1, -1), (2, 0), (-1, -2))): b.add(cone((x * .055, .028, -.62 + z * .055), (x * .055, .05 if i < 4 else .036, -.62 + z * .055), .0095, .005), '#d9a441' if i < 4 else '#e8e0d0', 26, BRASS if i < 4 else SKIN, 'p_board', cell=.006, shadow=False)
-    b.done()
+    sack(b); b.done()
 
 def maya():
     b = Folk('maya', '#b67e56', '#1d1512', build=.96, woman=True, smile=1.7, brow=.0046, jaw=.93, nose=.92, lips='#a04a40')
@@ -159,10 +159,10 @@ def bir():
     b.add(both(front, bib, k=.008), '#7b4a2a', 520, LEATHER, only=('hips', 'spine', 'chest', 'thigh_l', 'thigh_r'), soft=.05, cell=.009, edge=lambda p: np.maximum(.0035 - np.abs(np.abs(p[:, 0]) - np.interp(p[:, 1], [.95, 1.08, 1.24], [.15, .115, .07])), -1), color2='#4f2d18')
     b.add(both(grow(blend(.02, b.trunk(.008), both(front, bib)), .008), lambda p: np.abs(p[:, 1] - .985) - .014, k=.004), '#4f2d18', 260, LEATHER, only=('hips', 'spine'), cell=.009)
     checked_cloth(b, '#b8402f', '#f0dcb8')
-    b.bone('p_anvil', None, (0, 0, -.72)); b.add(blend(.01, both(cone((0, 0, -.72), (0, .1, -.72), .13, .125), above(.004)), cone((0, .1, -.72), (0, .2, -.72), .125, .12), box((0, .245, -.72), (.075, .05, .13), .015)), '#4a4f5c', 240, BRASS, 'p_anvil', cell=.011, edge=lambda p: .2 - p[:, 1], color2='#7a5636', shadow=False)
+    b.bone('p_anvil', None, (.09, 0, -.74)); b.add(blend(.01, both(cone((.09, 0, -.74), (.09, .1, -.74), .13, .125), above(.004)), cone((.09, .1, -.74), (.09, .2, -.74), .125, .12), box((.09, .245, -.74), (.075, .05, .13), .015)), '#4a4f5c', 240, BRASS, 'p_anvil', cell=.011, edge=lambda p: .2 - p[:, 1], color2='#7a5636', shadow=False)
     tool(b, 'p_hammer', 'paw_r', lambda c: cone(c + A(0, .01, .1), c + A(0, .0, -.27), .0135, .0125), '#a5774a', 60); tool(b, 'p_hammer', 'paw_r', lambda c: box(c + A(0, 0, -.28), (.032, .068, .032), .01), '#5b6472', 80, BRASS)
-    tool(b, 'p_tongs', 'paw_l', lambda c: blend(.008, cone(c + A(-.015, 0, .1), c + A(.012, -.05, -.3), .008), cone(c + A(.015, 0, .1), c + A(-.012, -.05, -.3), .008)), '#5b6472', 110, BRASS); tool(b, 'p_tongs', 'paw_l', lambda c: box(c + A(0, -.05, -.34), (.018, .011, .07), .005), '#ff7a2a', 50, GLOW)
-    b.done()
+    tool(b, 'p_tongs', 'paw_l', lambda c: blend(.008, cone(c + A(-.015, 0, .1), c + A(.09, .1, -.3), .008), cone(c + A(.015, 0, .1), c + A(.07, .1, -.3), .008)), '#5b6472', 110, BRASS); tool(b, 'p_tongs', 'paw_l', lambda c: box(c + A(.085, .115, -.36), (.018, .011, .07), .005), '#ff7a2a', 50, GLOW)
+    sack(b); b.done()
 
 def pupil(name, girl, skin, size, build=.94, shirt='#8fc3e0', dark='#22335c', **o):
     """School clothes: light blue shirt, navy jersey, tie."""
@@ -183,7 +183,7 @@ def asha():
         bow = blend(.004, ball(P(q, .1, 1.487, .052), .011), *[ball(P(q, .1 + .004 * abs(e), 1.489 + .012 * (e > 0) - .006, .05 + e * .03), (.0085, .019, .026), (e * 25, 0, 0)) for e in (-1, 1)])
         b.add(bow, '#e0322f', 200, CLOTH, 'head', cell=.0038)
     tool(b, 'p_stick', 'paw_r', lambda c: cone(c + A(0, .12, .03), c + A(0, -.3, -.05), .01, .007), '#8a6238', 40, grip=(34, 50, -6))
-    b.done()
+    sack(b); b.done()
 
 # ---- the quiet villagers: the same body, other clothes, half the triangles
 def doko(b):
@@ -204,7 +204,7 @@ def head_shawl(b, color, color2=None, kind=CLOTH):
 def beads(b):
     tool(b, 'p_beads', 'paw_r', lambda c: path([c + A(.045 * np.sin(t), -.085 - .085 * np.cos(t), -.01) for t in np.linspace(0, 2 * np.pi, 13)], [.0075] * 13), '#7a3b22', 150, LEATHER, .0055)
 def broom(b): tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, .1, .02), c + A(0, -.1, -.03), .013, .016), '#b8402f', 50, grip=(34, 20, -20)); tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, -.09, -.03), c + A(0, -.46, -.13), .016, .075, (1, 1, .4)), '#d0ae62', 150, HAIR, .013, grip=(34, 20, -20))
-def hoe(b): tool(b, 'p_hoe', 'paw_r', lambda c: cone(c + A(.05, .1, .34), c + A(-.12, -.3, -.6), .0135, .0125), '#a5774a', 60, cell=.009); tool(b, 'p_hoe', 'paw_r', lambda c: box(c + A(-.12, -.4, -.56), (.065, .115, .009), .006, (-24, 0, 0)), '#5b6472', 60, BRASS, .009)
+def hoe(b): tool(b, 'p_hoe', 'paw_r', lambda c: cone(c + A(.05, .1, .34), c + A(-.12, -.2, -.6), .0135, .0125), '#a5774a', 60, cell=.009); tool(b, 'p_hoe', 'paw_r', lambda c: box(c + A(-.12, -.29, -.57), (.065, .115, .009), .006, (-24, 0, 0)), '#5b6472', 60, BRASS, .009)
 def sack(b):
     """A sack folded into a hood: the hill raincoat."""
     b.bone('p_sack', 'head', (0, 1.56, .02)); f = grow(blend(.05, ball((0, 1.565, .015), (.1, .105, .11)), cone((0, 1.5, .1), (0, 1.3, .15), .1, .13, (1.25, 1, .5))), .02); inside = grow(blend(.05, ball((0, 1.54, -.03), (.1, .1, .11)), cone((0, 1.45, .05), (0, 1.2, .09), .1, .15, (1.25, 1, .5))), .008)
@@ -228,12 +228,12 @@ def carrier(): b = woman('carrier', '#b07a54', '#1a1412', '#c65a2e', '#3c6b4a', 
 def waterwoman(): b = woman('waterwoman', '#b88560', '#17110f', '#4a5fa8', '#c04a52', '#e8d9b0', '#f6d8a8', size=.99); pot(b); sack(b); b.done()
 def grandmother(): b = woman('grandmother', '#a06c4a', '#cfc9bd', '#6a2f3f', '#4a3f5c', '#a88a5c', '#c9a8b8', bun=False, size=.93, build=1.04); head_shawl(b, '#e6b8a8', '#b8503f', CHECK); beads(b); b.bone('p_mudha', None, (0, 0, .06)); b.add(lathe((0, 0, .06), [(0, .2), (.05, .2), (.2, .145), (.36, .2), (.42, .2), (.43, .1)]), '#d8b070', 160, WICKER, 'p_mudha', cell=.014, shadow=False); b.done()          # a mudha, the bamboo stool
 def buyer(): b = man('buyer', '#a87450', '#8a8580', '#b9c6c0', '#4a4a5c', '#7a4a3a', '#8a6a7a', belly=1, build=1.12); b.add(blend(.004, *[path([P(q, .003, 1.4735, -.0975), P(q, .019, 1.4685, -.0905), P(q, .032, 1.458, -.0755)], [.006, .006, .003]) for q in (-1, 1)]), '#8a8580', 120, HAIR, 'head', cell=.0034, shadow=False); sack(b); b.done()
-def schoolboy(): b = pupil('schoolboy', False, '#a56f4b', .8, head=1.55, fine=.5); b.cap(side=.006); b.done()
-def schoolgirl():
-    b = pupil('schoolgirl', True, '#b98660', .72, head=1.62, fine=.5); b.cap(ball((0, 1.55, .11), (.03, .034, .03)), cone((0, 1.545, .125), (0, 1.43, .14), .024, .012), side=-.002)
+def nima(): b = pupil('nima', False, '#a56f4b', .8, head=1.55, fine=.5); b.cap(side=.006); b.done()
+def pema():
+    b = pupil('pema', True, '#b98660', .72, head=1.62, fine=.5); b.cap(ball((0, 1.55, .11), (.03, .034, .03)), cone((0, 1.545, .125), (0, 1.43, .14), .024, .012), side=-.002)
     b.add(ball((0, 1.553, .118), (.026, .017, .017)), '#e0322f', 60, CLOTH, 'head', cell=.006); b.done()
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, schoolboy, schoolgirl]
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()
