@@ -24,7 +24,7 @@ const POSES := {
 	"bargain": {"chest": Vector3(-3, 0, 0), "hand_l": Vector3(-0.2, 1.06, -0.24), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.18, 1.12, -0.28), "turn_r": Vector3(0, -79, -110), "eyes": Vector3(62, 0, -5)},
 	"chat": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 6, -2), "chest": Vector3(0, -3, 3), "hand_l": Vector3(-0.2, 0.99, -0.12), "turn_l": Vector3(-30, 17, 24), "hand_r": Vector3(0.16, 1.08, -0.24), "turn_r": Vector3(0, -79, -110)},
 	"beads": {"hip_at": Vector3(0, -0.375, 0.03), "feet": Vector3(0, 0, -0.36), "chest": Vector3(-6, 0, 0), "head": Vector3(-14, 0, 0), "hand_l": Vector3(-0.115, 1.0, -0.28), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.08, 1.14, -0.26), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(38, 0, -3)},
-	"doko": {"hips": Vector3(-13, 0, 0), "chest": Vector3(-5, 0, 0), "head": Vector3(2, 0, 0), "hands": Vector3(0.125, 1.44, -0.13), "turns": Vector3(169, 60, -20), "elbows": Vector3(0.2, -0.5, -1.2)},
+	"doko": {"hips": Vector3(-13, 0, 0), "chest": Vector3(-5, 0, 0), "head": Vector3(2, 0, 0), "hands": Vector3(0.17, 1.47, -0.09), "turns": Vector3(169, 60, -20), "elbows": Vector3(0.2, -0.5, -1.2)},
 	"pot": {"spine": Vector3(0, 0, -6), "hips": Vector3(0, 0, 3), "chest": Vector3(0, 0, -2), "hand_l": Vector3(-0.21, 1.05, -0.24), "turn_l": Vector3(-71, -180, 31), "elbows": Vector3(0.6, 0, 0), "hand_r": Vector3(0.26, 0.85, -0.05), "turn_r": HANG},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }

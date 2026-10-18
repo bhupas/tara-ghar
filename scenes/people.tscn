@@ -16,8 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/people/kanchha.tscn" id="kanchha"]
 [ext_resource type="PackedScene" path="res://scenes/people/kitler.tscn" id="kitler"]
 [ext_resource type="PackedScene" path="res://scenes/people/maya.tscn" id="maya"]
-[ext_resource type="PackedScene" path="res://scenes/people/schoolboy.tscn" id="schoolboy"]
-[ext_resource type="PackedScene" path="res://scenes/people/schoolgirl.tscn" id="schoolgirl"]
+[ext_resource type="PackedScene" path="res://scenes/people/nima.tscn" id="nima"]
+[ext_resource type="PackedScene" path="res://scenes/people/pema.tscn" id="pema"]
 [ext_resource type="PackedScene" path="res://scenes/people/sparrow.tscn" id="sparrow"]
 [ext_resource type="PackedScene" path="res://scenes/people/suntali.tscn" id="suntali"]
 [ext_resource type="PackedScene" path="res://scenes/people/waterwoman.tscn" id="waterwoman"]
@@ -158,9 +158,9 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -52.
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -51.000, 46.971, 128.000)
 [node name="Buyer" parent="." instance=ExtResource("buyer")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -49.500, 46.706, 128.000)
-[node name="Schoolboy" parent="." instance=ExtResource("schoolboy")]
+[node name="Nima" parent="." instance=ExtResource("nima")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -48.000, 46.142, 128.000)
-[node name="Schoolgirl" parent="." instance=ExtResource("schoolgirl")]
+[node name="Pema" parent="." instance=ExtResource("pema")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -46.500, 45.359, 128.000)
 [node name="Dog" parent="." instance=ExtResource("dog")]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
@@ -175,15 +175,15 @@ tint = Color(0.62, 0.5, 0.42, 1)
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -117.200, 59.074, 26.600)
 [node name="Hen2" parent="." instance=ExtResource("hen")]
 transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -115.900, 58.999, 28.200)
-tint = Color(1.5, 1.7, 2.2, 1)
+tint = Color(1, 1, 1, 1)
 [node name="Hen3" parent="." instance=ExtResource("hen")]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -118.200, 59.005, 29.300)
-tint = Color(0.5, 0.45, 0.5, 1)
+tint = Color(0.42, 0.34, 0.34, 1)
 [node name="Hen4" parent="." instance=ExtResource("hen")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -147.800, 68.696, 30.300)
 [node name="Hen5" parent="." instance=ExtResource("hen")]
 transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -146.400, 68.696, 34.600)
-tint = Color(1.5, 1.7, 2.2, 1)
+tint = Color(1, 1, 1, 1)
 [node name="Duck1" parent="." instance=ExtResource("duck")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 314.000, 80.360, 141.000)
 [node name="Duck2" parent="." instance=ExtResource("duck")]
@@ -194,12 +194,12 @@ owned = "hen"
 nth = 1
 [node name="Bought_hen2" parent="." instance=ExtResource("hen")]
 transform = Transform3D(-0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.50000, 322.000, 80.764, 129.500)
-tint = Color(1.5, 1.7, 2.2, 1)
+tint = Color(1, 1, 1, 1)
 owned = "hen"
 nth = 2
 [node name="Bought_hen3" parent="." instance=ExtResource("hen")]
 transform = Transform3D(-0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.50000, 318.600, 80.764, 130.000)
-tint = Color(0.5, 0.45, 0.5, 1)
+tint = Color(0.42, 0.34, 0.34, 1)
 owned = "hen"
 nth = 3
 [node name="Bought_goat1" parent="." instance=ExtResource("goat")]

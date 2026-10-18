@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cpnilbspv7gu6"
-path="res://.godot/imported/schoolboy.glb-0104a1a6e5eadf1d41b5764342496a1e.scn"
+uid="uid://th6o4nhhsb3r"
+path="res://.godot/imported/nima.glb-45d7163a09742a17410cfe0be4fe48fe.scn"
 
 [deps]
 
-source_file="res://art/models/people/schoolboy.glb"
-dest_files=["res://.godot/imported/schoolboy.glb-0104a1a6e5eadf1d41b5764342496a1e.scn"]
+source_file="res://art/models/people/nima.glb"
+dest_files=["res://.godot/imported/nima.glb-45d7163a09742a17410cfe0be4fe48fe.scn"]
 
 [params]
 
