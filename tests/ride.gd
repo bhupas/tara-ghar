@@ -1,29 +1,33 @@
 extends Node3D
 ## A bot rides the real bicycle down the arrival road to the gate, then once around the ring road, with the real valley, trees, homes and bridges.
-## Run: "$GODOT" --headless --path . --fixed-fps 60 res://tests/ride.tscn
+## Run: bash tools/test.sh ride   (two bots, half a ring each: `-- 1` and `-- 2`)
 
 @onready var bike: Bike = $Bike
 @onready var player: Player = $Player
 
 func _ready() -> void:
-	var ok := await _ride("arrival", 8, 90.0)
-	ok = await _ride("ring", 0, 1100.0) and ok
+	for part in [$World, $House, $Village]: part.propagate_call("set_process", [false])  # only the ground and the walls matter here
+	var ring: int = Ground.world.roads.ring.size(); var half := OS.get_cmdline_user_args(); var ok := true
+	if not "2" in half:
+		ok = await _ride("arrival", 8, Ground.world.roads.arrival.size(), 90.0)
+		ok = await _ride("ring", 0, ring / 2 + 10, 600.0) and ok
+	if not "1" in half: ok = await _ride("ring", ring / 2, ring, 600.0) and ok
 	print("RIDE ", "PASS" if ok else "FAIL")
 	Input.action_release("forward")
 	get_tree().quit(0 if ok else 1)
 
-func _ride(road_name: String, first: int, limit: float) -> bool:
+func _ride(road_name: String, first: int, last: int, limit: float) -> bool:
 	var road: Array = Ground.world.roads[road_name]
 	bike.global_position = Vector3(road[first][0], road[first][1] + 0.3, road[first][2])
 	bike.look_at(Vector3(road[first + 3][0], bike.global_position.y, road[first + 3][2]))
 	bike.reset_physics_interpolation()
 	if not player.bike: player.get_on(bike)
 	var i := first; var time := 0.0; var top := 0.0; var air := 0.0; var off := 0.0; var slow := 0.0
-	while i < road.size() - 3:
+	while i < last - 3:
 		await get_tree().physics_frame
 		time += 1.0 / 60.0
 		var at := bike.global_position
-		while i < road.size() - 3 and Vector2(road[i][0] - at.x, road[i][2] - at.z).length() < 3.0 + bike.speed * 0.5: i += 1
+		while i < last - 3 and Vector2(road[i][0] - at.x, road[i][2] - at.z).length() < 3.0 + bike.speed * 0.5: i += 1
 		var aim := bike.global_transform.affine_inverse() * Vector3(road[i][0], at.y, road[i][2])
 		var turn := clampf(atan2(-aim.x, -aim.z) * 2.5, -1.0, 1.0)
 		Input.action_press("left", maxf(turn, 0.0)); Input.action_press("right", maxf(-turn, 0.0))
