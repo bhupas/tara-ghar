@@ -18,5 +18,12 @@ vec3 ripple(vec2 p, float t) {                                                  
 	return vec3(q / max(r, 0.01) * w, w);
 }
 
+// Metres from the middle of a road, 6 at most. way.png holds left as minus and right as plus; far from any road the sign flips
+// between two pixels, and filtering would draw a thin road there.
+float road_from(sampler2D way_map, vec2 uv, float r) {
+	vec4 g = textureGather(way_map, uv, 0);
+	return max(max(g.x, g.y), max(g.z, g.w)) - min(min(g.x, g.y), min(g.z, g.w)) > 0.5 ? 6.0 : abs(r - 0.5) * 12.0;
+}
+
 // Light in soft steps: a shade side, a turn and a lit side, like a poster.
 float painted(float l) { return 0.55 * smoothstep(0.0, 0.30, l) + 0.45 * smoothstep(0.30, 0.95, l); }

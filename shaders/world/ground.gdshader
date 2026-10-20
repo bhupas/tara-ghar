@@ -14,7 +14,7 @@ uniform sampler2DArray detail : source_color, filter_linear_mipmap, repeat_enabl
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float rain = 0.0;
 uniform float grain = 0.24;
-uniform float reach = 64.0;     // a patch with cells of s metres is used up to reach * s
+uniform float reach = 40.0;     // a patch with cells of s metres is used up to reach * s
 varying vec2 xz;
 varying float sun;
 
@@ -34,12 +34,12 @@ void fragment() {
 	vec2 b = texture(bump_map, uv).rg * 2.0 - 1.0;
 	vec3 n = vec3(b.x, sqrt(max(1.0 - dot(b, b), 0.02)), b.y);
 	vec3 col = base.rgb;
-	float near = 1.0 - smoothstep(22.0, 60.0, -VERTEX.z);
+	float near = 1.0 - smoothstep(20.0, 45.0, -VERTEX.z);
 	col *= mix(1.0, 0.72, wet);
 	if (near > 0.0) {
 		vec4 k = texture(kinds_map, uv);
 		vec4 way = texture(way_map, uv);
-		float road = abs(way.r - 0.5) * 12.0; float is_road = smoothstep(3.1, 2.5, road);
+		float road = road_from(way_map, uv, way.r); float is_road = smoothstep(3.1, 2.5, road);
 		// the painted map has one pixel a metre; ways are drawn again here with a clean edge
 		float wobble = (texture(noise, xz * 0.11).r - 0.5) * 1.1; float edge = 0.05 + fwidth(road);
 		vec3 dirt = mix(vec3(0.67, 0.34, 0.15), vec3(0.42, 0.37, 0.11), smoothstep(edge, -edge, road - 0.30 - wobble * 0.5));
@@ -53,11 +53,11 @@ void fragment() {
 		col *= mix(1.0, 0.86, rut * near);
 		if (wet > 0.3) {
 			// puddles: clear shapes that hold the sky
-			float low = texture(noise, xz * 0.045).r + rut * 0.10 + is_road * 0.06;
-			float puddle = smoothstep(0.60, 0.62, low * smoothstep(0.3, 1.0, wet) + 0.02) * smoothstep(0.95, 0.985, n.y) * near;
+			float low = texture(noise, xz * 0.045).r + rut * 0.10 + max(is_road, trod) * 0.10;
+			float puddle = smoothstep(0.755, 0.775, low * smoothstep(0.3, 1.0, wet)) * smoothstep(0.95, 0.985, n.y) * near;
 			vec3 view = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 			vec3 ring = ripple(xz * 2.6, TIME * 1.3) + ripple(xz * 4.1 + 3.3, TIME * 1.1);
-			vec3 mirror = mix(air_near.rgb * 0.8, air_far.rgb, smoothstep(0.1, 0.7, view.y)) + ring.z * rain * 0.10;
+			vec3 mirror = mix(air_near.rgb * 0.6, air_far.rgb * 0.85, smoothstep(0.6, 0.1, view.y)) + ring.z * rain * 0.10;
 			col = mix(col, vec3(0.0), puddle * 0.85); EMISSION = mirror * puddle * 0.62;
 		}
 	}
