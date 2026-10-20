@@ -26,10 +26,10 @@ trees = [plant(f'trees_{i}') for i in range(4)]; stones = [plant(f'stones_{i}', 
 maps = dict(colour_map=tex('colour.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'), way_map=tex('way.png'), bump_map=tex('bumps.png'), noise=tex('noise.png'))
 # name: shape, plants on a square metre, reach, tile, then where it grows: meadow, forest, field, beside ways
 CARPETS = {'Grass': ('grass', 11., 40., 8., dict(likes='Vector4(1, 0.34, 1, 0.8)')),
-           'Ferns': ('fern', .55, 48., 12., dict(likes='Vector4(0.05, 0.75, 0, 0.35)', patches='Vector2(0.46, 1)', patch_size=.031, ground_colour=0.0, size=1.15)),
+           'Ferns': ('fern', .55, 48., 12., dict(likes='Vector4(0.05, 0.75, 0, 0.35)', patches='Vector2(0.46, 1)', patch_size=.031, ground_colour=0.0, size=1.15, room=1.45)),
            'Flowers': ('flower', .8, 38., 12., dict(likes='Vector4(0.8, 0.12, 0, 0.9)', patches='Vector2(0.52, 1)', patch_size=.043, ground_colour=0.0, petal_a='Color(1, 0.72, 0.2, 1)', petal_b='Color(0.98, 0.93, 0.86, 1)')),
            'Violets': ('flower', .5, 30., 16., dict(likes='Vector4(0.3, 0.6, 0, 0.6)', patches='Vector2(0.55, 1)', patch_size=.057, ground_colour=0.0, size=.8, petal_a='Color(0.72, 0.5, 0.86, 1)', petal_b='Color(0.95, 0.55, 0.62, 1)')),
-           'Bushes': ('bush', .045, 95., 32., dict(likes='Vector4(0.35, 0.8, 0, 0.45)', patches='Vector2(0.40, 1)', patch_size=.017, ground_colour=0.0, size=1.25)),
+           'Bushes': ('bush', .045, 95., 32., dict(likes='Vector4(0.35, 0.8, 0, 0.45)', patches='Vector2(0.40, 1)', patch_size=.017, ground_colour=0.0, size=1.25, room=1.75)),
            'Mushrooms': ('mushroom', .22, 18., 16., dict(likes='Vector4(0, 0.7, 0, 0)', patches='Vector2(0.55, 1)', patch_size=.09, ground_colour=0.0)),
            'Clover': ('clover', 1.6, 16., 16., dict(likes='Vector4(0.25, 0.3, 0, 1)', patches='Vector2(0.48, 1)', patch_size=.07, ground_colour=0.0))}
 carpets = {n: material(n.lower(), 'carpet', 0, **maps, **c[4]) for n, c in CARPETS.items()}

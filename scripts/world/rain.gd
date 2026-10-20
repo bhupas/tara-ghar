@@ -26,8 +26,8 @@ func _process(delta: float) -> void:
 			if (shape as CollisionShape3D).shape is BoxShape3D: shapes.append(shape)
 	var eye := camera.global_position
 	shapes.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
-	var rows := PackedVector4Array(); rows.resize(24)
-	for i in mini(shapes.size(), 8):
+	var rows := PackedVector4Array(); rows.resize(48)
+	for i in mini(shapes.size(), 16):
 		var one: CollisionShape3D = shapes[i]; var into := one.global_transform.scaled_local((one.shape as BoxShape3D).size * 0.5).affine_inverse()
 		for k in 3: rows[i * 3 + k] = Vector4(into.basis.x[k], into.basis.y[k], into.basis.z[k], into.origin[k])
 	material_override.set_shader_parameter("rooms", rows)

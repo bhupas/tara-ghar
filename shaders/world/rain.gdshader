@@ -7,7 +7,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 global uniform float wind;
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform float rain = 0.0;
-uniform vec4 rooms[24];              // eight boxes nobody gets wet in: three rows each that turn a place into -1..1
+uniform vec4 rooms[48];              // sixteen boxes nobody gets wet in: three rows each that turn a place into -1..1
 const vec3 BOX = vec3(24.0, 13.0, 24.0);
 varying float show;
 
@@ -26,7 +26,7 @@ void vertex() {
 		along = vec3(0.0, 0.009, 0.0); wide = 0.008;
 	}
 	show = step(UV2.x, rain) * step(textureLod(height_map, map_uv(p.xz), 0.0).r, p.y);
-	for (int i = 0; i < 24; i += 3) {
+	for (int i = 0; i < 48; i += 3) {
 		vec3 q = vec3(dot(rooms[i], vec4(p, 1.0)), dot(rooms[i + 1], vec4(p, 1.0)), dot(rooms[i + 2], vec4(p, 1.0)));
 		if (rooms[i].w != 0.0 && all(lessThan(abs(q), vec3(1.0)))) show = 0.0;
 	}

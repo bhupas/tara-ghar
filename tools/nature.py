@@ -42,6 +42,13 @@ def keep_clear(x, z, world, homes=11., places=13., yard=27., road=5.2, path=2.4)
     for (x0, _, z0), (x1, _, _) in world['bridges'].values(): ok &= ~((abs(z - z0) < 9) & (x > x1 - 14) & (x < x0 + 14))
     return ok
 
+def from_boxes(x, z, world):
+    """metres to the nearest floor or wall, minus inside, 6 at most. data/clear.json (village) plus the house with its porch"""
+    a, _, b = world['house'][:3]; best = np.full(np.shape(x), 6.); X, Z = np.ravel(x), np.ravel(z); out = best.ravel()
+    for cx, cz, yaw, w, d in json.load(open('data/clear.json')) + [[a + 4.3, b - 6.5, 0, 6.7, 6.5]]:
+        i = np.flatnonzero((abs(X - cx) < w + d + 6) & (abs(Z - cz) < w + d + 6)); p, q, c, s = X[i] - cx, Z[i] - cz, np.cos(yaw), np.sin(yaw); u, v = abs(p * c - q * s) - w, abs(p * s + q * c) - d
+        out[i] = np.minimum(out[i], np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0))
+    return out.reshape(np.shape(x))
 def place():
     h, k, r, world = load(); rng = np.random.default_rng(4); gy, gx = np.gradient(gaussian_filter(h, 1)); steep = np.hypot(gx, gy); P = world['places']
     def patch(x, z, size, seed): return fbm(x / size, z / size, 3, seed)
@@ -56,7 +63,7 @@ def place():
     a, b = jitter(17., rng); ka = pick(k, a, b); s = pick(steep, a, b); lone = (ka[:, 2] < .3) & (ka[:, 3] < .3) & (pick(r[..., 0], a, b) < .1) & (s < 1.) & (at(h, a, b) < 380) & keep_clear(a, b, world, 12, 15, 30, 5.5, 3)
     lone &= rng.random(len(a)) < np.where(ka[:, 0] > .5, .26, .30); a, b = a[lone], b[lone]; q = rng.choice([0, 1, 2, 3, 4, 6, 6, 7], len(a), p=[.2, .16, .14, .08, .08, .14, .14, .06])
     x, z, kind = np.r_[x, a], np.r_[z, b], np.r_[kind, q]; scale = rng.uniform(.78, 1.22, len(x)) * np.where(rng.random(len(x)) < .12, .62, 1.)
-    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))]))
+    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))])[from_boxes(x, z, world) > 1.5])
     # stones: river boulders, crags on the slopes, slabs on the footpaths
     R = np.array(world['river']); rows = []
     def add(x, z, size, kind, sink=.25): rows.append(np.column_stack([x, at(h, x, z) - size * sink, z, rng.uniform(0, 2 * np.pi, len(x)), size, kind, rng.random(len(x))]))
@@ -67,10 +74,10 @@ def place():
     a, b = jitter(2.7, rng); g = pick(r[..., 0], a, b); ok = (g > .5) & (pick(r[..., 1], a, b) < .02) & (rng.random(len(a)) < .30) & keep_clear(a, b, world, 10, 5, 27, 4, 1.8); a, b = a[ok], b[ok]; add(a, b, np.clip(rng.pareto(2.6, len(a)) * .22 + .16, 0, 1.3), rng.integers(0, 3, len(a)), .3)
     a, b = jitter(12., rng); s = pick(steep, a, b); ok = rng.random(len(a)) < np.where(s > .75, .34, .10) * (1 - .8 * pick(k[..., 0], a, b)); ok &= (pick(r[..., 0], a, b) < .1) & keep_clear(a, b, world, 11, 12, 27, 4.6, 2.2); a, b = a[ok], b[ok]
     add(a, b, np.clip(rng.pareto(2.2, len(a)) * .5 + .35, 0, 3.4) * (1 + .5 * (s[ok] > .75)), rng.integers(3, 6, len(a)), .22)
-    for path in world['paths']:                                                                       # uneven slabs, two abreast, turned at random
+    for number, path in enumerate(world['paths']):                                                                       # uneven slabs, two abreast, turned at random
         c = curve(np.array(path)[:, [0, 2]], .62); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
-        for side in (-.36, .36): m = len(c); q = c + np.column_stack([-t[:, 1], t[:, 0]]) * (side + rng.normal(0, .11, m))[:, None] + rng.normal(0, .09, (m, 2)); o = (rng.random(m) < .88) & (pick(r[..., 1], q[:, 0], q[:, 1]) < .01) & (pick(k[..., 1], q[:, 0], q[:, 1]) < .8); add(q[o, 0], q[o, 1], rng.uniform(.50, .84, m)[o], rng.integers(6, 9, m)[o], .035)
-    write('stones', np.concatenate(rows))
+        for side in (-.36, .36): m = len(c); q = c + np.column_stack([-t[:, 1], t[:, 0]]) * (side + rng.normal(0, .11, m))[:, None] + rng.normal(0, .09, (m, 2)); o = (rng.random(m) < .88) & (pick(r[..., 1], q[:, 0], q[:, 1]) < .01) & (pick(k[..., 1], q[:, 0], q[:, 1]) < .8) & ~((number == 1) & (q[:, 1] > 49.6) & (q[:, 1] < 61.2)); add(q[o, 0], q[o, 1], rng.uniform(.50, .84, m)[o], rng.integers(6, 9, m)[o], .035)
+    rows = np.concatenate(rows); write('stones', rows[from_boxes(rows[:, 0], rows[:, 2], world) > rows[:, 4] * .5])          # the player lays the missing slabs of path 1 on the first day
 
 # ---- the river: water finds its way round every boulder
 @njit(parallel=True, cache=True)
@@ -148,7 +155,8 @@ def facets(h):
     return face, sx, sz, (ya + yb + yc) / 3, rng.random(len(ya)), P[D.simplices].mean(1)
 def maps():
     h, k, r, world = load(); x, z = np.meshgrid(np.arange(N) - H + 0., np.arange(N) - H + 0.); gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
-    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.minimum(path, np.clip(np.minimum(np.hypot(x - m[0], z - m[2]) - 17, np.hypot(x - 324, z - 121) - 13) + wob, 0, None)); g = r[..., 0]; field = k[..., 0]
+    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.clip(np.minimum(np.minimum(path, np.hypot(x - m[0], z - m[2]) - 13 + wob * .3), from_boxes(x, z, world) + .6), 0, 6); g = r[..., 0]; field = k[..., 0]
+    # plants keep .95 m from a path (carpet.gdshader), so .35 m from the walls and floors in from_boxes
     # light falls on flat faces; roads, fields and the river bed stay smooth
     cut = np.clip(fade((steep - .12) / .22), .25, 1) * (1 - fade((5.5 - road) / 3)) * (1 - fade((2.5 - path) / 1.5)) * (1 - field) * (1 - g); far = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; cut = np.maximum(cut, fade((far - .80) / .05))
     nx, nz = gx * (1 - cut) + fx[face] * cut, gy * (1 - cut) + fz[face] * cut; l = 1 / np.sqrt(1 + nx * nx + nz * nz)

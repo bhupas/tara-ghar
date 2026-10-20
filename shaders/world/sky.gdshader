@@ -50,5 +50,5 @@ void fragment() {
 		cc = mix(cc, air_sun.rgb, pow(max(s, 0.0), 8.0) * 0.55 * open);
 		c = mix(c, cc, body * mix(0.88, 1.0, cloudy));
 	}
-	ALBEDO = c;
+	ALBEDO = mix(c, air_far.rgb, smoothstep(0.8, 2.2, air_thick) * 0.9);       // thick air hides the sky as it hides the mountains
 }

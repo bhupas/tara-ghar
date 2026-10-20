@@ -126,6 +126,7 @@ shader_parameter/patches = Vector2(0.46, 1)
 shader_parameter/patch_size = 0.031
 shader_parameter/ground_colour = 0.0
 shader_parameter/size = 1.15
+shader_parameter/room = 1.45
 
 [sub_resource type="ShaderMaterial" id="flowers"]
 shader = ExtResource("17")
@@ -171,6 +172,7 @@ shader_parameter/patches = Vector2(0.40, 1)
 shader_parameter/patch_size = 0.017
 shader_parameter/ground_colour = 0.0
 shader_parameter/size = 1.25
+shader_parameter/room = 1.75
 
 [sub_resource type="ShaderMaterial" id="mushrooms"]
 shader = ExtResource("17")
