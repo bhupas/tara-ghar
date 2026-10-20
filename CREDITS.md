@@ -15,8 +15,10 @@ Authors), Kalam (Indian Type Foundry), Mukta (Ek Type).
 Title picture, paper map, letter, notebook, paw print and bicycle: made by `tools/title.py`, `tools/map.py`, `tools/bike.py`.
 
 ## World
-The valley, trees, stones, plants, water and sky: made for this game by `tools/valley.py` and `tools/nature*.py`. The ground close up
-is mixed from the Poly Haven pictures above plus ganges_river_pebbles and rock_face_03 (also Poly Haven, CC0).
+- `art/nature/ground_detail.webp`, the faint grain of the ground near you, is one picture made from eight textures by
+  `tools/nature.py`. All from [Poly Haven](https://polyhaven.com), CC0: leafy_grass, forest_leaves_03, red_dirt_mud_01, dirt,
+  ganges_river_pebbles, rock_face_03, snow_02, stone_pathway.
+- Trees, stones, small plants, water, sky and all other pictures in `art/nature/`: made for this game by `tools/nature*.py`.
 
 ## House
 The house and everything in it: made for this game by `tools/house*.py`.
