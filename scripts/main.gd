@@ -18,6 +18,10 @@ func _ready() -> void:
 	Settings.apply(get_tree())
 	Story.moment.connect(_moment)
 	Story.sound.connect(func(id: String, at: Variant) -> void: Sound.play(id, at))
+	Game.flag_set.connect(func(flag: String, _value: Variant) -> void:
+		_fires()
+		if flag == "stove_lit": Sound.mood("home"))
+	Game.loaded.connect(_fires)
 	if fresh: _new_story()
 	else: _go_on()
 
@@ -28,6 +32,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	if not _playing: return
+	Settings.keep_pace(delta, get_window())
 	_saving += delta
 	if _saving > 120.0 and ui.mode == "play": keep()
 	if Game.hour >= 23.8 and ui.mode == "play" and not Game.has_flag("late"):
@@ -63,6 +68,7 @@ func _new_story() -> void:
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
 	if not player.bike: player.get_on(bike)
+	await Settings.choose(get_tree())
 	ui.show_letter()
 	await ui.closed
 	_play()
@@ -84,6 +90,11 @@ func _play() -> void:
 	ui.mode = "play"
 	ui.fade(0.0, 2.5)
 
+## The fires you hear are the fires that burn.
+func _fires() -> void:
+	Sound.loop("stove", Game.has_flag("stove_lit"), $House/LivingRoom/Stove_.global_position)
+	Sound.loop("kitchen", Game.has_flag("cooking"), $House/Kitchen/Hearth_.global_position)
+
 func place_bike(at: Vector3, facing: float) -> void:
 	bike.global_position = at
 	bike.rotation = Vector3(0, facing, 0)
@@ -96,6 +107,7 @@ func _moment(id: String) -> void:
 		"door_falls":
 			Game.set_flag("door_fell")
 			Sound.play("door_fall")
+			Sound.mood("house_dark")
 			await get_tree().create_timer(1.6).timeout
 			Story.say("kanchha_welcome")
 		"cat_on_ridge": _cat_on_ridge()

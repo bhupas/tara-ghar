@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/people/bird.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/models/people/sparrow.glb" id="2"]
+[ext_resource type="Material" path="res://art/models/people/living.tres" id="3"]
+[node name="Sparrow" type="Node3D" groups=["animals"]]
+script = ExtResource("1")
+[node name="Model" parent="." instance=ExtResource("2")]
+[node name="Shape" parent="Model/Skeleton3D" index="0"]
+material_override = ExtResource("3")
+[editable path="Model"]

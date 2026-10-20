@@ -5,16 +5,32 @@ extends Node
 const MODELS := "res://art/models/village/%s.glb"
 var world: Dictionary = Ground.world
 var top: Node3D
+var clear: PackedStringArray
 var ways: PackedVector2Array        ## all points of roads and footpaths
 
 func _ready() -> void:
 	village()
 	keep("village")
-	top = Node3D.new(); top.name = "Farm"
+	farm()
 	keep("farm")
+	FileAccess.open("res://data/clear.json", FileAccess.WRITE).store_string("[\n" + ",\n".join(clear) + "\n]\n")
 	get_tree().quit()
 
+## Where no grass or bush may grow: every solid thing wider than a post, as x, z, yaw, half width, half depth. World reads data/clear.json.
+func keep_clear() -> void:
+	for shape: CollisionShape3D in top.find_children("*", "CollisionShape3D", true, false):
+		var bed: bool = shape.get_parent() is Interactable
+		if (bed and not shape.get_parent().name.begins_with("bed_")) or top.get_node("Bridges" if top.has_node("Bridges") else "Fence").is_ancestor_of(shape): continue
+		var box := AABB(); var points: PackedVector3Array = shape.shape.get_faces() if shape.shape is ConcavePolygonShape3D else PackedVector3Array([-shape.shape.size / 2, shape.shape.size / 2])
+		for i in points.size(): box = AABB(points[i], Vector3.ZERO) if i == 0 else box.expand(points[i])
+		var node: Node = shape; var to := Transform3D.IDENTITY
+		while node != top: to = node.transform * to; node = node.get_parent()
+		if minf(box.size.x, box.size.z) < 0.9: continue
+		var at := to * box.get_center()
+		clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [at.x, at.z, to.basis.get_euler().y, box.size.x / 2 * to.basis.get_scale().x, box.size.z / 2 * to.basis.get_scale().z])
+
 func keep(file: String) -> void:
+	keep_clear()
 	var packed := PackedScene.new()
 	print(file, " pack ", packed.pack(top), " save ", ResourceSaver.save(packed, "res://scenes/%s.tscn" % file), " nodes ", top.find_children("*", "", true, false).size())
 	top.free()
@@ -84,8 +100,9 @@ func village() -> void:
 	for home: Dictionary in world.homes:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes)
-	slabs(); signposts()
+	signposts()
 	tea_shop(); chautari(); lower_path(); market(); bridges()
+	forge(); mill(); school(); water_spout(); temple()
 
 ## how far the nearest road or footpath is
 func way_from(p: Vector3) -> float:
@@ -96,7 +113,8 @@ func way_from(p: Vector3) -> float:
 ## the lamps of the neighbours, two each, in the order of PLAN.md
 const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54}
 const CHILD_LAMP := {"hajurba": 34, "dolma": 36, "gopal": 38}        ## Asha, Pema and Nima live with them
-const SHIFT := {"n3": Vector3(-3.5, 0, -3.0)}        ## a footpath runs through this veranda
+const SHIFT := {"n3": Vector3(-3.5, 0, -3.0), "forge": Vector3(-2.5, 0, 2.0), "school": Vector3(-3.0, 0, 1.3)}        ## off a footpath, off the road, and room for a school yard
+const WORK := ["forge", "mill", "school"]        ## their yards are full of work already
 const WING := ["hari", "anju", "n1", "high1", "high3", "n7"]
 
 func yard(home: Dictionary, homes: Node3D) -> void:
@@ -110,6 +128,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	# a thing in the yard, if the ground there is level enough and no path runs through it
 	var put := func(file: String, x: float, z: float, yaw := 0.0, free := 1.4, by_day := false) -> bool:
 		var at := ground(place, x, z)
+		if home.id in WORK and (absf(x) > 4.5 or home.id == "school"): return false
 		if absf(at.y) > 1.1 or way_from(place.transform * at) < free: return false
 		var node := model(file, file.capitalize().replace(" ", "_"), at, yaw, place, random.randf_range(0.94, 1.08))
 		if by_day: node.add_to_group("out_by_day", true)
@@ -136,7 +155,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	var low: bool = home.floors == 1
 	model("kitchen_smoke", "Kitchen_smoke", Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), 0.0, place).add_to_group("kitchen_smoke", true)
 	if home.owner in FIRST_LAMP:
-		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 8.9), 0.0, place)
+		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 5.9 if home.id in WORK else 8.9), 0.0, place)
 		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
 		lamp(FIRST_LAMP[home.owner] + 1, Vector3(-1.05, 1.98, 3.7), place, 6.0)
 	if home.owner in CHILD_LAMP:
@@ -152,41 +171,6 @@ func between_the_two(homes: Node3D) -> void:
 		var p := a.lerp(b, (i + 0.5) / n)
 		if i == 3: lantern(58, "stone", Ground.on(p.x, p.y), 0.0, place)
 		else: model("yard_wall", "Wall_%d" % (i + 1), Ground.on(p.x, p.y) + Vector3.UP * 0.25, atan2(a.y - b.y, b.x - a.x), place, 1.04)
-
-## Flat stones along the footpaths. One MultiMesh for every 48 m, so what is far away costs nothing.
-func slabs() -> void:
-	var holder := top; top = Node3D.new(); top.name = "Paths"
-	var meshes: Array[Mesh] = []
-	for i in 3: meshes.append((load(MODELS % ("path_slab_%d" % (i + 1))).instantiate().find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
-	var random := RandomNumberGenerator.new(); random.seed = 5; var count := 0
-	for k in world.paths.size():
-		var line: Array = world.paths[k]; var spots: Array[Transform3D] = []; var left := 0.4; var chunk := 0
-		for i in line.size() - 1:
-			var a := Vector3(line[i][0], 0, line[i][2]); var b := Vector3(line[i + 1][0], 0, line[i + 1][2]); var long := a.distance_to(b)
-			var ahead := (b - a) / maxf(long, 0.01); var side := Vector3(-ahead.z, 0, ahead.x)
-			while left < long:
-				var p := a + ahead * left + side * random.randf_range(-0.16, 0.16)
-				left += random.randf_range(0.62, 0.86)
-				if k == 1 and i >= 2 and i < 9: continue        # the six loose stones of the first day
-				var up := Vector3(Ground.height(p.x - 0.6, p.z) - Ground.height(p.x + 0.6, p.z), 1.2, Ground.height(p.x, p.z - 0.6) - Ground.height(p.x, p.z + 0.6)).normalized()
-				var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, atan2(-ahead.z, ahead.x) + PI / 2 + random.randf_range(-0.4, 0.4))
-				spots.append(Transform3D(turn.scaled(Vector3.ONE * random.randf_range(0.8, 1.2)), Ground.on(p.x, p.z) + up * 0.035))
-			left -= long
-			if spots.size() >= 60 or i == line.size() - 2: chunk += 1; count += spots.size(); _slab_mesh("Path_%d_%d" % [k, chunk], meshes[chunk % 3], spots); spots = []
-	print("path stones ", count)
-	var packed := PackedScene.new(); packed.pack(top); ResourceSaver.save(packed, "res://scenes/village/paths.scn", ResourceSaver.FLAG_COMPRESS); top.free(); top = holder
-	add(load("res://scenes/village/paths.scn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE), "Paths")
-
-func _slab_mesh(title: String, mesh: Mesh, spots: Array[Transform3D]) -> void:
-	if spots.is_empty(): return
-	var many := MultiMesh.new(); many.transform_format = MultiMesh.TRANSFORM_3D; many.mesh = mesh; many.instance_count = spots.size()
-	var middle := spots[spots.size() / 2].origin; var numbers := PackedFloat32Array()        # the buffer, because set_instance_transform is lost without a window
-	for t in spots:
-		var o := t.origin - middle; var b := t.basis
-		numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
-	many.buffer = numbers
-	var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), title); node.multimesh = many; node.position = middle
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; node.visibility_range_end = 70.0; node.visibility_range_end_margin = 10.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 ## wooden signposts where footpaths leave the road
 func signposts() -> void:
@@ -297,3 +281,112 @@ func bridges() -> void:
 		var a: Array = world.bridges[id][0]; var b: Array = world.bridges[id][1]
 		var yaw := atan2(a[2] - b[2], b[0] - a[0])
 		model("bridge_" + (id.get_slice("_", 0) if "_" in id else "hanging"), id.capitalize().replace(" ", "_"), Vector3(a[0], a[1], a[2]), yaw, place)
+
+## a lantern on a hook, with its lamp
+func hanging(number: int, at: Vector3, parent: Node, reach := 6.0, size := 1.2) -> void:
+	model("lantern_hanging", "Lantern_%d" % number, at, 0.0, parent, size)
+	lamp(number, at - Vector3(0, 0.32 * size, 0), parent, reach)
+
+## Bir's open smithy beside his home; the lower footpath ends under its roof
+func forge() -> void:
+	var place := group("Forge", Vector3(-109.5, 57.8, 67.3), 1.36)
+	model("forge", "Smithy", Vector3.ZERO, 0.0, place)
+	shown(model("forge_fire", "Fire", Vector3.ZERO, 0.0, place), "", 71)
+	hanging(71, Vector3(0.3, 2.5, 0.9), place, 9.0)
+
+## the wheel stands north of the miller's home, the water comes from the slope behind it
+func mill() -> void:
+	var home: Node3D = top.get_node("Homes/Home_mill")
+	var place := group("Mill", home.transform * Vector3(5.5, 0, 0), home.rotation.y)
+	model("mill_channel", "Channel", Vector3.ZERO, 0.0, place)
+	var wheel := model("mill_wheel", "Wheel", Vector3(0, 1.55, 0), -PI / 2, place); wheel.set_script(load("res://scripts/village/wheel.gd"))
+	shown(model("mill_fall", "Falling_water", Vector3.ZERO, 0.0, place), "", 63)
+	model("mill_stones", "Millstones", Vector3(-9.0, 0, 6.4), 0.5, place)
+	lantern(63, "stone", ground(place, 1.9, 6.2), 0.0, place); lantern(64, "post", Vector3(-1.7, 0, 3.4), 0.6, place); lantern(65, "stone", Vector3(-7.0, 0, 7.4), 0.0, place)
+
+func school() -> void:
+	var place := group("School_yard", top.get_node("Homes/Home_school").position, 1.983)
+	model("school_board", "Blackboard", Vector3(-4.0, 0, 6.2), 0.0, place)
+	for i in 6: model("school_desk", "Desk_%d" % (i + 1), Vector3(-4.8 + 1.6 * (i % 2), 0, 7.9 + 1.35 * (i / 2)), 0.05 * (i % 3 - 1), place)
+	model("school_flag", "Flag_of_Nepal", Vector3(3.2, 0, 9.4), 0.0, place)
+	model("school_bell", "Bell", Vector3(5.4, 0, 6.0), -0.4, place)
+	hanging(66, Vector3(-4.4, 2.3, 4.0), place); hanging(67, Vector3(0.6, 2.3, 4.0), place); lantern(68, "stone", Vector3(0.4, 0, 9.4), 0.0, place)
+
+func water_spout() -> void:
+	var at: Array = world.places.water_spout
+	var place := group("Water_spout", Vector3(at[0] - 5.0, at[1], at[2]), PI / 2)
+	model("water_spout", "Stone_spouts", Vector3.ZERO, 0.0, place)
+	lantern(69, "stone", Vector3(4.7, 0, 2.6), 0.0, place)
+
+func temple() -> void:
+	var at: Array = world.places.temple
+	var place := group("Temple", Vector3(at[0] - 3.5, at[1], at[2]), 1.25)
+	model("temple", "Pagoda", Vector3.ZERO, 0.0, place)
+	lantern(73, "stone", Vector3(-2.7, 0, 7.4), 0.0, place)
+
+## The farm of Tara Ghar. The house stands at x 324.5 to 335.5, z 103.5 to 116.5 and looks west.
+func farm() -> void:
+	top = Node3D.new(); top.name = "Farm"
+	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).places
+	var on := func(file: String, title: String, x: float, z: float, yaw := 0.0, parent: Node = null, size := 1.0) -> Node3D: return model(file, title, Ground.on(x, z), yaw, parent, size)
+	# the gate at the end of the road, with the name of the house
+	var gate: Node3D = on.call("farm_gate", "Gate", 350.2, 135.3, 0.577)
+	var plate: Label3D = add(Label3D.new(), "Nameplate", gate)
+	plate.text = words.tara_ghar; plate.font_size = 96; plate.pixel_size = 0.0026; plate.outline_size = 0; plate.modulate = Color(0.95, 0.80, 0.42); plate.position = Vector3(0, 2.21, 0.14); plate.double_sided = false; plate.visibility_range_end = 45.0
+	lantern(22, "post", Ground.on(347.4, 133.4), 2.2)
+	var fence := group("Fence")
+	_fence(fence, [Vector2(351.9, 134.2), Vector2(353.6, 128), Vector2(353.2, 116), Vector2(352.4, 104), Vector2(351, 97)], -1)
+	_fence(fence, [Vector2(348.5, 136.4), Vector2(343.4, 140), Vector2(337.5, 145.5), Vector2(330.5, 148.5)], 2)
+	# eight beds, two by four, south of the house
+	var beds := group("Beds")
+	for i in 8:
+		var bed := thing("bed_%d" % (i + 1), "", Ground.on(328.4 if i % 2 == 0 else 333.6, 128.4 + 1.95 * (i / 2)), Vector3(4.2, 0.7, 1.24), beds, "res://scripts/village/bed.gd")
+		for part: String in ["Weeds", "Bare", "Dug"]: model("bed_" + part.to_lower(), part, Vector3.ZERO, PI if i % 3 == 1 else 0.0, bed).visible = part != "Dug"
+	var field := group("First_field")
+	on.call("scarecrow", "Scarecrow", 325.0, 131.4, -0.5, field); lamp(3, Ground.on(325.0, 131.4) + Vector3(-0.93, 1.17, 0.02).rotated(Vector3.UP, -0.5), field, 9.0, 1.8)
+	lantern(23, "stone", Ground.on(331.0, 126.6), 0.0, field)
+	model("seed_sack", "Sack", Vector3.ZERO, 0.6, thing("seed_sack", "Take seeds", Ground.on(325.3, 127.6), Vector3(0.7, 0.8, 0.7), field))
+	var can: Interactable = thing("watering_can", "Take the watering can", Ground.on(324.4, 128.7), Vector3(0.8, 0.6, 0.6), field, "res://scripts/village/take.gd"); can.hide_itself = true
+	model("watering_can", "Can", Vector3.ZERO, 2.4, can)
+	on.call("compost", "Compost", 339.6, 131.6, -PI / 2, field); on.call("doko", "Doko", 338.4, 129.4, 0.0, field)
+	# firewood by the south wall of the house
+	var wood := group("Firewood")
+	for i in 3: model("log", "Log", Vector3.ZERO, 0.0, thing("log_%d" % (i + 1), "Take a log", Ground.on(327.3 + 1.15 * i, 118.3 + 0.15 * (i % 2)), Vector3(0.95, 0.5, 0.5), wood, "res://scripts/village/take.gd")).rotation.y = 0.4 - 0.5 * i
+	on.call("woodpile", "Woodpile", 332.6, 117.8, 0.0, wood)
+	# animals live to the east, near the road
+	var animals := group("Animals")
+	var cows: Node3D = on.call("cowshed", "Cowshed", 344.6, 117.6, -PI / 2, animals)
+	var rail := seat("cow_rail", Vector3(1.3, 0.95, 2.1), 0.0, cows, Vector3(2.4, 0.9, 0.5)); rail.prompt = "Lean on the rail"; rail.get_node("Eyes").position = Vector3(0, 0.45, 0.35)
+	lantern(16, "post", Ground.on(341.6, 114.6), 0.6, animals)
+	on.call("goat_pen", "Goat_pen", 346.8, 109.2, -PI / 2, animals); lantern(15, "post", Ground.on(343.4, 107.4), 1.0, animals)
+	on.call("coop", "Chicken_coop", 338.9, 120.4, 0.0, animals); lantern(14, "stone", Ground.on(337.2, 121.7), 0.0, animals)
+	on.call("haystack", "Haystack", 349.8, 122.0, 0.0, animals); on.call("haystack", "Haystack_2", 347.6, 124.0, 1.4, animals, 0.8)
+	on.call("beehives", "Beehives", 350.2, 101.6, -PI / 2, animals); lantern(20, "stone", Ground.on(348.6, 99.0), 0.0, animals)
+	# water
+	var pond: Array = world.pond; var water := group("Pond", Vector3(pond[0], pond[1], pond[2]))
+	model("pond_edge", "Stones_and_reeds", Vector3.ZERO, 0.0, water)
+	model("lotus", "Lotus", Vector3(-3.6, 0.02, -1.4), 0.4, water, 1.2); model("lotus", "Lotus_2", Vector3(1.4, 0.02, -3.3), 2.0, water); model("lotus", "Lotus_3", Vector3(-1.6, 0.02, 2.6), 4.0, water, 1.1)
+	seat("pond_edge", Vector3(pond[3] + 0.1, 0.74, 0.0), PI / 2, water, Vector3(1.1, 0.4, 2.0))
+	lantern(17, "stone", Ground.on(325.4, 143.4) - water.position, 0.0, water)
+	on.call("well", "Well", 312.4, 120.6, 0.3); lantern(13, "stone", Ground.on(314.2, 122.0), 0.0); on.call("pots", "Water_pots", 313.6, 119.2, 0.5)
+	# the west edge: tool shed, terrace wall, young orange trees
+	on.call("tool_shed", "Tool_shed", 307.4, 131.6, PI / 2); lantern(18, "post", Ground.on(309.4, 129.4), 2.0)
+	var wall := group("Terrace_wall")
+	for i in 4: on.call("yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
+	lantern(21, "stone", Ground.on(305.6, 141.6), 0.0, wall)
+	var orchard := group("Orchard")
+	for i in 6: on.call("tree_orange", "Orange_tree_%d" % (i + 1), 309.5 + 5.2 * (i % 3) + 0.6 * (i / 3), 149.6 + 4.6 * (i / 3), i * 1.1, orchard, 0.9 + 0.05 * (i % 3))
+	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
+	on.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
+	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
+
+## panels of 2.4 m along a line; the panel with the number `broken` has fallen over
+func _fence(parent: Node, line: Array, broken: int) -> void:
+	var left := 1.2; var n := 0
+	for i in line.size() - 1:
+		var a: Vector2 = line[i]; var d: Vector2 = line[i + 1] - a; var long := d.length(); d /= long
+		while left <= long:
+			var p := a + d * left; var h0 := Ground.height(p.x - d.x * 1.2, p.y - d.y * 1.2); var h1 := Ground.height(p.x + d.x * 1.2, p.y + d.y * 1.2)
+			var node := model("fence_broken" if n == broken else "fence_panel", "Panel_%d" % (n + 1), Vector3(p.x, (h0 + h1) / 2.0, p.y), atan2(-d.y, d.x), parent)
+			node.rotation.z = atan2(h1 - h0, 2.4); left += 2.4; n += 1
+		left -= long

@@ -1,0 +1,153 @@
+extends Node
+## Logic tests for the people. Run: "$GODOT" --headless --path . res://tests/people_test.tscn
+
+var failed := 0
+var people: Node3D
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+		printerr("  FAILED: ", what)
+
+func _ready() -> void:
+	people = load("res://scenes/people.tscn").instantiate()
+	add_child(people)
+	for one in people.find_children("*", "Puppet", true, false): one.set_process(false)
+	people.set_process(false)
+	var count := 0
+	for method in get_method_list():
+		if method.name.begins_with("test_"):
+			Game.reset()
+			print(method.name)
+			await call(method.name)
+			count += 1
+	print("%d tests, %d failed" % [count, failed])
+	get_tree().quit(1 if failed else 0)
+
+func _long(way: PackedVector3Array) -> float:
+	var sum := 0.0
+	for i in range(1, way.size()): sum += way[i].distance_to(way[i - 1])
+	return sum
+
+func test_core_finds_who_it_calls() -> void:
+	var ids := people.find_children("*", "Interactable", true, false).map(func(a: Interactable) -> String: return a.id)
+	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "kitler"]: check(id in ids, id + " is there")
+
+func test_maya_can_walk_to_the_forge() -> void:
+	var from := Day.spot("maya", people).origin
+	var to := Day.spot("forge", people).origin
+	var way := Ways.route(from, to)
+	check(way.size() > 4, "a real way, not a straight line")
+	check(way[-1].is_equal_approx(to), "ends at the forge")
+	check(_long(way) < from.distance_to(to) * 2.0, "no silly detour: %.0f m for %.0f m" % [_long(way), from.distance_to(to)])
+
+func test_the_way_to_the_tea_shop_crosses_a_bridge() -> void:
+	var place: Array = Ground.world.places.tara_ghar
+	var way := Ways.route(Vector3(place[0], place[1], place[2]), Day.spot("tea_shop", people).origin)
+	var on_deck := 0
+	for p in way:
+		for ends: Array in Ground.world.bridges.values():
+			if absf(p.z - ends[0][2]) < 1.5 and p.x < ends[0][0] and p.x > ends[1][0]:
+				on_deck += 1
+				if absf(p.x - (ends[0][0] + ends[1][0]) / 2.0) < (ends[0][0] - ends[1][0]) * 0.4: check(Ways.height(p.x, p.z) > Ground.height(p.x, p.z) + 0.5, "feet on the deck, not in the river, at %s" % p)
+	check(on_deck > 3, "walks over a bridge")
+	for i in range(1, way.size()): check(way[i].distance_to(way[i - 1]) < 25.0, "no jump of %.0f m at %s" % [way[i].distance_to(way[i - 1]), way[i]])
+
+func test_every_home_and_plan_can_be_reached() -> void:
+	var tea := Day.spot("tea_shop", people).origin
+	for who: String in Day.people:
+		var them: Dictionary = Day.people[who]
+		var rows: Array = them.day + them.get("day_1", [])
+		for beat: Dictionary in them.get("story", []): rows.append([0] + beat.be)
+		if them.has("rain"): rows.append([0] + them.rain)
+		var each := []
+		for row: Array in rows:
+			if row[1] is Array: for part: Array in row[1]: each.append([0] + part)
+			else: each.append(row)
+		for row: Array in each:
+			var able: Person = people.get_node(who.capitalize())
+			for thing: String in able.IN_HAND.get(row[2], []): check(able.part.has(thing), "%s has a %s for %s" % [who, thing, row[2]])
+			if row[1] == "road": continue
+			var spot := Day.spot(row[1], people)
+			check(spot.origin != Vector3.ZERO, "%s knows where %s is" % [who, row[1]])
+			check(row[2] == "home" or people.get_node(who.capitalize()).poses.has(row[2]), "%s can do %s" % [who, row[2]])
+			check(Ways.route(tea, spot.origin).size() > 0, "a way to " + row[1])
+			check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < 1.2, "%s is on the ground (%.1f m off)" % [row[1], spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
+
+func test_people_are_where_the_day_says() -> void:
+	var maya: Person = people.get_node("Maya")
+	Game.day = 4
+	for want: Array in [[7.0, "tea_shop"], [12.0, "tea_shop"], [18.0, "tea_shop"], [22.0, "maya"]]:
+		Game.hour = want[0]
+		maya._be_there()
+		check(maya.global_position.distance_to(Day.spot(want[1], people).origin) < 8.0, "Maya at %s o'clock is at %s" % want)
+	check(not maya.visible, "at ten in the evening she is inside")
+	Game.hour = 12.0; Game.weather = "rain"
+	var hajurba: Person = people.get_node("Hajurba")
+	hajurba._be_there()
+	check(hajurba.global_position.distance_to(Day.spot("tea_shop", people).origin) < 8.0, "in the rain Hajurba is at the tea shop")
+
+func test_the_first_day() -> void:
+	Game.day = 1; Game.hour = 17.6
+	var hajurba: Person = people.get_node("Hajurba")
+	hajurba._be_there()
+	var there: Array = Ground.world.places.roadside_chautari
+	check(hajurba.global_position.distance_to(Vector3(there[0], there[1], there[2])) < 12.0, "Hajurba waits by the road at sunset")
+	check(hajurba.pose == "play", "and plays")
+	Game.day = 2; Game.hour = 10.0; Game.set_flag("path_open")
+	for who: String in ["Hajurba", "Bir"]:
+		people.get_node(who)._be_there()
+		check(people.get_node(who).global_position.distance_to(Vector3(-113, 58.6, 53)) < 12.0, who + " is at the lower footpath")
+	Game.set_flag("guests")
+	for who: String in ["Hajurba", "Bir", "Maya", "Asha"]:
+		people.get_node(who)._be_there()
+		check(people.get_node(who).global_position.distance_to(Vector3(328.0, 81.4, 110.0)) < 5.0, who + " sits by your fire")
+
+func test_somebody_walks_home() -> void:
+	var asha: Person = people.get_node("Asha")
+	asha.global_position = Day.spot("tea_shop", people).origin
+	asha.visible = true
+	asha.place = ""
+	asha.go_to("forge")
+	for i in 4000:
+		asha._think(0.05)
+		if asha.steps.is_empty(): break
+		var off := asha.global_position.y - Ways.height(asha.global_position.x, asha.global_position.z)
+		if absf(off) > 0.6: check(false, "feet on the ground: %.1f m off at %s, going to %s" % [off, asha.global_position, asha.steps[0]]); break
+	check(asha.global_position.distance_to(Day.spot("forge", people).origin) < 0.5, "she arrived")
+	asha.free_again()
+
+## Ride along the whole village road at every hour: somebody is always near and busy.
+func test_the_road_is_alive() -> void:
+	var rider := Node3D.new()
+	rider.add_to_group("player")
+	add_child(rider)
+	var eyes := Camera3D.new()                                             # nobody may appear where you look
+	eyes.position.y = 1.6
+	rider.add_child(eyes)
+	eyes.make_current()
+	Game.day = 5
+	var road: Array = people.road
+	check(road.size() > 60, "there is a village road")
+	for hour: float in [6.2, 7.5, 10.2, 12.0, 14.0, 15.5, 16.4, 17.5, 19.4]:
+		Game.hour = hour
+		rider.global_position = road[0]
+		for one: Person in people.villagers: one._be_there()
+		people._fill_road(true)
+		var alone := 0.0; var worst := 0.0; var where := Vector3.ZERO
+		for i in range(1, road.size()):
+			var before: Vector3 = road[i - 1]
+			if before.distance_to(road[i]) > 0.1: rider.look_at(before + (road[i] - before) * Vector3(1, 0, 1))
+			var parts := maxi(1, int(before.distance_to(road[i]) / 2.5))
+			for j in parts:                                              # 5 m/s, half a second at a time
+				rider.global_position = before.lerp(road[i], float(j) / parts)
+				people._fill_road(false)
+				var near := 1e9
+				for one: Person in people.villagers:
+					one._think(0.5)
+					if one.visible: near = minf(near, one.global_position.distance_to(rider.global_position))
+				if near > 40.0: alone += 2.5
+				if near > worst: worst = near; where = rider.global_position
+		print("  %4.1f h: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, worst, where, alone])
+		check(worst < 60.0 and alone < 30.0, "somebody is near at %.1f h" % hour)
+	rider.free()

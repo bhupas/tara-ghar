@@ -1,0 +1,375 @@
+class_name Person extends Puppet
+## Somebody who lives here. The day comes from data/people.json; core can borrow them with go_to(), talk() and act().
+
+signal arrived(place: String)       ## after go_to
+signal beat(what: String)           ## the hammer strikes, the hoe bites, the stone is moved: for sounds and sparks
+
+## Hands are places in front of a grown-up who stands (metres); "hands" and "turns" are the right one, the left mirrors it.
+const HANG := Vector3(0, 0, -25)
+const POSES := {
+	"stand": {"hands": Vector3(0.232, 0.835, -0.04), "turns": HANG, "eyes": Vector3(51, 0, -3)},
+	"sit": {"hip_at": Vector3(0, -0.375, 0.03), "hips": Vector3(-3, 0, 0), "hands": Vector3(0.115, 1.0, -0.28), "turns": Vector3(2, 95, 46), "feet": Vector3(0, 0, -0.36), "toes": Vector3(0, 0, 0.1)},
+	"floor": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-2, 0, 0), "chest": Vector3(-3, 0, 0), "hands": Vector3(0.17, 0.99, -0.25), "turns": Vector3(2, 95, 46), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4)},
+	"play": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-8, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-34, 0, 0), "hands": Vector3(0.17, 0.99, -0.25), "turns": Vector3(2, 95, 46), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4), "eyes": Vector3(46, 0, 7)},
+	"draw": {"hip_at": Vector3(0, -0.6, 0.12), "hips": Vector3(-24, 0, 0), "chest": Vector3(-16, 0, 0), "head": Vector3(-38, 0, 0), "hand_l": Vector3(-0.13, 1.04, -0.3), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.06, 0.86, -0.38), "turn_r": Vector3(34, 50, -6), "feet": Vector3(0.03, 0, -0.08), "toes": Vector3(0, 0, 0.5)},
+	"mend": {"hip_at": Vector3(0, -0.58, 0.14), "hips": Vector3(-34, 0, 0), "chest": Vector3(-16, 0, 0), "head": Vector3(-34, 0, 0), "hands": Vector3(0.14, 0.94, -0.36), "turns": Vector3(34, 50, -6), "feet": Vector3(0.09, 0, -0.1), "toes": Vector3(0, 0, 0.6), "eyes": Vector3(48, 0, 4)},
+	"wave": {"hand_r": Vector3(0.33, 1.56, -0.12), "turn_r": Vector3(174, -90, -31), "head": Vector3(3, 0, 4), "eyes": Vector3(60, 0, -4)},
+	"namaste": {"hips": Vector3(-5, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-13, 0, 0), "hands": Vector3(0.022, 1.2, -0.2), "turns": Vector3(162, 0, -28), "elbows": Vector3(0.7, 0, -0.6), "eyes": Vector3(44, 0, -4)},
+	"give": {"hips": Vector3(-4, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.085, 1.09, -0.34), "turns": Vector3(0, -79, -110), "eyes": Vector3(56, 0, -5)},
+	"pour": {"chest": Vector3(-7, 0, 0), "head": Vector3(-24, -4, 0), "hand_l": Vector3(-0.07, 1.0, -0.33), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.12, 1.2, -0.31), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, 0)},
+	"hammer": {"hip_at": Vector3(0, -0.52, 0.06), "hips": Vector3(-10, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-30, 0, 0), "hand_l": Vector3(-0.1, 0.98, -0.36), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.15, 1.1, -0.36), "turn_r": Vector3(84, 0, -47), "feet": Vector3(0.09, 0, -0.26), "toes": Vector3(0, 0, 0.5), "eyes": Vector3(50, 0, 6)},
+	"hoe": {"hip_at": Vector3(0, -0.07, 0.06), "hips": Vector3(-30, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-42, 0, 0), "hand_l": Vector3(-0.06, 0.92, -0.42), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.13, 0.98, -0.22), "turn_r": Vector3(84, 0, -47), "foot_l": Vector3(-0.03, 0, -0.16), "foot_r": Vector3(0.04, 0, 0.16), "eyes": Vector3(50, 0, 0)},
+	"sweep": {"hip_at": Vector3(0, -0.06, 0.08), "hips": Vector3(-34, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-36, 0, 0), "hand_l": Vector3(-0.17, 1.0, 0.02), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.1, 0.86, -0.22), "turn_r": Vector3(34, 20, -20), "foot_l": Vector3(-0.02, 0, -0.14), "foot_r": Vector3(0.02, 0, 0.1), "eyes": Vector3(50, 0, 0)},
+	"stall": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_l": Vector3(-0.17, 0.99, -0.25), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.14, 1.05, -0.34), "turn_r": Vector3(0, -79, -110), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4)},
+	"bargain": {"chest": Vector3(-3, 0, 0), "hand_l": Vector3(-0.2, 1.06, -0.24), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.18, 1.12, -0.28), "turn_r": Vector3(0, -79, -110), "eyes": Vector3(62, 0, -5)},
+	"chat": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 6, -2), "chest": Vector3(0, -3, 3), "hand_l": Vector3(-0.2, 0.99, -0.12), "turn_l": Vector3(-30, 17, 24), "hand_r": Vector3(0.16, 1.08, -0.24), "turn_r": Vector3(0, -79, -110)},
+	"beads": {"hip_at": Vector3(0, -0.375, 0.03), "feet": Vector3(0, 0, -0.36), "chest": Vector3(-6, 0, 0), "head": Vector3(-14, 0, 0), "hand_l": Vector3(-0.115, 1.0, -0.28), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.08, 1.14, -0.26), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(38, 0, -3)},
+	"doko": {"hips": Vector3(-13, 0, 0), "chest": Vector3(-5, 0, 0), "head": Vector3(2, 0, 0), "hands": Vector3(0.125, 1.44, -0.13), "turns": Vector3(169, 60, -20), "elbows": Vector3(0.2, -0.5, -1.2)},
+	"pot": {"spine": Vector3(0, 0, -6), "hips": Vector3(0, 0, 3), "chest": Vector3(0, 0, -2), "hand_l": Vector3(-0.21, 1.05, -0.24), "turn_l": Vector3(-71, -180, 31), "elbows": Vector3(0.6, 0, 0), "hand_r": Vector3(0.26, 0.85, -0.05), "turn_r": HANG},
+	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
+}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs", "p_anvil"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
+const WALK := 1.15
+const RUN := 2.7
+
+@export var who := "hajurba"        ## the row in data/people.json
+@export var stoop := 0.0            ## degrees: how bent the back is
+
+var steps: PackedVector3Array = []  ## places still to walk to
+var place := ""                     ## where they are, or are going
+var carrying := ""                  ## "doko" or "pot" while walking
+var borrowed := false               ## core has them: the timetable waits until free()
+var talking := false
+var watching := false
+var _then := "stand"
+var _face: Variant = null           ## a heading to turn to on arrival
+var _gesture := 0.0
+var _before := ""
+var _next_look := 0.0
+var _shown := {}
+var _beat := 0.0
+var _size := 1.0
+var _has_day := false
+var on_road := false              ## people.gd gave them a place beside the road
+var _work_pose := "stand"
+var _planned := randf() * 0.5
+var _grown := 1.0
+var _aside := randf_range(0.25, 0.6)
+
+func _poses() -> Dictionary: return POSES
+func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
+
+func _ready() -> void:
+	super()
+	_has_day = who in Day.people and get_parent().has_node("Places")
+	if not _has_day: return
+	Game.loaded.connect(_be_there)
+	_be_there()
+
+## Turns the easy way of writing a pose into hands and feet for this body.
+func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
+	_size = rest.hips.y / 0.9
+	var unit := _unit()
+	var t := {}
+	for key: String in table:
+		var v: Vector3 = table[key]
+		var other := v * Vector3(-1, 1, 1)
+		match key:
+			"hands": t.hand_r = v * unit - rest.paw_r; t.hand_l = other * unit - rest.paw_l
+			"hand_l": t.hand_l = v * unit - rest.paw_l
+			"hand_r": t.hand_r = v * unit - rest.paw_r
+			"turns": t.turn_r = v; t.turn_l = v * Vector3(1, -1, -1)
+			"feet": t.foot_r = v * unit; t.foot_l = other * unit
+			"hip_at", "foot_l", "foot_r": t[key] = v * unit
+			_: t[key] = v
+	return super(t, base)
+
+# ---- what core may ask
+
+## Walk there by the paths. place is a marker in people.tscn, a home, a place of world.json, or a Vector3.
+func go_to(where: Variant, then := "stand") -> void:
+	borrowed = true
+	_walk_to(where, then)
+
+## While you talk: they stop, turn to you and their mouth moves.
+func talk(on: bool) -> void:
+	talking = on
+	look_at_player(on)
+
+func look_at_player(on: bool) -> void:
+	watching = on
+
+## A gesture that ends by itself: "namaste", "wave", "give". "nod" and "shake" only move the head.
+func act(gesture: String, seconds := 2.2) -> void:
+	if _gesture <= 0.0: _before = pose
+	if poses.has(gesture): pose = gesture
+	_nod = 0.0 if gesture in ["nod", "shake"] else -1.0
+	_shake = gesture == "shake"
+	_gesture = seconds
+var _nod := -1.0
+var _shake := false
+
+## Hold this pose until told otherwise.
+func hold(title: String) -> void:
+	borrowed = true
+	pose = title
+
+## Back to the ordinary day.
+func free_again() -> void:
+	borrowed = false
+	place = ""
+
+# ---- the day
+
+## Where the plan says, at once. For the start, after sleeping and after loading.
+func _be_there() -> void:
+	if borrowed: return
+	var plan := Day.plan(who)
+	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""
+	visible = plan[1] != "home" and place != "road"
+	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
+	_put(Day.spot(place, get_parent()))
+	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
+
+func _put(spot: Transform3D) -> void:
+	global_position = spot.origin
+	rotation = Vector3(0, spot.basis.get_euler().y, 0)
+
+## people.gd: work beside the road here. Whoever carries something walks to and fro.
+func work_at(spot: Transform3D) -> void:
+	on_road = true; steps = []; speed = 0.0
+	_put(spot)
+	visible = true; _grown = 0.0
+	snap(_work_pose if poses.has(_work_pose) else "stand", clock)
+
+func _stroll() -> void:
+	var all: Array = get_parent().spots
+	var from: Vector3 = get_parent().ahead
+	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 60.0 and s.origin.distance_to(global_position) > 25.0)
+	if near.is_empty(): return
+	steps = Ways.route(global_position, near.pick_random().origin)
+	_then = "stand"; _face = null; carrying = _work_pose if _work_pose in ["doko", "pot"] else ""
+
+func _walk_to(where: Variant, then: String) -> void:
+	var here := get_parent()
+	var spot := Transform3D(Basis(), where) if where is Vector3 else Day.spot(where, here)
+	var out := Day.doors(place, here) if place != "" and steps.is_empty() else PackedVector3Array()
+	out.reverse()
+	place = where if where is String else ""
+	_face = null if where is Vector3 else spot.basis.get_euler().y
+	_then = then if poses.has(then) else "stand"
+	on_road = false
+	var into := Day.doors(place, here) if place != "" else PackedVector3Array()
+	var from := out[-1] if out.size() else global_position
+	steps = out + Ways.route(from, into[0] if into.size() else spot.origin)
+	if into.size(): steps.append_array(into.slice(1)); steps.append(spot.origin)
+
+func _follow_the_day() -> void:
+	var plan := Day.plan(who)
+	if plan[0] != place:
+		if plan[0] == "road":
+			place = "road"; _work_pose = plan[1]; on_road = false
+			_stroll()                                          # until people.gd has a better idea
+			return
+		if not seen(global_position) and not seen(Day.spot(plan[0], get_parent()).origin) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
+			return _be_there()                                 # the story does not wait for tired legs
+		if not visible: visible = true; _grown = 0.0
+		_walk_to(plan[0], plan[1])
+		carrying = plan[2] if plan.size() > 2 else ""
+	elif steps.is_empty():
+		if place == "road":
+			_work_pose = plan[1]
+			if _work_pose in ["doko", "pot", "walk"]: _stroll()
+			elif on_road: pose = _work_pose
+		elif plan[1] == "home":
+			if visible and not seen(global_position): visible = false
+		else: pose = plan[1]
+
+func _think(delta: float) -> void:
+	_planned -= delta
+	if _planned < 0.0:
+		_planned = 0.5
+		if _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
+	if not visible: return
+	if _grown < 1.0:
+		_grown = minf(1.0, _grown + delta * 1.4)
+		$Model.scale = Vector3.ONE * maxf(smoothstep(0.0, 1.0, _grown), 0.01)
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var far := player.global_position.distance_to(global_position) if player else 0.0
+	if not steps.is_empty(): _walk(delta, player, far)
+	else: speed = move_toward(speed, 0.0, delta * 4.0)
+	walking = move_toward(walking, 1.0 if speed > 0.15 else 0.0, delta * 5.0)
+	if _gesture > 0.0:
+		_gesture -= delta
+		if _gesture <= 0.0: pose = _before; _nod = -1.0
+	_notice(player, far)
+
+func _walk(delta: float, player: Node3D, far: float) -> void:
+	if talking: speed = move_toward(speed, 0.0, delta * 5.0); return
+	if player and far > FAR:                                   # nobody sees it: be there, or as near as 120 m from you
+		while not steps.is_empty() and player.global_position.distance_to(global_position) > FAR - 25.0:
+			global_position = steps[0]; steps.remove_at(0)
+		if steps.is_empty(): return _arrive()
+	var wet := Game.weather == "rain" and part.has("p_sack") and carrying == ""
+	pose = carrying if carrying != "" else ("sack" if wet else "stand")
+	var goal := steps[0]
+	if steps.size() > 1:                                       # keep left, as on every road here
+		goal += (steps[1] - steps[0]).cross(Vector3.UP).normalized() * -_aside
+	var way := goal - global_position
+	var flat := Vector2(way.x, way.z).length()
+	if flat < 0.35 if steps.size() > 1 else flat < 0.06:
+		steps.remove_at(0)
+		if steps.is_empty(): _arrive()
+		return
+	var pace := (RUN if wet else WALK) * lerpf(0.75, 1.0, _size) * (1.0 - stoop * 0.012)
+	if player and far < 1.3 and way.dot(player.global_position - global_position) > 0.0: pace = 0.0      # after you
+	speed = move_toward(speed, minf(pace, flat * 2.5 + 0.3), delta * 3.0)
+	var heading := atan2(-way.x, -way.z)
+	rotation.y = rotate_toward(rotation.y, heading, delta * 4.0)
+	if absf(angle_difference(rotation.y, heading)) < 1.0:
+		global_position += Vector3(way.x, 0, way.z) / flat * minf(speed * delta, flat)
+	var ground := Ways.height(global_position.x, global_position.z)                # floors are higher than the ground: step up onto them, stay on them
+	var up := steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.15 and (flat < 1.2 or global_position.y > ground + 0.2)
+	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * maxf(1.2, speed * 0.9))
+
+func _arrive() -> void:
+	speed = 0.0; carrying = ""
+	pose = _then
+	if _face != null: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _face), 0.6)
+	arrived.emit(place)
+
+## People look up when you come near, and then go on with what they do.
+func _notice(player: Node3D, far: float) -> void:
+	if player == null: look_at_point = null; return
+	if watching or (far < 6.0 and fposmod(clock, 11.0) < 4.0):
+		look_at_point = player.global_position + Vector3(0, 1.55, 0)
+		if talking and steps.is_empty() and pose in ["stand", "chat", "bargain", "namaste", "give", "wave"]:
+			var way := player.global_position - global_position
+			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 0.06)
+	else: look_at_point = null
+
+# ---- small movements
+
+func snap(title: String, at_clock := 0.0) -> void:
+	super(title, at_clock)
+	_props(9.0)
+
+func _motion(delta: float) -> void:
+	add[CHEST].x -= stoop
+	add[HEAD].x -= stoop * 0.25
+	var sway := sin(clock * 0.55) * (1.0 - walking)
+	add[HIP_AT].x += sway * 0.008 * _size
+	add[HIPS].z += sway * 1.0
+	add[SPINE].z -= sway * 1.4
+	_work(delta)
+	if _nod >= 0.0:
+		_nod += delta
+		var wag := sin(_nod * 8.0) * 9.0 * smoothstep(1.6, 0.6, _nod)
+		if _shake: add[HEAD].y += wag * 1.4
+		else: add[HEAD].x += wag
+	if talking:
+		var say := sin(clock * 2.1) * sin(clock * 0.83 + 1.0)
+		add[HEAD] += Vector3(sin(clock * 3.1) * 2.0, say * 4.0, sin(clock * 1.7) * 2.0)
+		if pose in ["stand", "chat"]:
+			var lift := smoothstep(0.1, 0.7, say)
+			add[HAND_R] += Vector3(-0.06, 0.22, -0.2) * lift * _size
+			add[TURN_R] += Vector3(0, -60, -60) * lift
+	if walking > 0.0: _step()
+	_mouth()
+	_props(delta)
+
+func _step() -> void:
+	var run := clampf((speed / lerpf(0.75, 1.0, _size) - WALK) / (RUN - WALK), 0.0, 1.0)
+	var cycle := lerpf(1.3, 2.0, run) * _size * (1.0 - stoop * 0.015)
+	if int(stride * 2.0) != int((stride + speed * _last / cycle) * 2.0): beat.emit("step")
+	stride += speed * _last / cycle
+	var planted := lerpf(0.62, 0.42, run)
+	var both_busy := pose in ["doko", "sack"]
+	for right in 2:
+		var t := stride + right * 0.5
+		var foot := Puppet.step(t, cycle * planted, lerpf(0.09, 0.2, run) * _size, planted) * walking
+		add[FOOT_L + right] += foot
+		var u := fposmod(t, 1.0)
+		var roll := lerpf(16.0, 0.0, smoothstep(0.0, 0.12, u)) - 38.0 * smoothstep(planted - 0.2, planted, u) + 54.0 * smoothstep(planted + 0.05, 1.0, u)
+		add[TOES][right] += roll * walking
+		add[FOOT_L + right].y += maxf(0.0, -roll) * 0.0016 * _size * walking
+		if not both_busy and not (pose == "pot" and right == 0):
+			var swing := -foot.z * lerpf(0.42, 0.6, run)
+			add[HAND_L + right] += Vector3(0, absf(swing) * 0.25 + run * 0.22 * _size, swing - run * 0.08)
+			add[TURN_L + right].x += -swing * 60.0 + run * 60.0
+	var turn := sin(stride * TAU)
+	add[HIP_AT].y += (-0.022 - 0.018 * run + absf(cos(stride * TAU)) * lerpf(0.022, 0.05, run)) * _size * walking
+	add[HIP_AT].x += turn * 0.018 * _size * walking
+	add[HIPS] += Vector3(-2.0 - 9.0 * run, turn * -5.0, 0) * walking
+	add[SPINE].y += turn * 6.0 * walking
+	add[CHEST].y += turn * 5.0 * walking
+
+## The rhythm of each job. The hand goes where the work is; beat() tells the others when it lands.
+func _work(_delta: float) -> void:
+	if walking > 0.3 or _gesture > 0.0: return
+	var every: float = {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}.get(pose, 0.0)
+	if every == 0.0: return
+	var t := fposmod(clock, every) / every
+	if t < _beat and pose in ["hammer", "hoe", "sweep", "play"]: beat.emit(pose)
+	_beat = t
+	var s := _size
+	match pose:
+		"hammer":
+			var up := smoothstep(0.08, 0.6, t) - smoothstep(0.82, 1.0, t)
+			add[HAND_R] += Vector3(0.05, 0.36, 0.2) * up * s
+			add[TURN_R].x += 62.0 * up
+			add[CHEST].x += 7.0 * up
+		"hoe":
+			var up := smoothstep(0.25, 0.65, t) - smoothstep(0.8, 1.0, t)
+			var pull := smoothstep(0.0, 0.25, t) - smoothstep(0.25, 0.5, t)
+			for hand in [HAND_L, HAND_R]: add[hand] += (Vector3(0, 0.34, 0.02) * up + Vector3(0, 0.03, 0.12) * pull) * s
+			add[TURN_L].x += 42.0 * up; add[TURN_R].x += 42.0 * up
+			add[HIPS].x += 12.0 * up
+		"sweep":
+			add[HAND_R] += Vector3(sin(t * TAU) * 0.2, absf(cos(t * TAU)) * -0.03, 0) * s
+			add[TURN_R].y += sin(t * TAU) * 25.0
+			add[CHEST].y -= sin(t * TAU) * 6.0
+		"play":                                                  # thinks, moves a stone, then looks at the other side with suspicion
+			var move := smoothstep(0.45, 0.55, t) - smoothstep(0.68, 0.8, t)
+			add[HAND_R] += Vector3(-0.12, -0.1, -0.24) * move * s
+			add[CHEST].x -= 12.0 * move
+			var doubt := smoothstep(0.82, 0.88, t) - smoothstep(0.97, 1.0, t)
+			add[HEAD] += Vector3(30.0, 0, 7.0) * doubt
+			add[EYES] += Vector3(-14.0, 0, 9.0) * doubt
+		"pour":
+			var tip := smoothstep(0.2, 0.35, t) - smoothstep(0.7, 0.85, t)
+			add[TURN_R].x -= 40.0 * tip
+			add[HAND_R].y += 0.1 * tip * s
+		"mend":                                                  # lifts his end of the stone, sets it down, looks at it
+			var lift := smoothstep(0.1, 0.45, t) - smoothstep(0.6, 0.85, t)
+			for hand in [HAND_L, HAND_R]: add[hand].y += 0.12 * lift * s
+			add[HIPS].x += 9.0 * lift
+		"draw": add[HAND_R] += Vector3(sin(t * TAU), 0, cos(t * TAU)) * 0.055 * s
+		"beads": add[HAND_R] += Vector3(sin(t * TAU) * 0.012, cos(t * TAU) * 0.016, 0) * s; add[TURN_R].x += sin(t * TAU) * 9.0
+		"wave": add[HAND_R].x += sin(t * TAU) * 0.075 * s; add[TURN_R].z += sin(t * TAU) * 16.0
+		"bargain":
+			var slow := sin(clock * 0.9)
+			add[HAND_R] += Vector3(0, sin(t * TAU) * 0.07 * maxf(0.0, slow), 0) * s
+			add[HAND_L] += Vector3(-0.03, sin(t * TAU + 1.5) * 0.06 * maxf(0.0, -slow), 0) * s
+			add[HEAD].z += slow * 7.0
+		"stall", "chat":
+			var show := smoothstep(0.2, 0.4, t) - smoothstep(0.6, 0.9, t)
+			add[HAND_R] += Vector3(0.05, 0.05, -0.05) * show * s
+			add[HEAD] += Vector3(3.0, 8.0 * sin(clock * 0.7), 4.0 * show)
+
+func _mouth() -> void:
+	if not part.has("mouth"): return
+	var chatty := talking or (pose in ["chat", "bargain"] and sin(clock * 0.7) > 0.0)
+	var open := absf(sin(clock * 11.0) * sin(clock * 6.3 + 0.7)) * (0.4 + 0.6 * absf(sin(clock * 1.9))) if chatty else 0.0
+	bones.set_bone_pose_scale(part.mouth, Vector3(1.0 - open * 0.25, 0.08 + open, 1.0))
+
+## Things grow into the hand and shrink away, so nothing pops.
+func _props(delta: float) -> void:
+	var wanted: Array = IN_HAND.get(pose, [])
+	for title: String in part:
+		if not title.begins_with("p_"): continue
+		var before: float = _shown.get(title, -1.0)
+		var size := move_toward(maxf(before, 0.0), 1.0 if title in wanted else 0.0, delta * 3.0 if before >= 0.0 else 1.0)
+		if size != before:
+			_shown[title] = size
+			bones.set_bone_pose_scale(part[title], Vector3.ONE * maxf(smoothstep(0.0, 1.0, size), 0.001))

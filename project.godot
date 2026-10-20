@@ -20,7 +20,7 @@ boot_splash/show_image=false
 
 Game="*res://scripts/game.gd"
 Story="*res://scripts/story.gd"
-Sound="*res://scripts/sound.gd"
+Sound="*res://scenes/sound.tscn"
 
 [display]
 

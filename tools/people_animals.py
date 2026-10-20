@@ -1,0 +1,132 @@
+"""The animals of the valley. Run from the project root:   people_animals.py [dog cow goat hen duck sparrow crow]"""
+import sys
+from people_kit import *
+
+M = lambda q, p: (q * p[0], p[1], p[2])
+
+def four(name, box, hips, spine, chest, neck, head, r, front, hind, tail, tail_r):
+    """The bones of a four-legged animal. front: shoulder, elbow, ankle. hind: hip, knee, hock, toes. r: flesh round the back."""
+    b = Body(name, box); b.legs = []
+    b.bone('hips', None, hips, spine, r); b.bone('spine', 'hips', spine, chest, r); b.bone('chest', 'spine', chest, neck, r); b.bone('neck', 'chest', neck, head, r * .7); b.bone('head', 'neck', head, A(*head) + A(0, 0, -r * .6), r * .8)
+    for s, q in (('l', -1), ('r', 1)):
+        S, E, W = (M(q, p) for p in front); T, K, H, G = (M(q, p) for p in hind)
+        b.bone('arm_' + s, 'chest', S, E, r * .45); b.bone('fore_' + s, 'arm_' + s, E, W, r * .3); b.bone('paw_' + s, 'fore_' + s, W, (W[0], .01, W[2] - .01), r * .25)
+        b.bone('thigh_' + s, 'hips', T, K, r * .6); b.bone('shin_' + s, 'thigh_' + s, K, H, r * .32); b.bone('foot_' + s, 'shin_' + s, H, G, r * .25)
+    for i in range(len(tail) - 1): b.bone(f'tail{i + 1}', f'tail{i}' if i else 'hips', tail[i], tail[i + 1], tail_r)
+    return b
+def face(b, at, r, iris, skin, line, ears, seg=12, big=.8):
+    for s, q in (('l', -1), ('r', 1)):
+        b.bone('eye_' + s, 'head', M(q, at)); b.bone('lid_' + s, 'head', M(q, at)); b.bone('ear_' + s, 'head', M(q, ears))
+        b.eye('eye_' + s, r, iris, segs=seg, rings=6, big=big); b.lid('lid_' + s, r * 1.05, skin, line, FUR, low=-20, segs=seg, rings=6)
+def blobs(p, size, seed=0):
+    """Patches on a coat."""
+    q = p / size + seed; return np.sin(q[:, 0] * 2.1 + 1.3 * np.sin(q[:, 2] * 1.7)) + np.sin(q[:, 1] * 1.9 + 2.) * .8 + np.sin(q[:, 2] * 2.3 + 1.1 * np.sin(q[:, 1] * 1.3))
+
+def dog():
+    front = (.068, .37, -.15), (.078, .245, -.105), (.075, .045, -.135); hind = (.066, .4, .2), (.084, .265, .14), (.078, .135, .27), (.078, .015, .245)
+    tail = [(0, .47 - .002 * i, .285 + .055 * i) for i in range(6)]
+    b = four('dog', ((-.2, -.01, -.56), (.2, .8, .62)), (0, .43, .2), (0, .44, .06), (0, .42, -.1), (0, .47, -.2), (0, .6, -.3), .1, front, hind, tail, .03); b.bone('mouth', 'head', (0, .588, -.37))
+    legs = []
+    for q in (-1, 1):
+        S, E, W = (M(q, p) for p in front); T, K, H, G = (M(q, p) for p in hind)
+        legs += [cone(S, E, .058, .036, (.8, 1, 1.1)), cone(E, W, .034, .024), ball((W[0], .02, W[2] - .018), (.03, .021, .038)), ball((T[0], .37, .19), (.052, .095, .085), (-16, 0, 0)), cone((T[0], .34, .17), K, .06, .042), cone(K, H, .038, .024), cone(H, G, .023, .022), ball((G[0], .02, G[2] - .022), (.029, .021, .037))]
+    body = blend(.05, ball((0, .425, .19), (.085, .09, .11)), cone((0, .425, .13), (0, .405, -.1), .083, .1), ball((0, .39, -.13), (.092, .118, .1)), cone((0, .43, -.16), (0, .58, -.275), .082, .064))
+    body = blend(.03, body, *legs); tails = path(tail, [.024, .031, .037, .037, .03, .014], k=.02)
+    head = blend(.02, ball((0, .622, -.305), (.08, .072, .082)), cone((0, .603, -.35), (0, .592, -.44), .049, .036, (1, .92, 1)), *[ball((q * .04, .597, -.33), (.036, .034, .042)) for q in (-1, 1)], cone((0, .6, -.29), (0, .55, -.24), .062, .062))
+    head = cut(blend(.008, head, *[ball((q * .036, .662, -.36), (.021, .01, .016), (-20, 0, q * -14)) for q in (-1, 1)]), *[ball((q * .0365, .6395, -.374), .0185) for q in (-1, 1)], k=.006)
+    def white(p):
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+        blaze = np.where((z < -.3) & (y > .55), np.interp(y, [.55, .6, .625, .66, .70], [.09, .05, .016, .009, -.004]) - x, -1); bib = np.where((z < -.02) & (y > .2) & (y < .57), np.minimum(np.interp(y, [.2, .3, .45, .56], [.05, .06, .05, .07]) - x, np.interp(y, [.2, .4, .5, .57], [-.05, -.12, -.17, -.24]) - z), -1)
+        return np.maximum.reduce([blaze, bib, np.where(z < 0, .17, .12) - y + .012 * np.sin(x * 160 + z * 90), np.where(y > .4, z - .5, -1), np.where((y < .34) & (np.abs(z) < .16), .33 - y - x * .3, -1)])
+    BROWN, WHITE = '#a8632f', '#f2e8d8'
+    b.add(blend(.03, body, tails), BROWN, 1900, FUR, soft=.025, cell=.0085, edge=white, color2=WHITE); b.add(head, BROWN, 1100, FUR, only=('head', 'neck'), soft=.02, cell=.0042, edge=white, color2=WHITE)
+    b.add(blend(.004, ball((0, .612, -.474), (.0185, .013, .012)), ball((0, .603, -.473), (.008, .012, .01))), '#1d1719', 110, LEATHER, 'head', cell=.003, shadow=False)
+    smile = lambda p: np.maximum(np.maximum(np.abs(p[:, 1] - .583 - .16 * np.maximum(p[:, 2] + .44, 0) - .5 * np.maximum(p[:, 2] + .39, 0)) - .0017, p[:, 2] + .345), .012 - np.abs(p[:, 0]) - 9 * np.maximum(-.44 - p[:, 2], 0)); b.add(both(smile, grow(head, .001), .0005), '#2a1a18', 200, FUR, 'head', cell=.0016, shadow=False)
+    b.add(cone((0, .573, -.365), (0, .567, -.436), .027, .019, (1, .7, 1)), WHITE, 120, FUR, 'mouth', cell=.004, shadow=False); b.add(path([(0, .582, -.39), (0, .582, -.45), (0, .57, -.487)], [.013, .0165, .013], (1, .4, 1)), '#d8707a', 110, LEATHER, 'mouth', cell=.0035, shadow=False)
+    face(b, (.0365, .6395, -.3735), .0185, '#4a2812', BROWN, '#120b09', (.052, .672, -.295))
+    for s, q in (('l', -1), ('r', 1)): b.add(path([(q * .048, .672, -.295), (q * .078, .722, -.288), (q * .1, .708, -.33), (q * .1, .672, -.352)], [.032, .03, .024, .007], (1, 1, .5), k=.012), '#7a4322', 170, FUR, 'ear_' + s, cell=.005)
+    b.add(blend(.01, *[cone((np.sin(t) * .073, .478 + .034 * np.cos(t), -.2 - np.cos(t) * .07), (np.sin(t + .63) * .073, .478 + .034 * np.cos(t + .63), -.2 - np.cos(t + .63) * .07), .0125) for t in np.arange(10) * .6283]), '#d8362c', 180, CLOTH, 'neck', cell=.006, shadow=False)
+    b.big('head', 1.2, (0, -.01, .01)); b.save(.07)
+
+def cow():
+    front = (.14, .84, -.42), (.155, .6, -.36), (.145, .1, -.4); hind = (.15, .9, .47), (.185, .63, .34), (.165, .39, .58), (.16, .03, .53)
+    tail = [(0, 1.04, .7 + .13 * i) for i in range(6)]
+    b = four('cow', ((-.42, -.01, -1.3), (.42, 1.62, 1.5)), (0, .97, .46), (0, .99, .12), (0, .94, -.28), (0, 1.02, -.6), (0, 1.17, -.82), .22, front, hind, tail, .04)
+    legs = []
+    for q in (-1, 1):
+        S, E, W = (M(q, p) for p in front); T, K, H, G = (M(q, p) for p in hind)
+        legs += [cone(S, E, .12, .075, (.75, 1, 1.1)), cone(E, (W[0], .34, -.39), .07, .046), cone((W[0], .34, -.39), W, .047, .04), cone((W[0], .06, W[2]), (W[0], .035, W[2] - .02), .05, .054), ball((T[0], .84, .46), (.1, .23, .19), (-14, 0, 0)), cone((T[0], .76, .42), K, .12, .08), cone(K, H, .075, .048), cone(H, G, .048, .04), cone((G[0], .06, G[2]), (G[0], .035, G[2] - .02), .05, .054)]
+    body = blend(.12, ball((0, .93, .47), (.2, .22, .22)), ball((0, .84, .1), (.25, .265, .42)), ball((0, .86, -.34), (.18, .26, .22)), cone((0, .95, -.48), (0, 1.14, -.77), .15, .105, (.8, 1, 1)))
+    body = blend(.07, body, ball((0, 1.13, -.32), (.06, .08, .13)), cone((0, .72, -.52), (0, .97, -.74), .03, .035, (.6, 1, 1)), *legs); tails = path(tail, [.035, .024, .02, .02, .024, .03], k=.03)
+    head = blend(.05, ball((0, 1.21, -.86), (.105, .1, .11)), cone((0, 1.18, -.9), (0, 1.045, -1.08), .092, .066), cone((0, 1.17, -.82), (0, 1.1, -.74), .09, .1)); muzzle = blend(.03, ball((0, 1.02, -1.105), (.082, .062, .062)), ball((0, .985, -1.07), (.06, .04, .06)))
+    head = cut(blend(.03, head, muzzle), *[ball((q * .083, 1.2, -.955), .031) for q in (-1, 1)], k=.012); nostril = blend(.004, *[ball((q * .036, 1.035, -1.163), (.014, .01, .014), (0, q * -20, q * 25)) for q in (-1, 1)])
+    BROWN, CREAM = '#8a4a2a', '#efe2c8'
+    def cream(p):
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; return np.maximum.reduce([np.where(y < .74, (blobs(p, .17, 3) - .9) * .06, -1), .64 - y - .25 * np.abs(z), np.where((z < -.8) & (y > 1.), np.minimum(np.interp(y, [1.08, 1.14, 1.2, 1.27], [.06, .024, .03, -.01]) - x, -.86 - z), -1), np.where((z < -.8), np.minimum(1.085 - y, -.98 - z), -1)])
+    b.add(blend(.05, body, tails), BROWN, 1700, FUR, soft=.06, cell=.02, edge=cream, color2=CREAM, folds=lambda p: 0 * p[:, 0]); b.add(head, BROWN, 700, FUR, only=('head', 'neck'), soft=.05, cell=.0105, edge=cream, color2=CREAM)
+    b.add(both(nostril, grow(head, .004), .002), '#5a3430', 90, LEATHER, 'head', cell=.006, shadow=False); mouth = lambda p: np.maximum(np.maximum(np.abs(p[:, 1] - .995 - .5 * np.maximum(p[:, 2] + 1.1, 0)) - .003, p[:, 2] + 1.03), np.abs(p[:, 0]) - .1); b.add(both(mouth, grow(head, .003), .001), '#5a3430', 120, FUR, 'head', cell=.004, shadow=False)
+    for i, q in enumerate((-1, 1)):
+        for G in (front[2], hind[3]): z = G[2] - .012; b.add(both(cone((q * G[0], .075, z), (q * G[0], .035, z - .012), .054, .062), above(.0), k=.008), '#3a2f2c', 70, LEATHER, ('paw_' if G is front[2] else 'foot_') + 'lr'[i], cell=.013, shadow=False)
+        b.add(path([(q * .06, 1.29, -.85), (q * .13, 1.35, -.86), (q * .145, 1.44, -.89)], [.026, .02, .005]), '#e8d8b4', 110, LEATHER, 'head', cell=.008, edge=lambda p: p[:, 1] - 1.39, color2='#4a3a32')
+    face(b, (.083, 1.2, -.952), .031, '#2a1610', BROWN, '#1a0f0c', (.1, 1.25, -.82), big=.72)
+    for s, q in (('l', -1), ('r', 1)): b.add(cut(path([(q * .09, 1.25, -.82), (q * .17, 1.255, -.82), (q * .25, 1.225, -.83)], [.024, .042, .01], (1, 1, .45)), ball((q * .17, 1.25, -.85), (.05, .024, .014)), k=.004), '#7a3f24', 130, FUR, 'ear_' + s, cell=.009)
+    b.add(blend(.03, ball((0, .62, .3), (.085, .06, .11)), *[cone((q * .035, .58, z), (q * .037, .53, z), .014, .01) for q in (-1, 1) for z in (.26, .34)]), '#d8a08c', 150, SKIN, 'hips', cell=.014)
+    b.add(ball((0, 1.04, 1.38), (.045, .05, .1)), '#2f2320', 90, HAIR, 'tail5', cell=.016)
+    b.add(blend(.02, *[cone((np.sin(t) * .125, .985 + .1 * np.cos(t), -.63 - np.cos(t) * .11), (np.sin(t + .63) * .125, .985 + .1 * np.cos(t + .63), -.63 - np.cos(t + .63) * .11), .014) for t in np.arange(10) * .6283]), '#c23a2a', 150, CLOTH, 'neck', cell=.011, shadow=False); b.add(blend(.01, cone((0, .86, -.76), (0, .8, -.765), .03, .045), ball((0, .775, -.765), .016)), '#d8a040', 110, BRASS, 'neck', cell=.01, shadow=False)
+    b.big('head', 1.12); b.save(.16)
+
+def goat():
+    front = (.07, .47, -.2), (.076, .33, -.17), (.07, .05, -.19); hind = (.072, .5, .22), (.086, .345, .155), (.078, .205, .28), (.076, .015, .25)
+    tail = [(0, .575, .33), (0, .585, .375), (0, .59, .42)]
+    b = four('goat', ((-.22, -.01, -.66), (.22, 1.02, .5)), (0, .535, .22), (0, .545, .05), (0, .525, -.14), (0, .575, -.26), (0, .73, -.37), .1, front, hind, tail, .025)
+    legs = []
+    for q in (-1, 1):
+        S, E, W = (M(q, p) for p in front); T, K, H, G = (M(q, p) for p in hind)
+        legs += [cone(S, E, .056, .034, (.75, 1, 1.1)), cone(E, W, .031, .0195), cone(W, (W[0], .02, W[2] - .01), .022, .026), ball((T[0], .47, .215), (.05, .11, .09), (-14, 0, 0)), cone((T[0], .42, .19), K, .056, .037), cone(K, H, .034, .022), cone(H, G, .021, .02), cone((G[0], .05, G[2] + .004), (G[0], .02, G[2] - .006), .021, .026)]
+    body = blend(.05, ball((0, .515, .215), (.09, .1, .11)), ball((0, .48, .03), (.118, .128, .2)), ball((0, .485, -.16), (.086, .122, .1)), cone((0, .53, -.23), (0, .71, -.36), .07, .05)); body = blend(.03, body, *legs); tails = path(tail, [.026, .024, .008])
+    head = blend(.022, ball((0, .765, -.385), (.055, .052, .058)), cone((0, .755, -.4), (0, .688, -.495), .046, .031), cone((0, .75, -.36), (0, .7, -.33), .05, .05)); head = cut(head, *[ball((q * .0405, .777, -.43), .0165) for q in (-1, 1)], k=.006)
+    CREAM, BROWN = '#ede2cc', '#8a5230'; coat = lambda p: np.maximum((blobs(p, .115, 1) - .35) * .04, np.where(p[:, 2] < -.3, np.minimum(np.abs(p[:, 0]) - .016, p[:, 1] - .69 + .3 * (p[:, 2] + .4)), -1))
+    b.add(blend(.02, body, tails), CREAM, 1300, FUR, soft=.028, cell=.0095, edge=coat, color2=BROWN); b.add(head, CREAM, 520, FUR, only=('head', 'neck'), soft=.02, cell=.005, edge=coat, color2=BROWN)
+    b.add(both(blend(.003, *[ball((q * .012, .692, -.525), (.006, .004, .006), (0, 0, q * 30)) for q in (-1, 1)], ball((0, .682, -.527), (.003, .008, .004))), grow(head, .002), .001), '#5a3a34', 80, LEATHER, 'head', cell=.0026, shadow=False)
+    mouth = lambda p: np.maximum(np.abs(p[:, 1] - .67 - .75 * np.maximum(p[:, 2] + .505, 0)) - .0014, p[:, 2] + .468); b.add(both(mouth, grow(head, .0012), .0005), '#4a2a24', 100, FUR, 'head', cell=.002, shadow=False)
+    b.add(cone((0, .665, -.485), (0, .585, -.47), .019, .004, (.8, 1, 1)), BROWN, 60, HAIR, 'head', cell=.006); face(b, (.0405, .777, -.4295), .0165, '#8a6a2a', BROWN, '#1a100c', (.05, .79, -.37), seg=10)
+    for i, q in enumerate((-1, 1)):
+        for G in (front[2], hind[3]): z = G[2] - .006; b.add(both(cone((q * G[0], .04, z), (q * G[0], .018, z - .006), .0265, .031), above(.0), k=.004), '#40332e', 50, LEATHER, ('paw_' if G is front[2] else 'foot_') + 'lr'[i], cell=.0075, shadow=False)
+        b.add(path([(q * .022, .805, -.375), (q * .034, .87, -.345), (q * .048, .915, -.28), (q * .056, .92, -.215)], [.0165, .0145, .011, .003]), '#8a7a66', 110, LEATHER, 'head', cell=.006); b.add(path([(q * .045, .79, -.37), (q * .085, .775, -.372), (q * .125, .725, -.385)], [.014, .024, .006], (1, 1, .5)), '#6a3d24', 90, FUR, 'ear_' + 'lr'[i], cell=.006)
+    b.big('head', 1.18); b.save(.08)
+
+def fowl(name, hips, neck, head, leg, body, colour, tris, skin, foot, eye, extra, web=False):
+    b = Body(name, ((-.16, -.005, -.3), (.16, .45, .3))); b.bone('hips', None, hips, (hips[0], hips[1], hips[2] + .05), .06); b.bone('neck', 'hips', neck, head, .03); b.bone('head', 'neck', head, (head[0], head[1], head[2] - .02), .028)
+    for s, q in (('l', -1), ('r', 1)):
+        T, K, F = (M(q, p) for p in leg); b.bone('thigh_' + s, 'hips', T); b.bone('shin_' + s, 'thigh_' + s, K); b.bone('foot_' + s, 'shin_' + s, F)
+        b.add(cone(K, F, .0075, .0065), foot, 24, LEATHER, 'shin_' + s, cell=.004, shadow=False); b.add(cone(F, (F[0], .008, F[2]), .0065), foot, 24, LEATHER, 'foot_' + s, cell=.004, shadow=False)
+        toes = [cone((F[0], .008, F[2]), (F[0] + d, .006, F[2] - z), .0055, .004) for d, z in ((-.022, .036), (0, .044), (.022, .036), (0, -.02))]; b.add(blend(.012, *toes, *([ball((F[0], .006, F[2] - .022), (.022, .004, .022))] if web else [])), foot, 80, LEATHER, 'foot_' + s, cell=.0045, shadow=False)
+    b.add(body, colour, tris, FUR, soft=.018, cell=.0075, only=('hips', 'neck', 'head'), **extra)
+    for s, q in (('l', -1), ('r', 1)): b.bone('eye_' + s, 'head', M(q, eye)); b.add(ball(M(q, eye), .0062), '#16100e', 28, BRASS, 'head', cell=.0035, shadow=False)
+    return b
+def hen():
+    body = blend(.045, ball((0, .195, .025), (.068, .07, .09)), cone((0, .215, -.03), (0, .315, -.065), .05, .025), cone((0, .225, .08), (0, .3, .15), .045, .014, (.45, 1, 1))); body = blend(.01, body, ball((0, .33, -.072), (.026, .026, .029)))
+    b = fowl('hen', (0, .19, .02), (0, .24, -.045), (0, .315, -.068), ((.03, .17, .01), (.033, .115, -.014), (.033, .05, .012)), body, '#c4682e', 520, None, '#e0a03a', (.0225, .338, -.085), dict(edge=lambda p: np.maximum(p[:, 2] + 1.6 * (p[:, 1] - .3) - .11, np.where(p[:, 1] > .24, .012 * np.sin(p[:, 1] * 300 + p[:, 0] * 200) - .006, -1)), color2='#3a2620'))
+    for s, q in (('l', -1), ('r', 1)): b.bone('wing_' + s, 'hips', (q * .055, .22, -.02)); b.add(ball((q * .064, .197, .035), (.016, .042, .066), (12, q * 6, 0)), '#a04e22', 110, FUR, 'wing_' + s, cell=.006, edge=lambda p: p[:, 2] - .07, color2='#3a2620')
+    b.add(blend(.006, *[ball((0, .357 + .006 * (i == 1), -.09 + .018 * i), (.0045, .013, .0105)) for i in range(3)]), '#d8281f', 90, SKIN, 'head', cell=.0035); b.add(blend(.004, *[ball((q * .008, .312, -.098), (.005, .012, .007)) for q in (-1, 1)]), '#d8281f', 60, SKIN, 'head', cell=.003); b.add(cone((0, .328, -.096), (0, .32, -.124), .0085, .001), '#e8b04a', 40, LEATHER, 'head', cell=.003)
+    b.big('head', 1.15); b.save(.04)
+def duck():
+    body = blend(.045, ball((0, .125, .03), (.078, .062, .125)), cone((0, .14, -.06), (0, .235, -.105), .045, .026), cone((0, .145, .12), (0, .185, .175), .03, .008, (1.2, .6, 1))); body = blend(.012, body, ball((0, .25, -.115), (.03, .029, .035)))
+    b = fowl('duck', (0, .12, .03), (0, .16, -.075), (0, .238, -.108), ((.032, .1, .035), (.035, .07, .02), (.035, .035, .035)), body, '#f4ecdc', 520, None, '#e8862a', (.0265, .258, -.128), dict(edge=lambda p: np.where((p[:, 1] < .15) & (p[:, 2] > .05), p[:, 2] - .135, -1), color2='#cdbfa4'), web=True)
+    for s, q in (('l', -1), ('r', 1)): b.bone('wing_' + s, 'hips', (q * .06, .155, -.03)); b.add(ball((q * .068, .14, .045), (.02, .04, .092), (10, q * 5, 0)), '#e6dac4', 110, FUR, 'wing_' + s, cell=.007)
+    b.add(blend(.008, ball((0, .244, -.15), (.014, .009, .02)), ball((0, .239, -.172), (.016, .005, .015))), '#f09a2e', 80, LEATHER, 'head', cell=.004); b.big('head', 1.18); b.save(.05)
+def bird(name, k, back, belly, bib, beak):
+    """Sparrow or crow: the same small shape. The folded wing opens in flight."""
+    b = Body(name, ((-.1 * k, -.005, -.16 * k), (.1 * k, .2 * k, .2 * k))); u = lambda *p: tuple(c * k for c in p)
+    b.bone('hips', None, u(0, .06, 0)); b.bone('head', 'hips', u(0, .088, -.03))
+    b.add(blend(.02 * k, ball(u(0, .06, 0), u(.03, .03, .044), (-18, 0, 0)), cone(u(0, .05, .035), u(0, .042, .095), .016 * k, .008 * k, (1.3, .5, 1))), back, 150, FUR, 'hips', cell=.005 * k, edge=lambda p: np.where(p[:, 2] < .04 * k, .052 * k - p[:, 1] - .35 * p[:, 2], -1), color2=belly)
+    b.add(blend(.006 * k, ball(u(0, .098, -.036), u(.023, .022, .025)), cone(u(0, .08, -.02), u(0, .09, -.03), .024 * k)), back, 110, FUR, 'head', cell=.004 * k, edge=lambda p: np.maximum(.1 * k - p[:, 1] - 1.2 * np.abs(p[:, 0]) - .3 * (p[:, 2] + .04 * k), -1), color2=bib); b.add(cone(u(0, .097, -.056), u(0, .093, -.078), .0075 * k, .001), beak, 24, LEATHER, 'head', cell=.003 * k)
+    for s, q in (('l', -1), ('r', 1)):
+        b.add(ball(u(q * .016, .104, -.051), .0042 * k), '#120d0c', 20, BRASS, 'head', cell=.0025 * k, shadow=False); b.bone('wing_' + s, 'hips', u(q * .024, .072, -.018)); b.add(ball(u(q * .029, .063, .022), u(.006, .019, .046), (14, q * 5, 0)), back, 60, FUR, 'wing_' + s, cell=.0045 * k, edge=lambda p: p[:, 2] - .03 * k, color2='#2a201c'); b.spike(u(q * .012, .036, 0), u(q * .014, .0, -.012), .0018 * k, '#6a5040', 'hips')
+    b.save(.02 * k)
+def sparrow(): bird('sparrow', 1.15, '#8a5a34', '#d8c8b0', '#3a2a22', '#4a3c34')
+def crow(): bird('crow', 2.7, '#1d1c22', '#4a4850', '#5a5862', '#17161a')
+
+if __name__ == '__main__':
+    for f in [dog, cow, goat, hen, duck, sparrow, crow]:
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()
