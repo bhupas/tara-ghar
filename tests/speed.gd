@@ -55,6 +55,9 @@ func _go(view: Array) -> void:
 	camera.position = _spot(view[0]); camera.look_at(_spot(view[1]))
 	RenderingServer.global_shader_parameter_set("player_pos", camera.position)
 
+## The game may not make the picture less sharp while it is measured.
+func _process(_delta: float) -> void: Settings._since = 0.0
+
 func _spot(p: Vector3) -> Vector3: return p if p.y > 20.0 else Vector3(p.x, Ground.height(p.x, p.z) + p.y, p.z)
 
 ## The middle frame of sixty, so one hiccup of the computer does not count.
@@ -69,6 +72,7 @@ func _measure(what: String) -> float:
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu())
 	for list: Array in [gpu, cpu, whole]: list.sort()
+	assert(is_equal_approx(get_viewport().scaling_3d_scale, Settings.SHARP[Settings.values.quality]))
 	print("  %-22s graphics %5.1f ms   processor %4.1f ms   frame %5.1f ms   %7d triangles %5d draws" % [what, gpu[30], cpu[30], whole[30],
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	return gpu[30]
