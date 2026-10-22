@@ -11,5 +11,7 @@ func _post_import(scene: Node) -> Object:
 		for part in node.name.split("_"):
 			if part.begins_with("to") and part.substr(2).is_valid_int(): node.visibility_range_end = float(part.substr(2)); node.visibility_range_end_margin = 4.0
 			if part.begins_with("from") and part.substr(4).is_valid_int(): node.visibility_range_begin = float(part.substr(4)); node.visibility_range_begin_margin = 4.0
+			if part == "shadowonly": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if part.begins_with("Stage"): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF        # eight beds of crops, too many leaves for a second pass
 			if part == "noshadow": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return scene

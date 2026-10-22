@@ -19,7 +19,8 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | Command | Does |
 |---|---|
 | `"$GODOT" --headless --path . --import` | import new art (needed once in a fresh worktree) |
-| `"$GODOT" --headless --path . res://tests/tests.tscn` | logic tests |
+| `bash tools/test.sh` | all quick tests, side by side (about 15 s). `bash tools/test.sh play ride` runs the slow ones: a robot that plays the whole first day, and the ride home |
+| `bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080` | frame times from nine places on each Picture setting; `quality=0 views=yard strip=1` shows what each part costs |
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
 | `"$PY" tools/valley.py` | rebuild height map, ground types and `data/world.json` |
@@ -33,8 +34,9 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 - **Test-first** for logic. For anything visible, a screenshot you have looked at. Never say it works untested.
 - **Words live in `data/`**, not in code.
 - **The scene must open in the editor** and be movable by hand: real nodes with clear names, no scenes built only in code.
-- **Performance is a feature:** 60 fps at 1080p on integrated graphics. Whole-frame budget 16 ms, about 700,000 triangles
-  in view. Use Godot's own tools (MultiMesh, visibility ranges, light distance fade) before inventing one.
+- **Performance is a feature:** 60 fps on cheap computers. On this laptop's built-in chip Fast takes at most 8 ms of graphics work, Normal 13 ms
+  (`tests/speed.tscn`), and about 700,000 triangles in view, shadows included.
+  Use Godot's own tools (MultiMesh, visibility ranges, light distance fade) before inventing one.
 - **No popping, no flicker.** Things fade or shrink in.
 - **Culture:** accurate and respectful. No jokes about faith or caste.
 

@@ -105,9 +105,10 @@ def weather(c, seed, dark=(.72, .78, .74), damp=1.):
     return f
 
 def outside():
-    s = part("outside", "Base"); f1 = part("outside", "FirstFloor"); t = part("outside", "Top"); glass = part("outside", "Glass", solid=False); lat = part("outside", "Lattice", solid=False)
+    sides = {q: [part("roof" if nm == "Top" else "outside", nm + q.upper()) for nm in ("Base", "First", "Top")[:2 if q == "s" else 3]] for q in "wsne"}; glass = part("outside", "Glass", solid=False); lat = part("outside", "Lattice", solid=False)
     st = weather(STONE * 1.25, 1); br = weather(BRICK * 1.35, 4, damp=.35); pl = weather(PLASTER * 1.1, 7, (.8, .82, .76), .5)
     for side, L, o, u, look, i in (("w", 13, V(0, 0, 0), Y, -X, 0), ("s", 11, V(0, 0, 0), X, -Y, 1), ("n", 11, V(0, 13, 0), X, Y, 2), ("e", 13, V(11, 0, 0), Y, X, 3)):
+        s, f1, t = (sides[side] + [None])[:3]
         w0, w1, w2 = (WEST, SOUTH, NORTH, EAST)[i]; d = [[DOOR], [], [], [BACK]][i]; e = [[BAY], [BALCONY], [], []][i]
         face(s, "stone", o, u, Z, look, (0, L), (-.7, 3.3), w0 + d, st, .4); face(f1, "brick", o, u, Z, look, (0, L), (3.3, 6.36), w1 + e, br, .42)
         a0 = {"w": 6., "n": 0., "e": 4.3}.get(side)
@@ -122,21 +123,20 @@ def outside():
             p = lambda a, b, q, r: tuple(np.sort(np.stack([o + u * a + look * q, o + u * b + look * r]), 0)); lo, hi = p(-.09, L + .09, 0, .09); box(f1, "wood", lo + Z * z0, hi + Z * z1, one(WOOD * 1.2), .02)
             for a in np.arange(.1, L, .43): lo, hi = p(a, a + .13, 0, .19); box(f1, "wood", lo + Z * zk, hi + Z * (zk + .11), one(WOOD * 1.7, .2))
     for x, y, sx, sy in ((0, 0, 1, 1), (11, 0, -1, 1), (0, 13, 1, -1), (11, 13, -1, -1)):         # corner stones
-        z = -.5; i = 0
+        z = -.5; i = 0; s = sides["e" if x else "w"][0]
         while z < 3.1:
             h = G.uniform(.2, .32); l = (.55, .3)[::1 if i % 2 else -1]; a = V(x - sx * .035, y - sy * .035, z); b = V(x + sx * l[0], y + sy * l[1], min(z + h - .012, 3.2)); box(s, "stone", np.minimum(a, b), np.maximum(a, b), np.clip(st((a + b)[None] / 2)[0] * G.uniform(1.0, 1.5), 0, 1), .02); z += h; i += 1
     for side, i in (("w", 0), ("s", 1), ("n", 2), ("e", 3)):
         d = {"w": 0, "s": 0, "n": 13, "e": 11}[side]
-        for lvl, n in enumerate((s, f1, t)):
+        for lvl, n in enumerate(sides[side]):
             for j, h in enumerate((WEST, SOUTH, NORTH, EAST)[i][lvl]):
-                if side == "s" and lvl == 2: continue
                 kind = "panes" if (lvl == 2 or side == "n" or (side, lvl) == ("w", 0)) else "broken" if (side, lvl, j) == ("w", 1, 1) else "lattice"
                 w = h[2] - h[0]
                 for m in (n, glass, lat): frame(m, side, (h[0] + h[2]) / 2, h[1], d)
                 window(n, w, h[3] - h[1], WOOD * (1.15 if lvl else 1.3), kind, j < 2, glass)
                 if kind == "lattice": lat.t = lat.t + Z * .09; lattice(lat, w - .18, h[3] - h[1] - .18, WOOD * 1.5)
                 for m in (n, glass, lat): m.put()
-    glass.put(); doorway(s, "w", DOOR, 0, True); doorway(s, "e", BACK, 11); doorway(f1, "s", BALCONY, 0); bay(f1, lat); terrace(t, pl, glass); roofs(); veranda(s); balcony()
+    glass.put(); W, S = sides["w"], sides["s"]; doorway(W[0], "w", DOOR, 0, True); doorway(sides["e"][0], "e", BACK, 11); doorway(S[1], "s", BALCONY, 0); bay(W[1], lat); terrace(part("roof", "TopS"), pl, glass); roofs(); veranda(W[0]); balcony()
 def doorway(n, side, h, d, grand=False):
     """Carved door frame; the grand one has wide wings like a Newar front door."""
     w, z = h[2] - h[0], h[3] - h[1]; frame(n, side, (h[0] + h[2]) / 2, h[1], d); c = WOOD * 1.35
@@ -173,7 +173,7 @@ def terrace(n, pl, glass):
     face(n, "plaster", (5.8, 0, 0), Y, Z, -X, (4.3, 7.6), (6.3, 10.), (), pl, .35, dormer)
     for h, d0, d1 in ((KDOOR, 6., 6.4), (SOUTH[2][0], 6., 6.4), (HDOOR, 4.3, 4.6)): reveal(n, "s", h, d0, d1, tint(CREAM * .9, .2))
     doorway(n, "s", KDOOR, 6.); doorway(n, "s", HDOOR, 4.3); h = SOUTH[2][0]; frame(n, "s", 4.8, 7., 6.); frame(glass, "s", 4.8, 7., 6.); window(n, .8, 1., WOOD * 1.15, "panes", False, glass); n.put(); glass.put()
-    p = part("outside", "Parapet"); q = weather(BRICK * 1.5, 14, damp=.9); cap = weather(PLASTER, 15, (.62, .66, .6), .9)
+    p = part("roof", "Parapet"); q = weather(BRICK * 1.5, 14, damp=.9); cap = weather(PLASTER, 15, (.62, .66, .6), .9)
     for o, u, L in ((V(.0, .0, 0), Y, 6.), (V(.2, 0, 0), X, 10.8), (V(10.8, .2, 0), Y, 4.1)):
         v = V(1, 1, 0) - u; k = np.arange(.02, L - .1, .27); r = lambda a, w, z0, z1: (o + np.outer(a, u) + Z * z0, o + np.outer(a + w, u) + v * .2 + Z * z1); g = fbm(np.outer(k, V(.9, 0, 0)) + o, 2, 61) < .66
         lo, hi = r(k[g], .15, 6.42, 6.98); boxes(p, "brick", lo, hi, q(lo + V(0, 0, .3))); lo, hi = r(V(0), L, 6.2, 6.42); boxes(p, "brick", lo, hi, one(BRICK * 1.1)); a = np.arange(0, L, .5); lo, hi = r(a, .495, 6.98, 7.1); lo, hi = lo - v * .04, hi + v * .04; hi[:, :2] = np.minimum(hi[:, :2], (o + u * L + v * .24)[:2]); g = fbm(np.outer(a, V(.8, 0, 0)) + o, 2, 63) < .7
@@ -184,16 +184,16 @@ def dome(p):
     """The glass garden: a brick ring, brass ribs, old green panes."""
     m = 14; A = np.arange(m + 1) * 2 * math.pi / m; T = np.linspace(0, math.pi / 2 * .97, 6); at = lambda a, t, r=DR: DC + V(math.cos(a) * r * math.cos(t), math.sin(a) * r * math.cos(t), .75 + r * math.sin(t))
     p.put(DC); lathe(p, "brick", (0, 0, 0), [(DR + .02, 0), (DR + .02, .68), (DR + .1, .68), (DR + .1, .76), (DR - .12, .76), (DR - .12, .0)], [BRICK, STONE * 1.3, STONE * 1.3, STONE * 1.4, BRICK * .7], m * 2); lathe(p, "earth", (0, 0, .5), [(DR - .1, 0), (0, .04)], V(.09, .055, .035), m); p.put()
-    ribs = part("outside", "DomeRibs", solid=False); glass = part("outside", "DomeGlass", solid=False)
+    ribs = part("roof", "DomeRibs", solid=False); glass = part("roof", "DomeGlass", solid=False)
     for i in range(m):
         for j in range(5):
             beam(ribs, "brass", at(A[i], T[j]), at(A[i], T[j + 1]), .05, one(BRASS * .55), caps=False); beam(ribs, "brass", at(A[i], T[j]), at(A[i + 1], T[j]), .035 if j else .09, one(BRASS * .5), caps=False)
             if (i * 7 + j * 5) % 11 > 3: q = np.stack([at(A[i], T[j]), at(A[i + 1], T[j]), at(A[i + 1], T[j + 1]), at(A[i], T[j + 1])]); glass.quads("pane", [q, q[::-1]], one(V(.17, .3, .27), .2))
     top = DC + Z * (.75 + DR); lathe(ribs, "brass", top, [(.16, -.04), (.12, .06), (.05, .12), (.09, .2), (.03, .28), (0, .75)], BRASS * .7, 10)
-    g = part("outside", "DomePlants", solid=False); leaves(g, DC + V(0, 0, 1.0) + blob(260, 1.1, .5), Z, .17, V(.06, .1, .025)); leaves(g, DC + V(-.8, -.8, .75) + blob(18, .25), Z, .1, V(.05, .4, .36))
+    g = part("roof", "DomePlants", solid=False); leaves(g, DC + V(0, 0, 1.0) + blob(260, 1.1, .5), Z, .17, V(.06, .1, .025)); leaves(g, DC + V(-.8, -.8, .75) + blob(18, .25), Z, .1, V(.05, .4, .36))
 
 def roofs():
-    n = part("outside", "Roof"); mossy = lambda s, t: lambda p, K: np.where((fbm(p * .95, 4, s) > t)[:, None], vary(MOSS * 1.1, len(K), .25), K * .85); x0, x1 = -1., 11.8; ys, yn = 6 - EV, 14.; sag = .1
+    n = part("roof", "Roof"); mossy = lambda s, t: lambda p, K: np.where((fbm(p * .95, 4, s) > t)[:, None], vary(MOSS * 1.1, len(K), .25), K * .85); x0, x1 = -1., 11.8; ys, yn = 6 - EV, 14.; sag = .1
     bald = lambda s, t: lambda a, b: (fbm(np.stack([a * .55, b * .55, 0 * a], 1), 3, s) > t); hole = lambda a, b: bald(31, .69)(a, b) | (((a - 3.4) / 1.05) ** 2 + ((b - 2.5) / .65) ** 2 < 1 + 1.2 * (noise(np.stack([a * 4, b * 4, 0 * a], 1)) - .5))
     under = lambda p: (p[:, 0] > 5.85) & (p[:, 1] < 7.55)                                        # the stair roof covers this
     A = slope(n, (x0, ys, roof(ys)), (x1, ys, roof(ys)), (x0, 9.5, RZ), (x1, 9.5, RZ), hole, mossy(41, .53), sag, under); B = slope(n, (x0, yn, roof(yn)), (x1, yn, roof(yn)), (x0, 9.5, RZ), (x1, 9.5, RZ), bald(32, .68), mossy(42, .55), sag)
@@ -201,7 +201,7 @@ def roofs():
     X_ = np.linspace(x0, x1, 45); zr = RZ - sag * np.sin(np.linspace(0, 1, 45) * math.pi) + .07
     for i in range(44):
         if i not in (5, 17, 18, 29, 40): beam(n, "plaster", (X_[i], 9.5, zr[i]), (X_[i + 1] + .03, 9.5, zr[i + 1]), .27, one(TILE * .75, .2), h=.17, sides=6)
-    u = part("outside", "RoofUnder")                                                                # what you see from below the eaves
+    u = part("roof", "RoofUnder")                                                                # what you see from below the eaves
     wood = tint(WOOD * 1.4, .4, 2.)
     for y0, y1, xa, xb in ((ys, 6., x0, 5.8), (13., yn, x0, x1), (6., 13., x0, 0.), (6., 13., 11., x1)): 
         for q0, q1 in ((y0, min(y1, 9.5)), (max(y0, 9.5), y1)):
@@ -317,6 +317,32 @@ def stairs(p):
         for y in np.arange(PIT[1] + .15, PIT[3] - .1, .2): beam(p, "wood", (7.1, y, g), (7.1, y, g + .9), .032, one(c), caps=False)
         for lo, hi, l, o, u in (((PIT[1], PIT[3]), 0, X, (6.05, 0, 0), Y), ((PIT[1], PIT[3]), 0, -X, (7.05, 0, 0), Y), ((6.05, 7.05), 0, Y, (0, PIT[1], 0), X), ((6.05, 7.05), 0, -Y, (0, PIT[3], 0), X)): face(p, "wood", o, u, Z, l, lo, (g - .25, g), c=WOOD * 1.8)
 
+def walls(b, seen=False):
+    """Every wall as plain boxes. seen=True leaves the windows open too, for the shadows."""
+    w = lambda L: L if seen else []
+    def wall(axis, d0, d1, a0, a1, z0, z1, doors=()):
+        c = lambda p, q, r, t: b(*((d0, p, r, d1, q, t) if axis else (p, d0, r, q, d1, t)))
+        for p, q in spans((a0, a1), doors): c(p, q, z0, z1)
+        for h in doors:
+            for q in ((h[3], z1), (z0, h[1])): q[1] - q[0] > .02 and c(h[0], h[2], *q)
+    G0, G1, G2 = (.5, 3.15), (3.4, 6.05), (6.3, 8. if seen else 11.); wall(1, 0, .5, 0, 13, *G0, [DOOR] + w(WEST[0])); wall(1, 10.5, 11, 0, 13, *G0, [BACK]); wall(0, 0, .5, 0, 11, *G0, w(SOUTH[0])); wall(0, 12.5, 13, 0, 11, *G0, w(NORTH[0]))
+    wall(1, 0, .5, 0, 13, *G1, w([BAY] + WEST[1])); wall(1, 10.5, 11, 0, 13, *G1, w(EAST[1])); wall(0, 0, .5, 0, 11, *G1, [BALCONY] + w(SOUTH[1])); wall(0, 12.5, 13, 0, 11, *G1, w(NORTH[1]))
+    wall(1, 0, .5, 6, 13, *G2, w(WEST[2][:2])); wall(1, 10.5, 11, 4.3, 13, *G2, w(EAST[2])); wall(0, 12.5, 13, 0, 11, *G2, w(NORTH[2])); wall(0, 6, 6.4, 0, 5.8, *G2, [KDOOR] + w(SOUTH[2])); wall(0, 4.3, 4.6, 5.8, 11, *G2, [HDOOR]); wall(1, 5.8, 6, 4.3, 6.4, *G2)
+    wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
+    for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
+def shade():
+    """The only thing of the house itself that throws shadows: walls with their windows, floors, roofs and posts as plain boxes."""
+    n = part("outside", "Shade", solid=False); b = lambda *r: boxes(n, "plaster", r[:3], r[3:], V(1, 1, 1)); walls(lambda *q: b(*(V(*q) + V(.04, .04, 0, -.04, -.04, 0))), True); x0, y0, x1, y1 = PIT
+    for f in F[1:]:
+        for a in ((0, 0, 11, y0), (0, y1, 11, 13), (0, y0, x0, y1), (x1, y0, 11, y1)): b(a[0], a[1], f - .22, a[2], a[3], f - .04)
+    for z in np.arange(8., RZ - .4, .7):                                                            # gables
+        w = float(RZ - .75 - z) / SL
+        for x in (.1, 5.3, 10.6): b(x, max(6, 9.5 - w), z, x + .3, min(13, 9.5 + w), z + .7)
+    for y, z in ((1., 0), (3.2, 0), (5.15, 0), (7.85, 0), (9.9, 0), (12., 0)): b(-1.93, y - .08, .5, -1.77, y + .08, 2.4)
+    for q in ((1., -1.35, 3.22, 7.6, 0, 3.36), (-.68, 4.75, 3.7, 0, 8.25, 3.9), (-.68, 4.75, 5.66, 0, 8.25, 5.8), (.04, 0, 6.3, .16, 6, 7.), (0, .04, 6.3, 11, .16, 7.), (10.84, 0, 6.3, 10.96, 4.3, 7.), (5.25, 9.85, 10.4, 5.75, 10.35, 12.5)): b(*q)
+    for a, b_, c, d in (((-1, 5.2), (11.8, 9.5), roof(5.2), RZ), ((-1, 14.), (11.8, 9.5), roof(14.), RZ), ((5.85, 3.6), (11.4, 7.6), dormer(3.6), dormer(7.6)), ((-2.5, .4), (0, 12.6), None, None)):
+        q = V((a[0], a[1], c), (b_[0], a[1], c), (b_[0], b_[1], d), (a[0], b_[1], d)) if c else V((-2.5, .4, 2.2), (0, .4, 3.1), (0, 12.6, 3.1), (-2.5, 12.6, 2.42)); q = q - V(0, 0, .08); n.quads("plaster", [q, q[::-1]])
+
 def bump():
     """What the player walks on and into: plain boxes and ramps."""
     n = part("bump", "Ground-colonly", solid=False); m = part("bump", "Walls-colonly", solid=False); b = lambda q, *r: boxes(q, "x", r[:3], r[3:], V(1, 1, 1))
@@ -331,15 +357,7 @@ def bump():
         y0, y1 = SY - ST, SY + 13 * ST; prism(n, [(y0, f), (y1, f + 2.9), (y1, f + 2.65), (y0 + .3, f)], 0, 6., 7.05); prism(m, [(SY, f), (y1, f + 2.7), (y1, f + 3.8), (SY, f + 1.)], 0, 7.03, 7.08); b(m, 7.05, PIT[1] - .1, f + 2.9, 7.12, y1, f + 3.9)
     b(m, 6., PIT[1] - .08, F[2], 7.1, PIT[1], F[2] + 1.)
     prism(n, [(-3.2, -.02), (-2.1, .5), (-2.1, -.3), (-3.2, -.3)], 1, 5.4, 7.6); prism(n, [(12.2, -.02), (11., .5), (11., -.3), (12.2, -.3)], 1, 5.6, 7.)
-    def wall(axis, d0, d1, a0, a1, z0, z1, doors=()):
-        c = lambda p, q, r, t: b(m, *((d0, p, r, d1, q, t) if axis else (p, d0, r, q, d1, t)))
-        for p, q in spans((a0, a1), doors): c(p, q, z0, z1)
-        for h in doors: c(h[0], h[2], h[3], z1)
-    G0, G1, G2 = (.5, 3.15), (3.4, 6.05), (6.3, 11.); wall(1, 0, .5, 0, 13, *G0, [DOOR]); wall(1, 10.5, 11, 0, 13, *G0, [BACK]); wall(0, 0, .5, 0, 11, *G0); wall(0, 12.5, 13, 0, 11, *G0)
-    wall(1, 0, .5, 0, 13, *G1); wall(1, 10.5, 11, 0, 13, *G1); wall(0, 0, .5, 0, 11, *G1, [BALCONY]); wall(0, 12.5, 13, 0, 11, *G1)
-    wall(1, 0, .5, 6, 13, *G2); wall(1, 10.5, 11, 4.3, 13, *G2); wall(0, 12.5, 13, 0, 11, *G2); wall(0, 6, 6.4, 0, 5.8, *G2, [KDOOR]); wall(0, 4.3, 4.6, 5.8, 11, *G2, [HDOOR]); wall(1, 5.8, 6, 4.3, 6.4, *G2)
-    wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
-    for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
+    walls(lambda *q: b(m, *q))
     for a in ((0, 0, 6.3, .2, 6, 7.4), (0, 0, 6.3, 11, .2, 7.4), (10.8, 0, 6.3, 11, 4.3, 7.4), (1, -1.35, 3.4, 7.6, -1.25, 4.5), (.95, -1.35, 3.4, 1.05, 0, 4.5), (7.55, -1.35, 3.4, 7.65, 0, 4.5)): b(m, *a)
     b(m, DC[0] - DR, DC[1] - DR, 6.3, DC[0] + DR, DC[1] + DR, 8.2); b(m, 1.98, 4.7, 6.3, 2.52, 5.3, 8.)
     for y in (1., 3.2, 5.15, 7.85, 9.9, 12.): b(m, -1.97, y - .12, .5, -1.73, y + .12, 2.5)

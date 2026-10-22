@@ -1,0 +1,84 @@
+extends Node
+## Frame times of the whole game from the places you spend time in, for each Picture setting.
+## Run: bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080 [quality=0,1,2] [views=yard,living]
+## With strip=1 it stays in the first view and takes the parts of the game away one by one, to show what each costs.
+
+const HOUSE := Vector3(324.5, 80.91, 116.5)
+const LIMIT := [8.0, 13.0, 16.0]          ## ms of graphics work on the laptop's built-in chip. Fast leaves room for a chip half as strong.
+const VIEWS := {                          # eye, what it looks at (height as metres above the ground there when it is under 20), hour
+	"arrival": [Vector3(819.5, 1.7, 374.2), Vector3(792.3, 1.2, 387.6), 17.4],
+	"yard": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 17.4],
+	"living": [HOUSE + Vector3(1.0, 2.1, -11.5), HOUSE + Vector3(4.6, 1.3, -5.5), 19.0],
+	"roof": [HOUSE + Vector3(1.6, 7.9, -5.6), Vector3(-60, 1, 60), 18.6],
+	"lane": [Vector3(-112, 1.7, 62), Vector3(-123, 3, 18), 9.0],
+	"market": [Vector3(-84, 1.7, 134), Vector3(-62, 1.5, 118), 10.0],
+	"village": [Vector3(-150, 14, 70), Vector3(-60, 5, 20), 8.0],
+	"bridge": [Vector3(66, 1.7, 62), Vector3(-20, 3, 40), 15.0],
+	"night": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 21.0]}
+const PARTS := ["shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "House", "World/Sky/Dome", "World/Ground"]
+
+var main: Main
+var camera := Camera3D.new()
+
+func _ready() -> void:
+	var o := {"quality": "0,1,2", "views": ",".join(VIEWS.keys()), "strip": "0"}
+	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	Game.save_path = "user://shot_save"
+	Settings.path = "user://shot_settings.cfg"
+	Settings.put("quality", 1, get_tree())
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	for flag: String in ["door_fell", "stove_lit", "room_living", "room_kitchen"]: Game.set_flag(flag)
+	for lamp in [1, 2, 3, 4, 5]: Game.light(lamp)
+	main.ui.mode = "play"; main.ui.get_node("Fade").color.a = 0.0
+	camera.fov = 70.0; camera.far = 4000.0; camera.near = 0.05
+	add_child(camera); camera.make_current()
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	print("%s, %s" % [RenderingServer.get_video_adapter_name(), get_viewport().size])
+	var slow := 0
+	for q: String in o.quality.split(","):
+		Settings.values.quality = int(q); Settings.apply(get_tree())
+		print("Picture: ", ["Fast", "Normal", "Beautiful"][int(q)], ", limit %.0f ms" % LIMIT[int(q)])
+		for view: String in o.views.split(","):
+			_go(VIEWS[view])
+			var ms := await _measure(view)
+			if ms > LIMIT[int(q)]: slow += 1
+			if o.strip == "1":
+				await _strip(ms)
+				return
+	print("SPEED ", "PASS" if slow == 0 else "FAIL: %d views over the limit" % slow)
+	get_tree().quit(1 if slow else 0)
+
+func _go(view: Array) -> void:
+	Game.hour = view[2]; Game.loaded.emit()
+	camera.position = _spot(view[0]); camera.look_at(_spot(view[1]))
+	RenderingServer.global_shader_parameter_set("player_pos", camera.position)
+
+func _spot(p: Vector3) -> Vector3: return p if p.y > 20.0 else Vector3(p.x, Ground.height(p.x, p.z) + p.y, p.z)
+
+## The middle frame of sixty, so one hiccup of the computer does not count.
+func _measure(what: String) -> float:
+	var view := get_viewport().get_viewport_rid()
+	for i in 40: await get_tree().process_frame
+	var gpu := []; var cpu := []; var whole := []
+	for i in 60:
+		var before := Time.get_ticks_usec()
+		await get_tree().process_frame
+		whole.append((Time.get_ticks_usec() - before) / 1000.0)
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu())
+	for list: Array in [gpu, cpu, whole]: list.sort()
+	print("  %-22s graphics %5.1f ms   processor %4.1f ms   frame %5.1f ms   %7d triangles %5d draws" % [what, gpu[30], cpu[30], whole[30],
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	return gpu[30]
+
+func _strip(before: float) -> void:
+	for part: String in PARTS:
+		if part == "shadows":
+			for light: Light3D in main.find_children("*", "Light3D", true, false): light.shadow_enabled = false
+		else: main.get_node(part).free()
+		var now := await _measure("without " + part)
+		print("     %s cost %.1f ms" % [part, before - now])
+		before = now
+	get_tree().quit()
