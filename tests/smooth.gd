@@ -1,0 +1,54 @@
+extends Node3D
+## Rides a camera along the roads at bicycle speed in real time and catches every slow frame: a hitch you feel, even when the average is fine.
+## Run: bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080 [quality=0] [secs=12]
+
+const RIDES := {"arrival": ["arrival", 8], "past the house": ["arrival", -45], "village": ["ring", 0], "far side": ["ring", 220]}
+var main: Main
+var pre := 0          ## when the scripts were done and drawing began
+var post := 0         ## when drawing was done
+const NEW := [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
+
+func _ready() -> void:
+	var o := {"quality": "0", "secs": "12"}
+	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	Game.save_path = "user://shot_save"; Settings.path = "user://shot_settings.cfg"
+	Settings.put("quality", int(o.quality), get_tree())
+	var began := Time.get_ticks_msec()
+	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	for i in 3: await get_tree().process_frame
+	print("%s, loaded in %.1f s, %d nodes, memory %d MB, graphics memory %d MB" % [RenderingServer.get_video_adapter_name(), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_node_count(),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
+	main.ui.mode = "play"; main.ui.get_node("Fade").color.a = 0.0
+	var camera := Camera3D.new(); camera.fov = 70.0; camera.far = 4000.0; add_child(camera); camera.make_current()
+	await get_tree().create_timer(2.0).timeout
+	RenderingServer.frame_pre_draw.connect(func() -> void: pre = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: post = Time.get_ticks_usec())
+	var bad := 0; var shaders := 0.0
+	for what: String in RIDES:
+		var road: Array = Ground.world.roads[RIDES[what][0]]; var i: int = posmod(RIDES[what][1], road.size()); var into := 0.0
+		var times := []; var scripts := []; var hitches := []; var left := float(o.secs); var before := Time.get_ticks_usec(); began = before
+		while left > 0.0:
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec(); var ms := (now - before) / 1000.0; before = now; left -= ms / 1000.0
+			times.append(ms)
+			scripts.append((pre - began) / 1000.0)
+			var made: float = NEW.reduce(func(sum: float, m: int) -> float: return sum + Performance.get_monitor(m), 0.0)
+			if ms > 20.0 and times.size() > 10: hitches.append("%.0f ms at %.0f,%.0f (scripts %.0f, drawing %.0f, rest %.0f, new shaders %d)" % [ms, camera.position.x, camera.position.z, (pre - began) / 1000.0, (post - pre) / 1000.0, (now - post) / 1000.0, made - shaders])
+			began = now; shaders = made
+			into += 9.0 * minf(ms / 1000.0, 0.05)
+			var a := _at(road, i); var b := _at(road, i + 1)
+			while into > a.distance_to(b): into -= a.distance_to(b); i += 1; a = _at(road, i); b = _at(road, i + 1)
+			var ahead := _at(road, i + 4); camera.position = camera.position.lerp(a.lerp(b, into / a.distance_to(b)), 0.3) if times.size() > 5 else a
+			if camera.position.distance_to(ahead) > 1.0: camera.look_at(ahead)
+			RenderingServer.global_shader_parameter_set("player_pos", camera.position); main.player.global_position = camera.position
+		var sorted := times.slice(10); sorted.sort(); scripts = scripts.slice(10); scripts.sort()
+		bad += hitches.size()
+		print("  %-15s middle %.1f ms, slowest 1 in 100 %.1f ms, slowest %.1f ms; scripts middle %.1f, 1 in 100 %.1f, slowest %.1f" % [what, sorted[sorted.size() / 2], sorted[sorted.size() * 99 / 100], sorted[-1], scripts[scripts.size() / 2], scripts[scripts.size() * 99 / 100], scripts[-1]])
+		for one: String in hitches.slice(0, 8): print("      ", one)
+	print("SMOOTH ", "PASS" if bad == 0 else "FAIL: %d hitches" % bad)
+	get_tree().quit(1 if bad else 0)
+
+func _at(road: Array, i: int) -> Vector3:
+	var p: Array = road[mini(i, road.size() - 1)]
+	return Vector3(p[0], Ground.height(p[0], p[2]) + 1.7, p[2])

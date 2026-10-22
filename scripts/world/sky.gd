@@ -30,6 +30,7 @@ var _now: Array = []            ## the weather as it is now, somewhere between t
 var _wet := 0.0
 var _rain := 0.0
 var _here := -1.0
+var _since := 1.0               ## seconds since the sky was painted; ten times a second is more often than anybody can see
 @onready var sun: DirectionalLight3D = $Sun
 @onready var env: Environment = $Environment.environment
 
@@ -48,7 +49,7 @@ func set_quality(quality: int) -> void:
 ## Show the present weather at once: at the start and after loading a saved game.
 func _jump() -> void:
 	_now = _read(WEATHER[_weather()])
-	_rain = 1.0 if _weather() == "rain" else 0.0; _wet = _rain; _here = -1.0
+	_rain = 1.0 if _weather() == "rain" else 0.0; _wet = _rain; _here = -1.0; _since = 1.0
 	if _wet > 0.0: RenderingServer.global_shader_parameter_set("wet", _wet)
 
 func _weather() -> String: return "clear" if Engine.is_editor_hint() else Game.weather
@@ -74,7 +75,10 @@ static func palette(hour: float) -> Array:
 	if k == keys.size() - 1: return _read(HOURS[keys[k]])
 	return _mix(_read(HOURS[keys[k]]), _read(HOURS[keys[k + 1]]), smoothstep(keys[k], keys[k + 1], hour))
 
-func _process(delta: float) -> void:
+func _process(passed: float) -> void:
+	_since += passed
+	if _since < 0.1: return
+	var delta := minf(_since, 0.2); _since = 0.0
 	_now = _mix(_now, _read(WEATHER[_weather()]), 1.0 - exp(-delta * 4.0 / TURNING))
 	var raining: bool = _weather() == "rain" and _now[7] > 0.8
 	_rain = move_toward(_rain, 1.0 if raining else 0.0, delta / 14.0)
