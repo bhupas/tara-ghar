@@ -24,7 +24,7 @@ Title picture, paper map, letter, notebook, paw print and bicycle: made by `tool
 The house and everything in it: made for this game by `tools/house*.py`.
 
 ## Village and farm
-Every home, bridge, stall and stone path: made for this game by `tools/village*.py`.
+Every home, bridge, stall, tree, shrine and far place: made for this game by `tools/village*.py`.
 
 ## People and animals
 Everybody, Kitler, the dog and the other animals, and how they move: made for this game by `tools/people*.py`.
