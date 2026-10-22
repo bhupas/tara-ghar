@@ -32,7 +32,7 @@ func _ready() -> void:
 			Game.reset()
 			Game.weather = "clear"
 			camera.position = Vector3(330, 82, 110)
-			sound = load("res://scenes/sound.tscn").instantiate()
+			sound = load("res://scenes/sound.tscn").instantiate(); sound._here()
 			add_child(sound)
 			sound.set_process(false)       # the tests move the time themselves
 			print(method.name)

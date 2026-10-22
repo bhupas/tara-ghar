@@ -14,9 +14,11 @@ const STORY_MOODS := ["arrival", "house_dark", "kitler"]   ## these come back un
 const MUSIC := 0.6
 const TICK := 0.1
 
-var _shots := _gather("fx", 0.6)
-var _steps := _gather("step", 1.2)
+var _shots := {}
+var _steps := {}
 var _songs := {}
+var _files := []
+var _task := WorkerThreadPool.add_task(_fetch.bind(_files))          ## 250 small files: read beside the title, not before it
 var _loops := {}              ## name: its players, one for each place
 var _aim := {}                ## player: the strength it is fading to
 var _missing := {}
@@ -39,8 +41,6 @@ var _rest := 60.0
 @onready var _singer: AudioStreamPlayer = get_node_or_null("Music/MusicA")
 
 func _ready() -> void:
-	for file in ResourceLoader.list_directory("res://audio/music"):
-		if file.ends_with(".ogg"): _songs[file.get_basename()] = load("res://audio/music/" + file)
 	_find_water(Ground.world.river, "river")
 	for stream: Array in Ground.world.streams: _find_water(stream, "stream")
 	for home: Dictionary in Ground.world.homes:
@@ -51,7 +51,22 @@ func _ready() -> void:
 	if _singer: $Places/market.position = _place("market")
 	else: set_process(false)       # as a bare script, before core loads the scene, it only plays single sounds
 
-func _gather(folder: String, semitones: float) -> Dictionary:
+static func _fetch(into: Array) -> void:
+	var songs := {}
+	for file in ResourceLoader.list_directory("res://audio/music"):
+		if file.ends_with(".ogg"): songs[file.get_basename()] = load("res://audio/music/" + file)
+	into.append_array([_gather("fx", 0.6), _gather("step", 1.2), songs])
+
+## Nobody may touch the three lists before their files are read.
+func _here() -> void:
+	if _task < 0: return
+	WorkerThreadPool.wait_for_task_completion(_task); _task = -1
+	_shots = _files[0]; _steps = _files[1]; _songs = _files[2]
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE: _here()
+
+static func _gather(folder: String, semitones: float) -> Dictionary:
 	var found := {}
 	for file in ResourceLoader.list_directory("res://audio/" + folder):
 		if file.get_extension() not in ["ogg", "wav"]: continue
@@ -80,11 +95,13 @@ func _place(id: String) -> Vector3:
 
 ## One sound, in the world at a spot or close by. A random variant, never twice the same way.
 func play(id: String, at: Variant = null, db := 0.0) -> void:
+	_here()
 	if _shots.has(id): _once(_shots[id], at, db, REACH.get(id, 4.0))
 	else: _miss("sound", id)
 
 ## One footstep. speed 1 is walking.
 func step(surface: String, speed := 1.0) -> void:
+	_here()
 	if not _steps.has(surface): return _miss("ground", surface)
 	var db := linear_to_db(clampf(speed, 0.3, 1.6)) - 3.0
 	_once(_steps[surface], null, db)
@@ -124,7 +141,7 @@ func loop(id: String, on: bool, at: Variant = null) -> void:
 
 ## The music for this part of the story. "" is silence. Everyday moods start the everyday music, which then follows the place.
 func mood(id: String) -> void:
-	if id != "" and not _songs.has(id): return _miss("mood", id)
+	if id != "" and not ResourceLoader.exists("res://audio/music/%s.ogg" % id): return _miss("mood", id)
 	if id == _mood: return
 	_mood = id
 	_now = id != ""
@@ -297,6 +314,8 @@ func _miss(what: String, id: String) -> void:
 
 ## A piece, a long rest, another piece. A new place may shorten the rest, but never cuts a piece off.
 func _sing(delta: float, camera: Camera3D) -> void:
+	if _task >= 0 and not WorkerThreadPool.is_task_completed(_task): return
+	_here()
 	if _mood == "":
 		_aim[_singer] = 0.0
 		return

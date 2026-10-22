@@ -7,7 +7,7 @@ extends Node3D
 @export var kinds: PackedStringArray = []
 @export var levels: Array[ShaderMaterial] = []       ## one material per detail level, nearest first
 @export var reach: PackedFloat32Array = []           ## metres each level goes to; 0 means everywhere
-@export var squares: PackedInt32Array = []           ## how many 32 m squares side by side one group of each level covers
+@export var squares: PackedInt32Array = []           ## how many 32 m squares side by side one group of each level covers; the first is 1
 @export var shadow: ShaderMaterial                   ## draws nothing, only throws shadows, using the shapes of shadow_level
 @export var shadow_level := 2
 @export var shadow_reach := 80.0
@@ -17,7 +17,6 @@ extends Node3D
 var _rows: PackedFloat32Array
 var _groups: Array[Dictionary] = []                  ## per level: Vector2i -> Array of [kind, first, count]
 var _live: Array[Dictionary] = []                    ## per level: Vector2i -> Array of RIDs
-var _near := {}                                      ## 32 m square -> Array of [kind, first, count], for collisions
 var _todo: Array = []
 var _shapes: Array = []
 var _bodies: Array[CollisionShape3D] = []
@@ -42,7 +41,6 @@ func _ready() -> void:
 			var key := Vector2i(floori(float(cells[i]) / wide), floori(float(cells[i + 1]) / wide))
 			if key not in _groups[k]: _groups[k][key] = []
 			_groups[k][key].append([cells[i + 2], cells[i + 3], cells[i + 4]])
-			if k == 0: _near[Vector2i(cells[i], cells[i + 1])] = _near.get(Vector2i(cells[i], cells[i + 1]), []) + [[cells[i + 2], cells[i + 3], cells[i + 4]]]
 	model.free()
 	set_quality(1 if Engine.is_editor_hint() else Settings.values.quality)
 	if not Engine.is_editor_hint():
@@ -130,7 +128,7 @@ func _stand(at: Vector2) -> void:
 	var here := Vector2i(floori(at.x / 32.0), floori(at.y / 32.0))
 	for j in range(-1, 2):
 		for i in range(-1, 2):
-			for group: Array in _near.get(here + Vector2i(i, j), []):
+			for group: Array in _groups[0].get(here + Vector2i(i, j), []):
 				if thickness[group[0]] <= 0.0: continue
 				for n in range(group[1] * 16, (group[1] + group[2]) * 16, 16):
 					var d := at.distance_squared_to(Vector2(_rows[n + 3], _rows[n + 11]))
