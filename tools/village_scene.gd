@@ -103,6 +103,7 @@ func village() -> void:
 	signposts()
 	tea_shop(); chautari(); lower_path(); market(); bridges()
 	forge(); mill(); school(); water_spout(); temple()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
 
 ## how far the nearest road or footpath is
 func way_from(p: Vector3) -> float:
@@ -324,13 +325,169 @@ func temple() -> void:
 	model("temple", "Pagoda", Vector3.ZERO, 0.0, place)
 	lantern(73, "stone", Vector3(-2.7, 0, 7.4), 0.0, place)
 
+## ---- the far places ----
+
+## a group at a place of world.json, moved by x and z metres, standing on the ground
+func far_place(id: String, title: String, x := 0.0, z := 0.0, yaw := 0.0) -> Node3D:
+	var at: Array = world.places[id]
+	return group(title, Ground.on(at[0] + x, at[2] + z), yaw)
+
+## one thing on the ground of a place, given as metres to the right and to the front
+func on(place: Node3D, file: String, title: String, x: float, z: float, yaw := 0.0, size := 1.0) -> Node3D:
+	return model(file, title, ground(place, x, z), yaw, place, size)
+
+func stupa() -> void:
+	var place := far_place("stupa", "Stupa", 0, 0, 0.93)
+	model("stupa", "Dome", Vector3.ZERO, 0.0, place)
+	lantern(88, "stone", ground(place, 7.4, 6.6), 0.0, place); lantern(89, "stone", ground(place, -6.0, -7.6), 0.0, place)
+
+func telescope() -> void:
+	var place := far_place("telescope", "Star_telescope", 7.0)        # it looks north, to where the star fell
+	place.scale = Vector3.ONE * 1.3
+	model("telescope", "Telescope", Vector3.ZERO, 0.0, place)
+	var light := group("Light_106", Vector3.ZERO, 0.0, place); lamp(106, Vector3(0, 1.7, 5.4), light, 12.0, 1.4)
+	shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, place), "", 106)
+
+func mine() -> void:
+	var place := far_place("mine", "Old_mine", 11.0, 0, -PI / 2)
+	model("mine_mouth", "Mouth", Vector3.ZERO, 0.0, place); model("mine_cart", "Cart", Vector3(0, 0.02, 5.6), 0.0, place)
+	lantern(84, "post", ground(place, 1.9, 2.2), 0.5, place)
+	var huts := far_place("miners_huts", "Miners_huts")
+	on(huts, "hut_miner_1", "Hut_1", -6.0, 5.5, 2.5); on(huts, "hut_miner_2", "Hut_2", 5.6, 5.0, -2.5); on(huts, "woodpile", "Firewood", -0.5, 7.2, PI); on(huts, "mine_cart", "Old_cart", 7.4, -1.6, 0.7)
+	lantern(85, "post", ground(huts, 1.0, 1.6), 0.0, huts)
+	var kiln := far_place("charcoal_kiln", "Charcoal_kiln", 0, 0, facing("charcoal_kiln"))
+	model("charcoal_kiln", "Kiln", Vector3.ZERO, 0.0, kiln); on(kiln, "doko", "Doko", 3.4, 2.6)
+
+## a stone bench you can sit on
+func bench(place: Node3D, x: float, z: float, yaw: float) -> void:
+	var node := on(place, "stone_bench", "Bench", x, z, yaw)
+	seat("bench_" + str(place.name).to_lower(), Vector3(0, 0.6, 0), PI, node, Vector3(1.7, 0.4, 0.5))
+
+## the same model many times: one MultiMesh for each part. Spots are in the holder's own metres.
+func many(file: String, title: String, spots: Array[Transform3D], parent: Node3D) -> void:
+	if spots.is_empty(): return
+	var middle := spots[spots.size() / 2].origin; var whole: Node = load(MODELS % file).instantiate(); var holder := group(title, middle, 0.0, parent)
+	for part: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+		var mesh := MultiMesh.new(); mesh.transform_format = MultiMesh.TRANSFORM_3D; mesh.mesh = part.mesh; mesh.instance_count = spots.size(); var numbers := PackedFloat32Array()        # the buffer, because set_instance_transform is lost without a window
+		for t in spots:
+			var o := t.origin - middle; var b := t.basis
+			numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
+		mesh.buffer = numbers
+		var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), part.name, holder); node.multimesh = mesh; node.cast_shadow = part.cast_shadow
+		for key: String in ["visibility_range_begin", "visibility_range_end", "visibility_range_begin_margin", "visibility_range_end_margin"]: node.set(key, part.get(key))
+	whole.free()
+
+## the lamps of the village repairs that belong to no other place
+func repairs() -> void:
+	var place := group("Repairs"); var way: Array = world.paths[2]; var steps: Array = world.paths[3]; var over: Array = world.bridges.bridge; var small: Array = world.bridges.small_bridge
+	lantern(57, "stone", Ground.on(way[8][0] + 1.6, way[8][2] + 1.6), 0.0, place)
+	lantern(59, "stone", Ground.on(steps[18][0] + 2.0, steps[18][2]), 0.0, place)
+	lantern(60, "post", Ground.on(over[0][0] + 3.0, over[0][2] + 3.6), 0.0, place); lantern(61, "stone", Ground.on(over[1][0] - 3.0, over[1][2] - 3.6), 0.0, place); lantern(62, "post", Ground.on(over[1][0] - 3.0, over[1][2] + 3.6), 0.0, place)
+	lantern(75, "stone", Ground.on(small[0][0] + 2.5, small[0][2] + 3.6), 0.0, place)
+	var fest := far_place("market", "Festival_ground", 3.0, 17.0)
+	model("festival_pole", "Pole", Vector3.ZERO, 0.0, fest); lantern(74, "stone", ground(fest, -3.2, 0.6), 0.0, fest); lantern(100, "stone", ground(fest, 3.2, 0.6), 0.0, fest)
+
+## where the arrival road leaves the trees: Hajurba waits here with his board
+func roadside_chautari() -> void:
+	var place := far_place("roadside_chautari", "Roadside_chautari", 0, 0, 2.62)
+	model("tree_shade", "Tree", Vector3(0, 0, -1.5), 0.0, place); model("seat_ring", "Seat_round_the_tree", Vector3(0, 0, -1.5), 0.4, place, 0.8)
+	model("baghchal", "Tiger_and_goats", Vector3(0, 0, 3.4), 0.0, place)
+	seat("baghchal_seat", Vector3(0, 0.55, 2.35), PI, place, Vector3(1.0, 0.4, 0.45)); seat("baghchal_seat_2", Vector3(0, 0.55, 4.45), 0.0, place, Vector3(1.0, 0.4, 0.45))
+	bench(place, -4.6, 1.0, 0.5); on(place, "flag_line_10m", "Flags", 1.0, -5.5, 0.1).position.y += 4.0
+
+func high_places() -> void:
+	var words: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).mani
+	var mani := far_place("mani_wall", "Mani_wall", 0, 0, PI / 2); model("mani_wall", "Wall", Vector3.ZERO, 0.0, mani); bench(mani, 3.0, 6.4, PI)
+	for side in 2:        # om mani padme hum, one syllable on each stone, in the old colours
+		for i in 6:
+			var text: Label3D = add(Label3D.new(), "Stone_%d_%d" % [side + 1, i + 1], mani); var turn := Basis(Vector3.UP, PI * side)
+			text.text = words[i]; text.font_size = 160; text.pixel_size = 0.0042; text.outline_size = 0; text.double_sided = false; text.shaded = true; text.modulate = [Color(0.9, 0.88, 0.8), Color(0.35, 0.7, 0.4), Color(0.95, 0.75, 0.25), Color(0.4, 0.62, 0.95), Color(0.9, 0.35, 0.28), Color(0.72, 0.66, 0.9)][i]
+			text.basis = turn * Basis(Vector3.RIGHT, -0.208); text.position = turn * Vector3(-4.05 + i * 1.62, 0.68, 0.95); text.visibility_range_end = 60.0
+	var flags := far_place("prayer_flags", "Prayer_flags")
+	for i in 8: on(flags, "flag_pole", "Pole_%d" % (i + 1), 7.5 * cos(i * TAU / 8.0 + 0.3), 6.5 * sin(i * TAU / 8.0 + 0.3), i * 1.3, 0.9 + 0.05 * (i % 4))
+	for i in 3: on(flags, "flag_line_10m", "Line_%d" % (i + 1), -2.0 + i, -3.5 + 3.2 * i, 0.5 * i - 0.3).position.y += 4.0
+	on(flags, "cairn", "Cairn", -4.0, 3.6, 0.0, 1.3); bench(flags, 5.0, 4.0, 1.2)
+	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); var pole := on(kites, "flag_pole", "Pole", -3.0, -2.0)
+	model("kite", "Kite_on_the_pole", Vector3(0.1, 5.2, 0.12), 0.0, pole); on(kites, "kite", "Kite_on_the_grass", 0.9, 1.3, 0.4).rotation.x = -1.2; on(kites, "kite", "Kite_beside_the_bench", -1.9, 0.9, PI / 2, 0.8).position.y += 0.75
+	var fly := far_place("flying_hill", "Flying_hill"); bench(fly, 4.0, -3.0, PI / 2); on(fly, "flag_pole", "Pole", 7.4, 3.0); on(fly, "flag_pole", "Pole_2", 7.4, -6.0, 0.6); on(fly, "cairn", "Cairn", -4.0, 4.0)
+	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, 24.0, -12.0), 0.0, pasture)
+	var top_ := far_place("pass", "The_pass")
+	for i in 3: on(top_, "cairn", "Cairn_%d" % (i + 1), [-5.0, 4.6, 7.0][i], [-3.0, -4.6, 2.4][i], i * 2.0, [1.7, 1.2, 0.9][i]); on(top_, "flag_line_10m", "Line_%d" % (i + 1), -1.0 + i, -4.0 + 2.6 * i, 0.35 * i - 0.2).position.y += 4.0
+	bench(top_, 3.0, 5.0, 0.6); lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
+	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); shown(model("star_core", "Lonely_star", Vector3.ZERO, 0.6, star, 2.0), "", 107)
+	lamp(107, Vector3(0, 1.1, 0), star, 14.0, 1.4); lantern(94, "stone", ground(star, 7.4, 4.0), 0.0, star); lantern(95, "stone", ground(star, -7.0, -3.0), 0.0, star); bench(star, -5.4, 6.0, 2.5)
+	var yak := far_place("yak_hut", "Yak_hut"); model("kitchen_smoke", "Smoke", on(yak, "hut_yak", "Hut", -1.0, -5.4, 0.0).position + Vector3(1.6, 3.9, -0.8), 0.0, yak).add_to_group("kitchen_smoke", true)
+	for i in 4: on(yak, "yard_wall", "Pen_%d" % (i + 1), [6.0, 8.0, 6.0, 4.0][i], [-5.6, -3.6, -1.6, -3.6][i], [0.0, PI / 2, PI, -PI / 2][i], 0.98)
+	on(yak, "woodpile", "Firewood", -5.0, -3.4, PI / 2); on(yak, "flag_pole", "Pole", -7.0, 3.0); on(yak, "haystack", "Haystack", 6.0, -3.6, 0.0, 0.7); bench(yak, -3.4, 4.4, 0.0); lantern(42, "stone", ground(yak, 1.6, -1.4), 0.0, yak); lantern(43, "post", ground(yak, -3.4, -2.2), 0.0, yak)
+
+func forest_places() -> void:
+	var honey := far_place("honey_hut", "Honey_hut"); model("kitchen_smoke", "Smoke", on(honey, "hut_honey", "Hut", 3.0, -4.4, -0.5).position + Vector3(1.0, 4.2, -1.0), 0.0, honey).add_to_group("kitchen_smoke", true)
+	on(honey, "beehives", "Beehives", 6.4, 3.0, -PI / 2); on(honey, "doko", "Doko", -0.4, -2.6); on(honey, "pots", "Honey_pots", 4.6, -1.0); on(honey, "woodpile", "Firewood", -2.4, -5.6); lantern(40, "stone", ground(honey, -1.6, 1.8), 0.0, honey); lantern(41, "post", ground(honey, 0.4, -1.2), 0.0, honey)
+	var cliff := far_place("cliffs", "Honey_cliffs"); model("cliff_combs", "Honeycombs", Vector3(0, -4.0, 0), 0.0, cliff, 2.4); lantern(90, "stone", ground(cliff, 5.6, -1.0), 0.0, cliff); lantern(91, "stone", ground(cliff, -8.0, 0.0), 0.0, cliff)
+	var wood := far_place("woodcutter", "Woodcutter"); on(wood, "hut_wood", "Hut", -1.0, -4.0); on(wood, "woodpile", "Stack", 4.4, -3.4); on(wood, "woodpile", "Stack_2", 6.6, -0.6, -PI / 2); on(wood, "woodpile", "Stack_3", -6.0, -1.0, PI / 2)
+	for i in 5: on(wood, "log", "Log_%d" % (i + 1), 1.5 + 0.9 * (i % 3), 2.0 + 0.8 * (i / 2), i * 1.1, 1.3)
+	var ruin := far_place("old_fort", "Old_fort", 2.0); model("old_fort", "Walls", Vector3.ZERO, 0.0, ruin); bench(ruin, 2.8, 3.6, -PI / 2)
+	var rock := far_place("great_boulder", "Great_boulder", 0.0, -7.0); model("great_boulder", "Boulder", Vector3.ZERO, 0.0, rock); lantern(86, "stone", ground(rock, 3.2, 5.6), 0.0, rock)
+	var glade := far_place("firefly_glade", "Firefly_glade"); bench(glade, 0.0, -4.0, 0.0); lantern(87, "stone", ground(glade, 2.0, -3.6), 0.0, glade)
+	var shrine := far_place("forest_shrine", "Forest_shrine", 1.0, -6.0); model("forest_shrine", "Shrine", Vector3.ZERO, 0.0, shrine); on(shrine, "tree_pipal", "Old_pipal", -6.4, 0.6, 1.0, 0.9); bench(shrine, 5.0, 4.6, -1.2)
+	var cane := far_place("bamboo", "Bamboo_forest", 6.0); bench(cane, -2.0, 0.0, PI / 2); lantern(82, "stone", ground(cane, 0.6, -2.0), 0.0, cane); lantern(83, "stone", ground(cane, -14.0, -2.0), 0.0, cane)
+	var cave := far_place("cave", "Cave", 2.0, -2.0, -0.55); model("cave", "Stones", Vector3.ZERO, 0.0, cave); lantern(92, "stone", ground(cave, 2.6, 2.6), 0.0, cave); lantern(93, "stone", ground(cave, 0.3, -2.4), 0.0, cave)
+	var spring := far_place("hot_spring", "Hot_spring", -6.0, 22.0); model("hot_basin", "Basin", Vector3(0, 0.1, 0), 0.0, spring); bench(spring, 0.0, 3.6, PI)
+
+func south_places() -> void:
+	var swing := far_place("swing_tree", "Swing", 1.5, -1.0); model("swing", "Ping", Vector3.ZERO, PI / 2, swing); on(swing, "tree_shade", "Tree", -6.6, -5.0, 0.7); lantern(103, "stone", ground(swing, 3.6, -3.4), 0.0, swing); bench(swing, -4.0, 3.0, PI / 2)
+	seat("swing_seat", Vector3(0, 0.75, 0), -PI / 2, swing, Vector3(0.7, 0.6, 1.0))
+	var old := far_place("old_bus", "Old_bus", 0, 0, 0.6); model("old_bus", "Bus", Vector3.ZERO, 0.0, old)
+	var stop := far_place("landslide", "Bus_stop", -14.0, -16.0); stop.rotation.y = atan2(world.places.landslide[0] - 12.0 - stop.position.x, 8.0); model("bus_stop", "Stop", Vector3.ZERO, 0.0, stop)
+	var beach := far_place("fishing_beach", "Fishing_beach", 11, -5); bench(beach, 1.0, 0.0, -PI / 2); on(beach, "log", "Log", -2.4, 1.0, 0.5, 1.8); on(beach, "doko", "Basket", 0.6, 1.6); lantern(78, "stone", ground(beach, 2.0, -2.0), 0.0, beach)
+	var otters := far_place("otter_beach", "Otter_beach", 14, 8); bench(otters, 0.0, 0.0, -PI / 2); lantern(79, "stone", ground(otters, 0.4, -2.2), 0.0, otters)
+	var walnut := far_place("walnut_tree", "Walnut_tree"); model("tree_walnut", "Walnut", Vector3.ZERO, 0.0, walnut); bench(walnut, 0.6, 3.4, 0.0)
+	var herbs := far_place("herb_meadow", "Herb_meadow"); on(herbs, "mat_grain", "Drying_herbs", -2.0, 1.0, 0.4).add_to_group("out_by_day", true); on(herbs, "doko", "Doko", 0.0, 1.8); on(herbs, "marigolds", "Marigolds", 3.4, -2.0); bench(herbs, 2.0, -3.0, 0.2)
+	var view := far_place("rhododendrons", "Rhododendrons", 6.0, 14.0); bench(view, 0, 0, PI)
+	var monkeys := far_place("monkey_grove", "Monkey_grove", 16.0, 20.0); on(monkeys, "banana", "Banana", -3.0, -2.0); on(monkeys, "banana", "Banana_2", 3.4, -2.6, 2.0); on(monkeys, "rock_2", "Stone", 0.0, -3.0, 0.0, 1.8); bench(monkeys, 0.6, 1.4, 0.0)
+
+func gardens() -> void:
+	var oranges := far_place("orange_orchard", "Orange_orchard"); var n := 0
+	for i in 6:
+		for j in 7:
+			var at := ground(oranges, -15.0 + 5.4 * i, -14.0 + 4.7 * j)
+			if way_from(oranges.transform * at) < 2.4 or (i * 3 + j) % 11 == 5: continue
+			n += 1; on(oranges, "tree_orange", "Tree_%d" % n, at.x, at.z, n * 1.7, 0.9 + 0.06 * (n % 5))
+	on(oranges, "doko", "Doko", 1.0, -1.0); on(oranges, "pile_orange", "Oranges", 1.8, -0.4, 0.0, 1.6); on(oranges, "pile_orange", "Oranges_2", 1.4, 0.6, 1.0, 1.6)
+	var tea_garden := far_place("tea_garden", "Tea_garden"); var spots := {}
+	for i in 13:        # rows along the slope, with a gap for the path
+		for j in 11:
+			var p := ground(tea_garden, -17.0 + 2.7 * i, -22.0 + 4.25 * j); var q := tea_garden.transform * p
+			if way_from(q) < 2.0: continue
+			var lift := Ground.height(q.x, q.z + 2.0) - Ground.height(q.x, q.z - 2.0); var key := "Rows_%d_%d" % [i / 5 + 1, j / 4 + 1]
+			if key not in spots: spots[key] = [] as Array[Transform3D]
+			spots[key].append(Transform3D(Basis(Vector3.UP, PI / 2) * Basis(Vector3.BACK, -atan2(lift, 4.0)), p))
+	for key: String in spots: many("tea_row", key, spots[key], tea_garden)
+	on(tea_garden, "doko", "Basket", 6.0, -3.4); on(tea_garden, "doko", "Basket_2", 7.0, 2.6)
+	var hay := far_place("haystacks", "Haystacks", -12, -20)
+	for i in 5: on(hay, "haystack", "Haystack_%d" % (i + 1), [0.0, 3.6, -3.4, 1.0, 5.6][i], [0.0, 1.4, 2.4, 5.0, 5.6][i], i * 1.3, [1.0, 0.85, 1.1, 0.9, 1.05][i])
+	var rice := far_place("terraces", "Rice_terraces", 12, 20); on(rice, "haystack", "Haystack", 0, 0); on(rice, "haystack", "Haystack_2", 1.5, 4.0, 1.0, 0.8); bench(rice, 2.0, -3.0, PI / 2)
+	lantern(80, "stone", ground(rice, 2.0, -5.4), 0.0, rice); lantern(81, "stone", ground(rice, -24.0, -26.0), 0.0, rice); lantern(101, "stone", ground(rice, -10.0, -14.0), 0.0, rice)
+
+func lake() -> void:
+	var water: float = world.lake[1]; var place := group("Lake", Vector3(647.0, water + 0.48, 100.0))
+	model("jetty", "Jetty", Vector3.ZERO, 0.0, place); model("boat", "Boat", Vector3(8.4, -0.62, 2.0), 0.25, place)
+	seat("jetty_seat", Vector3(10.3, 0.2, 0.0), -PI / 2, place, Vector3(0.9, 0.4, 1.5))
+
+## turned towards the nearest road or footpath
+func facing(id: String) -> float:
+	var at := Vector2(world.places[id][0], world.places[id][2]); var best := ways[0]
+	for w in ways:
+		if w.distance_squared_to(at) < best.distance_squared_to(at): best = w
+	return atan2(best.x - at.x, best.y - at.y)
+
 ## The farm of Tara Ghar. The house stands at x 324.5 to 335.5, z 103.5 to 116.5 and looks west.
 func farm() -> void:
 	top = Node3D.new(); top.name = "Farm"
 	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).places
-	var on := func(file: String, title: String, x: float, z: float, yaw := 0.0, parent: Node = null, size := 1.0) -> Node3D: return model(file, title, Ground.on(x, z), yaw, parent, size)
+	var on_ := func(file: String, title: String, x: float, z: float, yaw := 0.0, parent: Node = null, size := 1.0) -> Node3D: return model(file, title, Ground.on(x, z), yaw, parent, size)
 	# the gate at the end of the road, with the name of the house
-	var gate: Node3D = on.call("farm_gate", "Gate", 350.2, 135.3, 0.577)
+	var gate: Node3D = on_.call("farm_gate", "Gate", 350.2, 135.3, 0.577)
 	var plate: Label3D = add(Label3D.new(), "Nameplate", gate)
 	plate.text = words.tara_ghar; plate.font_size = 96; plate.pixel_size = 0.0026; plate.outline_size = 0; plate.modulate = Color(0.95, 0.80, 0.42); plate.position = Vector3(0, 2.21, 0.14); plate.double_sided = false; plate.visibility_range_end = 45.0
 	lantern(22, "post", Ground.on(347.4, 133.4), 2.2)
@@ -343,42 +500,42 @@ func farm() -> void:
 		var bed := thing("bed_%d" % (i + 1), "", Ground.on(328.4 if i % 2 == 0 else 333.6, 128.4 + 1.95 * (i / 2)), Vector3(4.2, 0.7, 1.24), beds, "res://scripts/village/bed.gd")
 		for part: String in ["Weeds", "Bare", "Dug"]: model("bed_" + part.to_lower(), part, Vector3.ZERO, PI if i % 3 == 1 else 0.0, bed).visible = part != "Dug"
 	var field := group("First_field")
-	on.call("scarecrow", "Scarecrow", 325.0, 131.4, -0.5, field); lamp(3, Ground.on(325.0, 131.4) + Vector3(-0.93, 1.17, 0.02).rotated(Vector3.UP, -0.5), field, 9.0, 1.8)
+	on_.call("scarecrow", "Scarecrow", 325.0, 131.4, -0.5, field); lamp(3, Ground.on(325.0, 131.4) + Vector3(-0.93, 1.17, 0.02).rotated(Vector3.UP, -0.5), field, 9.0, 1.8)
 	lantern(23, "stone", Ground.on(331.0, 126.6), 0.0, field)
 	model("seed_sack", "Sack", Vector3.ZERO, 0.6, thing("seed_sack", "Take seeds", Ground.on(325.3, 127.6), Vector3(0.7, 0.8, 0.7), field))
 	var can: Interactable = thing("watering_can", "Take the watering can", Ground.on(324.4, 128.7), Vector3(0.8, 0.6, 0.6), field, "res://scripts/village/take.gd"); can.hide_itself = true
 	model("watering_can", "Can", Vector3.ZERO, 2.4, can)
-	on.call("compost", "Compost", 339.6, 131.6, -PI / 2, field); on.call("doko", "Doko", 338.4, 129.4, 0.0, field)
+	on_.call("compost", "Compost", 339.6, 131.6, -PI / 2, field); on_.call("doko", "Doko", 338.4, 129.4, 0.0, field)
 	# firewood by the south wall of the house
 	var wood := group("Firewood")
 	for i in 3: model("log", "Log", Vector3.ZERO, 0.0, thing("log_%d" % (i + 1), "Take a log", Ground.on(327.3 + 1.15 * i, 118.3 + 0.15 * (i % 2)), Vector3(0.95, 0.5, 0.5), wood, "res://scripts/village/take.gd")).rotation.y = 0.4 - 0.5 * i
-	on.call("woodpile", "Woodpile", 332.6, 117.8, 0.0, wood)
+	on_.call("woodpile", "Woodpile", 332.6, 117.8, 0.0, wood)
 	# animals live to the east, near the road
 	var animals := group("Animals")
-	var cows: Node3D = on.call("cowshed", "Cowshed", 344.6, 117.6, -PI / 2, animals)
+	var cows: Node3D = on_.call("cowshed", "Cowshed", 344.6, 117.6, -PI / 2, animals)
 	var rail := seat("cow_rail", Vector3(1.3, 0.95, 2.1), 0.0, cows, Vector3(2.4, 0.9, 0.5)); rail.prompt = "Lean on the rail"; rail.get_node("Eyes").position = Vector3(0, 0.45, 0.35)
 	lantern(16, "post", Ground.on(341.6, 114.6), 0.6, animals)
-	on.call("goat_pen", "Goat_pen", 346.8, 109.2, -PI / 2, animals); lantern(15, "post", Ground.on(343.4, 107.4), 1.0, animals)
-	on.call("coop", "Chicken_coop", 338.9, 120.4, 0.0, animals); lantern(14, "stone", Ground.on(337.2, 121.7), 0.0, animals)
-	on.call("haystack", "Haystack", 349.8, 122.0, 0.0, animals); on.call("haystack", "Haystack_2", 347.6, 124.0, 1.4, animals, 0.8)
-	on.call("beehives", "Beehives", 350.2, 101.6, -PI / 2, animals); lantern(20, "stone", Ground.on(348.6, 99.0), 0.0, animals)
+	on_.call("goat_pen", "Goat_pen", 346.8, 109.2, -PI / 2, animals); lantern(15, "post", Ground.on(343.4, 107.4), 1.0, animals)
+	on_.call("coop", "Chicken_coop", 338.9, 120.4, 0.0, animals); lantern(14, "stone", Ground.on(337.2, 121.7), 0.0, animals)
+	on_.call("haystack", "Haystack", 349.8, 122.0, 0.0, animals); on_.call("haystack", "Haystack_2", 347.6, 124.0, 1.4, animals, 0.8)
+	on_.call("beehives", "Beehives", 350.2, 101.6, -PI / 2, animals); lantern(20, "stone", Ground.on(348.6, 99.0), 0.0, animals)
 	# water
 	var pond: Array = world.pond; var water := group("Pond", Vector3(pond[0], pond[1], pond[2]))
 	model("pond_edge", "Stones_and_reeds", Vector3.ZERO, 0.0, water)
 	model("lotus", "Lotus", Vector3(-3.6, 0.02, -1.4), 0.4, water, 1.2); model("lotus", "Lotus_2", Vector3(1.4, 0.02, -3.3), 2.0, water); model("lotus", "Lotus_3", Vector3(-1.6, 0.02, 2.6), 4.0, water, 1.1)
 	seat("pond_edge", Vector3(pond[3] + 0.1, 0.74, 0.0), PI / 2, water, Vector3(1.1, 0.4, 2.0))
-	lantern(17, "stone", Ground.on(325.4, 143.4) - water.position, 0.0, water)
-	on.call("well", "Well", 312.4, 120.6, 0.3); lantern(13, "stone", Ground.on(314.2, 122.0), 0.0); on.call("pots", "Water_pots", 313.6, 119.2, 0.5)
+	lantern(17, "stone", Ground.on(325.4, 143.4) - water.position, 0.0, water); lantern(76, "stone", Ground.on(308.0, 145.6) - water.position, 0.0, water); lantern(77, "stone", Ground.on(315.0, 133.2) - water.position, 0.0, water)
+	on_.call("well", "Well", 312.4, 120.6, 0.3); lantern(13, "stone", Ground.on(314.2, 122.0), 0.0); on_.call("pots", "Water_pots", 313.6, 119.2, 0.5)
 	# the west edge: tool shed, terrace wall, young orange trees
-	on.call("tool_shed", "Tool_shed", 307.4, 131.6, PI / 2); lantern(18, "post", Ground.on(309.4, 129.4), 2.0)
+	on_.call("tool_shed", "Tool_shed", 307.4, 131.6, PI / 2); lantern(18, "post", Ground.on(309.4, 129.4), 2.0)
 	var wall := group("Terrace_wall")
-	for i in 4: on.call("yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
+	for i in 4: on_.call("yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
 	lantern(21, "stone", Ground.on(305.6, 141.6), 0.0, wall)
 	var orchard := group("Orchard")
-	for i in 6: on.call("tree_orange", "Orange_tree_%d" % (i + 1), 309.5 + 5.2 * (i % 3) + 0.6 * (i / 3), 149.6 + 4.6 * (i / 3), i * 1.1, orchard, 0.9 + 0.05 * (i % 3))
+	for i in 6: on_.call("tree_orange", "Orange_tree_%d" % (i + 1), 309.5 + 5.2 * (i % 3) + 0.6 * (i / 3), 149.6 + 4.6 * (i / 3), i * 1.1, orchard, 0.9 + 0.05 * (i % 3))
 	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
-	on.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
-	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
+	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
+	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
 
 ## panels of 2.4 m along a line; the panel with the number `broken` has fallen over
 func _fence(parent: Node, line: Array, broken: int) -> void:
