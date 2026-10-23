@@ -10,7 +10,7 @@ uniform vec3 moon_dir = vec3(0.3, 0.6, 0.4);
 varying vec3 way;
 
 void vertex() {
-	POSITION = vec4(VERTEX.xy, 0.0, 1.0);
+	POSITION = vec4(VERTEX.xy, CLIP_SPACE_FAR, 1.0);
 	vec4 v = INV_PROJECTION_MATRIX * vec4(VERTEX.xy, 1.0, 1.0);
 	way = (INV_VIEW_MATRIX * vec4(v.xyz / v.w, 0.0)).xyz;
 }
