@@ -23,6 +23,7 @@ The house and everything in it: made for this game by `tools/house*.py`.
 Every home, bridge, stall and stone path: made for this game by `tools/village*.py`.
 
 ## People and animals
+Everybody who lives here, with their tools, and every animal: made for this game by `tools/people*.py`. Nothing from outside.
 
 ## Sound
 Everything in `audio/` is made by `tools/sound.py` and `tools/sound_music.py`: recordings are cut, filtered and mixed; the rest is
