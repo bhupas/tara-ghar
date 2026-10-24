@@ -47,6 +47,7 @@ var _gesture := 0.0
 var _before := ""
 var _next_look := 0.0
 var _shown := {}
+var _held: Variant = null            ## the names of everything this body can hold
 var _beat := 0.0
 var _size := 1.0
 var _has_day := false
@@ -366,8 +367,8 @@ func _mouth() -> void:
 ## Things grow into the hand and shrink away, so nothing pops.
 func _props(delta: float) -> void:
 	var wanted: Array = IN_HAND.get(pose, [])
-	for title: String in part:
-		if not title.begins_with("p_"): continue
+	if _held == null: _held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_"))
+	for title: String in _held:
 		var before: float = _shown.get(title, -1.0)
 		var size := move_toward(maxf(before, 0.0), 1.0 if title in wanted else 0.0, delta * 3.0 if before >= 0.0 else 1.0)
 		if size != before:

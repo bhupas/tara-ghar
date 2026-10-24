@@ -5,7 +5,7 @@ class_name Puppet extends AnimatableBody3D
 
 enum { HIP_AT, HIPS, SPINE, CHEST, NECK, HEAD, HAND_L, HAND_R, TURN_L, TURN_R, FOOT_L, FOOT_R, TOES, TAIL, CURL, EYES, ELBOWS, COUNT }
 const PARTS := ["hip_at", "hips", "spine", "chest", "neck", "head", "hand_l", "hand_r", "turn_l", "turn_r", "foot_l", "foot_r", "toes", "tail", "curl", "eyes", "elbows"]
-const FULL := 12.0          ## metres: nearer than this every frame, then every 2nd, then every 4th
+const FULL := 12.0          ## metres: nearer than this every frame, then every 2nd, 4th and 8th; outside the picture every 8th
 const FAR := 150.0          ## farther than this nothing moves
 
 @export var pose := "stand"
@@ -30,14 +30,42 @@ var poses := {}
 var bones: Skeleton3D
 var part := {}              ## bone name -> number
 var rest := {}              ## bone name -> its place on the unposed body
-var limbs := {}
+var arms: Array[Limb] = []             ## left, right
+var legs: Array[Limb] = []
+var eyes: Array[PackedInt32Array] = []  ## for each side: eye, upper lid, lower lid (or -1)
 var tail: PackedInt32Array = []
 var blink := 0.0
 var _next_blink := 2.0
 var _gaze := Vector2.ZERO
 var _wander := Vector2.ZERO
 var _skip := 0.0
-var _turn := randi() % 4
+var _late := 0.0
+var _turn := randi() % 8
+var _posed := ""           ## the pose it is easing to
+var _easing := 0.0         ## seconds left of that
+var _near := true          ## near enough to see the eyes move
+var _hips := 0
+var _spine := -1
+var _chest := 0
+var _neck := 0
+var _head_bone := -1
+var _hips_at := Vector3.ZERO
+var _to_spine := Vector3.ZERO
+var _to_chest := Vector3.ZERO
+var _to_head := Vector3.ZERO           ## from the chest, or from the hips of a bird
+var _chest_at := Vector3.ZERO
+
+## Two bones and what hangs on them. Typed, because everybody moves four of these all the time.
+class Limb:
+	var up: int
+	var low: int
+	var end: int
+	var from: Vector3
+	var rest: Vector3
+	var a: float
+	var b: float
+	var up_frame: Basis
+	var low_frame: Basis
 
 func _ready() -> void:
 	sync_to_physics = false
@@ -48,8 +76,13 @@ func _ready() -> void:
 		part[bones.get_bone_name(i)] = i
 		rest[bones.get_bone_name(i)] = bones.get_bone_global_rest(i).origin
 	for side: String in ["l", "r"]:
-		if part.has("arm_" + side): limbs["arm_" + side] = _limb_at_rest(["arm_", "fore_", "paw_"], side, Vector3(0, 0, 1))
-		if part.has("thigh_" + side): limbs["thigh_" + side] = _limb_at_rest(["thigh_", "shin_", "foot_"], side, Vector3(0, 0, -1))
+		if part.has("arm_" + side): arms.append(_limb_at_rest(["arm_", "fore_", "paw_"], side, Vector3(0, 0, 1)))
+		if part.has("thigh_" + side): legs.append(_limb_at_rest(["thigh_", "shin_", "foot_"], side, Vector3(0, 0, -1)))
+		if part.has("lid_" + side): eyes.append(PackedInt32Array([part["eye_" + side], part["lid_" + side], part.get("low_" + side, -1)]))
+	_hips = part.hips; _spine = part.get("spine", -1); _chest = part.get("chest", -1); _neck = part.get("neck", -1); _head_bone = part.get("head", -1)
+	_hips_at = rest.hips; _chest_at = rest.get("chest", rest.hips)
+	if _spine >= 0: _to_spine = rest.spine - rest.hips; _to_chest = rest.chest - rest.spine
+	if _head_bone >= 0: _to_head = rest.head - _chest_at
 	for i in range(1, 10):
 		if part.has("tail%d" % i): tail.append(part["tail%d" % i])
 	var stand := _packed(_poses().stand, null)
@@ -69,12 +102,15 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 		if title in PARTS: all[PARTS.find(title)] = table[title]
 	return all
 
-func _limb_at_rest(names: Array, side: String, bend: Vector3) -> Dictionary:
+func _limb_at_rest(names: Array, side: String, bend: Vector3) -> Limb:
 	var a: Vector3 = rest[names[0] + side]; var b: Vector3 = rest[names[1] + side]; var c: Vector3 = rest[names[2] + side]
 	var hinge := (c - a).cross(bend).normalized()
 	var chest: Vector3 = rest.get("chest" if names[0] == "arm_" else "hips")
-	return {"up": part[names[0] + side], "low": part[names[1] + side], "end": part[names[2] + side], "from": a - chest, "rest": c, "a": (b - a).length(), "b": (c - b).length(),
-		"up_frame": _frame((b - a).normalized(), hinge).transposed(), "low_frame": _frame((c - b).normalized(), hinge).transposed()}
+	var limb := Limb.new()
+	limb.up = part[names[0] + side]; limb.low = part[names[1] + side]; limb.end = part[names[2] + side]
+	limb.from = a - chest; limb.rest = c; limb.a = (b - a).length(); limb.b = (c - b).length()
+	limb.up_frame = _frame((b - a).normalized(), hinge).transposed(); limb.low_frame = _frame((c - b).normalized(), hinge).transposed()
+	return limb
 
 static func _frame(along: Vector3, hinge: Vector3) -> Basis:
 	return Basis(along, hinge.cross(along).normalized(), hinge)
@@ -82,8 +118,8 @@ static func _spin(degrees: Vector3) -> Basis:
 	return Basis.from_euler(degrees * (PI / 180.0))
 
 ## Two bones reach for a place; the joint between them bends towards `bend`.
-func _reach(limb: Dictionary, base: Basis, from: Vector3, to: Vector3, bend: Vector3, end: Basis) -> void:
-	var a: float = limb.a; var b: float = limb.b
+func _reach(limb: Limb, base: Basis, from: Vector3, to: Vector3, bend: Vector3, end: Basis) -> void:
+	var a := limb.a; var b := limb.b
 	var way := to - from
 	var far := clampf(way.length(), absf(a - b) + 0.001, (a + b) * 0.9995)
 	way = way.normalized()
@@ -91,8 +127,8 @@ func _reach(limb: Dictionary, base: Basis, from: Vector3, to: Vector3, bend: Vec
 	var out := hinge.cross(way)
 	var along := (a * a - b * b + far * far) / (2.0 * far)
 	var high := sqrt(maxf(a * a - along * along, 0.0))
-	var up := _frame((way * along + out * high) / a, hinge) * (limb.up_frame as Basis)
-	var low := _frame((way * (far - along) - out * high) / b, hinge) * (limb.low_frame as Basis)
+	var up := _frame((way * along + out * high) / a, hinge) * limb.up_frame
+	var low := _frame((way * (far - along) - out * high) / b, hinge) * limb.low_frame
 	bones.set_bone_pose_rotation(limb.up, (base.transposed() * up).get_rotation_quaternion())
 	bones.set_bone_pose_rotation(limb.low, (up.transposed() * low).get_rotation_quaternion())
 	bones.set_bone_pose_rotation(limb.end, (low.transposed() * end).get_rotation_quaternion())
@@ -100,10 +136,15 @@ func _reach(limb: Dictionary, base: Basis, from: Vector3, to: Vector3, bend: Vec
 func _process(delta: float) -> void:
 	var eye := get_viewport().get_camera_3d()
 	var far := eye.global_position.distance_to(global_position) if eye else 0.0
-	_think(delta)
-	_skip += delta
-	_turn = (_turn + 1) % 4
-	if not visible or far > FAR or (far > FULL * 3.0 and _turn != 0) or (far > FULL and _turn % 2 != 0): return
+	_near = far < FULL
+	var gap := 1 if _near else (2 if far < FULL * 3.0 and (speed > 0.1 or not hands_on_ground) else 4 if far < FULL * 6.0 else 8)      # a grazing cow can wait
+	if far > 4.0 and not eye.is_position_in_frustum(global_position + Vector3.UP): gap = 8
+	_skip += delta; _late += delta
+	_turn = (_turn + 1) % 8
+	if gap > 2 and _turn % gap != 0: return
+	_think(_late)
+	_late = 0.0
+	if not visible or far > FAR or _turn % gap != 0: return
 	_animate(_skip)
 	_skip = 0.0
 
@@ -114,7 +155,7 @@ func seen(spot: Vector3, far := FAR) -> bool:
 	if eye.global_position.distance_to(spot) > far or not eye.is_position_in_frustum(spot + Vector3.UP): return false
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye.global_position, spot + Vector3.UP, 1)).is_empty()
 
-## What this creature decides and where it goes. Runs every frame, also far away.
+## What this creature decides and where it goes. Runs far away too, but not every frame.
 func _think(_delta: float) -> void: pass
 ## Small movements on top of the pose: write them into `add`.
 func _motion(_delta: float) -> void: pass
@@ -128,45 +169,46 @@ func snap(title: String, at_clock := 0.0) -> void:
 func _animate(delta: float) -> void:
 	clock += delta
 	_last = delta
-	var goal: PackedVector3Array = poses[pose]
-	var k := 1.0 - exp(-delta * ease_speed)
-	for i in COUNT:
-		now[i] = now[i].lerp(goal[i], k)
-		add[i] = Vector3.ZERO
+	add.fill(Vector3.ZERO)
+	if pose != _posed: _posed = pose; _easing = 9.0 / ease_speed
+	if _easing > 0.0:                                          # after that it is there, to a tenth of a millimetre
+		_easing -= delta
+		var goal: PackedVector3Array = poses[pose]
+		var k := 1.0 - exp(-delta * ease_speed)
+		for i in COUNT: now[i] = now[i].lerp(goal[i], k)
 	var inhale := sin(clock * 1.7) * breath
 	add[CHEST].x += inhale * 0.8
 	add[HIP_AT].y += inhale * 0.0015
 	_motion(delta)
 	var hip_turn := _spin(now[HIPS] + add[HIPS] + Vector3(slope, 0, 0))
-	var hip: Vector3 = rest.hips + now[HIP_AT] + add[HIP_AT]
-	bones.set_bone_pose_position(part.hips, hip)
-	bones.set_bone_pose_rotation(part.hips, hip_turn.get_rotation_quaternion())
+	var hip := _hips_at + now[HIP_AT] + add[HIP_AT]
+	bones.set_bone_pose_position(_hips, hip)
+	bones.set_bone_pose_rotation(_hips, hip_turn.get_rotation_quaternion())
 	var chest_turn := hip_turn
 	var chest := hip
-	if part.has("spine"):
+	if _spine >= 0:
 		var spine := _spin(now[SPINE] + add[SPINE]); var upper := _spin(now[CHEST] + add[CHEST])
-		bones.set_bone_pose_rotation(part.spine, spine.get_rotation_quaternion())
-		bones.set_bone_pose_rotation(part.chest, upper.get_rotation_quaternion())
-		chest = hip + hip_turn * (rest.spine - rest.hips)
+		bones.set_bone_pose_rotation(_spine, spine.get_rotation_quaternion())
+		bones.set_bone_pose_rotation(_chest, upper.get_rotation_quaternion())
+		chest = hip + hip_turn * _to_spine
 		chest_turn = hip_turn * spine
-		chest += chest_turn * (rest.chest - rest.spine)
+		chest += chest_turn * _to_chest
 		chest_turn = chest_turn * upper
 	_head(delta, chest, chest_turn)
 	for right in 2:
-		var side := "r" if right else "l"
 		var outward := 1.0 if right else -1.0
-		var arm: Variant = limbs.get("arm_" + side)
-		if arm:
-			var to: Vector3 = arm.rest + now[HAND_L + right] + add[HAND_L + right]
+		if arms:
+			var arm := arms[right]
+			var to := arm.rest + now[HAND_L + right] + add[HAND_L + right]
 			var end := _spin(now[TURN_L + right] + add[TURN_L + right])
 			var bend := elbow_bend
 			if not hands_on_ground:
-				to = chest + chest_turn * (to - rest.chest)
+				to = chest + chest_turn * (to - _chest_at)
 				end = chest_turn * end
 				bend = chest_turn * (Vector3(outward * 0.35, -0.5, 1.0) + (now[ELBOWS] + add[ELBOWS]) * Vector3(outward, 1, 1))
 			_reach(arm, chest_turn, chest + chest_turn * arm.from, to, bend, end)
-		var leg: Variant = limbs.get("thigh_" + side)
-		if leg:
+		if legs:
+			var leg := legs[right]
 			var toes: float = now[TOES].x + add[TOES][right]
 			_reach(leg, hip_turn, hip + hip_turn * leg.from, leg.rest + now[FOOT_L + right] + add[FOOT_L + right], Vector3(outward * (0.12 + now[TOES].z), 0, -1), _spin(Vector3(toes, 0, 0)))
 	var bend_tail := hip_turn.transposed() * _spin(now[TAIL] + add[TAIL])   # the pose holds the tail in the world, not on the back
@@ -179,13 +221,13 @@ func _animate(delta: float) -> void:
 
 ## The pose says how the head is held in the world, whatever the back does; looking at something takes over from there.
 func _head(delta: float, chest: Vector3, chest_turn: Basis) -> void:
-	if not part.has("head"): return
+	if _head_bone < 0: return
 	var aim := now[HEAD] + add[HEAD]
 	var want := Vector2(aim.x, aim.y)
 	looking = move_toward(looking, 1.0 if look_at_point != null else 0.0, delta * 2.5)
 	var eyes_to := Vector2.ZERO
 	if look_at_point != null:
-		var way: Vector3 = global_transform.affine_inverse() * (look_at_point as Vector3) - (chest + chest_turn * (rest.head - rest.get("chest", rest.hips)))
+		var way: Vector3 = global_transform.affine_inverse() * (look_at_point as Vector3) - (chest + chest_turn * _to_head)
 		eyes_to = Vector2(rad_to_deg(atan2(way.y, Vector2(way.x, way.z).length())), rad_to_deg(atan2(-way.x, -way.z)))
 		if absf(eyes_to.y) > 125.0: eyes_to.y = 0.0; eyes_to.x = 0.0
 		_gaze = _gaze.lerp(Vector2(clampf(eyes_to.x, -45, 45), clampf(eyes_to.y, -72, 72)), 1.0 - exp(-delta * 5.0) if delta > 0.0 else 1.0)
@@ -193,9 +235,9 @@ func _head(delta: float, chest: Vector3, chest_turn: Basis) -> void:
 	var turn := chest_turn.transposed() * _spin(Vector3(want.x, want.y, aim.z))
 	var whole := turn.get_rotation_quaternion()
 	var neck := _spin(now[NECK] + add[NECK]).get_rotation_quaternion() * Quaternion.IDENTITY.slerp(whole, 0.4)
-	bones.set_bone_pose_rotation(part.neck, neck)
-	bones.set_bone_pose_rotation(part.head, neck.inverse() * whole)
-	if not part.has("lid_l"): return
+	bones.set_bone_pose_rotation(_neck, neck)
+	bones.set_bone_pose_rotation(_head_bone, neck.inverse() * whole)
+	if eyes.is_empty() or (not _near and delta > 0.0): return
 	_next_blink -= delta
 	if _next_blink < 0.0: _next_blink = randf_range(2.0, 6.0) + 0.3
 	blink = maxf(move_toward(blink, 0.0, delta * 9.0), 1.0 if _next_blink < 0.12 else 0.0)
@@ -203,11 +245,11 @@ func _head(delta: float, chest: Vector3, chest_turn: Basis) -> void:
 	var spare := (eyes_to - want if look_at_point != null else _wander).clamp(Vector2(-14, -24), Vector2(14, 24))
 	var glance := Quaternion.from_euler(Vector3(deg_to_rad(spare.x), deg_to_rad(spare.y), 0))
 	var lids := now[EYES] + add[EYES]
-	for side: String in ["l", "r"]:
-		var frown := deg_to_rad(lids.z) * (-1.0 if side == "l" else 1.0)
-		bones.set_bone_pose_rotation(part["eye_" + side], glance)
-		bones.set_bone_pose_rotation(part["lid_" + side], Quaternion.from_euler(Vector3(deg_to_rad(lerpf(maxf(lids.x + spare.x * 0.6, 0.0), 0.0, blink)), 0, frown)))
-		if part.has("low_" + side): bones.set_bone_pose_rotation(part["low_" + side], Quaternion.from_euler(Vector3(deg_to_rad(lerpf(-lids.y, 0.0, blink)), 0, 0)))
+	for right in 2:
+		var frown := deg_to_rad(lids.z) * (1.0 if right else -1.0)
+		bones.set_bone_pose_rotation(eyes[right][0], glance)
+		bones.set_bone_pose_rotation(eyes[right][1], Quaternion.from_euler(Vector3(deg_to_rad(lerpf(maxf(lids.x + spare.x * 0.6, 0.0), 0.0, blink)), 0, frown)))
+		if eyes[right][2] >= 0: bones.set_bone_pose_rotation(eyes[right][2], Quaternion.from_euler(Vector3(deg_to_rad(lerpf(-lids.y, 0.0, blink)), 0, 0)))
 
 ## One foot in a step: how far forward, how high, how far the toes point down. t runs 0 to 1.
 static func step(t: float, long: float, high: float, planted := 0.6) -> Vector3:
