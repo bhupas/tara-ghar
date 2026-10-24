@@ -7,7 +7,7 @@
 | ground rules, valley shape, state, screenshot tool | main | done | 6 logic tests pass; valley closed, every place reachable |
 | world | phase/world | first version merged; rain, waterfalls and far peaks next | |
 | house | phase/house | in the game, faster shadows merged | walk test passes at 58 places; still to do: style, light in asleep rooms, fewer triangles |
-| village and farm | phase/village | village and farm playable for the first day; forge, mill, school, temple and far places next | village 76,000 triangles; farm 63,000 to 78,000 with shadows, over its 30,000 |
+| village and farm | phase/village | every place of world.json is built, all 94 of its lamps hang; polish next | 13 tests, first day and ring ride pass; numbers in the report |
 | people and animals | phase/people | in the game | 11 tests; everybody keeps their timetable in every weather |
 | sound | phase/sound | in the game | 14 sound tests; nobody has listened yet |
 | core: player, bike, story, market, interface, saving, title | main | done | 13 logic tests; `tests/play.tscn` plays the whole first day; the picture setting chooses itself |
