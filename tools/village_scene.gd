@@ -146,7 +146,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	put.call("woodpile", -5.7 * s, 0.4, PI / 2 * -s)
 	put.call("haystack", -8.0 * s, -1.6, random.randf() * 6.0, 2.2)
 	put.call("mat_chilli" if random.randf() < 0.4 else "mat_grain", 3.4 * s, 7.4, random.randf_range(-0.3, 0.3), 1.6, true)
-	put.call("laundry", 7.4 * s, 6.0, random.randf_range(0.5, 1.0) * s, 1.8, true)
+	put.call("laundry", 7.4 * s, 6.0, random.randf_range(0.5, 1.0) * s, 3.0, true)        # neither pole on a footpath
 	put.call("pots", 1.9 * s, 5.6, random.randf() * 6.0, 1.0)
 	put.call("doko", -4.2 * s, 5.5, random.randf() * 6.0, 1.0)
 	match random.randi_range(0, 2):
