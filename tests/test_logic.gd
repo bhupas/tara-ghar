@@ -158,6 +158,7 @@ func test_market_is_fair() -> void:
 func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
+	check(not Market.buy("rice") and Game.count("rice") == 1, "but only one bag at a time")
 
 func test_settings_are_kept() -> void:
 	Settings.path = "user://test_settings.cfg"
@@ -173,3 +174,16 @@ func test_settings_are_kept() -> void:
 	Settings.values = before
 	Settings.apply(get_tree())
 	DirAccess.remove_absolute(Settings.path)
+
+func test_the_picture_suits_the_computer() -> void:
+	check(Settings.suits(3.0) == 2, "a fast computer gets Beautiful")
+	check(Settings.suits(8.0) == 1, "a good one gets Normal")
+	check(Settings.suits(20.0) == 0, "a slow one gets Fast")
+
+func test_the_picture_keeps_pace() -> void:
+	check(Settings.sharper(0.85, 0.85, 45.0, 20.0) < 0.85, "too slow: a little less sharp")
+	check(Settings.sharper(0.5, 0.85, 20.0, 40.0) == 0.5, "never less than half")
+	check(Settings.sharper(0.85, 0.85, 40.0, 4.0) == 0.85, "when the drawing is not what is slow, it stays sharp")
+	check(Settings.sharper(0.7, 0.85, 60.0, 5.0) > 0.7, "time to spare: sharper again")
+	check(Settings.sharper(0.85, 0.85, 60.0, 2.0) == 0.85, "never sharper than the setting")
+	check(Settings.sharper(0.7, 0.85, 60.0, 12.0) == 0.7, "smooth and busy: leave it alone")

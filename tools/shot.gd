@@ -2,11 +2,13 @@ extends Node
 ## Takes one picture of a scene. Use tools/shot.sh; see AGENTS.md for the options.
 
 func _ready() -> void:
-	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "secs": "0", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": "", "mode": "", "say": ""}
+	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "secs": "0", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": "", "mode": "", "say": "", "quality": "1"}
 	for pair in OS.get_cmdline_user_args():
 		o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	Game.save_path = "user://shot_save"
+	Settings.path = "user://shot_settings.cfg"          # never the player's own
+	Settings.put("quality", int(o.quality), get_tree())
 	Game.hour = float(o.hour); Game.weather = o.weather
 	for flag: String in o.flags.split(",", false): Game.set_flag(flag)
 	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))

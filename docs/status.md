@@ -5,12 +5,12 @@
 | Phase | Branch | State | Notes |
 |---|---|---|---|
 | ground rules, valley shape, state, screenshot tool | main | done | 6 logic tests pass; valley closed, every place reachable |
-| world | phase/world | starting | |
-| house | phase/house | first version merged | walk test passes at 58 places; still to do: style, light in asleep rooms, 209k triangles down to 120k |
+| world | phase/world | first version merged; rain, waterfalls and far peaks next | |
+| house | phase/house | in the game, faster shadows merged | walk test passes at 58 places; still to do: style, light in asleep rooms, fewer triangles |
 | village and farm | phase/village | village and farm playable for the first day; forge, mill, school, temple and far places next | village 76,000 triangles; farm 63,000 to 78,000 with shadows, over its 30,000 |
-| people and animals | phase/people | starting | |
-| sound | phase/sound | starting | |
-| core: player, bike, story, market, interface, saving, title | main | done, waiting for the other parts | 10 logic tests; bot rides the whole ring road; exports to .exe |
+| people and animals | phase/people | in the game | 11 tests; everybody keeps their timetable in every weather |
+| sound | phase/sound | in the game | 14 sound tests; nobody has listened yet |
+| core: player, bike, story, market, interface, saving, title | main | done | 13 logic tests; `tests/play.tscn` plays the whole first day; the picture setting chooses itself |
 
 ## Left for later
 - Everything beyond the first day (chapters 2 to 5) in PLAN.md.

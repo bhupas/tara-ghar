@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://art/models/people/living.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_plaster_diff.jpg" id="2"]
+[resource]
+resource_name = "living"
+shader = ExtResource("1")
+shader_parameter/grain = ExtResource("2")

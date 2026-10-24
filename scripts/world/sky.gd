@@ -36,8 +36,14 @@ var _here := -1.0
 func _ready() -> void:
 	for m in materials: m.set_shader_parameter("horizon_map", preload("res://art/nature/horizon.png"))
 	RenderingServer.global_shader_parameter_set("snow", 0.0)
+	add_to_group("quality")
+	set_quality(1)
 	if not Engine.is_editor_hint(): Game.loaded.connect(_jump)
 	_jump()
+
+## Shadows with a clean edge suit the painted look and are the cheapest kind.
+func set_quality(quality: int) -> void:
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if quality == 2 else RenderingServer.SHADOW_QUALITY_HARD)
 
 ## Show the present weather at once: at the start and after loading a saved game.
 func _jump() -> void:
@@ -108,7 +114,7 @@ func _process(delta: float) -> void:
 			if compass >= at[i] and compass <= at[i + 1]: side[i + 1] = inverse_lerp(at[i], at[i + 1], compass); side[i] = 1.0 - side[i + 1]
 	var pale := (row[2] as Color).lerp(row[4], 0.35).lerp(Color(1, 1, 1) * (0.05 if night > 0.5 else 0.8), 0.18 * (1.0 - over)); var shade := (row[1] as Color).lerp(row[0], 0.35).lerp(row[3], 0.3)
 	var said := {"horizon_mix": side, "sun_line": Vector2(way.y, 1.0 / _here), "sky_top": (row[0] as Color).linear_to_srgb(), "sky_mid": (row[1] as Color).linear_to_srgb(), "cloudy": cloud,
-		"moon_dir": moon_way, "cloud_lit": pale.linear_to_srgb(), "cloud_dark": shade.linear_to_srgb(), "rain": _rain}
+		"moon_dir": moon_way, "cloud_lit": pale.linear_to_srgb(), "cloud_dark": shade.linear_to_srgb(), "rain": _rain, "mist": maxf(_now[8] - 1.0, 0.0) / 4.5 * (1.0 - cloud * _rain) + 0.5 * smoothstep(9.2, 7.0, hour) * smoothstep(4.8, 6.2, hour)}
 	for m in materials:
 		for what: String in said: m.set_shader_parameter(what, said[what])
 

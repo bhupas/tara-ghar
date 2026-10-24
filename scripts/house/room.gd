@@ -8,15 +8,47 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var heart := Vector3.ZERO      ## where waking begins, for example the stove
 @export var clean := Vector4.ZERO      ## a spot somebody keeps dusted: x, y, z, radius
 
+@export_flags_3d_render var layer := 1 ## the lamps of other rooms do not reach this layer
+
 var _dust: ShaderMaterial
 
+const HOUSE := AABB(Vector3(0, 0.3, -13), Vector3(11, 9, 13))
+
+var _things: Array[GeometryInstance3D] = []
+var _near := true
+var _lights: Array[Light3D] = []        ## the ones that throw shadows
+
 func _ready() -> void:
+	_lights.assign(find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool: return light.shadow_enabled))
+	add_to_group("quality")
+	set_quality(Settings.values.quality)
+	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if not seen.get_parent().name.begins_with("Walls"): _things.append(seen)
+		if seen.layers != 1: continue
+		seen.layers = layer
+		if layer < 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
+			seen.visibility_range_end = 14.0
+			seen.visibility_range_end_margin = 2.5
 	_dust = DUST.duplicate()
 	_dust.set_shader_parameter("heart", to_global(heart))
 	_dust.set_shader_parameter("clean", Vector4(to_global(Vector3(clean.x, clean.y, clean.z)).x, to_global(Vector3(clean.x, clean.y, clean.z)).y, to_global(Vector3(clean.x, clean.y, clean.z)).z, clean.w))
 	Game.flag_set.connect(func(f: String, on: Variant) -> void: if f == flag and on: wake())
 	Game.loaded.connect(_at_once)
 	_at_once()
+
+## Fast has no shadows from fires and lamps.
+func set_quality(quality: int) -> void:
+	for light in _lights: light.shadow_enabled = quality > 0
+
+## Indoors, the furniture of other floors is not drawn.
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null: return
+	var eye := to_local(camera.global_position)
+	var near := not HOUSE.has_point(eye) or (eye.y - heart.y > -1.5 and eye.y - heart.y < 2.6)
+	if near == _near: return
+	_near = near
+	for thing in _things: RenderingServer.instance_set_visible(thing.get_instance(), near and thing.is_visible_in_tree())
 
 func _at_once() -> void:
 	var awake := Game.has_flag(flag)
@@ -27,7 +59,7 @@ func _at_once() -> void:
 func _cover(on: bool) -> void:
 	_dust.set_shader_parameter("cleared", 0.0)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		if not ($Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
+		if not (mesh.layers != layer or $Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
 
 func wake() -> void:
 	$Awake.visible = true

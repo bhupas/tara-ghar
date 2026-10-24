@@ -1,8 +1,326 @@
 extends Node
-## Stand-in until phase/sound is merged.
-func play(_name: String, _at: Variant = null, _db := 0.0) -> void: pass
-func step(_surface: String, _speed := 1.0) -> void: pass
-func bike(_speed: float, _surface: String) -> void: pass
-func mood(_name: String) -> void: pass
-func loop(_name: String, _on: bool, _at: Variant = null) -> void: pass
-func purr(_distance: float) -> void: pass
+## Everything you hear. A name is a file name in audio/: fx and step hold numbered variants, loop repeats, music is a mood.
+## The scene holds what is always there (birds, wind, river, tyres, music); this decides how loud each one is right now.
+
+## Metres at which a sound is still at full strength. It fades from there and is gone at 25 times as far. Others: 4.
+const REACH := {"dog_bark": 14.0, "rooster": 22.0, "goat": 10.0, "cow": 14.0, "cow_bell": 9.0, "crow": 18.0, "owl": 30.0,
+	"cuckoo": 30.0, "frog": 7.0, "chicken": 6.0, "duck": 7.0, "hammer": 9.0, "forge": 26.0, "voices": 8.0, "pots": 7.0,
+	"door_fall": 12.0, "bell_bike": 9.0, "temple_bell": 120.0, "thunder_far": 120.0}
+const TYRES := {"dirt": "tyre_dirt", "gravel": "tyre_gravel", "stone": "tyre_stone", "wood": "tyre_stone", "grass": "tyre_grass",
+	"leaves": "tyre_grass", "snow": "tyre_grass", "mud": "tyre_wet", "water": "tyre_wet"}
+## Seconds from silence to full strength, by the branch of the scene. Loops from loop(): half a second.
+const FADES := {"Weather": 3.0, "Roof": 0.4, "Places": 1.0, "Bike": 0.2, "Kitler": 1.5, "Music": 5.0}
+const STORY_MOODS := ["arrival", "house_dark", "kitler"]   ## these come back until the story moves on; the others follow place, weather and hour
+const MUSIC := 0.6
+const TICK := 0.1
+
+var _shots := _gather("fx", 0.6)
+var _steps := _gather("step", 1.2)
+var _songs := {}
+var _loops := {}              ## name: its players, one for each place
+var _aim := {}                ## player: the strength it is fading to
+var _missing := {}
+var _tick := 0.0
+var _inside := 0.0            ## 0 outdoors, 1 indoors, smooth
+var _under_roof := false
+var _levels := {}
+var _ride := {}
+var _ride_left := 0.0
+var _purr := 0.0
+var _purr_left := 0.0
+var _water := {"river": PackedVector3Array(), "stream": PackedVector3Array(), "falls": PackedVector3Array()}   ## pairs of points
+var _homes: Array[Vector3] = []
+var _forge: Vector3
+var _mood := ""
+var _song := ""               ## the piece that plays or played last
+var _now := false             ## a new mood does not wait for the rest to end
+var _quiet := 0.0             ## seconds since the last piece ended
+var _rest := 60.0
+@onready var _singer: AudioStreamPlayer = get_node_or_null("Music/MusicA")
+
+func _ready() -> void:
+	for file in ResourceLoader.list_directory("res://audio/music"):
+		if file.ends_with(".ogg"): _songs[file.get_basename()] = load("res://audio/music/" + file)
+	_find_water(Ground.world.river, "river")
+	for stream: Array in Ground.world.streams: _find_water(stream, "stream")
+	for home: Dictionary in Ground.world.homes:
+		if home.id == "forge": _forge = _spot(home)
+		if not home.id.begins_with("empty"): _homes.append(_spot(home))
+	for player in find_children("*", "", true, false):
+		if "stream" in player: _aim[player] = 0.0
+	if _singer: $Places/market.position = _place("market")
+	else: set_process(false)       # as a bare script, before core loads the scene, it only plays single sounds
+
+func _gather(folder: String, semitones: float) -> Dictionary:
+	var found := {}
+	for file in ResourceLoader.list_directory("res://audio/" + folder):
+		if file.get_extension() not in ["ogg", "wav"]: continue
+		var id := file.left(file.rfind("_"))
+		if not found.has(id):
+			found[id] = AudioStreamRandomizer.new()
+			found[id].random_pitch_semitones = semitones
+		found[id].add_stream(-1, load("res://audio/%s/%s" % [folder, file]))
+	return found
+
+func _find_water(points: Array, id: String) -> void:
+	for i in range(0, points.size() - 3, 3):
+		var a := Vector3(points[i][0], points[i][1], points[i][2])
+		var b := Vector3(points[i + 3][0], points[i + 3][1], points[i + 3][2])
+		var steep := id == "river" and a.y - b.y > 0.5 * Vector2(a.x - b.x, a.z - b.z).length()
+		_water["falls" if steep else id].append_array([a, b])
+
+func _spot(place: Dictionary) -> Vector3:
+	return Vector3(place.x, place.y + 1.5, place.z)
+
+func _place(id: String) -> Vector3:
+	var p: Array = Ground.world.places[id]
+	return Vector3(p[0], p[1] + 1.5, p[2])
+
+# ---- what others call
+
+## One sound, in the world at a spot or close by. A random variant, never twice the same way.
+func play(id: String, at: Variant = null, db := 0.0) -> void:
+	if _shots.has(id): _once(_shots[id], at, db, REACH.get(id, 4.0))
+	else: _miss("sound", id)
+
+## One footstep. speed 1 is walking.
+func step(surface: String, speed := 1.0) -> void:
+	if not _steps.has(surface): return _miss("ground", surface)
+	var db := linear_to_db(clampf(speed, 0.3, 1.6)) - 3.0
+	_once(_steps[surface], null, db)
+	if Game.weather == "rain" and not _under_roof and surface not in ["snow", "water"]:
+		_once(_steps.wet, null, db - 5.0)
+
+## Call it every frame while riding; it stops by itself. metres per second.
+func bike(speed: float, surface: String, pedalling := false) -> void:
+	var pace := clampf(speed / 9.0, 0.0, 1.3)
+	var tyre: String = "tyre_wet" if Game.weather == "rain" and not _under_roof else TYRES.get(surface, "tyre_dirt")
+	_ride = {tyre: sqrt(pace), "ride_wind": pace * pace * 0.8, "chain" if pedalling else "freewheel": minf(pace * 3.0, 1.0)}
+	_ride_left = 0.25
+	if not is_processing(): return
+	for player: AudioStreamPlayer in $Bike.get_children():
+		player.pitch_scale = 0.75 + 0.4 * pace
+
+## Kitler is this many metres away. Fades some seconds after the last call.
+func purr(distance: float) -> void:
+	_purr = clampf(1.0 - distance / 10.0, 0.0, 1.0)
+	_purr_left = 4.0
+
+## A sound that lasts: "stove", "kitchen", "tap". Two spots more than 2 m apart are two sounds. Off without a spot stops all.
+func loop(id: String, on: bool, at: Variant = null) -> void:
+	for player: Node in _loops.get(id, []):
+		if at == null or not player is Node3D or player.global_position.distance_to(at) < 2.0:
+			_aim[player] = float(on)
+			if on:
+				if at != null and player is Node3D: player.global_position = at
+				return
+	if not on: return
+	var path := "res://audio/loop/%s.ogg" % id
+	if not ResourceLoader.exists(path): return _miss("loop", id)
+	var player := _player(load(path), at, 0.0, 4.0)
+	player.volume_linear = 0.0
+	_loops.get_or_add(id, []).append(player)
+	_aim[player] = 1.0
+
+## The music for this part of the story. "" is silence. Everyday moods start the everyday music, which then follows the place.
+func mood(id: String) -> void:
+	if id != "" and not _songs.has(id): return _miss("mood", id)
+	if id == _mood: return
+	_mood = id
+	_now = id != ""
+
+# ---- how it works
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	_tick -= delta
+	if _tick <= 0.0:
+		_tick = TICK
+		_levels = {}
+		if camera: _listen(camera.global_position)
+	var inside := move_toward(_inside, float(_under_roof), delta / 0.4)
+	if inside != _inside:
+		_inside = inside
+		_walls()
+	_ride_left -= delta
+	_purr_left -= delta
+	for player: Node in _aim:
+		var id := player.name
+		if player.get_parent().name == "Bike": _aim[player] = _ride.get(id, 0.0) if _ride_left > 0.0 else 0.0
+		elif id == "purr": _aim[player] = _purr if _purr_left > 0.0 else 0.0
+		elif player.get_parent().name in ["Weather", "Roof", "Places"]: _aim[player] = _levels.get(id, 0.0)
+	_sing(delta, camera)
+	_fade(delta)
+
+## Outside, heard through the walls.
+func _walls() -> void:
+	var bus := AudioServer.get_bus_index("Outside")
+	AudioServer.set_bus_volume_db(bus, -9.0 * _inside)
+	AudioServer.set_bus_effect_enabled(bus, 0, _inside > 0.0)
+	AudioServer.get_bus_effect(bus, 0).cutoff_hz = 20000.0 * pow(0.045, _inside)
+
+func _fade(delta: float) -> void:
+	for player: Node in _aim:
+		var now := move_toward(player.volume_linear, _aim[player], delta / FADES.get(player.get_parent().name, 0.5))
+		if now != player.volume_linear: player.volume_linear = now
+		if now == 0.0:
+			if player.playing: player.stop()
+		elif not player.playing and player.stream.loop:
+			player.play(randf() * player.stream.get_length())
+
+func _listen(ear: Vector3) -> void:
+	_under_roof = indoors(ear)
+	_levels = levels(ear)
+	for id: String in _water:
+		var spot := _nearest(_water[id], ear)
+		$Places.get_node(id).global_position = spot
+		_levels[id] = 1.0 if ear.distance_to(spot) < $Places.get_node(id).max_distance else 0.0
+	for id: String in _loops:
+		for player: Node in _loops[id]:
+			if player is AudioStreamPlayer3D: player.bus = _bus(player.global_position)
+	_life(ear)
+
+## Inside one of the boxes in the group "indoors", or this close to one.
+func indoors(at: Vector3, margin := 0.0) -> bool:
+	for area in get_tree().get_nodes_in_group("indoors"):
+		for part in area.get_children():
+			if part is CollisionShape3D and part.shape is BoxShape3D:
+				var p: Vector3 = (part.global_transform.affine_inverse() * at).abs() - part.shape.size / 2.0
+				if maxf(p.x, maxf(p.y, p.z)) <= margin: return true
+	return false
+
+func _nearest(lines: PackedVector3Array, ear: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for i in range(0, lines.size(), 2):
+		var p := Geometry3D.get_closest_point_to_segment(ear, lines[i], lines[i + 1])
+		if p.distance_squared_to(ear) < best.distance_squared_to(ear): best = p
+	return best
+
+## 1 between these hours, 0 outside them, with a soft change.
+func _during(from: float, to: float, soft := 0.6) -> float:
+	return smoothstep(from - soft, from + soft, Game.hour) * (1.0 - smoothstep(to - soft, to + soft, Game.hour))
+
+func _is(from: float, to: float) -> bool:
+	return Game.hour >= from and Game.hour < to
+
+## How loud weather, animals and people in general are for somebody who stands here now.
+func levels(ear: Vector3) -> Dictionary:
+	var rain := float(Game.weather == "rain")
+	var cheer: float = {"mist": 0.6, "overcast": 0.7, "rain": 0.15}.get(Game.weather, 1.0)
+	var forest := Ground.kind(ear.x, ear.z).b
+	var warm := 1.0 - smoothstep(180.0, 320.0, ear.y)
+	var high := smoothstep(110.0, 350.0, ear.y)
+	var pond := 1.0 - smoothstep(10.0, 70.0, ear.distance_to(_pond()))
+	return {
+		"birds_dawn": _during(5.2, 8.5) * cheer * lerpf(0.6, 1.0, forest),
+		"birds_day": _during(8.5, 18.0) * cheer * lerpf(0.4, 1.0, forest),
+		"insects": _during(10.5, 16.5, 1.0) * cheer * warm,
+		"crickets": (1.0 - _during(5.0, 18.8)) * warm * lerpf(1.0, 0.3, rain) * lerpf(0.6, 1.0, pond),
+		"wind": minf(0.1 + 0.8 * high + 0.15 * rain, 1.0),
+		"trees": forest * lerpf(0.4, 0.8, high),
+		"rain": rain,
+		"rain_roof": rain * float(_under_roof) * 0.7,
+		"market": float(_market_open()) * lerpf(1.0, 0.5, rain),
+	}
+
+func _pond() -> Vector3:
+	return Vector3(Ground.world.pond[0], Ground.world.pond[1], Ground.world.pond[2])
+
+func _market_open() -> bool:
+	return _is(7.0, 11.0) or _is(15.0, 18.0)
+
+## The small things that happen now and then.
+func _life(ear: Vector3) -> void:
+	var dry := Game.weather != "rain"
+	var day := _is(6.0, 18.3)
+	var forest := Ground.kind(ear.x, ear.z).b > 0.5
+	var away := ear + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(40.0, 90.0)
+	var near := Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
+	var home: Vector3 = _homes[0]
+	for h in _homes:
+		if h.distance_squared_to(ear) < home.distance_squared_to(ear): home = h
+	if _is(4.5, 7.5): _maybe("rooster", 14, _homes.pick_random(), ear)
+	if _is(5.4, 6.2) or _is(17.8, 18.6): _maybe("temple_bell", 20, _place("temple"), ear)
+	if _is(8.0, 11.5) or _is(13.0, 17.0): _maybe("forge", 7, _forge, ear)
+	_maybe("dog_bark", 35, _homes.pick_random(), ear)
+	if not dry: _maybe("thunder_far", 75, away, ear)
+	if day and dry:
+		_maybe("crow", 60, away, ear)
+		if forest: _maybe("cuckoo", 25, away, ear)
+	if day:
+		_maybe("chicken", 18, home + near, ear)
+		_maybe("goat", 30, home + near * 3.0, ear)
+		_maybe("cow", 70, home + near * 3.0, ear)
+		_maybe("cow_bell", 25, home + near * 3.0, ear)
+	else:
+		_maybe("owl", 50, away, ear)
+		_maybe("frog", 1.5, _pond() + near, ear)
+	if _is(17.8, 20.5):
+		_maybe("voices", 9, home, ear)
+		_maybe("pots", 8, home, ear)
+	if _market_open():
+		var stall := _place("market") + near * 1.5
+		_maybe("basket", 4, stall, ear)
+		_maybe("coins", 9, stall, ear)
+		_maybe("scales", 14, stall, ear)
+		_maybe("chicken", 20, stall, ear)
+
+## About once in so many seconds, if it can be heard at all.
+func _maybe(id: String, every: float, at: Vector3, ear: Vector3) -> void:
+	if randf() < TICK / every and at.distance_to(ear) < REACH.get(id, 4.0) * 25.0: play(id, at)
+
+func _bus(at: Variant) -> StringName:
+	return &"Effects" if at == null or indoors(at, 0.4) else &"Outside"
+
+func _player(stream: AudioStream, at: Variant, db: float, reach: float) -> Node:
+	var player: Node = AudioStreamPlayer.new() if at == null else AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = db
+	player.bus = _bus(at)
+	add_child(player)
+	if at != null:
+		player.unit_size = reach
+		player.max_db = db
+		player.max_distance = reach * 25.0
+		player.global_position = at
+	return player
+
+func _once(stream: AudioStream, at: Variant, db: float, reach := 4.0) -> void:
+	var player := _player(stream, at, db, reach)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+func _miss(what: String, id: String) -> void:
+	if not _missing.has(what + id):
+		_missing[what + id] = true
+		push_warning("Sound: no %s is called '%s'" % [what, id])
+
+## A piece, a long rest, another piece. A new place may shorten the rest, but never cuts a piece off.
+func _sing(delta: float, camera: Camera3D) -> void:
+	if _mood == "":
+		_aim[_singer] = 0.0
+		return
+	if _singer.playing and _aim[_singer] > 0.0:
+		_quiet = 0.0
+		if not _now: return
+	_quiet += delta
+	var next := _mood if _now or _mood in STORY_MOODS or camera == null else choice(camera.global_position)
+	if not _now and _quiet < _rest and (next == _song or _quiet < 25.0): return
+	_aim[_singer] = 0.0
+	var before := _singer
+	_singer = $Music/MusicB if _singer == $Music/MusicA else $Music/MusicA
+	_singer.stream = _songs[next]
+	_singer.volume_linear = 0.0 if before.playing else MUSIC
+	_singer.play()
+	_aim[_singer] = MUSIC
+	_song = next
+	_now = false
+	_rest = randf_range(50.0, 130.0)
+
+## The everyday mood of a spot, now.
+func choice(ear: Vector3) -> String:
+	if Game.weather == "rain": return "rain"
+	if not _is(5.0, 19.5): return "night"
+	if _market_open() and ear.distance_to(_place("market")) < 60.0: return "market"
+	if ear.distance_to(_place("tara_ghar")) < 90.0: return "home"
+	return "forest" if Ground.kind(ear.x, ear.z).b > 0.5 else "village"

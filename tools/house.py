@@ -20,13 +20,17 @@ def write():
     for name, nodes in FILES.items():
         path = OUT + name + ".glb"; os.makedirs(os.path.dirname(path), exist_ok=True); at = nodes[0].at if "/" in name else V(0, 0, 0)
         for n in nodes: n.at = n.at - at
-        out = name == "outside" or name in OUTDOORS
+        solid_ = [n for n in nodes if n.name.endswith("-colonly")]
+        if "/" in name and solid_ and sum(len(p[0]) for n in nodes for q in n.parts.values() for p in q) > 1300:      # finely made things borrow the shadow of their collision boxes
+            v = np.concatenate([p[0] for p in solid_[0].parts["x"]]).reshape(-1, 36, 3); mid = (v.min(1) + v.max(1)) / 2; v = mid[:, None] + (v - mid[:, None]) * (1 - .05 / np.maximum(np.ptp(v, 1), .1))[:, None]
+            nodes = nodes + [N("Shade", at, False)]; nodes[-1].at = solid_[0].at * 1.; nodes[-1].parts = {"plaster": [(v.reshape(-1, 3, 3), np.ones_like(v).reshape(-1, 3, 3), None, None)]}
+        out = name in ("outside", "roof") or name in OUTDOORS
         soft = (lambda e: 1.1 * e ** .6) if out else (lambda e: 1.3 * e ** .33)                 # eyes adapt indoors, so lift the dim end
         k = glb.save(path, nodes, lambda p, m: np.clip(soft(light(p + at, m)), 0, 1)); total += k; print("%6d %s" % (k, name))
         for n in nodes: n.at = n.at + at
         if not os.path.exists(path + ".import"): open(path + ".import", "w", newline="\n").write(IMPORT)
     print(total, "triangles in all")
 if __name__ == "__main__":
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); bump()
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); bump(); shade()
     if "scene" not in sys.argv: write()
     scene()
