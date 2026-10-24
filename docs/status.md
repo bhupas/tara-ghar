@@ -5,7 +5,7 @@
 | Phase | Branch | State | Notes |
 |---|---|---|---|
 | ground rules, valley shape, state, screenshot tool | main | done | 6 logic tests pass; valley closed, every place reachable |
-| world | phase/world | first version merged; rain, waterfalls and far peaks next | |
+| world | phase/world | ground, river, falls, sky, forest, plants, rain, mist merged step by step | next: landslide, logs, walls, haystacks, birds; the ride-down picture |
 | house | phase/house | in the game, faster shadows merged | walk test passes at 58 places; still to do: style, light in asleep rooms, fewer triangles |
 | village and farm | phase/village | every place of world.json is built, all 94 of its lamps hang; polish next | 13 tests, first day and ring ride pass; numbers in the report |
 | people and animals | phase/people | in the game | 11 tests; everybody keeps their timetable in every weather |
