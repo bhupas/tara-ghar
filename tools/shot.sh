@@ -7,18 +7,17 @@
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 gpu=(); size=1280x720; run=res://tools/shot.tscn; args=()
 for a in "$@"; do case $a in gpu=amd) gpu=(--gpu-index "${AMD_INDEX:-1}");; size=*) size=${a#size=};; run=*) run=${a#run=};; *) args+=("$a");; esac; done
-mkdir -p build/shots; touch build/.gdignore; slot=
-for try in $(seq 1 300); do
-  for n in 1 2; do
-    lock=/tmp/tara-ghar-window-$n
-    [ -d $lock ] && [ -n "$(find $lock -maxdepth 0 -mmin +3)" ] && rmdir $lock 2>/dev/null
-    mkdir $lock 2>/dev/null && slot=$lock && break 2
-  done; sleep .5
-done
-[ -z "$slot" ] && { echo "no free window slot"; exit 1; }
-trap 'rmdir $slot $other 2>/dev/null' EXIT
-if [[ $run == *speed* ]]; then
-  other=/tmp/tara-ghar-window-$((3 - n))
-  for try in $(seq 1 180); do [ -n "$(find $other -maxdepth 0 -mmin +3 2>/dev/null)" ] && rmdir $other 2>/dev/null; mkdir $other 2>/dev/null && break; [ $try = 180 ] && { other=; echo "the other window never closed"; exit 1; }; sleep .5; done
-fi
+mkdir -p build/shots; touch build/.gdignore; held=(); trap 'rmdir "${held[@]}" 2>/dev/null' EXIT
+# take <minutes before a lock counts as forgotten> <names>: waits for the first free one of these
+take() {
+  local old=$1 try n; shift
+  for try in $(seq 1 600); do
+    for n in "$@"; do
+      n=/tmp/tara-ghar-$n
+      [ -d $n ] && [ -n "$(find $n -maxdepth 0 -mmin +$old)" ] && rmdir $n 2>/dev/null
+      mkdir $n 2>/dev/null && held+=($n) && return
+    done; sleep .5
+  done; echo "no free window slot"; exit 1
+}
+if [[ $run == *speed* ]]; then take 10 speed; take 3 window-1; take 3 window-2; touch "${held[@]}"; else take 3 window-1 window-2; fi  # one speed test at a time, or two would wait for each other for ever
 timeout 90 "$GODOT" --path . "${gpu[@]}" --windowed --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 $run -- "${args[@]}" 2>&1 | grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp"

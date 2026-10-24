@@ -103,3 +103,24 @@ func test_all_crops_are_known() -> void:
 func test_kitchens_and_washing() -> void:
 	check(Village.cooking(18.0, 18.0) == 1.0 and Village.cooking(12.0, 18.0) == 0.0, "smoke at supper, none at noon")
 	check(Village.out_now(10.0, "clear") and not Village.out_now(10.0, "rain") and not Village.out_now(21.0, "clear"), "washing only on dry days")
+
+func test_every_lamp_and_seat_is_there_once() -> void:
+	var lamps := {}; var ids := {}
+	for file: String in ["village", "farm"]:
+		var scene: Node = (load("res://scenes/%s.tscn" % file) as PackedScene).instantiate()
+		for node in scene.find_children("*", "", true, false):
+			if node is Lamp: check(node.id not in lamps, "lamp %d only once" % node.id); lamps[node.id] = true
+			if node is Interactable:
+				check(node.id not in ids, "only one thing called " + node.id); ids[node.id] = true
+				if node.is_in_group("seats"): check(node.has_node("Eyes"), node.id + " knows where the eyes go")
+		scene.free()
+	var house := [1, 5, 6, 7, 8, 9, 10, 11, 12, 24, 56]; var story := [104, 105, 108]        # hang elsewhere, see PLAN.md
+	for i in range(1, 109): check((i in lamps) != (i in house or i in story), "lamp %d hangs in the right part" % i)
+
+func test_things_that_appear_keep_their_size() -> void:
+	Game.reset()
+	var thing := Node3D.new(); thing.set_script(preload("res://scripts/village/shown.gd")); thing.flag = "test_shown"; thing.scale = Vector3.ONE * 2.0
+	add_child(thing)
+	check(not thing.visible, "hidden before its flag"); Game.set_flag("test_shown"); check(thing.visible, "there after its flag")
+	Game.loaded.emit(); check(thing.scale.is_equal_approx(Vector3.ONE * 2.0), "a loaded game keeps its size, not %s" % thing.scale.x)
+	thing.free()

@@ -15,6 +15,7 @@ def ball(sub):
     T = V[np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])]
     for _ in range(sub): a, b, c = T[:, 0], T[:, 1], T[:, 2]; d, e, f = unit(a + b), unit(b + c), unit(c + a); T = np.concatenate([np.stack(t, 1) for t in ((a, d, f), (d, b, e), (f, e, c), (d, e, f))])
     return T
+def tent(): V = np.array([(np.cos(a), -.12, np.sin(a)) for a in (0, 2.0944, 4.18879)]); return np.array([(V[(i + 1) % 3], V[i], (0, 1, 0)) for i in range(3)] + [(V[i], V[(i + 1) % 3], (0, -1, 0)) for i in range(3)], float) * 1.15
 def octa(): V = np.array([(1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1)], float); return np.array([(V[(i + 1) % 4], V[i], (0, 1, 0)) for i in range(4)] + [(V[i], V[(i + 1) % 4], (0, -1, 0)) for i in range(4)], float)
 
 class Shape:
@@ -36,12 +37,12 @@ BARK = lin(112, 84, 74), lin(138, 104, 84)
 def pine(name, seed, tall, wide, layers, dark, light):
     """slim, a tall stack of drooping skirts with a jagged hem"""
     out = []
-    for lod, (n, k, hem) in enumerate([(layers, 9, 2), (layers, 6, 1), ((layers + 1) // 2, 5, 1), (2, 4, 1)]):
+    for lod, (n, k, hem) in enumerate([(layers, 9, 2), (layers, 6, 1), ((layers + 1) // 2, 5, 1), (1, 4, 1)]):
         rng = np.random.default_rng(seed); S = Shape(); first = tall * .16
         if lod < 3: tube(S, [(0, -.5, 0), (.05, tall * .35, .03), (0, tall * .8, 0)], [tall * .021, tall * .015, .03], [6, 4, 3][lod], *BARK, a=.75)
         lean = rng.normal(0, .10, (layers, 2))
         for i in range(n):
-            f = i / max(n - 1, 1) if n > 1 else 0; j = min(int(f * (layers - 1)), layers - 1); y0 = first + (tall - first) * (f * .86) ** 1.02; r = wide * (1 - f) ** .82 * (1 + .10 * np.sin(j * 2.4 + seed)) + wide * .10; up = (tall - first) / n * (1.75 if lod < 2 else 1.9 if lod == 2 else 2.0); up = min(up, tall - y0); base = np.array([lean[j, 0], y0, lean[j, 1]]); tip = base + (0, up, 0)
+            f = i / max(n - 1, 1) if n > 1 else 0; j = min(int(f * (layers - 1)), layers - 1); y0 = first + (tall - first) * (f * .86) ** 1.02; r = wide * (1 - f) ** .82 * (1 + .10 * np.sin(j * 2.4 + seed)) + wide * .10; up = (tall - first) / n * (1.75 if lod < 2 else 1.9 if lod == 2 else 2.0); up = min(up, tall - y0) if lod < 3 else tall - y0; base = np.array([lean[j, 0], y0, lean[j, 1]]); tip = base + (0, up, 0)
             m = k * hem; an = (np.arange(m) + rng.random()) / m * 2 * np.pi; rr = r * (np.where(np.arange(m) % 2 == 0, 1., .74) if hem == 2 else 1.) * (1 + rng.uniform(-.09, .09, m)); dr = np.where(np.arange(m) % 2 == 0, -.10, .06) * r if hem == 2 else -.04 * r
             rim = base + np.column_stack([np.cos(an) * rr, dr + 0 * an, np.sin(an) * rr]); nx = np.roll(rim, -1, 0); out_n = unit(np.column_stack([np.cos(an), .55 + 0 * an, np.sin(an)])); nn = np.roll(out_n, -1, 0); top_n = unit((out_n + nn) * .5 + (0, .5, 0)); g = lambda y: (y - first) / (tall - first)
             lo, hi = dark + (light - dark) * np.clip(g(y0) * .75, 0, 1) ** 1.2, dark + (light - dark) * np.clip(g(y0) * .75 + .32, 0, 1); one = np.ones((m, 1))
@@ -53,16 +54,19 @@ def pine(name, seed, tall, wide, layers, dark, light):
         out.append(S.node(f'{name}_{lod}'))
     return out
 
-def crown(S, clumps, sub, dark, light, rng, lump=.10, tufts=0, ao=.5):
+def crown(S, clumps, sub, dark, light, rng, lump=.10, tufts=0, ao=.5, leaf=.5):
     """clumps of leaves that share one light: the whole crown has a lit top and a cool underside, and so has every clump"""
     C = np.array([c[:3] for c in clumps]); R = np.array([c[3] for c in clumps]); lo, hi = (C[:, 1] - R * .8).min(), (C[:, 1] + R * .8).max(); mid = np.array([C[:, 0].mean(), lo + (hi - lo) * .35, C[:, 2].mean()]); form = np.array([1, .80, 1])
     paint = lambda f, tone: (dark + (light - dark) * np.clip(f, 0, 1)[..., None] ** 1.1) * tone
     for (x, y, z, r), tone in zip(clumps, rng.uniform(.92, 1.10, len(clumps))):
-        T = octa() if sub < 0 else ball(sub); ph = rng.uniform(0, 6, 3); o = np.array([x, y, z]); d = 1 + lump * (np.sin(T[..., 0] * 4.6 + ph[0]) + np.sin(T[..., 1] * 5.3 + ph[1]) + np.sin(T[..., 2] * 4.9 + ph[2])) / 1.7; d = d * np.where(T[..., 1] < -.35, .80, 1); v = o + T * d[..., None] * r * form
+        T = tent() if sub < 0 else ball(sub if r > R.max() * .62 else 0); ph = rng.uniform(0, 6, 3); o = np.array([x, y, z]); d = 1 + lump * (np.sin(T[..., 0] * 4.6 + ph[0]) + np.sin(T[..., 1] * 5.3 + ph[1]) + np.sin(T[..., 2] * 4.9 + ph[2])) / 1.7; d = d * np.where(T[..., 1] < -.35, .80, 1); v = o + T * d[..., None] * r * form
         flat = np.repeat(unit(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]))[:, None], 3, 1); n = unit(flat * .45 + unit(T) * .35 + unit(v - mid) * .45 + (0, .08, 0)); f = np.clip((v[..., 1] - lo) / (hi - lo), 0, 1) * .50 + .50 * np.clip(T[..., 1] * .62 + .42, 0, 1); S.add(v, paint(f, tone), n, ao + (1 - ao) * np.clip(f * 1.6, 0, 1))
-        for i in range(tufts):                                                         # leaf points, rooted in the clump, that make its outline ragged
-            q = unit(np.array([np.cos(i * 2.4), rng.uniform(-.25, .75), np.sin(i * 2.4)])); side = unit(np.cross(q, (0, 1, 0))); down = np.cross(side, q); p0 = o + q * r * form * .90; l = r * rng.uniform(.24, .36); w = r * rng.uniform(.17, .24); k = unit(q + down * rng.uniform(-.5, .3) + side * rng.uniform(-.5, .5))
-            tri = np.array([p0 - side * w, p0 + k * l + q * r * .08, p0 + side * w]); f = np.clip((p0[1] - lo) / (hi - lo), 0, 1) * .5 + .5 * np.clip(q[1] * .62 + .42, 0, 1); S.add([tri], paint(np.array([f, f + .16, f]), tone)[None], np.broadcast_to(unit(q * .6 + unit(p0 - mid) * .5), (1, 3, 3)), 1.)
+        n = int(tufts * r * r)                                                         # leaves lie on the clump like shingles and make its outline ragged
+        if n:
+            u = (np.arange(n) + .5) / n; q = np.column_stack([np.cos(np.arange(n) * 2.39996) * np.sqrt(1 - (1.55 * u - .55) ** 2), 1.55 * u - .55, np.sin(np.arange(n) * 2.39996) * np.sqrt(1 - (1.55 * u - .55) ** 2)]); side = unit(np.cross(q, (.02, 1, .01))); up = np.cross(side, q)
+            k = unit(q * .50 - up * rng.uniform(.35, 1., (n, 1)) + side * rng.uniform(-.7, .7, (n, 1))); e = unit(np.cross(k, q)); d = 1 + lump * (np.sin(q[:, 0] * 4.6 + ph[0]) + np.sin(q[:, 1] * 5.3 + ph[1]) + np.sin(q[:, 2] * 4.9 + ph[2])) / 1.7; p0 = o + q * d[:, None] * r * form * .93
+            l = leaf * rng.uniform(.75, 1.25, (n, 1)); w = l * .36; m = p0 + k * l * .45 + q * l * .10; f = np.clip((p0[:, 1] - lo) / (hi - lo), 0, 1) * .5 + .5 * np.clip(q[:, 1] * .62 + .42, 0, 1); own = tone * rng.uniform(.90, 1.13, (n, 1, 1)); nn = unit(q * .55 + unit(p0 - mid) * .45 + k * .18 + (0, .08, 0)); nn = np.repeat(nn[:, None], 3, 1); a = np.repeat((ao + (1 - ao) * np.clip(f * 1.6, 0, 1))[:, None], 3, 1)
+            S.add(np.stack([p0, m - e * w, p0 + k * l], 1), paint(np.stack([f - .06, f, f + .13], 1), own), nn, a); S.add(np.stack([p0, p0 + k * l, m + e * w], 1), paint(np.stack([f - .06, f + .13, f], 1), own), nn, a)
 def broad(name, seed, tall, wide, count, dark, light, trunk=.022, start=.36, flat=1., flowers=None):
     out = []; rng = np.random.default_rng(seed); G = np.pi * (3 - 5 ** .5); base = tall * start; cl = []
     for i in range(count):
@@ -77,11 +81,11 @@ def broad(name, seed, tall, wide, count, dark, light, trunk=.022, start=.36, fla
             bend = [(0, -.5, 0), (wide * .05, base * .5, -wide * .03), (0, base * 1.15, wide * .02), (0, tall * .7, 0)]; tube(S, bend, [tall * trunk * 1.5, tall * trunk, tall * trunk * .8, .05], [7, 5, 3][lod], *bark, a=.7)
             if lod == 0:
                 for x, y, z, r in cl[:4]: tube(S, [(0, base * .72, 0), (x * .45, base + (y - base) * .35, z * .45), (x * .85, y - r * .3, z * .85)], [tall * trunk * .55, tall * trunk * .4, .04], 4, *bark, a=.6)
-        k = lod if lod < 3 else 3; crown(S, use, [1, 0, 0, -1][k], dark, light, rng, [.13, .07, .05, 0][k], [9, 0, 0, 0][k], [.55, .6, .65, .75][k])
+        k = lod if lod < 3 else 3; crown(S, use, [1, 0, 0, -1][k], dark, light, rng, [.13, .07, .05, 0][k], [60 / wide, 9.5 / wide, 0, 0][k], [.55, .6, .65, .75][k], np.sqrt(wide) * [.27, .57, 0, 0][k])
         if lod == 3: S.v[-1] = S.v[-1] * np.array([1, 1.12, 1]) - np.array([0, tall * .06, 0])
         if flowers is not None and lod < 3:                                            # red blossom sits on the outside, mostly high
-            for _ in range([34, 13, 5][lod]):
-                x, y, z, r = cl[rng.integers(1, len(cl))]; q = unit(rng.normal(size=3) + (0, .7, 0)); p = np.array([x, y, z]) + q * r * np.array([1, .82, 1]) * [1., 1., 1.25][lod]; s = wide * [.085, .13, .26][lod] * rng.uniform(.8, 1.25); T = octa(); S.add(p + T * s, np.array(flowers) * (.8 + .35 * (T[..., 1:2] * .5 + .5)), unit(T * .4 + q))
+            for _ in range([85, 32, 9][lod]):
+                x, y, z, r = cl[rng.integers(1, len(cl))]; q = unit(rng.normal(size=3) + (0, .7, 0)); p = np.array([x, y, z]) + q * r * np.array([1, .82, 1]) * [1., 1., 1.25][lod]; s = wide * [.042, .07, .15][lod] * rng.uniform(.8, 1.25); T = octa(); S.add(p + T * s, np.array(flowers) * (.8 + .35 * (T[..., 1:2] * .5 + .5)), unit(T * .4 + q))
         out.append(S.node(f'{name}_{lod}'))
     return out
 def bamboo(name):
@@ -109,10 +113,11 @@ def stone(name, seed, points, squash, tones, flat=0., moss=None):
     out = []; rng = np.random.default_rng(seed)
     for lod, m in enumerate((points, max(8, points // 3))):
         P = unit(rng.normal(size=(m, 3))) * rng.uniform(.86, 1.05, (m, 1)) * .62 * np.array(squash)
-        if flat: an = (np.arange(m) + rng.uniform(-.28, .28, m)) / m * 2 * np.pi; ring = np.column_stack([np.cos(an) * .52 * squash[0], 0 * an, np.sin(an) * .52 * squash[2]]) * rng.uniform(.88, 1.06, (m, 1)); P = np.concatenate([ring * .90 + (0, flat, 0), ring + (0, flat * .4, 0), ring * .9 - (0, .10, 0)])
+        if flat: an = (np.arange(m) + rng.uniform(-.28, .28, m)) / m * 2 * np.pi; ring = np.column_stack([np.cos(an) * .52 * squash[0], 0 * an, np.sin(an) * .52 * squash[2]]) * rng.uniform(.88, 1.06, (m, 1)); P = np.concatenate([ring * .92 + (0, flat, 0), ring - (0, .08, 0)])
         H = ConvexHull(P); T = P[H.simplices]; f = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); T[(f * T.mean(1)).sum(1) < 0] = T[(f * T.mean(1)).sum(1) < 0][:, ::-1]; n = unit(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]))
         key = np.round(n @ np.array([3.1, 5.7, 9.3]) * 2.); pick = (np.sin(key * 12.9) * 43758.5) % 1; c = np.array(tones)[(pick * len(tones)).astype(int)] * (.90 + .16 * (n[:, 1:2] * .5 + .5))
         if moss is not None: c = np.where((n[:, 1] > .72)[:, None], moss, c)
+        if flat: T, c, n = (q[n[:, 1] > (-.5 if lod == 0 else .9)] for q in (T, c, n))                  # nobody sees a slab from below
         T = T[:, ::-1]; S = Shape(); y = T[..., 1]; S.add(T[:, ::-1], c, None, np.clip(.62 + (y - y.min()) / np.ptp(y) * .7, 0, 1)); out.append(S.node(f'{name}_{lod}'))
     return out
 
@@ -126,9 +131,9 @@ def blade(S, root, way, tall, wide, c0, c1, steps=2, droop=.3, petal=0., side=No
 def small():
     """1 m = 1 m. Grass and crops are white from .62 to 1.25: the shader multiplies them with the colour of the ground they stand on"""
     out = []; low, high = np.ones(3) * .62, np.array([1.22, 1.20, 1.0]); G = 2.4
-    for lod, (n, steps, w) in enumerate([(9, 2, .040), (4, 1, .085)]):
+    for lod, (n, steps, w) in enumerate([(7, 2, .062), (4, 1, .11)]):
         rng = np.random.default_rng(1); S = Shape()
-        for i in range(n): a = i * G + rng.normal(0, .3); r = .03 + .15 * np.sqrt(i / n); blade(S, (np.cos(a) * r, -.05, np.sin(a) * r), (np.cos(a), np.sin(a)), rng.uniform(.26, .46), w, low * .8, high * .8, steps, rng.uniform(.25, .7))
+        for i in range(n): a = i * G + rng.normal(0, .3); r = .03 + .15 * np.sqrt(i / n); blade(S, (np.cos(a) * r, -.05, np.sin(a) * r), (np.cos(a), np.sin(a)), rng.uniform(.22, .40), w, low * .8, high * .8, steps, rng.uniform(.25, .7))
         out.append(S.node(f'grass_{lod}'))
     for lod, (n, k) in enumerate([(9, 3), (6, 1)]):                                     # fern: a crown of arching fronds
         rng = np.random.default_rng(2); S = Shape()
@@ -145,7 +150,7 @@ def small():
             for j in range(m): b = j * 2 * np.pi / m + a; u, v = b - .52 * 5 / m, b + .52 * 5 / m; S.add([(top, top + np.array([np.cos(v) * R * .8, .022, np.sin(v) * R * .8]), top + np.array([np.cos(b) * R * 1.25, .03, np.sin(b) * R * 1.25])), (top, top + np.array([np.cos(b) * R * 1.25, .03, np.sin(b) * R * 1.25]), top + np.array([np.cos(u) * R * .8, .022, np.sin(u) * R * .8]))], (1., 1., 1.), np.broadcast_to((0, 1, 0), (2, 3, 3)), 1., 1.)
         out.append(S.node(f'flower_{lod}'))
     for lod in range(2):                                                                # bush
-        rng = np.random.default_rng(4); S = Shape(); cl = [(0, .42, 0, .52), (.42, .30, .15, .38), (-.36, .28, .24, .40), (.05, .26, -.42, .36), (.1, .66, .08, .32)]; crown(S, cl if lod == 0 else cl[:3], 0 if lod else 1, lin(58, 104, 84), lin(140, 178, 92), rng, .12, 0 if lod else 7, .5); out.append(S.node(f'bush_{lod}'))
+        rng = np.random.default_rng(4); S = Shape(); cl = [(0, .42, 0, .52), (.42, .30, .15, .38), (-.36, .28, .24, .40), (.05, .26, -.42, .36), (.1, .66, .08, .32)]; crown(S, cl if lod == 0 else cl[:3], 0 if lod else 1, lin(58, 104, 84), lin(140, 178, 92), rng, .12, 4 if lod else 90, .5, .34 if lod else .19); out.append(S.node(f'bush_{lod}'))
     for lod, k in enumerate([7, 4]):                                                    # mushrooms
         rng = np.random.default_rng(5); S = Shape()
         for i in range(4 if lod == 0 else 2):

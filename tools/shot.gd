@@ -10,13 +10,13 @@ func _ready() -> void:
 	Settings.path = "user://shot_settings.cfg"          # never the player's own
 	Settings.put("quality", int(o.quality), get_tree())
 	Game.hour = float(o.hour); Game.weather = o.weather
-	for flag: String in o.flags.split(",", false): Game.set_flag(flag)
-	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
 	if o.wet != "": RenderingServer.global_shader_parameter_set("wet", float(o.wet))
 	var scene := load(o.scene) as PackedScene
 	if scene == null: return get_tree().quit(1)
 	add_child(scene.instantiate())
-	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # a new story starts with its own hour
+	for flag: String in o.flags.split(",", false): Game.set_flag(flag)          # after the scene: a new story starts with none
+	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
+	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # and with its own hour
 	var screens := find_children("UI", "CanvasLayer", true, false)
 	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
 		screens[0].get_node("Fade").color.a = 0.0
@@ -49,6 +49,9 @@ func _ready() -> void:
 	get_viewport().get_texture().get_image().save_png("res://build/shots/" + o.out)
 	print("saved build/shots/", o.out)
 	get_tree().quit()
+
+## A picture shows the setting it was asked for, however slow the computer is just now.
+func _process(_delta: float) -> void: Settings._since = 0.0
 
 ## "x,y,z"; write the height as +1.7 to mean 1.7 m above the ground there.
 func _spot(text: String) -> Vector3:
