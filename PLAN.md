@@ -137,27 +137,28 @@ Never cut: farm, repairs, house, Kitler, the roof view.
 
 | Group | Lamps | Count |
 |---|---|---|
-| House rooms | 1-11 | 11 |
-| Farm | 12-23 | 12 |
-| Neighbours (2 each) | 24-55 | 32 |
-| Village repairs | 56-75 | 20 |
+| House rooms | 1, 5-12, 24, 56 | 11 |
+| Farm | 3, 13-23 | 12 |
+| Neighbours (2 each) | 2, 25-55 | 32 |
+| Village repairs | 4, 57-75 | 20 |
 | Valley secrets | 76-99 | 24 |
 | Seasonal days | 100-103 | 4 |
 | Story | 104-108 | 5 |
 
-These are catalogue numbers, not the order you light them in.
+These are catalogue numbers, not the order you light them in. Only the first five (section 4) are numbered in order, 1 to 5; the
+library, bathroom and art room took the numbers those left free: 12, 24 and 56.
 
-**House (1-11):** 1 living room, 2 kitchen, 3 library, 4 bathroom, 5 art room, 6 your bedroom,
-7 guest bedroom, 8 reading nook, 9 balcony, 10 prayer room, 11 roof terrace and garden dome.
+**House:** 1 living room, 5 kitchen, 6 your bedroom, 7 guest bedroom, 8 reading nook, 9 balcony,
+10 prayer room, 11 roof terrace and garden dome, 12 library, 24 bathroom, 56 art room.
 
-**Farm (12-23):** 12 first field, 13 well, 14 chicken coop, 15 goat pen, 16 cow shed, 17 duck pond,
+**Farm:** 3 first field, 13 well, 14 chicken coop, 15 goat pen, 16 cow shed, 17 duck pond,
 18 tool shed, 19 orchard, 20 beehives, 21 terrace wall, 22 farm gate, 23 first harvest shared.
 
-**Neighbours (24-55):** the first lamp is a favour, the second is their worry solved.
+**Neighbours:** the first lamp is a favour, the second is their worry solved.
 
 | Lamps | Who | Calls Kitler | Worry |
 |---|---|---|---|
-| 24-25 | Maya, tea shop | Chiya (tea) | sets one extra cup, for a brother who never came home * |
+| 2, 25 | Maya, tea shop | Chiya (tea) | sets one extra cup, for a brother who never came home * |
 | 26-27 | Hari, potter | Kalo (black) | shaky hands, and has not spoken to Dolma for years * |
 | 28-29 | Dolma, weaver | Dhago (thread) | their two sons, best friends, joined opposite sides * |
 | 30-31 | Bir, blacksmith | Phalam (iron) | a cold forge; will never again make a blade, only lamps * |
@@ -178,7 +179,7 @@ These are catalogue numbers, not the order you light them in.
 The children live with grown-ups (Asha with Hajurba, Pema with Dolma, Nima with Gopal), so there are 13
 homes but 16 dinners. In three houses Kitler was fed twice, and nobody knew.
 
-**Village repairs (56-75):** 56 lower footpath, 57 upper footpath, 58 the shared yard, 59 stone steps,
+**Village repairs:** 4 lower footpath, 57 upper footpath, 58 the shared yard, 59 stone steps,
 60 bridge posts, 61 bridge ropes, 62 bridge deck, 63 mill channel, 64 mill wheel, 65 mill stones,
 66 school roof, 67 school classroom, 68 school yard, 69 water spouts, 70 memory chautari, 71 forge,
 72 bus stop, 73 temple bell, 74 festival ground, 75 small bridge.
