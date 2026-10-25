@@ -17,8 +17,10 @@ func _post_import(scene: Node) -> Object:
 			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		var leafy := false
 		for i in mesh.get_surface_count(): leafy = leafy or mesh.surface_get_material(i).resource_path.ends_with("leaf.tres")
-		if node.name.ends_with("Door") or node.name in ["Arches", "Stairs"]: node.layers = 1 << 17      # lit by the lamps on both sides
-		if leafy or get_source_file().ends_with("outside.glb"): node.layers = 1 << 19        # outside, and leaves everywhere: they move, so lamps would redraw their shadows every frame
-		if node.name.contains("Lamp"):
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # the light is inside it
+		if node.name == "Shade" or node.name.ends_with("Door") or node.name in ["Arches", "Stairs"]: node.layers = 1 << 17      # between rooms: lit by the lamps on both sides
+		if leafy or not thing and get_source_file().get_file() in ["outside.glb", "roof.glb"] and node.name != "Shade": node.layers = 1 << 19        # outside
+		# Shadows are the dearest part of a frame, so only big plain things throw one. Finely made ones have a "Shade" of plain boxes instead.
+		if node.name == "Shade": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif not node.name.ends_with("Door") and node.name != "Lattice" and (not thing or leafy or node.name.contains("Lamp") or mesh.get_aabb().get_longest_axis_size() < 0.6 or scene.has_node("Shade")):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return scene

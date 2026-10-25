@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scenes/village/look.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/village.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/farm.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="4"]
+[node name="Look" type="Node3D"]
+script = ExtResource("1")
+[node name="World" parent="." instance=ExtResource("4")]
+[node name="Village" parent="." instance=ExtResource("2")]
+[node name="Farm" parent="." instance=ExtResource("3")]

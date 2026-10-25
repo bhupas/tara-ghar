@@ -1,0 +1,76 @@
+shader_type spatial;
+// Grass, crops, ferns, flowers: the same small tile of plants is laid round the camera again and again, and every plant decides here,
+// from the painted maps under its foot, whether it grows, how tall and in what colour. Plants shrink into the ground with distance.
+render_mode world_vertex_coords, cull_disabled, specular_disabled, shadows_disabled;
+#include "common.gdshaderinc"
+#include "res://shaders/air.gdshaderinc"
+global uniform float wet;
+global uniform float wind;
+global uniform vec3 player_pos;
+uniform sampler2D height_map : filter_linear, repeat_disable;
+uniform sampler2D colour_map : source_color, filter_linear, repeat_disable;
+uniform sampler2D kinds_map : filter_linear, repeat_disable;
+uniform sampler2D way_map : filter_linear, repeat_disable;
+uniform sampler2D bump_map : filter_linear, repeat_disable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform float reach = 40.0;
+uniform vec4 likes = vec4(1.0, 0.4, 1.0, 0.3);     // how much it grows on: meadow, forest floor, field, beside roads and paths
+uniform vec2 patches = vec2(0.0, 1.0);             // grows where the slow noise is between these
+uniform float patch_size = 0.02;
+uniform float ground_colour = 1.0;                 // 1: painted like the ground it stands on
+uniform float size = 1.0;
+uniform float room = 0.95;                         // metres its root keeps from a path; walls and floors count as .6 m nearer (tools/nature.py)
+uniform vec3 petal_a : source_color = vec3(1.0, 0.85, 0.35);
+uniform vec3 petal_b : source_color = vec3(1.0, 0.95, 0.88);
+varying vec3 tint;
+varying float sun;
+
+float dice(vec2 p) { return fract(sin(dot(floor(p * 16.0), vec2(12.9898, 78.233))) * 43758.5453); }
+
+void vertex() {
+	vec2 root = MODEL_MATRIX[3].xz;
+	vec2 uv = map_uv(root);
+	vec4 kind = textureLod(kinds_map, uv, 0.0);
+	vec4 way = textureLod(way_map, uv, 0.0);
+	float r1 = dice(root); float r2 = dice(root + 31.7);
+	float road = road_from(way_map, uv, way.r); float path = way.g * 6.0;
+	float beside = max(smoothstep(6.0, 3.6, road), smoothstep(3.6, 1.4, path));
+	float slow = textureLod(noise, root * patch_size, 0.0).g;
+	float grows = mix(mix(likes.x, likes.y, kind.b), likes.z * step(0.1, way.a), kind.r);
+	grows = max(grows, likes.w * beside * (1.0 - kind.r)) * smoothstep(patches.x - 0.03, patches.x + 0.03, slow) * smoothstep(patches.y + 0.03, patches.y - 0.03, slow);
+	grows *= step(2.7 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35) * (1.0 - kind.a);
+	vec2 b = textureLod(bump_map, uv, 0.0).rg * 2.0 - 1.0;
+	grows *= step(dot(b, b), 0.42);                                                    // nothing holds on to a rock wall
+	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);
+	tall *= mix(1.0, 0.65, beside);
+	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
+	float show = smoothstep(end, end * 0.75, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
+	if (show <= 0.0) VERTEX = MODEL_MATRIX[3].xyz;                                       // most places grow nothing: nothing more to work out
+	else {
+	vec3 v = (VERTEX - MODEL_MATRIX[3].xyz) * vec3(1.0 + d * 0.022, 1.0, 1.0 + d * 0.022) * size * mix(1.0, tall, 0.85) * show;
+	vec3 world = vec3(root.x + v.x, 0.0, root.y + v.z);
+	world.y = textureLod(height_map, map_uv(world.xz), 0.0).r + v.y;
+	float t = TIME * 1.7 + root.x * 0.35 + root.y * 0.22;
+	float gust = textureLod(noise, root * 0.012 - vec2(TIME * 0.035, TIME * 0.02), 0.0).r;
+	world.xz += vec2(sin(t) + 0.7, 0.6 * cos(t * 0.8)) * wind * (0.10 + 0.55 * smoothstep(0.4, 0.7, gust)) * v.y;
+	vec2 step_ = world.xz - player_pos.xz;                                           // it bends away from your feet
+	world.xz += normalize(step_ + 0.001) * smoothstep(0.7, 0.1, length(step_)) * v.y * 0.5 * smoothstep(3.0, 1.0, abs(player_pos.y - world.y));
+	VERTEX = world;
+	vec3 mine = COLOR.rgb * COLOR.rgb;
+	vec3 under = textureLod(colour_map, uv, 0.0).rgb;
+	tint = mix(mine, mine * 1.25 * under, ground_colour) * mix(0.88, 1.12, r2);
+	tint = mix(tint, mix(petal_a, petal_b, step(0.5, dice(floor(root * 0.35) + 0.5))), UV.y);
+	NORMAL = normalize(mix(normalize(vec3(b.x, 1.0, b.y)), NORMAL, 1.0 - ground_colour * 0.9));
+	sun = sun_over_hills(root);
+	}
+}
+
+void fragment() {
+	ALBEDO = tint * mix(1.0, 0.72, wet);
+	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);          // leaves are lit like the ground they grow from, on both sides
+	AO = UV.x;
+	FOG = air(VERTEX, INV_VIEW_MATRIX);
+}
+
+void light() { DIFFUSE_LIGHT += painted(dot(NORMAL, LIGHT)) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? sun : 1.0) * LIGHT_COLOR * 0.31831; }

@@ -95,7 +95,7 @@ func _physics_process(delta: float) -> void:
 	var roll := speed * delta / 0.33
 	front.rotate_x(-roll); back.rotate_x(-roll)
 	if pedal > 0.0: pedals.rotate_x(-roll * 0.4)
-	Sound.bike(absf(speed) if is_on_floor() else 0.0, under)
+	Sound.bike(absf(speed) if is_on_floor() else 0.0, under, pedal > 0.0)
 
 func _process(delta: float) -> void:
 	body.rotation = Vector3(tilt, 0.0, lean)

@@ -16,15 +16,19 @@ const HOUSE := AABB(Vector3(0, 0.3, -13), Vector3(11, 9, 13))
 
 var _things: Array[GeometryInstance3D] = []
 var _near := true
+var _lights: Array[Light3D] = []        ## the ones that throw shadows
 
 func _ready() -> void:
+	_lights.assign(find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool: return light.shadow_enabled))
+	add_to_group("quality")
+	set_quality(Settings.values.quality)
 	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		if not seen.get_parent().name.begins_with("Walls"): _things.append(seen)
 		if seen.layers != 1: continue
 		seen.layers = layer
 		if layer < 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
-			seen.visibility_range_end = 17.0
-			seen.visibility_range_end_margin = 4.0
+			seen.visibility_range_end = 14.0
+			seen.visibility_range_end_margin = 2.5
 	_dust = DUST.duplicate()
 	_dust.set_shader_parameter("heart", to_global(heart))
 	_dust.set_shader_parameter("clean", Vector4(to_global(Vector3(clean.x, clean.y, clean.z)).x, to_global(Vector3(clean.x, clean.y, clean.z)).y, to_global(Vector3(clean.x, clean.y, clean.z)).z, clean.w))
@@ -32,7 +36,11 @@ func _ready() -> void:
 	Game.loaded.connect(_at_once)
 	_at_once()
 
-## Indoors, the furniture of other floors is not drawn. Occlusion culling cannot know: it keeps whatever is right above you.
+## Fast has no shadows from fires and lamps.
+func set_quality(quality: int) -> void:
+	for light in _lights: light.shadow_enabled = quality > 0
+
+## Indoors, the furniture of other floors is not drawn.
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null: return
@@ -51,7 +59,7 @@ func _at_once() -> void:
 func _cover(on: bool) -> void:
 	_dust.set_shader_parameter("cleared", 0.0)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		if not ($Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
+		if not (mesh.layers != layer or $Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
 
 func wake() -> void:
 	$Awake.visible = true

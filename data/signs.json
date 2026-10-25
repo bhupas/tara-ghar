@@ -1,0 +1,9 @@
+{
+"places": {"tara_ghar": "Tara Ghar", "chautari": "Village", "market": "Market", "temple": "Temple", "stupa": "Stupa", "telescope": "Jungle", "mine": "Old mine", "waterfall": "Waterfall", "pasture": "Pasture", "pass": "The pass", "crater": "Crater", "roadside_chautari": "Chautari", "landslide": "Bus stop", "miners_huts": "Miners' huts", "charcoal_kiln": "Kiln", "fishing_beach": "Fishing beach", "orange_orchard": "Oranges", "tea_garden": "Tea garden", "kite_hill": "Kite hill", "swing_tree": "Swing tree", "water_spout": "Water spout", "mani_wall": "Mani wall", "prayer_flags": "Prayer flags", "honey_hut": "Honey hut", "old_fort": "Old fort", "monkey_grove": "Monkey grove", "great_boulder": "Great boulder", "lake": "Lake", "walnut_tree": "Walnut tree", "herb_meadow": "Herb meadow", "flying_hill": "Flying hill", "yak_hut": "Yak hut", "forest_shrine": "Forest shrine", "cave": "Cave"},
+"by_path": {"28": "forest_shrine", "29": "lake", "30": "great_boulder", "33": "market", "35": "flying_hill", "36": "kite_hill", "37": "swing_tree", "38": "stupa", "39": "prayer_flags", "42": "pasture", "45": "honey_hut", "46": "waterfall", "47": "walnut_tree", "49": "fishing_beach", "50": "orange_orchard", "51": "orange_orchard", "52": "miners_huts", "54": "orange_orchard", "55": "tea_garden"},
+"crossings": [
+ {"at": [566, 326], "arms": [[583, 341, "landslide"], [542, 294, "tara_ghar"], [585, 225, "forest_shrine"], [556, 490, "mine"]]},
+ {"at": [352, 138], "arms": [[292, 183, "chautari"], [403, 178, "roadside_chautari"]]},
+ {"at": [-392, -170], "arms": [[-346, -128, "chautari"], [-407, -235, "stupa"], [-413, -56, "mani_wall"]]},
+ {"at": [-104, 48], "arms": [[-116, 46, "chautari"], [-60, 112, "market"], [-160, -89, "temple"]]}]
+}

@@ -18,6 +18,10 @@ func _ready() -> void:
 	Settings.apply(get_tree())
 	Story.moment.connect(_moment)
 	Story.sound.connect(func(id: String, at: Variant) -> void: Sound.play(id, at))
+	Game.flag_set.connect(func(flag: String, _value: Variant) -> void:
+		_fires()
+		if flag == "stove_lit": Sound.mood("home"))
+	Game.loaded.connect(_fires)
 	if fresh: _new_story()
 	else: _go_on()
 
@@ -28,6 +32,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	if not _playing: return
+	Settings.keep_pace(delta, get_window())
 	_saving += delta
 	if _saving > 120.0 and ui.mode == "play": keep()
 	if Game.hour >= 23.8 and ui.mode == "play" and not Game.has_flag("late"):
@@ -63,6 +68,7 @@ func _new_story() -> void:
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
 	if not player.bike: player.get_on(bike)
+	await Settings.choose(get_tree())
 	ui.show_letter()
 	await ui.closed
 	_play()
@@ -84,6 +90,11 @@ func _play() -> void:
 	ui.mode = "play"
 	ui.fade(0.0, 2.5)
 
+## The fires you hear are the fires that burn.
+func _fires() -> void:
+	Sound.loop("stove", Game.has_flag("stove_lit"), $House/LivingRoom/Stove_.global_position)
+	Sound.loop("kitchen", Game.has_flag("cooking"), $House/Kitchen/Hearth_.global_position)
+
 func place_bike(at: Vector3, facing: float) -> void:
 	bike.global_position = at
 	bike.rotation = Vector3(0, facing, 0)
@@ -96,6 +107,7 @@ func _moment(id: String) -> void:
 		"door_falls":
 			Game.set_flag("door_fell")
 			Sound.play("door_fall")
+			Sound.mood("house_dark")
 			await get_tree().create_timer(1.6).timeout
 			Story.say("kanchha_welcome")
 		"cat_on_ridge": _cat_on_ridge()
@@ -121,11 +133,27 @@ func _cat_on_ridge() -> void:
 	if Game.hour < 19.6 and Game.hour > 12.0:
 		create_tween().tween_property(Game, "hour", 19.6, 5.0)
 	Sound.mood("kitler")
-	await get_tree().create_timer(5.5).timeout
+	await get_tree().create_timer(3.0).timeout
+	var ridge: Vector3 = $People/Places/Cat_ridge.global_position
+	var wide := player.camera.fov
+	$People/Kitler.appear(ridge, player.global_position, "sit")
+	await _look_at(ridge, 14.0)
 	Sound.purr(6.0)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(4.0).timeout
+	$People/Kitler.leave()
+	await get_tree().create_timer(2.5).timeout
+	await _look_at(ridge, wide)
 	player.frozen = false
 	Story.say("cat_seen")
+
+## Turns the player's head slowly towards something, and narrows the eyes when it is far.
+func _look_at(at: Vector3, fov: float) -> void:
+	var to := player.camera.global_position.direction_to(at)
+	var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(player, "yaw", player.yaw + angle_difference(player.yaw, atan2(-to.x, -to.z)), 3.0)
+	turn.tween_property(player, "pitch", asin(to.y), 3.0)
+	turn.tween_property(player.camera, "fov", fov, 3.0)
+	await turn.finished
 
 func _sleep() -> void:
 	player.frozen = true
