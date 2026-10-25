@@ -150,6 +150,56 @@ func test_bought_animals_arrive() -> void:
 	hen._think(0.1)
 	check(hen.visible, "she is in the yard")
 
+func test_a_talk_moves_the_right_mouth() -> void:
+	Game.day = 1; Game.hour = 17.6
+	var hajurba: Person = people.get_node("Hajurba")
+	hajurba.free_again(); hajurba._be_there()
+	Story.talk_changed.emit({"lines": [["hajurba", "Watch him closely."]]})
+	check(hajurba.talking and hajurba.watching, "Hajurba talks to you")
+	check(not people.get_node("Maya").talking, "Maya does not")
+	var open := 0.0
+	for i in 60:
+		hajurba._think(0.05); hajurba._animate(0.05)
+		open = maxf(open, hajurba.bones.get_bone_pose_scale(hajurba.part.mouth).y)
+	check(open > 0.4, "his mouth moves")
+	Story.talk_changed.emit({})
+	check(not hajurba.talking, "and stops when the talk is over")
+
+func test_kitler_comes_and_goes() -> void:
+	var cat: Kitler = people.get_node("Kitler")
+	var ridge: Vector3 = people.get_node("Places/Cat_ridge").global_position
+	check(not cat.visible, "nobody has seen him yet")
+	cat.appear(ridge, Vector3(325, 88, 111))
+	check(cat.visible and cat.global_position.is_equal_approx(ridge), "there he is")
+	var left := [false]
+	cat.gone.connect(func() -> void: left[0] = true)
+	cat.leave()
+	for i in 200: cat._think(0.05)
+	check(left[0] and not cat.visible, "and then he is not")
+
+func test_everybody_is_there_after_loading() -> void:
+	Game.day = 4; Game.hour = 12.0
+	var maya: Person = people.get_node("Maya")
+	maya.global_position = Vector3.ZERO
+	Game.loaded.emit()
+	check(maya.global_position.distance_to(Day.spot("tea_shop", people).origin) < 8.0, "Maya is at work")
+
+func test_rain_makes_them_run_with_a_sack() -> void:
+	Game.day = 4; Game.hour = 14.0
+	var asha: Person = people.get_node("Asha")
+	asha._be_there()
+	Game.weather = "rain"
+	var fast := 0.0; var sack := false
+	for i in 6000:
+		if i > 0 and asha.steps.is_empty() and asha.place == "rain_2": break
+		asha._think(0.05)
+		fast = maxf(fast, asha.speed)
+		sack = sack or asha.pose == "sack"
+	check(sack and fast > 1.8, "Asha runs with a sack on her head: %.1f m/s" % fast)
+	var left := asha.global_position.distance_to(Day.spot("rain_2", people).origin)
+	check(left < 1.0, "to the tea shop: %.1f m left, %d steps, going to %s" % [left, asha.steps.size(), asha.place])
+	Game.weather = "clear"
+
 ## Ride along the whole village road at every hour: somebody is always near and busy.
 func test_the_road_is_alive() -> void:
 	var rider := Node3D.new()

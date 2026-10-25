@@ -24,6 +24,7 @@ uniform vec3 petal_a : source_color = vec3(1.0, 0.85, 0.35);
 uniform vec3 petal_b : source_color = vec3(1.0, 0.95, 0.88);
 varying vec3 tint;
 varying float sun;
+varying vec4 haze;                                 // worked out per corner: leaves are too small to show the difference
 
 float dice(vec2 p) { return fract(sin(dot(floor(p * 16.0), vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -57,6 +58,7 @@ void vertex() {
 	vec2 step_ = world.xz - player_pos.xz;                                           // it bends away from your feet
 	world.xz += normalize(step_ + 0.001) * smoothstep(0.7, 0.1, length(step_)) * v.y * 0.5 * smoothstep(3.0, 1.0, abs(player_pos.y - world.y));
 	VERTEX = world;
+	haze = air((VIEW_MATRIX * vec4(world, 1.0)).xyz, INV_VIEW_MATRIX);
 	vec3 mine = COLOR.rgb * COLOR.rgb;
 	vec3 under = textureLod(colour_map, uv, 0.0).rgb;
 	tint = mix(mine, mine * 1.25 * under, ground_colour) * mix(0.88, 1.12, r2);
@@ -70,7 +72,7 @@ void fragment() {
 	ALBEDO = tint * mix(1.0, 0.72, wet);
 	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);          // leaves are lit like the ground they grow from, on both sides
 	AO = UV.x;
-	FOG = air(VERTEX, INV_VIEW_MATRIX);
+	FOG = haze;
 }
 
 void light() { DIFFUSE_LIGHT += painted(dot(NORMAL, LIGHT)) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? sun : 1.0) * LIGHT_COLOR * 0.31831; }

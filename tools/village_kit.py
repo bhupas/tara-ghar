@@ -82,6 +82,7 @@ class M(Node):
         T = np.stack([p[0] + x * co - z * si, p[1] + G.normal(0, .012, sides), p[2] + x * si + z * co], 1); B = (T - p) * [1.1, 1, 1.1] + p - np.array([0, h, 0]); j = np.roll(np.arange(sides), -1); c = np.array(c)
         s.tris(mat, np.stack([np.broadcast_to(np.array(p) + [0, .02, 0], T.shape), T, T[j]], 1), c); s.quads(mat, np.stack([T[j], T, B, B[j]], 1), c * .8)
     def rock(s, mat, p, r, c, moss=0., sides=8, rings=5):
+        mat = 'paint' if mat == 'stone' else mat                            # the stone material shows a built wall
         a = np.arange(sides) * 2 * math.pi / sides; b = np.linspace(-math.pi / 2, math.pi / 2, rings + 1); g = np.stack([np.outer(np.cos(b), np.sin(a)), np.repeat(np.sin(b)[:, None], sides, 1), np.outer(np.cos(b), np.cos(a))], -1)
         g = g * (1 + .34 * (G.random((rings + 1, sides, 1)) - .5)); g[0] = g[0].mean(0); g[-1] = g[-1].mean(0); g = g * np.broadcast_to(r, 3) + np.array(p); h = np.roll(g, -1, 1); q = np.stack([g[:-1], h[:-1], h[1:], g[1:]], 2).reshape(-1, 4, 3)
         k = vary(c, len(q), .09); up = np.repeat(np.linspace(0, 1, rings), sides)[:, None] > 1 - moss; s.quads(mat, q, np.where(up, vary(MOSS, len(q), .2), k) if moss else k)
