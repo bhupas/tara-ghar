@@ -135,7 +135,7 @@ def weather(c, seed, dark=(.86, .88, .9), damp=1.):
     """Painted walls: warm and light above, cool and deep below, soft patches of damp, moss near the ground."""
     def f(p):
         t = np.clip(p[:, 2] / 9.5, 0, 1)[:, None]; k = 1 + .55 * (fbm(p * .55, 3, seed) - .5); moss = damp * np.clip((fbm(p * .8, 3, seed + 9) - .43 - .09 * np.clip(p[:, 2], 0, 9)) * 5, 0, .8)[:, None]
-        return np.clip(np.asarray(c) * np.asarray(dark) * (V(.66, .74, 1.0) * (1 - t) + V(1.32, 1.14, .92) * t) * k[:, None] * (1 - moss) + MOSS * moss, 0, 1)
+        return np.clip(np.asarray(c) * np.asarray(dark) * (V(.88, .82, .80) * (1 - t) + V(1.28, 1.13, .92) * t) * k[:, None] * (1 - moss) + MOSS * moss, 0, 1)
     return f
 def pillow(n, p, r, c=MOSS, look=(0, 0, 1)):
     """A cushion of moss."""
@@ -377,6 +377,26 @@ def walls(b, seen=False):
     wall(1, 0, .5, 6, 13, *G2, w(WEST[2][:2])); wall(1, 10.5, 11, 4.3, 13, *G2, w(EAST[2])); wall(0, 12.5, 13, 0, 11, *G2, w(NORTH[2])); wall(0, 6, 6.4, 0, 5.8, *G2, [KDOOR] + w(SOUTH[2])); wall(0, 4.3, 4.6, 5.8, 11, *G2, [HDOOR]); wall(1, 5.8, 6, 4.3, 6.4, *G2)
     wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
     for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
+def far():
+    """The whole house for the valley: painted walls, dark windows, roofs and the thickest timbers. Shown from about 80 m on."""
+    n = part("outside", "Far", solid=False); st, br, pl = weather(STONE * 1.45, 1), weather(BRICK * 1.8, 4, damp=.35), weather(PLASTER * 1.05, 7, damp=.4); i_ = .04
+    for i, (L, o, u, look) in enumerate(((13, V(i_, 0, 0), Y, -X), (11, V(0, i_, 0), X, -Y), (11, V(0, 13 - i_, 0), X, Y), (13, V(11 - i_, 0, 0), Y, X))):
+        for m, z0, z1, c in (("stone", -.7, 3.3, st), ("brick", 3.3, 6.36, br)): face(n, m, o, u, Z, look, (0, L), (z0, z1), c=c, step=2.2)
+        if i != 1: top = (roof, None, lambda x: 0 * x + roof(13.), lambda y: np.maximum(roof(y), np.where(y < 7.6, dormer(y), 0)))[i]; a0 = (6., 0, 0., 4.3)[i]; face(n, "brick", o, u, Z, look, (a0, L), (6.36, 6.95), c=br, step=2.2); face(n, "plaster", o, u, Z, look, (a0, L), (6.95, float(roof(13.)) if i == 2 else RZ), c=pl, step=1.6, top=lambda a, top=top: top(a) - .02, kinks=() if i == 2 else (9.5, 7.6))
+        for lvl in ((WEST, SOUTH, NORTH, EAST)[i] if i != 1 else SOUTH[:2]):
+            for h in lvl:
+                for e, d, c in ((.14, .02, WOOD * 1.7), (0, .05, V(.02, .03, .045))): q = np.array([o + u * a + Z * z + look * d for a, z in ((h[0] - e, h[1] - e), (h[2] + e, h[1] - e), (h[2] + e, h[3] + e), (h[0] - e, h[3] + e))]); n.quads("wood", [q if np.cross(u, Z) @ look > 0 else q[::-1]], c)
+        for z in (3.38, 6.28): beam(n, "wood", o - u * .1 + Z * z, o + u * (L + .1) + Z * z, .24, one(WOOD * 1.7), h=.22)
+    tiles = lambda s: lambda p: np.where((fbm(p * .8, 3, s) > .53)[:, None], MOSS * 1.15, TILE * 1.05)
+    for (x0, y0, z0), (x1, y1, z1), s in (((-1.3, 5.2, roof(5.2)), (12, 9.5, RZ), 41), ((-1.3, 14.1, roof(14.1)), (12, 9.5, RZ), 43), ((5.85, 3.6, dormer(3.6)), (11.4, 7.6, dormer(7.6)), 45), ((-2.6, .3, 2.2), (0, 12.7, 3.12), 43)):
+        porch = x1 == 0; w = V(x1 - x0, 0, z1 - z0) if porch else V(0, y1 - y0, z1 - z0); W = np.linalg.norm(w); w = w / W; u = Y if porch else X; up = np.cross(u, w); up = up * np.sign(up[2]); face(n, "plaster", (x0, y0, z0), u, w, up, (0, y1 - y0 if porch else x1 - x0), (0, W), c=tiles(s), step=.9); face(n, "wood", V(x0, y0, z0) - up * .12, u, w, -up, (0, y1 - y0 if porch else x1 - x0), (0, W), c=lambda p: 0 * p + WOOD * 1.4, step=4.)
+    for y in (5.25, 14.05): beam(n, "wood", (-1.32, y, roof(y) - .05), (-1.32, 9.5, RZ - .05), .13, one(WOOD * 2.1), h=.36)
+    for y, z in ((1., 0), (3.2, 0), (5.15, 0), (7.85, 0), (9.9, 0), (12., 0)): boxes(n, "wood", (-1.95, y - .11, .5), (-1.73, y + .11, 2.4), one(WOOD * 2.2))
+    for lo, hi, m, c in (((-2.1, .6, -.6), (0, 12.4, .5), "stone", STONE), ((1., -1.35, 3.2), (7.6, 0, 3.4), "wood", WOOD * 2), ((1., -1.35, 3.4), (7.6, -1.28, 4.4), "wood", WOOD * 1.3), ((-.7, BAY[0], 3.8), (0, BAY[2], 5.75), "wood", WOOD * 1.6), ((0, 0, 6.3), (.2, 6, 7.1), "brick", BRICK * 1.6), ((0, 0, 6.3), (11, .2, 7.1), "brick", BRICK * 1.6), ((10.8, 0, 6.3), (11, 4.3, 7.1), "brick", BRICK * 1.6), ((.2, .2, 6.2), (10.8, 5.9, 6.32), "stone", STONE), ((5.1, 9.7, 10.4), (5.9, 10.5, 12.7), "brick", BRICK * 1.6)): boxes(n, m, lo, hi, c)
+    for o, L in (((0, 6, 0), 5.8), ((5.8, 4.3, 0), 5.2)): face(n, "plaster", o, X, Z, -Y, (0, L), (6.3, 8.9), c=lambda p: pl(p) * .8, step=2.)      # behind the terrace
+    face(n, "plaster", (5.8, 4.3, 0), Y, Z, -X, (0, 1.7), (6.3, 8.9), c=pl, step=2.); boxes(n, "wood", (3., 5.96, 6.3), (3.95, 6, 8.3), WOOD * 1.4); lathe(n, "plaster", (*DC[:2], 6.4), [(DR, 0), (DR, .7), (DR * .72, .7 + DR * .7), (0, .7 + DR)], [BRICK, V(.17, .3, .27), V(.17, .3, .27)], 8)
+    beam(n, "wood", (1.65, 10.05, RZ - .6), (1.65, 10.05, RZ + 1.6), .1, WOOD * 1.6); n.put((1.65, 10.05, RZ + 1.9), -90); star(n, "brass", (0, 0, 0), .6, BRASS * 1.1, .06, 8, .45); n.put()
+
 def shade():
     """The only thing of the house itself that throws shadows: walls with their windows, floors, roofs and posts as plain boxes."""
     n = part("outside", "Shade", solid=False); b = lambda *r: boxes(n, "plaster", r[:3], r[3:], V(1, 1, 1)); walls(lambda *q: b(*(V(*q) + V(.04, .04, 0, -.04, -.04, 0))), True); x0, y0, x1, y1 = PIT
