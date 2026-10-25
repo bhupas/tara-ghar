@@ -3,15 +3,21 @@ extends Node
 ## Running it again writes both scenes anew, so move things by hand only after the last run, or change them here.
 
 const MODELS := "res://art/models/village/%s.glb"
+const Bake := preload("res://tools/village_bake.gd")
 var world: Dictionary = Ground.world
 var top: Node3D
 var clear: PackedStringArray
 var ways: PackedVector2Array        ## all points of roads and footpaths
 
 func _ready() -> void:
+	Bake.clean()
 	village()
+	keep_clear()
+	for place in top.get_node("Homes").get_children() + top.get_children(): if place.name != "Homes": Bake.bake(place, top)
 	keep("village")
 	farm()
+	keep_clear()
+	Bake.bake(top, top)
 	keep("farm")
 	FileAccess.open("res://data/clear.json", FileAccess.WRITE).store_string("[\n" + ",\n".join(clear) + "\n]\n")
 	get_tree().quit()
@@ -30,7 +36,6 @@ func keep_clear() -> void:
 		clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [at.x, at.z, to.basis.get_euler().y, box.size.x / 2 * to.basis.get_scale().x, box.size.z / 2 * to.basis.get_scale().z])
 
 func keep(file: String) -> void:
-	keep_clear()
 	var packed := PackedScene.new()
 	print(file, " pack ", packed.pack(top), " save ", ResourceSaver.save(packed, "res://scenes/%s.tscn" % file), " nodes ", top.find_children("*", "", true, false).size())
 	top.free()
@@ -75,8 +80,7 @@ func lamp(number: int, at: Vector3, parent: Node = null, reach := 8.0, energy :=
 ## a lantern with its lamp inside. kind: stone, post
 func lantern(number: int, kind: String, at: Vector3, yaw := 0.0, parent: Node = null) -> void:
 	var node := model("lantern_" + kind, "Lantern_%d" % number, at, yaw, parent)
-	var holder := group("Light_%d" % number, node.transform * (Vector3(0, 1.08, 0) if kind == "stone" else Vector3(0, 1.93, 0.48)), 0.0, parent)
-	lamp(number, Vector3.ZERO, holder, 9.0)
+	lamp(number, node.transform * (Vector3(0, 1.08, 0) if kind == "stone" else Vector3(0, 1.93, 0.48)), parent, 9.0)
 
 ## on the ground, given as metres to the right and to the front of a place
 func ground(place: Node3D, x: float, z: float) -> Vector3:
@@ -104,6 +108,14 @@ func village() -> void:
 	tea_shop(); chautari(); lower_path(); market(); bridges()
 	forge(); mill(); school(); water_spout(); temple()
 	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
+
+## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
+var smoke_mesh: Mesh
+func smoke(at: Vector3, parent: Node) -> void:
+	if smoke_mesh == null:
+		var whole: Node = load(MODELS % "kitchen_smoke").instantiate(); smoke_mesh = whole.find_children("*", "MeshInstance3D", true, false)[0].mesh; whole.free()
+	var node: MeshInstance3D = add(MeshInstance3D.new(), "Kitchen_smoke", parent); node.mesh = smoke_mesh; node.position = at; node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = 140.0; node.visibility_range_end_margin = 5.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF; node.add_to_group("kitchen_smoke", true)
 
 ## how far the nearest road or footpath is
 func way_from(p: Vector3) -> float:
@@ -154,7 +166,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 		1: put.call("buffalo_shed", 9.0 * s, -0.6, -PI / 2 * s, 3.2) if home.id not in WING else put.call("tree_orange", -7.4 * s, 5.6, 0.0, 2.2)
 		2: put.call("tree_orange", -7.2 * s, 5.4, 0.0, 2.2)
 	var low: bool = home.floors == 1
-	model("kitchen_smoke", "Kitchen_smoke", Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), 0.0, place).add_to_group("kitchen_smoke", true)
+	smoke(Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), place)
 	if home.owner in FIRST_LAMP:
 		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 5.9 if home.id in WORK else 8.9), 0.0, place)
 		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
@@ -211,7 +223,7 @@ func tea_shop() -> void:
 	model("lantern_hanging", "Lantern", Vector3(-0.3, 2.62, -1.6), 0.0, shop)
 	lamp(2, Vector3(-0.3, 2.28, -1.6), shop, 9.0, 2.2)
 	var fire := model("stove_fire", "Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop); shown(fire, "", 2)
-	model("kitchen_smoke", "Smoke", Vector3(-2.6, 5.9, -3.6), 0.0, shop).add_to_group("kitchen_smoke", true)
+	smoke(Vector3(-2.6, 5.9, -3.6), shop)
 	indoors(Vector3(0, 1.6, -2.5), Vector3(8.4, 2.6, 5.0), shop)
 	lantern(25, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
 
@@ -345,7 +357,7 @@ func telescope() -> void:
 	var place := far_place("telescope", "Star_telescope", 7.0)        # it looks north, to where the star fell
 	place.scale = Vector3.ONE * 1.3
 	model("telescope", "Telescope", Vector3.ZERO, 0.0, place)
-	var light := group("Light_106", Vector3.ZERO, 0.0, place); lamp(106, Vector3(0, 1.7, 5.4), light, 12.0, 1.4)
+	lamp(106, Vector3(0, 1.7, 5.4), place, 12.0, 1.4)
 	shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, place), "", 106)
 
 func mine() -> void:
@@ -374,7 +386,7 @@ func many(file: String, title: String, spots: Array[Transform3D], parent: Node3D
 			numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
 		mesh.buffer = numbers
 		var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), part.name, holder); node.multimesh = mesh; node.cast_shadow = part.cast_shadow
-		for key: String in ["visibility_range_begin", "visibility_range_end", "visibility_range_begin_margin", "visibility_range_end_margin"]: node.set(key, part.get(key))
+		for key: String in ["visibility_range_begin", "visibility_range_end", "visibility_range_begin_margin", "visibility_range_end_margin", "visibility_range_fade_mode"]: node.set(key, part.get(key))
 	whole.free()
 
 ## the lamps of the village repairs that belong to no other place
@@ -416,12 +428,12 @@ func high_places() -> void:
 	bench(top_, 3.0, 5.0, 0.6); lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
 	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); shown(model("star_core", "Lonely_star", Vector3.ZERO, 0.6, star, 2.0), "", 107)
 	lamp(107, Vector3(0, 1.1, 0), star, 14.0, 1.4); lantern(94, "stone", ground(star, 7.4, 4.0), 0.0, star); lantern(95, "stone", ground(star, -7.0, -3.0), 0.0, star); bench(star, -5.4, 6.0, 2.5)
-	var yak := far_place("yak_hut", "Yak_hut"); model("kitchen_smoke", "Smoke", on(yak, "hut_yak", "Hut", -1.0, -5.4, 0.0).position + Vector3(1.6, 3.9, -0.8), 0.0, yak).add_to_group("kitchen_smoke", true)
+	var yak := far_place("yak_hut", "Yak_hut"); smoke(on(yak, "hut_yak", "Hut", -1.0, -5.4, 0.0).position + Vector3(1.6, 3.9, -0.8), yak)
 	for i in 4: on(yak, "yard_wall", "Pen_%d" % (i + 1), [6.0, 8.0, 6.0, 4.0][i], [-5.6, -3.6, -1.6, -3.6][i], [0.0, PI / 2, PI, -PI / 2][i], 0.98)
 	on(yak, "woodpile", "Firewood", -5.0, -3.4, PI / 2); on(yak, "flag_pole", "Pole", -7.0, 3.0); on(yak, "haystack", "Haystack", 6.0, -3.6, 0.0, 0.7); bench(yak, -3.4, 4.4, 0.0); lantern(42, "stone", ground(yak, 1.6, -1.4), 0.0, yak); lantern(43, "post", ground(yak, -3.4, -2.2), 0.0, yak)
 
 func forest_places() -> void:
-	var honey := far_place("honey_hut", "Honey_hut"); model("kitchen_smoke", "Smoke", on(honey, "hut_honey", "Hut", 3.0, -4.4, -0.5).position + Vector3(1.0, 4.2, -1.0), 0.0, honey).add_to_group("kitchen_smoke", true)
+	var honey := far_place("honey_hut", "Honey_hut"); smoke(on(honey, "hut_honey", "Hut", 3.0, -4.4, -0.5).position + Vector3(1.0, 4.2, -1.0), honey)
 	on(honey, "beehives", "Beehives", 6.4, 3.0, -PI / 2); on(honey, "doko", "Doko", -0.4, -2.6); on(honey, "pots", "Honey_pots", 4.6, -1.0); on(honey, "woodpile", "Firewood", -2.4, -5.6); lantern(40, "stone", ground(honey, -1.6, 1.8), 0.0, honey); lantern(41, "post", ground(honey, 0.4, -1.2), 0.0, honey)
 	var cliff := far_place("cliffs", "Honey_cliffs"); model("cliff_combs", "Honeycombs", Vector3(0, -4.0, 0), 0.0, cliff, 2.4); lantern(90, "stone", ground(cliff, 5.6, -1.0), 0.0, cliff); lantern(91, "stone", ground(cliff, -8.0, 0.0), 0.0, cliff)
 	var wood := far_place("woodcutter", "Woodcutter"); on(wood, "hut_wood", "Hut", -1.0, -4.0); on(wood, "woodpile", "Stack", 4.4, -3.4); on(wood, "woodpile", "Stack_2", 6.6, -0.6, -PI / 2); on(wood, "woodpile", "Stack_3", -6.0, -1.0, PI / 2)

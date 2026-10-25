@@ -22,7 +22,7 @@ def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None
     tot = sum(q ** 2 for _, q in B)
     for e, q in B:
         l.clump(e, q, c, *cut, int(leaves * q * q / tot), size); f.clump(e, q * 1.03, c, *((7, 4) if to > 50 else (6, 3)), 0)
-        if fruit: d = G.normal(size=(int(q * 7), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .08, fruit, 4, 2) for v in d]        # on the skin of the crown
+        if fruit: d = G.normal(size=(int(q * 5), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .08, fruit, 4, 2) for v in d]        # on the skin of the crown
     shade = M(f'Shade_to{to}_shadowonly'); shade.parts = f.parts; write(name, [t, l, f, shade, solid('Trunk', [((x - w * .5, -.5, z - w * .5), (x + w * .5, h * .4, z + w * .5)) for x, z, w, _, _ in trunks])], reach=3., cell=.16)
 
 def heap(m, p, r, n, one, layers=3):
@@ -42,13 +42,13 @@ def pile(name, kind, tray=True):
     m = M('Pile_to45_noshadow'); one, r, n = crop_one(kind); tray and basket(m, (0, 0, 0), .29, .13); heap(m, (0, .05 if tray else 0, 0), r, n, one); write(name, [m], reach=.8, cell=.04)
 
 def haystack():
-    m = M('Hay_to220'); m.beam('wood', (0, 0, 0), (.05, 3.5, 0), .1, BAMBOO, sides=6); P = [(0, 3.3), (.35, 2.95), (.95, 2.1), (1.28, 1.2), (1.2, .65), (.95, .5), (0, .5)][::-1]; m.lathe('cloth', P, stain(STRAW, .4, 1.8, k=.35), 14); a = G.random(330) * 6.28; y = G.uniform(.5, 3.1, 330); r = np.interp(y, [.5, .65, 1.2, 2.1, 2.95, 3.3], [.98, 1.2, 1.28, .95, .35, 0.]) + .02; p = np.stack([np.cos(a) * r, y, np.sin(a) * r], 1); d = np.stack([np.cos(a) * .12, -.4 + 0 * a, np.sin(a) * .12], 1) * G.uniform(.7, 1.3, (330, 1)); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * .036
-    m.quads('leaf', np.stack([p - s, p + s, p + s + d, p - s + d], 1), vary(STRAW, 330, .25), np.repeat(np.stack([np.cos(a), .4 + 0 * a, np.sin(a)], 1)[:, None], 4, 1)); [m.beam('wood', (math.cos(k) * .8, -.2, math.sin(k) * .8), (math.cos(k) * .8, .6, math.sin(k) * .8), .1, W * 1.5, sides=5) for k in np.arange(0, 6, 1.05)]; write('haystack', [m, solid('Hay', [((-.95, 0, -.95), (.95, 3, .95))])], reach=2.)
+    m = M('Hay_to220'); m.beam('wood', (0, 0, 0), (.05, 3.5, 0), .1, BAMBOO, sides=6); P = [(0, 3.3), (.35, 2.95), (.95, 2.1), (1.28, 1.2), (1.2, .65), (.95, .5), (0, .5)][::-1]; m.lathe('cloth', P, stain(STRAW, .4, 1.8, k=.35), 14); a = G.random(130) * 6.28; y = G.uniform(.5, 3.1, 130); r = np.interp(y, [.5, .65, 1.2, 2.1, 2.95, 3.3], [.98, 1.2, 1.28, .95, .35, 0.]) + .02; p = np.stack([np.cos(a) * r, y, np.sin(a) * r], 1); d = np.stack([np.cos(a) * .12, -.4 + 0 * a, np.sin(a) * .12], 1) * G.uniform(.7, 1.3, (130, 1)); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * .06
+    m.quads('leaf', np.stack([p - s, p + s, p + s + d, p - s + d], 1), vary(STRAW, 130, .25), np.repeat(np.stack([np.cos(a), .4 + 0 * a, np.sin(a)], 1)[:, None], 4, 1)); [m.beam('wood', (math.cos(k) * .8, -.2, math.sin(k) * .8), (math.cos(k) * .8, .6, math.sin(k) * .8), .1, W * 1.5, sides=5) for k in np.arange(0, 6, 1.05)]; write('haystack', [m, solid('Hay', [((-.95, 0, -.95), (.95, 3, .95))])], reach=2.)
 def woodpile(): m = M('Wood_to60'); f = M('Far_from60_noshadow'); f.box('paint', (-1.15, 0, -.28), (1.15, 1.2, .28), (.22, .15, .09), skip='D'); firewood(m, -1.1, 0, 2.2, 1.05, .55); m.boxes('wood', [[-1.2, 0, -.3], [1.12, 0, -.3]], [[-1.1, 1.3, -.2], [1.22, 1.3, -.2]], W * 1.5); m.tiles('slate', (-1.35, 1.12, .5), (1.35, 1.12, .5), (-1.35, 1.42, -.45), (1.35, 1.42, -.45), SLATE); write('woodpile', [m, f, solid('Wood', [((-1.15, 0, -.3), (1.2, 1.3, .35))])], reach=2., cell=.06)
 def tulsi():
     m = M('Tulsi_to70'); m.box('stone', (-.45, -.3, -.45), (.45, .15, .45), (.38, .34, .29), skip='D'); m.box('plaster', (-.3, .15, -.3), (.3, .85, .3), stain(WHITE, .1, .3), .4); m.box('plaster', (-.36, .85, -.36), (.36, .95, .36), CLAY); m.box('paint', (-.09, .4, .29), (.09, .66, .305), DARK); m.beam('paint', (0, .41, .3), (0, .47, .3), .03, (.7, .35, .05), sides=5); m.lathe('earth', [(.24, .95), (0, .97)], (.10, .06, .035), 8)
     for _ in range(7): a, k = G.random(2); m.beam('wood', (0, .95, 0), (math.cos(a * 6.28) * .2 * k, 1.35, math.sin(a * 6.28) * .2 * k), .02, (.12, .09, .05), sides=3, caps=False)
-    bushy(m, (0, 1.38, 0), .3, 150, .05, (.075, .14, .045), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .035, (.8, .35, .02), 5, 3) for a in np.arange(0, 6.28, .4)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
+    bushy(m, (0, 1.38, 0), .3, 80, .065, (.075, .14, .045), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .045, (.8, .35, .02), 4, 2) for a in np.arange(0, 6.28, .6)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
 def laundry():
     m = M('Posts_to70'); c = M('Clothes_to70')
     for x in (-2, 2): m.beam('wood', (x, -.3, 0), (x * 1.02, 1.95, .02), .07, BAMBOO, sides=5)
@@ -61,7 +61,7 @@ def mat(name, kind):
     m = M('Mat_to55_noshadow'); m.box('cloth', (-1.15, 0, -.8), (1.15, .03, .8), (.42, .33, .16), .5, 'D'); n = 5
     for i in range(n): m.box('cloth', (-1.15 + i * .46 + .2, .03, -.8), (-1.15 + i * .46 + .24, .034, .8), (.30, .22, .10), skip='DBF')
     if kind == 'chilli':
-        for _ in range(260): x, z, a = G.uniform(-.95, .95), G.uniform(-.62, .62), G.random() * 6.28; m.beam('paint', (x, .045, z), (x + math.cos(a) * .09, .05, z + math.sin(a) * .09), .02, vary((.52, .025, .015), 1, .25)[0], sides=3, w2=.2, caps=False)
+        for _ in range(120): x, z, a = G.uniform(-.95, .95), G.uniform(-.62, .62), G.random() * 6.28; m.beam('paint', (x, .045, z), (x + math.cos(a) * .14, .05, z + math.sin(a) * .14), .032, vary((.52, .025, .015), 1, .25)[0], sides=3, w2=.2, caps=False)
     else: P = [(G.uniform(-.55, .55), G.uniform(-.35, .35), G.uniform(.3, .55)) for _ in range(5)]; [m.slab('cloth', (x, .075, z), r * 1.1, r * .8, .045, vary((.60, .42, .13), 1, .08)[0], sides=9) for x, z, r in P]; m.beam('wood', (.3, .1, .2), (1.3, .12, .75), .03, BAMBOO, sides=5); m.box('wood', (.08, .08, .0), (.5, .1, .28), BAMBOO)
     write(name, [m], reach=.8, cell=.05)
 def pots(): m = M('Pots_to50'); [pot(m, x, 0, z, r, c, k) for x, z, r, c, k in ((0, 0, .24, BRASS, 'brass'), (.5, .12, .2, BRASS, 'brass'), (-.42, .2, .22, (.36, .15, .08), 'plaster'), (.1, .5, .16, (.33, .13, .07), 'plaster'))]; write('pots', [m], reach=1., cell=.05)
@@ -69,9 +69,9 @@ def flowers(): m = M('Flowers_to50'); [marigold(m, x, 0, z, k) for x, z, k in ((
 def yardwall(name='yard_wall', L=4., gap=False):
     m = M('Wall_to60'); f = M('Far_from60_noshadow'); f.box('paint', (-L / 2, -1.2, -.26), (L / 2, .88, .26), np.array(STONE) * 1.05, skip='D'); m.box('stone', (-L / 2, -1.2, -.24), (L / 2, .78, .24), stain(np.array((.27, .25, .22)) * .65, -.2, .6), 9., 'D')
     for q in (0, math.pi):
-        with m.pen(-L / 2 * (1 if q == 0 else -1), -.5, .24 if q == 0 else -.24, q): m.stones(L, 1.28, STONE, size=.42)
-    m.foot((-L / 2, 0, .32), (L / 2, 0, .32), 4); m.foot((L / 2, 0, -.32), (-L / 2, 0, -.32), 3)
-    for x in np.arange(-L / 2, L / 2, .42): m.rock('stone', (x + .2, .8, G.normal(0, .02)), (.27, .13, .27), STONE, .35, 5, 3)
+        with m.pen(-L / 2 * (1 if q == 0 else -1), -.5, .24 if q == 0 else -.24, q): m.stones(L, 1.28, STONE, size=.52)
+    m.foot((-L / 2, 0, .32), (L / 2, 0, .32), 3); m.foot((L / 2, 0, -.32), (-L / 2, 0, -.32), 2)
+    for x in np.arange(-L / 2, L / 2, .57): m.rock('stone', (x + .28, .8, G.normal(0, .02)), (.36, .14, .28), STONE, .35, 5, 3)
     write(name, [m, f, solid('Wall', [((-L / 2, -1.2, -.25), (L / 2, .9, .25))])], reach=2.)
 def shed():
     """open shed for a buffalo: four posts, thatch, a manger"""
@@ -83,12 +83,12 @@ def maizerack():
     m, d = M('Rack_to90'), M('Corn_to60')
     for x in (-1.2, 1.2): m.beam('wood', (x, -.3, 0), (x, 3.1, 0), .11, W * 1.6, sides=6)
     m.tiles('slate', (-1.5, 2.95, .6), (1.5, 2.95, .6), (-1.5, 3.4, -.02), (1.5, 3.4, -.02), STRAW, tw=.3); m.tiles('slate', (1.5, 2.95, -.6), (-1.5, 2.95, -.6), (1.5, 3.4, .02), (-1.5, 3.4, .02), STRAW, tw=.3)
-    for y in (1.25, 1.8, 2.35, 2.9): maize(d, -1.2, 1.2, y, 0, .12)
+    for y in (1.25, 1.8, 2.35, 2.9): maize(d, -1.2, 1.2, y, 0, .19)
     write('maize_rack', [m, d, solid('Rack', [((-1.3, 0, -.12), (1.3, 3, .12))])], reach=1.5, cell=.07)
 def doko():
     m = M('Doko_to45')
-    with m.pen(0, 0, 0): m.lathe('cloth', [(0, .02), (.13, 0), (.2, .3), (.3, .58), (.31, .6), (.28, .58), (.18, .3), (.1, .06), (0, .06)], (.30, .22, .09), 12, False); [m.lathe('cloth', [(np.interp(y, [0, .3, .58], [.135, .205, .305]), y), (np.interp(y, [0, .3, .58], [.14, .21, .31]) + .008, y + .02), (np.interp(y, [0, .3, .58], [.14, .21, .31]), y + .04)], (.19, .13, .05), 12, False) for y in (.1, .22, .34, .46)]
-    m.leaves(np.stack([G.normal(0, .12, 90), G.uniform(.5, .82, 90), G.normal(0, .12, 90)], 1), .12, (.10, .2, .04)); write('doko', [m], reach=.8, cell=.05)
+    with m.pen(0, 0, 0): m.lathe('cloth', [(0, .02), (.13, 0), (.2, .3), (.3, .58), (.31, .6), (.28, .58), (.18, .3), (.1, .06), (0, .06)], (.30, .22, .09), 12, False); [m.lathe('cloth', [(np.interp(y, [0, .3, .58], [.135, .205, .305]), y), (np.interp(y, [0, .3, .58], [.14, .21, .31]) + .008, y + .02), (np.interp(y, [0, .3, .58], [.14, .21, .31]), y + .04)], (.19, .13, .05), 12, False) for y in (.16, .42)]
+    m.leaves(np.stack([G.normal(0, .12, 50), G.uniform(.5, .82, 50), G.normal(0, .12, 50)], 1), .16, (.10, .2, .04)); write('doko', [m], reach=.8, cell=.05)
 def bench():
     m = M('Bench_to90'); m.box('stone', (-.85, .36, -.24), (.85, .47, .24), (.33, .31, .28), .5); [m.box('stone', (x - .13, -.3, -.2), (x + .13, .36, .2), (.26, .24, .21), skip='DU') for x in (-.6, .6)]; m.foot((-.9, 0, .22), (.9, 0, .22), 3, tall=.3); write('stone_bench', [m, solid('Bench', [((-.85, 0, -.24), (.85, .47, .24))])], reach=1., cell=.06)
 def lanterns():
@@ -111,8 +111,8 @@ def banana():
     for x, z, h in ((0, 0, 2.3), (.5, .3, 1.7), (-.35, .45, 1.3)):
         m.beam('leaf', (x, -.2, z), (x + .05, h, z), .2 * h / 2, (.22, .24, .08), sides=7, w2=.55, smooth=True, caps=False)
         for i in range(7):
-            a = i * 2.4 + x; L = h * .75; t = np.linspace(0, 1, 7); X = t * L; Y = L * (1.0 * t - 1.05 * t * t); C = np.stack([x + np.cos(a) * X, h - .05 + Y, z + np.sin(a) * X], 1); w = (.16 * h * np.sin(np.clip(t * .9 + .12, 0, 1) * math.pi) ** .7)[:, None]; s = np.array([-math.sin(a), -.25, math.cos(a)]); s2 = np.array([math.sin(a), -.25, -math.cos(a)])
-            for q in (s, s2): m.quads('leaf', np.stack([C[:-1], C[1:], C[1:] + q * w[1:], C[:-1] + q * w[:-1]], 1), vary((.12, .26, .045), 6, .12), np.broadcast_to([0, 1., 0], (6, 4, 3)))
+            a = i * 2.4 + x; L = h * .75; t = np.linspace(0, 1, 5); X = t * L; Y = L * (1.0 * t - 1.05 * t * t); C = np.stack([x + np.cos(a) * X, h - .05 + Y, z + np.sin(a) * X], 1); w = (.16 * h * np.sin(np.clip(t * .9 + .12, 0, 1) * math.pi) ** .7)[:, None]; s = np.array([-math.sin(a), -.25, math.cos(a)]); s2 = np.array([math.sin(a), -.25, -math.cos(a)])
+            for q in (s, s2): m.quads('leaf', np.stack([C[:-1], C[1:], C[1:] + q * w[1:], C[:-1] + q * w[:-1]], 1), vary((.12, .26, .045), 4, .12), np.broadcast_to([0, 1., 0], (4, 4, 3)))
     write('banana', [m], reach=2.)
 def smoke():
     m = M('Smoke_to140_noshadow'); n = 7

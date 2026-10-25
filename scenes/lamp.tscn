@@ -15,8 +15,8 @@ light_energy = 1.6
 omni_range = 8.0
 omni_attenuation = 1.4
 distance_fade_enabled = true
-distance_fade_begin = 55.0
-distance_fade_length = 20.0
+distance_fade_begin = 45.0
+distance_fade_length = 15.0
 [node name="Glow" type="MeshInstance3D" parent="."]
 mesh = SubResource("q")
 cast_shadow = 0
