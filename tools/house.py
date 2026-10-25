@@ -29,4 +29,4 @@ def write():
 if __name__ == "__main__":
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); bump()
     if "scene" not in sys.argv: write()
-    scene()
+    eyes(OUT + "walls.tres"); scene()

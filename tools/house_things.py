@@ -92,13 +92,13 @@ def door(n, w, h, c, t=.05, glass=False, grand=False, handle=True):
     for z in (.25, h - .3): box(n, "metal", (0, -t / 2 - .006, z), (w * .55, -t / 2, z + .045), IRON)
 DOORS = {}
 def doors():
-    def add(name, room, hinge, yaw, w, h, turn_, **k): n = thing(name, room, hinge, solid=False); n.put(hinge, yaw); door(n, w, h, k.pop("c", WOOD * 2.1), **k); n.put(); DOORS[name] = dict(turn=turn_, w=w, h=h, yaw=yaw)
+    def add(name, room, hinge, yaw, w, h, turn_, **k): n = thing(name, room, hinge, solid=False); n.put(hinge, yaw); door(n, w, h, k.pop("c", WOOD * 2.1), **k); n.put(); DOORS[name] = dict(glass="glass" in k, turn=turn_, w=w, h=h, yaw=yaw)
     n = thing("FrontDoor", "living", (.24, 6.5, .5), solid=False); n.put((.2, 7.08, .505), -90); door(n, 1.16, 2.12, WOOD * 2.2, .07, grand=True); wire(n, (1.0, -.05, .98), .02, 4); n.put()
     add("BackDoor", "hall0", (10.75, 5.83, .505), 90, .94, 2.02, 100); add("LibraryDoor", "library", (9.67, 8.93, .505), 180, .84, 2.07, -100); add("BathDoor", "bath", (9.67, 3.58, .505), 180, .84, 2.07, 100); add("ArtDoor", "art2", (9.67, 8.93, 3.405), 180, .84, 2.07, -100); add("GuestDoor", "guest", (9.67, 3.58, 3.405), 180, .84, 2.07, 100)
     add("BedroomDoor", "bedroom", (3.63, 4.5, 3.405), 0, .84, 2.07, -100); add("BalconyDoor", "bedroom", (2.03, .2, 3.405), 0, 1.04, 2.06, 110, glass=True); add("KitchenDoor", "kitchen", (3.03, 6.2, 6.305), 0, .89, 1.95, 95); add("TerraceDoor", "hall2", (8.42, 4.45, 6.305), 180, .89, 2.02, -100); add("PrayerDoor", "prayer", (8.27, 8.93, 6.305), 180, .84, 2.07, -100, c=RED * .55 + WOOD); add("PrayerDoor2", "prayer", (5.5, 10.58, 6.305), 90, .89, 2.02, -88, c=RED * .55 + WOOD)
     for r, y0, y1, z0, h in (("living", 1.8, 2.8, 1.36, .93), ("living", 10.3, 11.3, 1.36, .93), ("bedroom", 1.75, 2.8, 4.11, 1.28)):
         for i, (y, yaw) in enumerate(((y0 + .01, 90), (y1 - .01, -90))):
-            w = (y1 - y0) / 2 - .02; nm = "Shutter%s%d%s" % (r.title(), 1 if y0 < 5 else 2, "ab"[i]); g = thing(nm, r, (.44, y, z0), solid=False); g.put((.44, y, z0), yaw - (92, -92)[i]); door(g, w, h, WOOD * 2.4, .03, handle=False); box(g, "wood", (.1, -.012, h * .3), (w - .1, .012, h * .32), HONEY); g.put(); DOORS[nm] = dict(turn=(92, -92)[i], w=w, h=h, yaw=yaw - (92, -92)[i], shutter=True)
+            w = (y1 - y0) / 2 - .02; nm = "Shutter%s%d%s" % (r.title(), 1 if y0 < 5 else 2, "ab"[i]); g = thing(nm, r, (.44, y, z0), solid=False); g.put((.44, y, z0), yaw - (92, -92)[i]); door(g, w, h, WOOD * 2.4, .03, handle=False); box(g, "wood", (.1, -.012, h * .3), (w - .1, .012, h * .32), HONEY); g.put(); DOORS[nm] = dict(glass=False, turn=(92, -92)[i], w=w, h=h, yaw=yaw - (92, -92)[i], shutter=True)
 
 def living():
     f = F[0]

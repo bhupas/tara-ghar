@@ -142,9 +142,10 @@ def pillow(n, p, r, c=MOSS, look=(0, 0, 1)):
     x, y, z = p; lathe(n, "leaf", (x, y, z), [(r, -.02), (r * .85, r * .22), (r * .45, r * .38), (0, r * .42)], [one(c, .1) * .7, one(c, .1), one(c, .1) * 1.35], 8, (1, G.uniform(.7, 1)))
 
 def outside():
-    s = part("outside", "Base"); f1 = part("outside", "FirstFloor"); t = part("outside", "Top"); glass = part("outside", "Glass", solid=False); lat = part("outside", "Lattice", solid=False)
+    sides = {q: [part("outside", nm + q.upper()) for nm in ("Base", "First", "Top")[:2 if q == "s" else 3]] for q in "wsne"}; glass = part("outside", "Glass", solid=False); lat = part("outside", "Lattice", solid=False)
     st = weather(STONE * 1.5, 1); br = weather(BRICK * 1.75, 4, damp=.35); pl = weather(PLASTER * 1.05, 7, damp=.4); patch = lambda t, s_: lambda p: fbm(p * .75, 3, s_) > t
     for side, L, o, u, look, i in (("w", 13, V(0, 0, 0), Y, -X, 0), ("s", 11, V(0, 0, 0), X, -Y, 1), ("n", 11, V(0, 13, 0), X, Y, 2), ("e", 13, V(11, 0, 0), Y, X, 3)):
+        s, f1, t = (sides[side] + [None])[:3]
         w0, w1, w2 = (WEST, SOUTH, NORTH, EAST)[i]; d = [[DOOR], [], [], [BACK]][i]; e = [[BAY], [BALCONY], [], []][i]
         face(s, "stone", o, u, Z, look, (0, L), (-.7, 3.3), w0 + d, lambda p: st(p) * .5, .8); face(f1, "brick", o, u, Z, look, (0, L), (3.3, 6.36), w1 + e, br, .55); blocks(s, "stone", o, u, look, (.12, L - .12), (-.5, 3.22), w0 + d, st)
         blocks(f1, "brick", o, u, look, (0, L), (3.5, 6.1), w1 + e, lambda p: br(p) * 1.12, (.32, .36), (.13, .13), .035, patch(.56, 20 + i), .2)
@@ -161,21 +162,20 @@ def outside():
             p = lambda a, b, q, r: tuple(np.sort(np.stack([o + u * a + look * q, o + u * b + look * r]), 0)); beam(f1, "wood", o - u * .12 + look * .03 + Z * (z0 + z1) / 2, o + u * (L + .12) + look * .03 + Z * (z0 + z1) / 2, .2, one(WOOD * 1.7), h=z1 - z0 + .04)
             for a in np.arange(.15, L - .1, .72): lo, hi = p(a, a + .2, 0, .26); box(f1, "wood", lo + Z * (zk - .05), hi + Z * (zk + .11), one(WOOD * 2.2, .15))
     for x, y, sx, sy in ((0, 0, 1, 1), (11, 0, -1, 1), (0, 13, 1, -1), (11, 13, -1, -1)):         # corner stones
-        z = -.5; i = 0
+        z = -.5; i = 0; s = sides["e" if x else "w"][0]
         while z < 3.1:
             h = G.uniform(.3, .44); l = (.72, .42)[::1 if i % 2 else -1]; a = V(x - sx * .07, y - sy * .07, z); b = V(x + sx * l[0], y + sy * l[1], min(z + h - .012, 3.2)); box(s, "stone", np.minimum(a, b), np.maximum(a, b), np.clip(st((a + b)[None] / 2)[0] * G.uniform(1.05, 1.45), 0, 1), .035); z += h; i += 1
     for side, i in (("w", 0), ("s", 1), ("n", 2), ("e", 3)):
         d = {"w": 0, "s": 0, "n": 13, "e": 11}[side]
-        for lvl, n in enumerate((s, f1, t)):
+        for lvl, n in enumerate(sides[side]):
             for j, h in enumerate((WEST, SOUTH, NORTH, EAST)[i][lvl]):
-                if side == "s" and lvl == 2: continue
                 kind = "panes" if (lvl == 2 or side == "n" or (side, lvl) == ("w", 0)) else "broken" if (side, lvl, j) == ("w", 1, 1) else "lattice"
                 w = h[2] - h[0]
                 for m in (n, glass, lat): frame(m, side, (h[0] + h[2]) / 2, h[1], d)
                 window(n, w, h[3] - h[1], WOOD * 1.7, kind, j < 2, glass)
                 if kind == "lattice": lat.t = lat.t + Z * .09; lattice(lat, w - .18, h[3] - h[1] - .18, WOOD * 2.1)
                 for m in (n, glass, lat): m.put()
-    glass.put(); doorway(s, "w", DOOR, 0, True); doorway(s, "e", BACK, 11); doorway(f1, "s", BALCONY, 0); bay(f1, lat); terrace(t, pl, glass); roofs(); veranda(s); balcony()
+    glass.put(); W, S = sides["w"], sides["s"]; doorway(W[0], "w", DOOR, 0, True); doorway(sides["e"][0], "e", BACK, 11); doorway(S[1], "s", BALCONY, 0); bay(W[1], lat); terrace(part("outside", "TopS"), pl, glass); roofs(); veranda(W[0]); balcony()
 def doorway(n, side, h, d, grand=False):
     """Carved door frame; the grand one has wide wings like a Newar front door."""
     w, z = h[2] - h[0], h[3] - h[1]; frame(n, side, (h[0] + h[2]) / 2, h[1], d); c = WOOD * 1.35
@@ -364,6 +364,31 @@ def stairs(p):
         for y in np.arange(PIT[1] + .35, PIT[3] - .1, .42): beam(p, "wood", (7.1, y, g), (7.1, y, g + .9), .06, one(c), caps=False)
         for lo, hi, l, o, u in (((PIT[1], PIT[3]), 0, X, (6.05, 0, 0), Y), ((PIT[1], PIT[3]), 0, -X, (7.05, 0, 0), Y), ((6.05, 7.05), 0, Y, (0, PIT[1], 0), X), ((6.05, 7.05), 0, -Y, (0, PIT[3], 0), X)): face(p, "wood", o, u, Z, l, lo, (g - .25, g), c=WOOD * 1.8)
 
+def walls(b, seen=False):
+    """Every wall as plain boxes. seen=True leaves the windows open too, for what the eye cannot see through."""
+    w = lambda L: L if seen else []
+    def wall(axis, d0, d1, a0, a1, z0, z1, doors=()):
+        c = lambda p, q, r, t: b(*((d0, p, r, d1, q, t) if axis else (p, d0, r, q, d1, t)))
+        for p, q in spans((a0, a1), doors): c(p, q, z0, z1)
+        for h in doors:
+            for q in ((h[3], z1), (z0, h[1])): q[1] - q[0] > .02 and c(h[0], h[2], *q)
+    G0, G1, G2 = (.5, 3.15), (3.4, 6.05), (6.3, 8. if seen else 11.); wall(1, 0, .5, 0, 13, *G0, [DOOR] + w(WEST[0])); wall(1, 10.5, 11, 0, 13, *G0, [BACK]); wall(0, 0, .5, 0, 11, *G0, w(SOUTH[0])); wall(0, 12.5, 13, 0, 11, *G0, w(NORTH[0]))
+    wall(1, 0, .5, 0, 13, *G1, w([BAY] + WEST[1])); wall(1, 10.5, 11, 0, 13, *G1, w(EAST[1])); wall(0, 0, .5, 0, 11, *G1, [BALCONY] + w(SOUTH[1])); wall(0, 12.5, 13, 0, 11, *G1, w(NORTH[1]))
+    wall(1, 0, .5, 6, 13, *G2, w(WEST[2][:2])); wall(1, 10.5, 11, 4.3, 13, *G2, w(EAST[2])); wall(0, 12.5, 13, 0, 11, *G2, w(NORTH[2])); wall(0, 6, 6.4, 0, 5.8, *G2, [KDOOR] + w(SOUTH[2])); wall(0, 4.3, 4.6, 5.8, 11, *G2, [HDOOR]); wall(1, 5.8, 6, 4.3, 6.4, *G2)
+    wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
+    for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
+def eyes(path):
+    """What nobody can see through, for Godot's occlusion culling: thin sheets inside the walls, floors and roof."""
+    P, I = [], []
+    def put(*q):
+        lo, hi = V(*q[:3]), V(*q[3:]); d = hi - lo; k = np.argmin(d); s = min(.1, d[k] * .45); lo[k] += s; hi[k] -= s
+        I.append(np.array([0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3]) + 8 * len(P)); P.append(np.array([[(lo, hi)[i][0], (lo, hi)[j][1], (lo, hi)[k_][2]] for i in (0, 1) for j in (0, 1) for k_ in (0, 1)]))
+    walls(put, True); x0, y0, x1, y1 = PIT
+    for f in F[1:]:
+        for a in ((0, 0, 11, y0), (0, y1, 11, 13), (0, y0, x0, y1), (x1, y0, 11, y1)): put(a[0], a[1], f - .25, a[2], a[3], f)
+    for y, z in ((12.5, 0), (6., 0)): P.append(np.array([[0, y, roof(y)], [5.8 if y < 9 else 11, y, roof(y)], [0, 9.5, RZ], [5.8 if y < 9 else 11, 9.5, RZ]] * 2)); I.append(np.array([0, 1, 3, 0, 3, 2]) + 8 * (len(P) - 1))
+    p = turn(np.concatenate(P)); i = np.concatenate(I); g = lambda a: ", ".join("%.3g" % x for x in a.ravel())
+    open(path, "w", newline="\n").write('[gd_resource type="ArrayOccluder3D" format=3]\n[resource]\nvertices = PackedVector3Array(%s)\nindices = PackedInt32Array(%s)\n' % (g(p), ", ".join(map(str, i))))
 def bump():
     """What the player walks on and into: plain boxes and ramps."""
     n = part("bump", "Ground-colonly", solid=False); m = part("bump", "Walls-colonly", solid=False); b = lambda q, *r: boxes(q, "x", r[:3], r[3:], V(1, 1, 1))
@@ -378,15 +403,7 @@ def bump():
         y0, y1 = SY - ST, SY + 13 * ST; prism(n, [(y0, f), (y1, f + 2.9), (y1, f + 2.65), (y0 + .3, f)], 0, 6., 7.05); prism(m, [(SY, f), (y1, f + 2.7), (y1, f + 3.8), (SY, f + 1.)], 0, 7.03, 7.08); b(m, 7.05, PIT[1] - .1, f + 2.9, 7.12, y1, f + 3.9)
     b(m, 6., PIT[1] - .08, F[2], 7.1, PIT[1], F[2] + 1.)
     prism(n, [(-3.2, -.02), (-2.1, .5), (-2.1, -.3), (-3.2, -.3)], 1, 5.4, 7.6); prism(n, [(12.2, -.02), (11., .5), (11., -.3), (12.2, -.3)], 1, 5.6, 7.)
-    def wall(axis, d0, d1, a0, a1, z0, z1, doors=()):
-        c = lambda p, q, r, t: b(m, *((d0, p, r, d1, q, t) if axis else (p, d0, r, q, d1, t)))
-        for p, q in spans((a0, a1), doors): c(p, q, z0, z1)
-        for h in doors: c(h[0], h[2], h[3], z1)
-    G0, G1, G2 = (.5, 3.15), (3.4, 6.05), (6.3, 11.); wall(1, 0, .5, 0, 13, *G0, [DOOR]); wall(1, 10.5, 11, 0, 13, *G0, [BACK]); wall(0, 0, .5, 0, 11, *G0); wall(0, 12.5, 13, 0, 11, *G0)
-    wall(1, 0, .5, 0, 13, *G1); wall(1, 10.5, 11, 0, 13, *G1); wall(0, 0, .5, 0, 11, *G1, [BALCONY]); wall(0, 12.5, 13, 0, 11, *G1)
-    wall(1, 0, .5, 6, 13, *G2); wall(1, 10.5, 11, 4.3, 13, *G2); wall(0, 12.5, 13, 0, 11, *G2); wall(0, 6, 6.4, 0, 5.8, *G2, [KDOOR]); wall(0, 4.3, 4.6, 5.8, 11, *G2, [HDOOR]); wall(1, 5.8, 6, 4.3, 6.4, *G2)
-    wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
-    for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
+    walls(lambda *q: b(m, *q))
     for a in ((0, 0, 6.3, .2, 6, 7.4), (0, 0, 6.3, 11, .2, 7.4), (10.8, 0, 6.3, 11, 4.3, 7.4), (1, -1.35, 3.4, 7.6, -1.25, 4.5), (.95, -1.35, 3.4, 1.05, 0, 4.5), (7.55, -1.35, 3.4, 7.65, 0, 4.5)): b(m, *a)
     b(m, DC[0] - DR, DC[1] - DR, 6.3, DC[0] + DR, DC[1] + DR, 8.2); b(m, 1.98, 4.7, 6.3, 2.52, 5.3, 8.)
     for y in (1., 3.2, 5.15, 7.85, 9.9, 12.): b(m, -1.97, y - .12, .5, -1.73, y + .12, 2.5)

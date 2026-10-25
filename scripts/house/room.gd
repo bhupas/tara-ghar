@@ -8,15 +8,39 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var heart := Vector3.ZERO      ## where waking begins, for example the stove
 @export var clean := Vector4.ZERO      ## a spot somebody keeps dusted: x, y, z, radius
 
+@export_flags_3d_render var layer := 1 ## the lamps of other rooms do not reach this layer
+
 var _dust: ShaderMaterial
 
+const HOUSE := AABB(Vector3(0, 0.3, -13), Vector3(11, 9, 13))
+
+var _things: Array[GeometryInstance3D] = []
+var _near := true
+
 func _ready() -> void:
+	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if not seen.get_parent().name.begins_with("Walls"): _things.append(seen)
+		if seen.layers != 1: continue
+		seen.layers = layer
+		if layer < 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
+			seen.visibility_range_end = 17.0
+			seen.visibility_range_end_margin = 4.0
 	_dust = DUST.duplicate()
 	_dust.set_shader_parameter("heart", to_global(heart))
 	_dust.set_shader_parameter("clean", Vector4(to_global(Vector3(clean.x, clean.y, clean.z)).x, to_global(Vector3(clean.x, clean.y, clean.z)).y, to_global(Vector3(clean.x, clean.y, clean.z)).z, clean.w))
 	Game.flag_set.connect(func(f: String, on: Variant) -> void: if f == flag and on: wake())
 	Game.loaded.connect(_at_once)
 	_at_once()
+
+## Indoors, the furniture of other floors is not drawn. Occlusion culling cannot know: it keeps whatever is right above you.
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null: return
+	var eye := to_local(camera.global_position)
+	var near := not HOUSE.has_point(eye) or (eye.y - heart.y > -1.5 and eye.y - heart.y < 2.6)
+	if near == _near: return
+	_near = near
+	for thing in _things: RenderingServer.instance_set_visible(thing.get_instance(), near and thing.is_visible_in_tree())
 
 func _at_once() -> void:
 	var awake := Game.has_flag(flag)

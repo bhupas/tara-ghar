@@ -2,6 +2,7 @@ extends Node3D
 ## Only for looking at the house by itself: a plain sky and sun that follow Game.hour.
 
 func _ready() -> void:
+	get_viewport().use_occlusion_culling = true
 	var up := sin((Game.hour - 6.0) / 12.0 * PI)
 	var day := clampf(up * 3.0, 0.0, 1.0)
 	var low := 1.0 - clampf(up * 1.6, 0.0, 1.0)
