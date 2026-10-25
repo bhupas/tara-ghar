@@ -39,11 +39,11 @@ def pumpkin(m, p, i):
         for t in a: m.ball('paint', q + [math.cos(t) * r * .42, 0, math.sin(t) * r * .42], (r * .62, r * .72, r * .62), vary((.66, .25, .03) if i == 4 else (.25, .30, .05), 1, .06)[0], 5, 3)
         m.beam('wood', q + [0, r * .6, 0], q + [.02, r * 1.05, .01], .035, (.16, .17, .06), sides=5, w2=.7)
 def beds():
-    re(90); m = M('Soil_to130_noshadow'); n, k = 18, 6; u, v = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, k + 1)
+    re(90); m = M('Soil_to130_noshadow'); n, k = 12, 5; u, v = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, k + 1)
     for name, f in (('bed_bare', lambda X, Z: .06 + .03 * np.sin(X * 5 + Z * 3) * np.sin(Z * 7 - X)), ('bed_dug', lambda X, Z: .09 + .06 * np.cos(Z / .31 * math.pi))):
         re(91); m = M('Soil_to130_noshadow'); U, V = np.meshgrid(u, v); X, Z = U * BX, V * BZ; e = np.maximum(abs(U) ** 8, abs(V) ** 6); Y = f(X, Z) * (1 - e) - .10 * e + G.normal(0, .016, X.shape); P = np.stack([X + G.normal(0, .02, X.shape), Y, Z + G.normal(0, .015, X.shape)], -1); q = np.stack([P[1:, :-1], P[1:, 1:], P[:-1, 1:], P[:-1, :-1]], 2).reshape(-1, 4, 3); m.quads('soil', q, vary((.13, .072, .040) if name == 'bed_dug' else (.17, .105, .062), len(q), .1))
-        [m.rock('stone', (G.uniform(-BX, BX), .0, s * (BZ + .06)), (.15, .09, .10), STONE, .2, 5, 3) for s in (-1, 1) for _ in range(3)]; write(name, [m], reach=.6, cell=.05)
-    re(92); m = M('Weeds_to90_noshadow'); p = lambda n: np.stack([G.uniform(-BX, BX, n), 0 * G.random(n) + .02, G.uniform(-BZ, BZ, n)], 1); m.blades(p(110), .6, (.13, .19, .045), .032); m.blades(p(36), .8, (.30, .27, .10), .022); [rosette(m, q, .34, 8, .16, (.075, .15, .035), .6) for q in p(10)]; [bushy(m, q + [0, .22, 0], .28, 20, .08, (.085, .16, .04)) for q in p(5)]; m.leaves(p(26) + [0, .55, 0], .035, (.62, .55, .58)); write('bed_weeds', [m], reach=.8, cell=.07)
+        [m.rock('stone', (G.uniform(-BX, BX), .0, s * (BZ + .06)), (.15, .09, .10), STONE, .2, 5, 3) for s in (-1, 1) for _ in range(2)]; write(name, [m], reach=.6, cell=.05)
+    re(92); m = M('Weeds_to90_noshadow'); p = lambda n: np.stack([G.uniform(-BX, BX, n), 0 * G.random(n) + .02, G.uniform(-BZ, BZ, n)], 1); m.blades(p(56), .65, (.13, .19, .045), .05); m.blades(p(18), .8, (.30, .27, .10), .035); [rosette(m, q, .36, 6, .2, (.075, .15, .035), .6) for q in p(8)]; [bushy(m, q + [0, .22, 0], .3, 10, .08, (.085, .16, .04)) for q in p(5)]; m.leaves(p(14) + [0, .55, 0], .05, (.62, .55, .58)); write('bed_weeds', [m], reach=.8, cell=.07)
 def fence():
     """bamboo fence, 2.4 m; and one that fell over"""
     for name, broken in (('fence_panel', False), ('fence_broken', True)):

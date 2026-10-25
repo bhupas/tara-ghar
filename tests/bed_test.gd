@@ -124,3 +124,42 @@ func test_things_that_appear_keep_their_size() -> void:
 	check(not thing.visible, "hidden before its flag"); Game.set_flag("test_shown"); check(thing.visible, "there after its flag")
 	Game.loaded.emit(); check(thing.scale.is_equal_approx(Vector3.ONE * 2.0), "a loaded game keeps its size, not %s" % thing.scale.x)
 	thing.free()
+
+## what a cheap computer has to carry: see "Performance" in AGENTS.md
+func test_the_village_is_cheap() -> void:
+	var nodes := 0; var far := [0, 0]; var small := 0
+	for file: String in ["village", "farm"]:
+		var scene: Node = (load("res://scenes/%s.tscn" % file) as PackedScene).instantiate()
+		for node in scene.find_children("*", "", true, false):
+			nodes += 1
+			var seen := node as GeometryInstance3D
+			if seen == null or seen is Label3D or seen.get_parent() is Lamp or seen.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: continue
+			var mesh: Mesh = seen.multimesh.mesh if seen is MultiMeshInstance3D else seen.mesh; var times: int = seen.multimesh.instance_count if seen is MultiMeshInstance3D else 1
+			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
+			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
+		scene.free()
+	check(nodes < 1500, "fewer than 1500 nodes, not %d" % nodes)
+	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
+	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
+
+func test_nothing_works_when_nobody_is_near() -> void:
+	Game.reset()
+	var lamp: Lamp = load("res://scenes/lamp.tscn").instantiate(); lamp.id = 26; add_child(lamp)
+	check(not lamp.is_processing() and not lamp.light.visible, "a dark lamp costs nothing")
+	Game.light(26); lamp._show(1.0)
+	check(lamp.glow.visible and not lamp.light.visible and not lamp.is_processing(), "a lit lamp that nobody is near is only its glow")
+	var eye := Camera3D.new(); add_child(eye); eye.make_current(); eye.position = Vector3(20, 0, 0); lamp.look()
+	check(lamp.light.visible and lamp.is_processing(), "it shines and flickers when you come near")
+	eye.position = Vector3(90, 0, 0); lamp.look()
+	check(not lamp.light.visible and not lamp.is_processing() and lamp.glow.visible, "and is a glow again when you leave")
+	var b := bed("bed_5"); check(not b.is_processing() and not b.clock.time_left > 0.0, "an empty bed does nothing")
+	b.use(); b.use(); Game.give("seed_radish"); b.use(); check(b.clock.time_left > 0.0, "a planted one looks at the time now and then")
+	lamp.free(); eye.free()
+
+func test_washing_is_taken_in_and_put_out() -> void:
+	Game.reset(); Game.hour = 10.0
+	var mat := Node3D.new(); mat.add_to_group("out_by_day"); add_child(mat)
+	var village := Village.new(); add_child(village)
+	check(mat.visible, "out on a dry morning"); Game.weather = "rain"; village.look(); check(not mat.visible, "in when it rains")
+	Game.weather = "clear"; village.look(); check(mat.visible, "out again"); Game.hour = 21.0; village.look(); check(not mat.visible, "in at night")
+	Game.hour = 6.0; village.look(); check(village.smoking, "and smoke in the morning")

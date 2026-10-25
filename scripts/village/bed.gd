@@ -10,20 +10,15 @@ const DRY_PACE := 0.35
 const MODEL := "res://art/models/village/crop_%s.glb"
 
 var plant: Node3D           ## the crop model; its children Stage1 to Stage4 are shown in turn
-var wait := 0.0
+var clock := Timer.new()    ## runs only while something grows here
 var raining := Game.weather == "rain"
 
 func _ready() -> void:
+	clock.wait_time = 2.0; clock.timeout.connect(tick); add_child(clock)
 	Game.weather_changed.connect(_weather)
 	Game.item_changed.connect(func(_i, _n) -> void: _show())
 	Game.loaded.connect(func() -> void: raining = Game.weather == "rain"; _show())
 	_show()
-
-func _process(delta: float) -> void:
-	wait -= delta
-	if wait <= 0.0:
-		wait = 1.0
-		tick()
 
 func state() -> Dictionary:
 	return Game.flags.get(id, NEW)
@@ -68,6 +63,7 @@ static func seed_in_pocket() -> String:
 func _show() -> void:
 	var s := state()
 	var words: Dictionary = FARM.prompts
+	if clock.is_stopped() == (s.step == "growing"): clock.start() if s.step == "growing" else clock.stop()
 	match s.step:
 		"wild", "bare": prompt = words[s.step]
 		"dug":

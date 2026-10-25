@@ -62,11 +62,12 @@ class M(Node):
         lo, hi = np.asarray(lo, float).reshape(-1, 3), np.asarray(hi, float).reshape(-1, 3); k = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], float)
         p = lo[:, None] + (hi - lo)[:, None] * k; f = [i for n, i in (('B', [1, 0, 3, 2]), ('F', [4, 5, 6, 7]), ('D', [0, 1, 5, 4]), ('U', [7, 6, 2, 3]), ('R', [5, 1, 2, 6]), ('L', [0, 4, 7, 3])) if n not in skip]
         c = np.asarray(c, np.float32); s.quads(mat, p[:, f].reshape(-1, 4, 3), np.repeat(c, len(f), 0) if c.ndim == 2 else c)
-    def beam(s, mat, p, q, w, c, h=None, sides=4, w2=1., caps=True, smooth=False):
+    def beam(s, mat, p, q, w, c, h=None, sides=4, w2=1., caps=True, smooth=False, ends=False):
+        """ends: only the two ends, for a log in the middle of a stack"""
         p, q = np.array(p, float), np.array(q, float); d = q - p; d /= np.linalg.norm(d) + 1e-9; u = np.cross(d, [0, 1, 0] if abs(d[1]) < .95 else [0, 0, 1]); u /= np.linalg.norm(u); v = np.cross(u, d); h = h or w
         a = (np.arange(sides) + .5) * 2 * math.pi / sides; k = 1 / math.cos(math.pi / sides) if sides == 4 else 1.
         r = np.outer(np.cos(a), u) * w / 2 * k + np.outer(np.sin(a), v) * h / 2 * k; A, B, j = p + r, q + r * w2, np.roll(np.arange(sides), -1); m = r / np.linalg.norm(r, axis=1, keepdims=True)
-        s.quads(mat, np.stack([A[j], A, B, B[j]], 1), c, np.stack([m[j], m, m, m[j]], 1) if smooth else None)
+        ends or s.quads(mat, np.stack([A[j], A, B, B[j]], 1), c, np.stack([m[j], m, m, m[j]], 1) if smooth else None)
         if caps: s.tris(mat, np.stack([np.broadcast_to(q, A.shape), B[j], B], 1), c); s.tris(mat, np.stack([np.broadcast_to(p, A.shape), A, A[j]], 1), c)
     def lathe(s, mat, prof, c, sides=12, smooth=True, yaw=0.):
         """turn a line of (radius, height), bottom to top"""
@@ -104,7 +105,7 @@ class M(Node):
         for i in range(n):
             if G.random() < .25: continue
             p = a + (b - a) * (i + G.uniform(.1, .9)) / n + o * G.uniform(-.04, .16); s.tuft(p, tall * G.uniform(.6, 1.25))
-            if G.random() < .45: r = G.uniform(.10, .22); s.ball('leaf', p + o * .04 + [0, r * .35, 0], (r * 1.5, r, r * 1.2), (.095, .155, .035), 7, 4)
+            if G.random() < .45: r = G.uniform(.10, .22); s.ball('leaf', p + o * .04 + [0, r * .35, 0], (r * 1.5, r, r * 1.2), (.095, .155, .035), 6, 3)
             if flowers and G.random() < .5: c = FLOWERS[G.integers(len(FLOWERS))]; [s.bloom(p + [G.normal(0, .13), tall * G.uniform(.55, 1.), G.normal(0, .1)], .055, c) for _ in range(4)]
     def tuft(s, p, h, c=(.12, .20, .045), n=6):
         a = np.arange(n) * 6.283 / n + G.random(); d = np.stack([np.cos(a), 0 * a, np.sin(a)], 1); w = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * h * .13; p = np.array(p, float); m = p + d * h * .22 + np.outer(G.uniform(.45, .65, n), [0, h, 0]); t = p + d * h * G.uniform(.4, .6, (n, 1)) + np.outer(G.uniform(.75, 1.1, n), [0, h, 0]); c = vary(c, n, .1); up = np.broadcast_to([0., 1, 0], (n, 4, 3))

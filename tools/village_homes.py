@@ -41,16 +41,17 @@ def door(m, d, a, w=1., h=1.85, c=WOOD, shut=True):
     for s in (0, .5): d.boxes('wood', np.stack([0 * k + a + s * w + .08, k, 0 * k + .09], 1), np.stack([0 * k + a + s * w + w / 2 - .08, k + .36, 0 * k + .125], 1), c * 1.4, 'B')
     for s in (-1, 1): d.ball('brass', (a + w / 2 + s * .1, 1., .13), .05, BRASS, 6, 3)
     x = np.linspace(a - .34, a + w + .34, 11); [d.ball('paint', (q, h + .02 - .16 * math.sin((q - a + .34) / (w + .68) * 3.14), .3), .052, ((.80, .30, .02), (.82, .52, .03))[i % 2], 5, 3) for i, q in enumerate(x)] if shut else None
-def maize(d, x0, x1, y, z, gap=.13):
+def maize(d, x0, x1, y, z, gap=.18):
     """cobs tied by their husks along a pole, two rows"""
     d.beam('wood', (x0, y, z), (x1, y, z), .04, W * 1.5)
     for x in np.arange(x0 + .1, x1 - .05, gap):
         for r in range(2):
-            p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); d.beam('paint', p, p + [G.normal(0, .015), -.21, 0], .075, vary((.68, .36, .04), 1, .16)[0], sides=5, w2=.5, caps=False); d.beam('cloth', p + [0, .05, 0], p + [0, -.04, 0], .035, (.55, .47, .28), sides=4, w2=2.2, caps=False)
+            p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); d.beam('paint', p, p + [G.normal(0, .015), -.21, 0], .095, vary((.68, .36, .04), 1, .16)[0], sides=4, w2=.5, caps=False); d.beam('cloth', p + [0, .05, 0], p + [0, -.04, 0], .045, (.55, .47, .28), sides=3, w2=2.2, caps=False)
 def firewood(m, x, z, w=1.5, h=.95, d=.5):
     """a neat stack; the cut ends show"""
-    for y in np.arange(.075, h, .145):
-        for a in np.arange(.07, w, .15): r = G.uniform(.115, .155); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5)
+    Y, A = np.arange(.1, h, .19), np.arange(.09, w, .2)
+    for y in Y:
+        for a in A: r = G.uniform(.155, .205); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5, ends=y < Y[-1] and A[0] < a < A[-1])
 def pot(m, x, y, z, r=.2, c=BRASS, mat='brass'): 
     with m.pen(x, y, z): m.lathe(mat, [(0, 0), (.62 * r, 0), (r, .55 * r), (r * .92, 1.05 * r), (r * .45, 1.45 * r), (r * .42, 1.7 * r), (r * .62, 1.85 * r), (r * .5, 1.8 * r), (0, 1.5 * r)], c, 10)
 def marigold(m, x, y, z, k=1.):
