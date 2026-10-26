@@ -15,10 +15,12 @@ var _many: Array[RID] = []
 var _live := {}                              ## tile -> [RID, step]
 var _far := 40.0
 var _at := Vector2i(1 << 30, 0)
+var _step := Vector2.ZERO                    ## every kind of plant takes its turn at another place, never all in one frame
 var _meshes: Array[Mesh] = []
 
 func _ready() -> void:
 	add_to_group("quality")
+	_step = Vector2(fposmod(get_index() * 0.618, 1.0), fposmod(get_index() * 0.382, 1.0))
 	var model := (load("res://art/nature/plants.glb") as PackedScene).instantiate()
 	for k in 2: _meshes.append((model.get_node("%s_%d" % [plant, k]) as MeshInstance3D).mesh)
 	model.free()
@@ -48,7 +50,7 @@ func _process(_delta: float) -> void:
 	var camera := Land.camera(self)
 	if camera == null: return
 	var at := Vector2(camera.global_position.x, camera.global_position.z)
-	var here := Vector2i((at / 2.0).floor())
+	var here := Vector2i((at / 2.0 + _step).floor())
 	if here == _at: return
 	_at = here
 	var wanted := {}; var r := ceili(_far / tile) + 1; var middle := Vector2i((at / tile).floor())
