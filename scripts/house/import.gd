@@ -11,9 +11,13 @@ func _post_import(scene: Node) -> Object:
 			var old := mesh.surface_get_material(i)
 			var path := "res://art/models/house/%s.tres" % (old.resource_name if old else "")
 			if ResourceLoader.exists(path): mesh.surface_set_material(i, load(path))
-		if thing and not node.name.contains("Far"):
-			node.visibility_range_end = 42.0
+		if node.name == "Far":
+			node.visibility_range_begin = 80.0
+			node.visibility_range_begin_margin = 6.0
+		elif node.name != "Shade":                    # from the valley only "Far" is left; it is there before the rest goes
+			node.visibility_range_end = 42.0 if thing else 60.0 if get_source_file().contains("room_") else 100.0
 			node.visibility_range_end_margin = 6.0
+		if node.name != "Shade":
 			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		var leafy := false
 		for i in mesh.get_surface_count(): leafy = leafy or mesh.surface_get_material(i).resource_path.ends_with("leaf.tres")

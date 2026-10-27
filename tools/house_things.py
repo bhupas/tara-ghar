@@ -17,12 +17,6 @@ def oil_lamp(n, at, s=1.):
     lathe(n, "brass", at, [(.075 * s, 0), (.085 * s, .015 * s), (.03 * s, .05 * s), (.03 * s, .07 * s)], BRASS, 14); lathe(n, "paint", at, [(.03 * s, .07 * s), (.095 * s, .11 * s), (.105 * s, .15 * s), (.08 * s, .19 * s), (.035 * s, .21 * s)], [RED, RED * 1.3, RED * 1.4, RED * 1.1], 16)
     lathe(n, "brass", at, [(.045 * s, .205 * s), (.05 * s, .23 * s), (.03 * s, .245 * s)], BRASS * 1.1, 12); lathe(n, "glass", at, [(.032 * s, .245 * s), (.055 * s, .31 * s), (.04 * s, .38 * s), (.03 * s, .47 * s)], V(1, 1, 1), 12)
 def disc(n, mat, at, r, c, sides=10): lathe(n, mat, at, [(r, 0), (0, .001)], c, sides)
-def star(n, mat, at, r, c, deep=.03, k=8, inner=.45):
-    """A raised star that looks to local minus y."""
-    a = np.arange(k * 2) * math.pi / k; R = np.where(np.arange(k * 2) % 2, r * inner, r); p = np.stack([np.sin(a) * R, 0 * a, np.cos(a) * R], 1) + V(*at); m = V(*at) - V(0, deep, 0); j = np.roll(np.arange(k * 2), -1)
-    outward(n, mat, [np.stack([p, p[j], np.repeat(m[None], k * 2, 0)], 1)], V(*at) + V(0, .3, 0), c)
-def ring(n, mat, at, R, r, c, axis="y", sides=18, k=6):
-    a = np.arange(sides + 1) * 2 * math.pi / sides; e = dict(y=(X, Z), x=(Y, Z), z=(X, Y))[axis]; tube(n, mat, V(*at) + np.outer(np.cos(a) * R, e[0]) + np.outer(np.sin(a) * R, e[1]), r, c, k)
 def gear(n, at, r, c, teeth=12, t=.02):
     a = np.arange(teeth * 4) * 2 * math.pi / teeth / 4; R = np.where((np.arange(teeth * 4) // 2) % 2, r, r * .84); p = np.stack([np.cos(a) * R, 0 * a, np.sin(a) * R], 1); f = p + V(*at) - V(0, t, 0); b = p + V(*at); j = np.roll(np.arange(len(a)), -1); m = V(*at)
     outward(n, "brass", [np.stack([f, f[j], np.repeat((m - V(0, t, 0))[None], len(a), 0)], 1), np.stack([f, f[j], b[j], b], 1)], m + V(0, .02, 0), c)

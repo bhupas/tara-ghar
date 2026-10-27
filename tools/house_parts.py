@@ -29,17 +29,23 @@ def tint(c, amount=.5, scale=1., seed=0):
     return lambda p: np.clip(np.asarray(c) * (1 + amount * 2 * (fbm(p * scale, 4, seed) - .5))[:, None], 0, 1)
 def vary(c, n, v=.12): return np.clip(np.asarray(c) * (1 + G.normal(0, v, (n, 1))) * (1 + G.normal(0, v * .35, (n, 3))), .004, 1)
 one = lambda c, v=.1: vary(c, 1, v)[0]
+def step(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def warp(p):
+    """Nothing in this house is quite straight: walls lean a little, the ridge sags, the roof corners lift."""
+    p = np.array(p, float); x, y, z = p[..., 0].copy(), p[..., 1].copy(), p[..., 2].copy(); h = np.clip(z - .5, 0, None) / 6
+    p[..., 0] += .035 * np.sin(y * .55 + .7) * h + .03 * h + .045 * np.sin(y * 2.1) * np.clip(z - .5, 0, 2) * step(-x, 1., 1.7) * (z < 3.4); p[..., 1] += .035 * np.sin(x * .6 + 2) * h
+    p[..., 2] += (.42 * np.clip(np.abs(x - 5.4) / 6.8, 0, 1.1) ** 2.6 * step(y, 3.6, 5.2) + .03 * np.sin(x * .9 + y * .4)) * step(z, 7.2, 9.2) - .06 * np.sin(y * .8 + 1) * step(-x, .3, 1.8) * step(z, 1.9, 2.3) * (z < 3.4); return p
 
 class N(glb.Node):
     """A model part in plan axes. `solid` parts block light when the soft shadow is baked."""
     def __init__(s, name, at=(0, 0, 0), solid=True):
-        super().__init__(name, turn(at)); s.solid = solid; s.put()
+        super().__init__(name, turn(warp(at))); s.solid = solid; s.put()
     def put(s, at=(0, 0, 0), yaw=0., scale=1.):
         """Build what follows at this place, turned by yaw degrees (0 looks north, 90 west)."""
         a = math.radians(yaw); s.R = V([math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]) * scale; s.t = np.array(at, float); return s
     def tris(s, mat, v, c=(1, 1, 1), uv=None, n=None):
         v = np.asarray(v, float).reshape(-1, 3, 3)
-        super().tris(mat, turn(v @ s.R.T + s.t) - s.at, c, uv, None if n is None else turn(np.asarray(n, float) @ s.R.T / np.linalg.norm(s.R[2])))
+        p = v @ s.R.T + s.t; super().tris(mat, turn(p if mat == "x" else warp(p)) - s.at, c, uv, None if n is None else turn(np.asarray(n, float) @ s.R.T / np.linalg.norm(s.R[2])))
     def quads(s, mat, q, c=(1, 1, 1), n=None, uv=None):
         q = np.asarray(q, float).reshape(-1, 4, 3); c = np.asarray(c, float); i = [0, 1, 2, 0, 2, 3]
         pick = lambda a, k: np.asarray(a, float).reshape(-1, 4, k)[:, i].reshape(-1, 3, k)
@@ -74,7 +80,11 @@ def box(n, mat, lo, hi, c, bev=0.):
     outward(n, mat, [Q, T], m, c)
 def beam(n, mat, p, q, w, c, h=None, sides=4, w2=1., caps=True):
     """A bar from p to q: square (w wide, h high) or round, thinner at the end with w2 < 1."""
-    p = np.asarray(p, float); q = np.asarray(q, float); d = q - p; L = np.linalg.norm(d); d = d / (L + 1e-9); h = h or w
+    p = np.asarray(p, float); q = np.asarray(q, float); d = q - p; L = np.linalg.norm(d); k = int(L / 1.3)
+    if k > 1 and sides == 4 and w2 == 1.:                                                           # long timbers bend with the walls
+        for i in range(k): beam(n, mat, p + d * i / k, p + d * (i + 1) / k, w, c, h, caps=False)
+        return
+    d = d / (L + 1e-9); h = h or w
     u = np.cross(d, V(0, 0, 1) if abs(d[2]) < .95 else V(1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(u, d); a = (np.arange(sides) + .5) * 2 * math.pi / sides
     k = 1 / math.cos(math.pi / sides) if sides == 4 else 1; r = np.outer(np.cos(a), u) * w / 2 * k + np.outer(np.sin(a), v) * h / 2 * k; A, B = p + r, q + r * w2; j = np.roll(np.arange(sides), -1); mid = (p + q) / 2
     if sides == 4: outward(n, mat, [np.stack([A, A[j], B[j], B], 1)], mid, c)

@@ -15,7 +15,10 @@ func _ready() -> void:
 	sky.sky_top_color = Color(0.25, 0.42, 0.68).lerp(Color(0.010, 0.014, 0.035), night)
 	sky.sky_horizon_color = Color(0.72, 0.76, 0.8).lerp(Color(0.95, 0.55, 0.32), low * (1.0 - night)).lerp(Color(0.02, 0.025, 0.05), night)
 	sky.ground_horizon_color = sky.sky_horizon_color
-	env.ambient_light_energy = 1.0
+	var row: Array = preload("res://scripts/world/sky.gd").palette(Game.hour)      # the same shade as in the valley
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = (row[7] as Color).linear_to_srgb()
+	env.ambient_light_energy = row[8]
 	RenderingServer.global_shader_parameter_set("night", night)
 	var dusk := low * (1.0 - night)
 	RenderingServer.global_shader_parameter_set("air_near", Color(0.45, 0.62, 0.66).lerp(Color(0.80, 0.45, 0.42), dusk).lerp(Color(0.05, 0.10, 0.17), night))
