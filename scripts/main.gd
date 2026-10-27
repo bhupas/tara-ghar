@@ -22,8 +22,30 @@ func _ready() -> void:
 		_fires()
 		if flag == "stove_lit": Sound.mood("home"))
 	Game.loaded.connect(_fires)
+	await _warm()
 	if fresh: _new_story()
 	else: _go_on()
+
+## The graphics driver builds a program the first time something fades in, and the picture stands still for it (up to 60 ms).
+## So one of every kind is drawn now, half see-through and then solid with its shadow, while the screen is still black.
+func _warm() -> void:
+	if DisplayServer.get_name() == "headless": return
+	var one := {}
+	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		var mesh: Mesh = part.mesh if part is MeshInstance3D else part.multimesh.mesh if part is MultiMeshInstance3D and part.multimesh else null
+		if mesh == null or part.visibility_range_begin + part.visibility_range_end == 0.0 or not part.is_visible_in_tree(): continue
+		for s in mesh.get_surface_count():
+			var paint: Material = part.get_active_material(s) if part is MeshInstance3D else part.material_override if part.material_override else mesh.surface_get_material(s)
+			one.get_or_add([part.get_class(), paint, mesh.surface_get_format(s), part.cast_shadow, part.visibility_range_fade_mode], part)
+	const LIKE := {"visibility_range_begin": 0.0, "visibility_range_end": 0.0, "extra_cull_margin": 16384.0, "transparency": 0.5}
+	var was := {}
+	for part: Node in one.values(): was[part] = LIKE.keys().map(func(key: String) -> float: return part.get(key))
+	for part: Node in was: for key: String in LIKE: part.set(key, LIKE[key])
+	for i in 2: await RenderingServer.frame_post_draw
+	for part: Node in was: part.transparency = 0.0
+	for i in 2: await RenderingServer.frame_post_draw
+	for part: Node in was: for i in LIKE.size(): part.set(LIKE.keys()[i], was[part][i])
+	print("warmed up %d kinds" % was.size())
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

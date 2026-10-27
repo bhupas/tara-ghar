@@ -4,7 +4,7 @@ extends Node
 ## With strip=1 it stays in the first view and takes the parts of the game away one by one, to show what each costs.
 
 const HOUSE := Vector3(324.5, 80.91, 116.5)
-const LIMIT := [8.0, 13.0, 16.0]          ## ms of graphics work on the laptop's built-in chip. Fast leaves room for a chip half as strong.
+const LIMIT := [7.0, 11.0, 16.0]          ## ms of graphics work on the laptop's built-in chip. Fast leaves room for a chip half as strong.
 const VIEWS := {                          # eye, what it looks at (height as metres above the ground there when it is under 20), hour
 	"arrival": [Vector3(819.5, 1.7, 374.2), Vector3(792.3, 1.2, 387.6), 17.4],
 	"yard": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 17.4],
