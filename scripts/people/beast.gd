@@ -30,6 +30,8 @@ var gait := 0.0            ## 0 walk, 1 trot, 2 gallop
 var _until := randf() * 6.0
 var _leg := 0.3
 var _birdlike := false
+var _ears: PackedInt32Array = []
+var _wings: PackedInt32Array = []
 
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y
@@ -40,6 +42,8 @@ func _ready() -> void:
 	add_to_group("animals")
 	super()
 	_birdlike = not part.has("spine")
+	if part.has("ear_l"): _ears = [part.ear_l, part.ear_r]
+	if part.has("wing_l"): _wings = [part.wing_l, part.wing_r]
 	_leg = rest.thigh_l.y * 0.85
 	home = global_position
 	if part.has("neck") and not _birdlike:                      # as far down as this neck needs to reach the grass
@@ -55,19 +59,17 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 		if t.has(key): t[key] *= _unit()
 	return super(t, base)
 
-func _player() -> Node3D: return get_tree().get_first_node_in_group("player") as Node3D
-
 func _think(delta: float) -> void:
 	if owned != "":
 		visible = Game.count(owned) >= nth
 		if not visible: return
 	var player := _player()
-	var far := player.global_position.distance_to(global_position) if player else 1e9
-	if far > FAR: return
-	look_at_point = player.global_position + Vector3(0, 1.4, 0) if far < 7.0 and fposmod(clock, 9.0) < 4.0 and pose != "graze" else null
-	if far < shy and to == null:
-		var away := (global_position - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7))
-		to = _allowed(global_position + away * 2.5)
+	var away := player.global_position.distance_to(global_position) if player else 1e9
+	if away > FAR: return
+	look_at_point = player.global_position + Vector3(0, 1.4, 0) if away < 7.0 and fposmod(clock, 9.0) < 4.0 and pose != "graze" else null
+	if away < shy and to == null:
+		var out := (global_position - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7))
+		to = _allowed(global_position + out * 2.5)
 		gait = 1.0; _until = 0.4
 	_until -= delta
 	if _until < 0.0: _choose()
@@ -112,6 +114,27 @@ func _legs(delta: float) -> void:
 		var ahead: Vector3 = -global_basis.z * rest.hips.y * 0.6
 		var rise := Ways.height(global_position.x + ahead.x, global_position.z + ahead.z) - Ways.height(global_position.x - ahead.x, global_position.z - ahead.z)
 		slope = lerpf(slope, clampf(rad_to_deg(atan(rise / (rest.hips.y * 1.2))), -30.0, 30.0), 1.0 - exp(-delta * 6.0))
+		$Model.rotation_degrees.x = slope
+
+const STEPS := ["step 0", "step 1", "step 2", "step 3", "step 4", "step 5", "step 6", "step 7", "step 8"]      ## from walking over trotting to galloping
+func _loop_name() -> String:
+	if pose != _posed or _easing > 0.0 or looking > 0.0: return ""
+	if walking == 1.0 and not swims: return STEPS[roundi(gait * 4.0)]
+	return pose if far > LIVE and (walking == 0.0 or swims) else ""
+
+func _gaits() -> Array: return [0.0, 1.0]
+
+func _record_loops() -> void:
+	for title in habits + PackedStringArray([night_pose]):
+		snap(title)
+		_write_down(title, 7.0 if title in ["peck", "graze"] else 4.0)
+	if swims: return
+	walking = 1.0
+	for g: float in _gaits():
+		gait = g; speed = pace * (1.0 + gait * 1.6)
+		snap("stand")
+		_write_down(STEPS[roundi(g * 4.0)], 0.0)
+	gait = 0.0
 
 func _planted() -> float: return lerpf(0.62, 0.5, gait) if gait < 1.0 else lerpf(0.5, 0.3, gait - 1.0)
 func _step_long() -> float: return _leg * (lerpf(0.75, 1.25, gait) if gait < 1.0 else lerpf(1.25, 1.55, gait - 1.0)) / _planted()
@@ -122,11 +145,11 @@ func _motion(_delta: float) -> void:
 		var bite := sin(clock * (2.6 if pose == "graze" else 9.0))
 		if pose == "peck": add[NECK].x += 60.0 * smoothstep(-0.1, 0.5, sin(clock * 0.8 + bite * 0.12)) + maxf(0.0, bite) * 14.0      # looks up, then again and again at the same grain
 		else: add[HEAD].x += bite * 4.0; add[NECK].y += sin(clock * 0.45) * 10.0
-	if part.has("tail1"): add[TAIL].y += sin(clock * 2.3) * 14.0 * maxf(0.0, sin(clock * 0.37))
-	for side: String in ["l", "r"]:
-		var q := -1.0 if side == "l" else 1.0
-		if part.has("ear_" + side): bones.set_bone_pose_rotation(part["ear_" + side], Quaternion.from_euler(Vector3(0, 0, q * 0.35 * maxf(0.0, sin(clock * 1.1 + q)) ** 8.0)))
-		if part.has("wing_" + side): bones.set_bone_pose_rotation(part["wing_" + side], Quaternion.from_euler(Vector3(0, 0, q * (0.9 * absf(sin(clock * 22.0)) if gait >= 1.0 and speed > 0.3 else 0.0))))
+	if tail: add[TAIL].y += sin(clock * 2.3) * 14.0 * maxf(0.0, sin(clock * 0.37))
+	for side in 2:
+		var q := 1.0 if side else -1.0
+		if _ears: bones.set_bone_pose_rotation(_ears[side], Quaternion.from_euler(Vector3(0, 0, q * 0.35 * maxf(0.0, sin(clock * 1.1 + q)) ** 8.0)))
+		if _wings: bones.set_bone_pose_rotation(_wings[side], Quaternion.from_euler(Vector3(0, 0, q * (0.9 * absf(sin(clock * 22.0)) if gait >= 1.0 and speed > 0.3 else 0.0))))
 	if walking <= 0.0 or swims: return
 	var trot := minf(gait, 1.0); var run := maxf(gait - 1.0, 0.0)
 	var long := _step_long() * _planted()

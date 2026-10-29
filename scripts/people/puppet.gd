@@ -5,8 +5,10 @@ class_name Puppet extends AnimatableBody3D
 
 enum { HIP_AT, HIPS, SPINE, CHEST, NECK, HEAD, HAND_L, HAND_R, TURN_L, TURN_R, FOOT_L, FOOT_R, TOES, TAIL, CURL, EYES, ELBOWS, COUNT }
 const PARTS := ["hip_at", "hips", "spine", "chest", "neck", "head", "hand_l", "hand_r", "turn_l", "turn_r", "foot_l", "foot_r", "toes", "tail", "curl", "eyes", "elbows"]
-const FULL := 12.0          ## metres: nearer than this every frame, then every 2nd, 4th and 8th; outside the picture every 8th
-const FAR := 150.0          ## farther than this nothing moves
+const LIVE := 6.0           ## metres: nearer than this every pose is worked out anew, with eyes and all; farther away a recorded loop runs
+const PICTURES := 20.0      ## a second, in a recorded loop
+const AT_REST := ["stand", "sit", "floor", "lie", "roost", "swim"]      ## 8 are enough for these
+const FAR := 150.0          ## farther than this nobody takes single steps
 
 @export var pose := "stand"
 @export var hands_on_ground := false   ## four legs: the front feet are places on the ground, not in front of the chest
@@ -21,7 +23,7 @@ var _last := 0.0           ## seconds since the bones were last moved
 var walking := 0.0          ## 0 standing, 1 in full step
 var look_at_point: Variant = null      ## a Vector3 in the world, or null
 var looking := 0.0
-var slope := 0.0            ## degrees, nose up
+var slope := 0.0            ## degrees, nose up: the whole body lies on the hill
 var elbow_bend := Vector3(0, 0, 1)     ## where the elbows of a four-legged animal point
 var now := PackedVector3Array()
 var add := PackedVector3Array()
@@ -38,12 +40,35 @@ var blink := 0.0
 var _next_blink := 2.0
 var _gaze := Vector2.ZERO
 var _wander := Vector2.ZERO
-var _skip := 0.0
-var _late := 0.0
-var _turn := randi() % 8
+
+# people.gd decides who may move, and keeps its notes here
+static var rider: Node3D  ## you
+var far := 0.0             ## metres from the eye; a long lens brings it nearer
+var worth := 0.0           ## how much you would miss it if the bones stood still; 0: they do
+var wait := 0.0            ## no need to move them again before this many seconds
+var posed := 0.0           ## when they moved last
+var thought := 0.0         ## when _think was last called
+var always := false        ## decides every frame, wherever you look
+var up := false            ## in the list of those who are awake
+var _shape: MeshInstance3D
+
+## A pose or a step, played once while the game loads and written down. Showing the next picture costs a tenth of working it out.
+class Loop:
+	var whole: Array[Quaternion] = []      ## every bone, as it is in the first picture
+	var moving: PackedInt32Array = []      ## the bones that change
+	var turns: Array[Quaternion] = []      ## for each picture, each of those
+	var hips := PackedVector3Array()
+	var mouth := PackedVector3Array()
+	var pictures := 0
+	var seconds := 0.0                     ## 0: one step, both feet
+static var loops := {}                     ## "hen.glb peck": Loop. All hens share it
+var _kind := ""
+var _loop: Loop = null
+var _loop_title := ""
+var _picture := -1
 var _posed := ""           ## the pose it is easing to
 var _easing := 0.0         ## seconds left of that
-var _near := true          ## near enough to see the eyes move
+var near := true           ## near enough to see the eyes move
 var _hips := 0
 var _spine := -1
 var _chest := 0
@@ -71,7 +96,8 @@ func _ready() -> void:
 	sync_to_physics = false
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF   # we move in _process
 	bones = find_children("*", "Skeleton3D", true, false)[0]
-	(bones.get_node("Shape") as MeshInstance3D).lod_bias = detail
+	_shape = bones.get_node("Shape")
+	_shape.lod_bias = detail
 	for i in bones.get_bone_count():
 		part[bones.get_bone_name(i)] = i
 		rest[bones.get_bone_name(i)] = bones.get_bone_global_rest(i).origin
@@ -133,20 +159,21 @@ func _reach(limb: Limb, base: Basis, from: Vector3, to: Vector3, bend: Vector3, 
 	bones.set_bone_pose_rotation(limb.low, (up.transposed() * low).get_rotation_quaternion())
 	bones.set_bone_pose_rotation(limb.end, (low.transposed() * end).get_rotation_quaternion())
 
+## Only when it stands in a scene without people.gd, which moves everybody much more cheaply.
 func _process(delta: float) -> void:
-	var eye := get_viewport().get_camera_3d()
-	var far := eye.global_position.distance_to(global_position) if eye else 0.0
-	_near = far < FULL
-	var gap := 1 if _near else (2 if far < FULL * 3.0 and (speed > 0.1 or not hands_on_ground) else 4 if far < FULL * 6.0 else 8)      # a grazing cow can wait
-	if far > 4.0 and not eye.is_position_in_frustum(global_position + Vector3.UP): gap = 8
-	_skip += delta; _late += delta
-	_turn = (_turn + 1) % 8
-	if gap > 2 and _turn % gap != 0: return
-	_think(_late)
-	_late = 0.0
-	if not visible or far > FAR or _turn % gap != 0: return
-	_animate(_skip)
-	_skip = 0.0
+	_think(delta)
+	if visible: _animate(delta)
+
+func _player() -> Node3D:
+	if not is_instance_valid(rider): rider = get_tree().get_first_node_in_group("player")
+	return rider
+
+func shade(on: bool) -> void:
+	var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _shape.cast_shadow != want: _shape.cast_shadow = want
+
+## Nothing to see but breathing.
+func _still() -> bool: return speed < 0.1 and _easing <= 0.0
 
 ## Can you see this spot: near enough, in the picture, and nothing solid between?
 func seen(spot: Vector3, far := FAR) -> bool:
@@ -155,7 +182,7 @@ func seen(spot: Vector3, far := FAR) -> bool:
 	if eye.global_position.distance_to(spot) > far or not eye.is_position_in_frustum(spot + Vector3.UP): return false
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye.global_position, spot + Vector3.UP, 1)).is_empty()
 
-## What this creature decides and where it goes. Runs far away too, but not every frame.
+## What this creature decides and where it goes. Out of sight only twice a second.
 func _think(_delta: float) -> void: pass
 ## Small movements on top of the pose: write them into `add`.
 func _motion(_delta: float) -> void: pass
@@ -164,9 +191,80 @@ func _motion(_delta: float) -> void: pass
 func snap(title: String, at_clock := 0.0) -> void:
 	pose = title; clock = at_clock
 	now = poses[title].duplicate()
+	_posed = title; _easing = 0.0
 	_animate(0.0)
 
+## The next picture of the loop, if there is one for what this body is doing. False: work it out.
+func replay(delta: float) -> bool:
+	var title := _loop_name()
+	if title == "": return false
+	if title != _loop_title or _loop == null:
+		_loop = loops.get(_kind + title)
+		if _loop == null: return false
+		_loop_title = title; _picture = -1
+		for i in _loop.whole.size(): bones.set_bone_pose_rotation(i, _loop.whole[i])
+	clock += delta
+	var i := int(fposmod(stride, 1.0) * _loop.pictures) if _loop.seconds == 0.0 else int(fposmod(clock, _loop.seconds) / _loop.seconds * _loop.pictures)
+	if i == _picture: return true
+	_picture = i
+	var at := i * _loop.moving.size()
+	for bone in _loop.moving:
+		bones.set_bone_pose_rotation(bone, _loop.turns[at])
+		at += 1
+	bones.set_bone_pose_position(_hips, _loop.hips[i])
+	if _loop.mouth: bones.set_bone_pose_scale(part.mouth, _loop.mouth[i])
+	return true
+
+## Which recorded loop fits just now; "" if none does.
+func _loop_name() -> String: return ""
+
+## people.gd calls this once, while the game loads.
+func record() -> void:
+	_kind = $Model.scene_file_path.get_file() + " "
+	var before := [pose, clock, stride]
+	look_at_point = null
+	_record_loops()
+	stride = before[2]; walking = 0.0; speed = 0.0
+	snap(before[0], before[1])
+
+func _record_loops() -> void: pass
+
+## Plays what this body does now and writes it down. seconds 0: one step.
+func _write_down(title: String, seconds: float) -> void:
+	if loops.has(_kind + title): return
+	var loop := Loop.new()
+	loop.seconds = seconds
+	loop.pictures = 24 if seconds == 0.0 else roundi(seconds * (8.0 if title in AT_REST else PICTURES))
+	var over := 0 if seconds == 0.0 else loop.pictures / 7                      # these run on past the end and melt into the beginning
+	var shots: Array[Array] = []
+	var places := PackedVector3Array(); var mouths := PackedVector3Array()
+	var tick := (seconds if seconds > 0.0 else 1.0) / loop.pictures
+	clock = -tick
+	for i in loop.pictures + over:
+		if seconds == 0.0: stride = float(i) / loop.pictures
+		_animate(tick)
+		var shot: Array[Quaternion] = []
+		for bone in bones.get_bone_count(): shot.append(bones.get_bone_pose_rotation(bone))
+		shots.append(shot)
+		places.append(bones.get_bone_pose_position(_hips))
+		if part.has("mouth"): mouths.append(bones.get_bone_pose_scale(part.mouth))
+	for i in over:
+		var late := i + loop.pictures; var k := float(i) / over
+		for bone in shots[i].size(): shots[i][bone] = (shots[late][bone] as Quaternion).slerp(shots[i][bone], k)
+		places[i] = places[late].lerp(places[i], k)
+		if mouths: mouths[i] = mouths[late].lerp(mouths[i], k)
+	loop.whole.assign(shots[0])
+	for bone in loop.whole.size():
+		for shot in shots:
+			if absf(loop.whole[bone].dot(shot[bone])) < 0.99999: loop.moving.append(bone); break      # half a degree
+	for i in loop.pictures:
+		for bone in loop.moving: loop.turns.append(shots[i][bone])
+	loop.hips = places.slice(0, loop.pictures)
+	if mouths and Array(mouths).any(func(m: Vector3) -> bool: return m != mouths[0]): loop.mouth = mouths.slice(0, loop.pictures)
+	loops[_kind + title] = loop
+
 func _animate(delta: float) -> void:
+	_loop = null
 	clock += delta
 	_last = delta
 	add.fill(Vector3.ZERO)
@@ -180,7 +278,7 @@ func _animate(delta: float) -> void:
 	add[CHEST].x += inhale * 0.8
 	add[HIP_AT].y += inhale * 0.0015
 	_motion(delta)
-	var hip_turn := _spin(now[HIPS] + add[HIPS] + Vector3(slope, 0, 0))
+	var hip_turn := _spin(now[HIPS] + add[HIPS])
 	var hip := _hips_at + now[HIP_AT] + add[HIP_AT]
 	bones.set_bone_pose_position(_hips, hip)
 	bones.set_bone_pose_rotation(_hips, hip_turn.get_rotation_quaternion())
@@ -237,7 +335,7 @@ func _head(delta: float, chest: Vector3, chest_turn: Basis) -> void:
 	var neck := _spin(now[NECK] + add[NECK]).get_rotation_quaternion() * Quaternion.IDENTITY.slerp(whole, 0.4)
 	bones.set_bone_pose_rotation(_neck, neck)
 	bones.set_bone_pose_rotation(_head_bone, neck.inverse() * whole)
-	if eyes.is_empty() or (not _near and delta > 0.0): return
+	if eyes.is_empty() or (not near and delta > 0.0): return
 	_next_blink -= delta
 	if _next_blink < 0.0: _next_blink = randf_range(2.0, 6.0) + 0.3
 	blink = maxf(move_toward(blink, 0.0, delta * 9.0), 1.0 if _next_blink < 0.12 else 0.0)

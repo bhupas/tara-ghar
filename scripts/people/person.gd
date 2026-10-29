@@ -29,6 +29,7 @@ const POSES := {
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
 const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs", "p_anvil"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -47,7 +48,7 @@ var _gesture := 0.0
 var _before := ""
 var _next_look := 0.0
 var _shown := {}
-var _held: Variant = null            ## the names of everything this body can hold
+var _held: Array = []                ## the names of everything this body can hold
 var _beat := 0.0
 var _size := 1.0
 var _has_day := false
@@ -57,11 +58,14 @@ var _planned := randf() * 0.5
 var _grown := 1.0
 var _aside := randf_range(0.25, 0.6)
 
+func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor"]
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
 
 func _ready() -> void:
 	super()
+	_held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_"))
+	_props(9.0)
 	_has_day = who in Day.people and get_parent().has_node("Places")
 	if not _has_day: return
 	Game.loaded.connect(_be_there)
@@ -195,19 +199,23 @@ func _think(delta: float) -> void:
 	if _grown < 1.0:
 		_grown = minf(1.0, _grown + delta * 1.4)
 		$Model.scale = Vector3.ONE * maxf(smoothstep(0.0, 1.0, _grown), 0.01)
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	var far := player.global_position.distance_to(global_position) if player else 0.0
-	if not steps.is_empty(): _walk(delta, player, far)
+	var player := _player()
+	var away := player.global_position.distance_to(global_position) if player else 0.0
+	if not steps.is_empty(): _walk(delta, player, away)
 	else: speed = move_toward(speed, 0.0, delta * 4.0)
 	walking = move_toward(walking, 1.0 if speed > 0.15 else 0.0, delta * 5.0)
+	if speed > 0.0:
+		var before := int(stride * 2.0)
+		stride += speed * delta / _cycle()
+		if int(stride * 2.0) != before: beat.emit("step")
 	if _gesture > 0.0:
 		_gesture -= delta
 		if _gesture <= 0.0: pose = _before; _nod = -1.0
-	_notice(player, far)
+	_notice(delta, player, away)
 
-func _walk(delta: float, player: Node3D, far: float) -> void:
+func _walk(delta: float, player: Node3D, away: float) -> void:
 	if talking: speed = move_toward(speed, 0.0, delta * 5.0); return
-	if player and far > FAR:                                   # nobody sees it: be there, or as near as 120 m from you
+	if player and away > FAR:                                  # nobody sees it: be there, or as near as 120 m from you
 		while not steps.is_empty() and player.global_position.distance_to(global_position) > FAR - 25.0:
 			global_position = steps[0]; steps.remove_at(0)
 		if steps.is_empty(): return _arrive()
@@ -222,15 +230,15 @@ func _walk(delta: float, player: Node3D, far: float) -> void:
 		steps.remove_at(0)
 		if steps.is_empty(): _arrive()
 		return
-	var pace := (RUN if wet else WALK) * lerpf(0.75, 1.0, _size) * (1.0 - stoop * 0.012)
-	if player and far < 1.3 and way.dot(player.global_position - global_position) > 0.0: pace = 0.0      # after you
+	var pace := _pace()
+	if player and away < 1.3 and way.dot(player.global_position - global_position) > 0.0: pace = 0.0      # after you
 	speed = move_toward(speed, minf(pace, flat * 2.5 + 0.3), delta * 3.0)
 	var heading := atan2(-way.x, -way.z)
 	rotation.y = rotate_toward(rotation.y, heading, delta * 4.0)
 	if absf(angle_difference(rotation.y, heading)) < 1.0:
 		global_position += Vector3(way.x, 0, way.z) / flat * minf(speed * delta, flat)
 	var ground := Ways.height(global_position.x, global_position.z)                # floors are higher than the ground: step up onto them, stay on them
-	var up := steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.15 and (flat < 1.2 or global_position.y > ground + 0.2)
+	var up := (flat < 1.2 or global_position.y > ground + 0.2) and steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.15
 	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * maxf(1.2, speed * 0.9))
 
 func _arrive() -> void:
@@ -240,16 +248,44 @@ func _arrive() -> void:
 	arrived.emit(place)
 
 ## People look up when you come near, and then go on with what they do.
-func _notice(player: Node3D, far: float) -> void:
+func _notice(delta: float, player: Node3D, away: float) -> void:
 	if player == null: look_at_point = null; return
-	if watching or (far < 6.0 and fposmod(clock, 11.0) < 4.0):
+	if watching or (away < 6.0 and fposmod(clock, 11.0) < 4.0):
 		look_at_point = player.global_position + Vector3(0, 1.55, 0)
 		if talking and steps.is_empty() and pose in ["stand", "chat", "bargain", "namaste", "give", "wave"]:
 			var way := player.global_position - global_position
-			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 0.06)
+			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-delta * 3.7))
 	else: look_at_point = null
 
 # ---- small movements
+
+func _loop_name() -> String:
+	if far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
+	if walking == 0.0: return pose
+	return STEP.get(pose, "") if walking == 1.0 and absf(speed - _pace()) < 0.3 else ""
+const STEP := {"stand": "stand step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
+
+func _record_loops() -> void:
+	if not _has_day: return
+	var titles := Day.poses(who)
+	for title in titles:
+		if not poses.has(title): continue
+		var every: float = EVERY.get(title, 3.7)                                  # 3.7 s: one breath
+		snap(title)
+		_write_down(title, every * ceilf((8.0 if title in ["bargain", "stall", "chat"] else 3.4) / every))
+	walking = 1.0
+	for title: String in STEP:
+		if title in ["doko", "pot"] and not title in titles or title == "sack" and not part.has("p_sack"): continue
+		pose = title
+		speed = _pace()
+		snap(title)
+		_write_down(STEP[title], 0.0)
+
+func _pace() -> float: return (RUN if pose == "sack" else WALK) * lerpf(0.75, 1.0, _size) * (1.0 - stoop * 0.012)
+
+func _cycle() -> float:                                         # metres in two steps
+	return lerpf(1.3, 2.0, _running()) * _size * (1.0 - stoop * 0.015)
+func _running() -> float: return clampf((speed / lerpf(0.75, 1.0, _size) - WALK) / (RUN - WALK), 0.0, 1.0)
 
 func snap(title: String, at_clock := 0.0) -> void:
 	super(title, at_clock)
@@ -280,10 +316,8 @@ func _motion(delta: float) -> void:
 	_props(delta)
 
 func _step() -> void:
-	var run := clampf((speed / lerpf(0.75, 1.0, _size) - WALK) / (RUN - WALK), 0.0, 1.0)
-	var cycle := lerpf(1.3, 2.0, run) * _size * (1.0 - stoop * 0.015)
-	if int(stride * 2.0) != int((stride + speed * _last / cycle) * 2.0): beat.emit("step")
-	stride += speed * _last / cycle
+	var run := _running()
+	var cycle := _cycle()
 	var planted := lerpf(0.62, 0.42, run)
 	var both_busy := pose in ["doko", "sack"]
 	for right in 2:
@@ -308,7 +342,7 @@ func _step() -> void:
 ## The rhythm of each job. The hand goes where the work is; beat() tells the others when it lands.
 func _work(_delta: float) -> void:
 	if walking > 0.3 or _gesture > 0.0: return
-	var every: float = {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}.get(pose, 0.0)
+	var every: float = EVERY.get(pose, 0.0)
 	if every == 0.0: return
 	var t := fposmod(clock, every) / every
 	if t < _beat and pose in ["hammer", "hoe", "sweep", "play"]: beat.emit(pose)
@@ -367,7 +401,6 @@ func _mouth() -> void:
 ## Things grow into the hand and shrink away, so nothing pops.
 func _props(delta: float) -> void:
 	var wanted: Array = IN_HAND.get(pose, [])
-	if _held == null: _held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_"))
 	for title: String in _held:
 		var before: float = _shown.get(title, -1.0)
 		var size := move_toward(maxf(before, 0.0), 1.0 if title in wanted else 0.0, delta * 3.0 if before >= 0.0 else 1.0)

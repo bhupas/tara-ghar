@@ -38,6 +38,7 @@ func _poses() -> Dictionary:
 func _ready() -> void:
 	hands_on_ground = true
 	detail = 1.0
+	always = true
 	super()
 	if get_tree().current_scene != self and not at_home: visible = false
 
@@ -82,8 +83,6 @@ func jump_to(place: Vector3, then := "sit") -> void:
 	tween.tween_callback(func() -> void: pose = then; ease_speed = 5.0)
 
 func slow_blink() -> void: _slow_blink = 0.0
-
-func _player() -> Node3D: return get_tree().get_first_node_in_group("player") as Node3D
 
 func _think(delta: float) -> void:
 	if not visible: return

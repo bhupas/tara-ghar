@@ -17,6 +17,16 @@ static func plan(who: String) -> Array:
 	if now[1] is Array: return now[1][int(Game.hour * 4.0) % now[1].size()]      # several things in turn, a new one every quarter
 	return now.slice(1)
 
+## Everything this one is ever seen doing.
+static func poses(who: String) -> PackedStringArray:
+	var them: Dictionary = people[who]
+	var found := {"stand": true}
+	var rows: Array = them.get("story", []).map(func(b: Dictionary) -> Array: return [0] + b.be) + them.day + [[0] + them.get("rain", ["", "stand"])]
+	for day in range(1, 9): rows += them.get("day_%d" % day, [])
+	for row: Array in rows:
+		for part: Variant in row.slice(1) if not row[1] is Array else row[1].map(func(r: Array) -> String: return r[1]): found[part] = true
+	return found.keys()
+
 static func spot(place: String, all: Node) -> Transform3D:
 	var marker := all.get_node_or_null("Places/" + place) as Node3D
 	if marker: return marker.global_transform

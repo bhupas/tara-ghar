@@ -1,24 +1,58 @@
 extends Node3D
-## Everybody who lives here. Keeps the village road alive: whoever has the place "road" in the timetable is sent to where
-## you are going to be, never while you look.
+## Everybody who lives here. Nobody moves by themselves: this script moves the bones of those you see and nobody else. In each
+## frame one pose at most is worked out anew, for whoever has waited longest for how near they are; the others show the next
+## picture of a loop that was recorded while the game loaded. Whoever you do not see only decides where to go.
+## It also keeps the village road alive: whoever has the place "road" in the timetable is sent to where you are going to be,
+## never while you look.
 
+const MOVES := 60.0                      ## metres: farther away no bone moves
+const REPLAYS := 6                       ## bodies that show their next picture in one frame
+const SHADOW := 40.0                     ## metres: farther away nobody throws a shadow
 const APART := 24.0                      ## metres between two places to work along the road
 const UNSEEN := 95.0                     ## farther than this somebody may change places
 
 var road: PackedVector3Array = []        ## the village road: the valley road wherever homes are near
 var spots: Array[Transform3D] = []       ## places beside it where somebody can work, facing the road
 var villagers: Array[Person] = []
+var all: Array[Puppet] = []
+var birds: Array[Bird] = []
+var awake: Array[Puppet] = []            ## in the picture and not too far, or always awake
+var ahead := Vector3.ZERO                ## where you will be soon
 var _hour := -1.0
-var _wait := 0.0
+var _now := 0.0
+var _frame := 0
+var _next := 0
+var _shadows := true
 var _was := Vector3.ZERO
 var _way := Vector3.ZERO
-var ahead := Vector3.ZERO                ## where you will be soon
+var _to_look_after := 0                  ## villagers who may need a better place on the road
+
+# the eye, in this frame
+var _at := Vector3.ZERO
+var _front := Vector3.FORWARD
+var _right := Vector3.RIGHT
+var _up := Vector3.UP
+var _wide := 1.0
+var _high := 1.0
 
 func _ready() -> void:
-	for one in get_children(): if one is Person: villagers.append(one)
+	for one in get_children():
+		if one is Person: villagers.append(one)
+		if one is Puppet: all.append(one)
+		elif one is Bird: birds.append(one)
+		one.set_process(false)
+	for one in all: one.record()
+	add_to_group("quality")
+	set_quality(Settings.values.quality)
 	_find_spots()
 	Story.talk_changed.connect(_talk)
 	_fill_road.call_deferred(true)
+
+## Fast: no shadows of people.
+func set_quality(quality: int) -> void:
+	_shadows = quality > 0
+	for one in all: one.shade(_shadows and one.far < SHADOW)
+	for bird in birds: bird.shade(_shadows)
 
 func _find_spots() -> void:
 	var gone := APART
@@ -45,34 +79,120 @@ func _process(delta: float) -> void:
 		for one in villagers: one._be_there()
 		_fill_road(true)
 	_hour = Game.hour
-	_wait -= delta
-	if _wait < 0.0:
-		_wait = 0.4
-		_fill_road(false)
+	_now += delta
+	_frame += 1
+	if _frame % 2: _look()
+	else:
+		_decide(all[(_frame / 2) % all.size()])
+		_look_after_road()
+	_move()
+	_fly()
 
-## Sends everybody who is "on the road" to the emptiest place near you that you cannot see being filled.
+## Every other frame: who is in the picture? It takes a third of a second to ask everybody.
+func _look() -> void:
+	var eye := get_viewport().get_camera_3d()
+	if eye == null: return
+	_at = eye.global_position
+	var turned := eye.global_basis
+	_front = -turned.z; _right = turned.x; _up = turned.y
+	_high = tan(deg_to_rad(eye.fov) * 0.5)
+	var size := get_viewport().get_visible_rect().size
+	_wide = _high * size.x / size.y
+	for i in 3: _next = (_next + 1) % all.size(); _weigh(all[_next])
+
+## Is this one in the picture, how near, and how soon must the bones move again?
+func _weigh(one: Puppet) -> void:
+	if not one.visible and not one.up: return
+	var to := one.global_position - _at
+	var metres := to.length()
+	var front := to.dot(_front)
+	one.far = metres * _high / 0.7                             # 0.7: the ordinary lens
+	one.near = one.far < 12.0
+	var in_picture := one.visible and (metres < 3.0 or (front > 0.0 and absf(to.dot(_right)) < front * _wide + 1.5 and absf(to.dot(_up)) < front * _high + 2.5))
+	if in_picture and one.far < MOVES:
+		var still := one._still()
+		one.worth = (1.0 if still else 2.5) / maxf(one.far, 4.0)
+	else: one.worth = 0.0
+	one.wait = 0.0 if one is Kitler or (one.speed > 0.05 and one.far < 25.0) else 0.03 if one.far < 25.0 else 0.045 if one.far < 40.0 else 0.08      # every frame, every 2nd, 3rd, 5th
+	var up := one.worth > 0.0 or (one.visible and one.always) or (in_picture and one.speed > 0.05 and one.far < Puppet.FAR)
+	if up != one.up:
+		one.up = up
+		if up: awake.append(one)
+		else: awake.erase(one)
+	one.shade(_shadows and metres < SHADOW)
+
+func _decide(one: Puppet) -> void:
+	one._think(minf(_now - one.thought, 1.5))
+	one.thought = _now
+	if not one.up and one.pose != one._posed: one.snap(one.pose, one.clock)      # nobody sees the change
+
+func _move() -> void:
+	var live: Puppet = null
+	var most := 0.0
+	var shown := 0
+	var odd := _frame % 2 == 1
+	for i in awake.size():
+		var one := awake[(i + _frame / 2) % awake.size()]
+		if one.wait > 0.0 and (one._loop == null) != odd: continue  # working out and showing pictures take turns, so no frame has to do both
+		if one.wait == 0.0 or ((one.always or one.speed > 0.05) and _now - one.thought > 0.06): _decide(one)
+		var since := _now - one.posed
+		if since < one.wait: continue
+		if one.worth == 0.0: continue
+		if _now - one.thought > 0.1: _decide(one)
+		if shown == REPLAYS and one._loop: continue                # in the next frame
+		if one.replay(since): one.posed = _now; shown += 1
+		elif since * one.worth > most: live = one; most = since * one.worth
+	if live:
+		live._animate(minf(_now - live.posed, 0.5))
+		live.posed = _now
+
+## Those in the air every frame, those that peck near you every 3rd; the others look up three times a second.
+func _fly() -> void:
+	for i in birds.size():
+		var bird := birds[i]
+		if not bird.flies and (_frame + i) % (3 if bird.busy else 18) != 0: continue
+		bird.live(_now - bird.lived)
+		bird.lived = _now
+
+## Every 5 metres you ride, one villager after the other: is there a better place for them on the road?
+func _look_after_road() -> void:
+	var you := all[0]._player()
+	if you == null: return
+	var here := you.global_position
+	if here.distance_to(_was) > 5.0:
+		_way = (here - _was).normalized() if here.distance_to(_was) < 20.0 else Vector3.ZERO
+		_was = here
+		ahead = here + _way * 45.0
+		_to_look_after = villagers.size()
+	while _to_look_after > 0:
+		_to_look_after -= 1
+		if _find_work(villagers[_to_look_after], here, false): return
+
 func _fill_road(at_once: bool) -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player == null: return
-	var here := player.global_position
-	if here.distance_to(_was) > 0.5: _way = (here - _was).normalized() if here.distance_to(_was) < 20.0 else Vector3.ZERO; _was = here
-	ahead = here + _way * 45.0
-	for one in villagers:
-		if one.place != "road" or one.borrowed or one.talking: continue
-		if one.on_road and not at_once:
-			var away := here.distance_to(one.global_position)
-			if away < 34.0 or (away < UNSEEN and one.seen(one.global_position)): continue
-		var best := -1
-		var best_score := -1e9
-		for i in spots.size():
-			var far := here.distance_to(spots[i].origin)
-			if far > 125.0 or (not at_once and far < 62.0 and one.seen(spots[i].origin)) or (not at_once and far < 45.0): continue
-			var room := 70.0
-			for other in villagers:
-				if other != one and other.visible: room = minf(room, other.global_position.distance_to(spots[i].origin))
-			var score := room - ahead.distance_to(spots[i].origin) * 0.6
-			if room > 5.0 and score > best_score: best_score = score; best = i
-		if best >= 0 and (at_once or not one.on_road or here.distance_to(one.global_position) > here.distance_to(spots[best].origin) + 12.0): one.work_at(spots[best])
+	var you := all[0]._player()
+	if you == null: return
+	_was = you.global_position; _way = Vector3.ZERO; ahead = _was
+	for one in villagers: _find_work(one, _was, at_once)
+
+## Sends somebody who is "on the road" to the emptiest place near you that you cannot see being filled. False: nothing to do here.
+func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
+	if one.place != "road" or one.borrowed or one.talking: return false
+	var away := here.distance_to(one.global_position)
+	if one.on_road and not at_once and (away < 34.0 or (away < UNSEEN and one.seen(one.global_position))): return away >= 34.0
+	var best := -1
+	var best_score := -1e9
+	for i in spots.size():
+		var spot := spots[i].origin
+		var far := here.distance_to(spot)
+		if far > 125.0 or (not at_once and far < 45.0): continue
+		var pull := ahead.distance_to(spot) * 0.6
+		if 70.0 - pull <= best_score: continue                 # even an empty road would not make it the best
+		var room := 70.0
+		for other in villagers:
+			if other != one and other.visible: room = minf(room, other.global_position.distance_to(spot))
+		if room > 5.0 and room - pull > best_score and (at_once or far > 62.0 or not one.seen(spot)): best_score = room - pull; best = i
+	if best >= 0 and (at_once or not one.on_road or away > here.distance_to(spots[best].origin) + 12.0): one.work_at(spots[best])
+	return true
 
 ## Whoever speaks in this talk turns to you.
 func _talk(talk: Dictionary) -> void:
