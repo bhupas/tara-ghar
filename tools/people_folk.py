@@ -159,7 +159,6 @@ def bir():
     b.add(both(front, bib, k=.008), '#7b4a2a', 520, LEATHER, only=('hips', 'spine', 'chest', 'thigh_l', 'thigh_r'), soft=.05, cell=.009, edge=lambda p: np.maximum(.0035 - np.abs(np.abs(p[:, 0]) - np.interp(p[:, 1], [.95, 1.08, 1.24], [.15, .115, .07])), -1), color2='#4f2d18')
     b.add(both(grow(blend(.02, b.trunk(.008), both(front, bib)), .008), lambda p: np.abs(p[:, 1] - .985) - .014, k=.004), '#4f2d18', 260, LEATHER, only=('hips', 'spine'), cell=.009)
     checked_cloth(b, '#b8402f', '#f0dcb8')
-    b.bone('p_anvil', None, (.09, 0, -.74)); b.add(blend(.01, both(cone((.09, 0, -.74), (.09, .1, -.74), .13, .125), above(.004)), cone((.09, .1, -.74), (.09, .2, -.74), .125, .12), box((.09, .245, -.74), (.075, .05, .13), .015)), '#4a4f5c', 240, BRASS, 'p_anvil', cell=.011, edge=lambda p: .2 - p[:, 1], color2='#7a5636', shadow=False)
     tool(b, 'p_hammer', 'paw_r', lambda c: cone(c + A(0, .01, .1), c + A(0, .0, -.27), .0135, .0125), '#a5774a', 60); tool(b, 'p_hammer', 'paw_r', lambda c: box(c + A(0, 0, -.28), (.032, .068, .032), .01), '#5b6472', 80, BRASS)
     tool(b, 'p_tongs', 'paw_l', lambda c: blend(.008, cone(c + A(-.015, 0, .1), c + A(.09, .1, -.3), .008), cone(c + A(.015, 0, .1), c + A(.07, .1, -.3), .008)), '#5b6472', 110, BRASS); tool(b, 'p_tongs', 'paw_l', lambda c: box(c + A(.085, .115, -.36), (.018, .011, .07), .005), '#ff7a2a', 50, GLOW)
     sack(b); b.done()

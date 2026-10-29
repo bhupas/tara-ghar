@@ -17,7 +17,7 @@ const POSES := {
 	"namaste": {"hips": Vector3(-5, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-13, 0, 0), "hands": Vector3(0.022, 1.2, -0.2), "turns": Vector3(162, 0, -28), "elbows": Vector3(0.7, 0, -0.6), "eyes": Vector3(44, 0, -4)},
 	"give": {"hips": Vector3(-4, 0, 0), "chest": Vector3(-6, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.085, 1.09, -0.34), "turns": Vector3(0, -79, -110), "eyes": Vector3(56, 0, -5)},
 	"pour": {"chest": Vector3(-7, 0, 0), "head": Vector3(-24, -4, 0), "hand_l": Vector3(-0.07, 1.0, -0.33), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.12, 1.2, -0.31), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, 0)},
-	"hammer": {"hip_at": Vector3(0, -0.52, 0.06), "hips": Vector3(-10, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-30, 0, 0), "hand_l": Vector3(-0.1, 0.98, -0.36), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.15, 1.1, -0.36), "turn_r": Vector3(84, 0, -47), "feet": Vector3(0.09, 0, -0.26), "toes": Vector3(0, 0, 0.5), "eyes": Vector3(50, 0, 6)},
+	"hammer": {"hip_at": Vector3(0, -0.03, 0.05), "hips": Vector3(-9, 0, 0), "chest": Vector3(-13, 0, 0), "head": Vector3(-34, 0, 0), "hand_l": Vector3(-0.1, 1.06, -0.4), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.07, 1.17, -0.46), "turn_r": Vector3(84, 0, -47), "foot_l": Vector3(-0.05, 0, -0.14), "foot_r": Vector3(0.06, 0, 0.1), "eyes": Vector3(50, 0, 6)},
 	"hoe": {"hip_at": Vector3(0, -0.07, 0.06), "hips": Vector3(-30, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-42, 0, 0), "hand_l": Vector3(-0.06, 0.92, -0.42), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.13, 0.98, -0.22), "turn_r": Vector3(84, 0, -47), "foot_l": Vector3(-0.03, 0, -0.16), "foot_r": Vector3(0.04, 0, 0.16), "eyes": Vector3(50, 0, 0)},
 	"sweep": {"hip_at": Vector3(0, -0.06, 0.08), "hips": Vector3(-34, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-36, 0, 0), "hand_l": Vector3(-0.17, 1.0, 0.02), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.1, 0.86, -0.22), "turn_r": Vector3(34, 20, -20), "foot_l": Vector3(-0.02, 0, -0.14), "foot_r": Vector3(0.02, 0, 0.1), "eyes": Vector3(50, 0, 0)},
 	"stall": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_l": Vector3(-0.17, 0.99, -0.25), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.14, 1.05, -0.34), "turn_r": Vector3(0, -79, -110), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4)},
@@ -28,7 +28,7 @@ const POSES := {
 	"pot": {"spine": Vector3(0, 0, -6), "hips": Vector3(0, 0, 3), "chest": Vector3(0, 0, -2), "hand_l": Vector3(-0.21, 1.05, -0.24), "turn_l": Vector3(-71, -180, 31), "elbows": Vector3(0.6, 0, 0), "hand_r": Vector3(0.26, 0.85, -0.05), "turn_r": HANG},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs", "p_anvil"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
 const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
@@ -238,7 +238,7 @@ func _walk(delta: float, player: Node3D, away: float) -> void:
 	if absf(angle_difference(rotation.y, heading)) < 1.0:
 		global_position += Vector3(way.x, 0, way.z) / flat * minf(speed * delta, flat)
 	var ground := Ways.height(global_position.x, global_position.z)                # floors are higher than the ground: step up onto them, stay on them
-	var up := (flat < 1.2 or global_position.y > ground + 0.2) and steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.15
+	var up := (flat < 1.2 or global_position.y > ground + 0.2) and steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.05
 	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * maxf(1.2, speed * 0.9))
 
 func _arrive() -> void:
@@ -351,7 +351,7 @@ func _work(_delta: float) -> void:
 	match pose:
 		"hammer":
 			var up := smoothstep(0.08, 0.6, t) - smoothstep(0.82, 1.0, t)
-			add[HAND_R] += Vector3(0.05, 0.36, 0.2) * up * s
+			add[HAND_R] += Vector3(0.09, 0.36, 0.2) * up * s; add[HAND_L] -= Vector3(0, 0.1, 0.02) * up * s      # the iron stays on the anvil
 			add[TURN_R].x += 62.0 * up
 			add[CHEST].x += 7.0 * up
 		"hoe":
