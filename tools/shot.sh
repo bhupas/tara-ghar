@@ -16,8 +16,8 @@ take() {
       n=/tmp/tara-ghar-$n
       [ -d $n ] && [ -n "$(find $n -maxdepth 0 -mmin +$old)" ] && rmdir $n 2>/dev/null
       mkdir $n 2>/dev/null && held+=($n) && return
-    done; sleep .5
+    done; touch -c "${held[@]}" 2>/dev/null; sleep .5          # what we already hold is not forgotten; -c never makes a file
   done; echo "no free window slot"; exit 1
 }
-if [[ $run == *speed* ]]; then take 10 speed; take 3 window-1; take 3 window-2; touch "${held[@]}"; else take 3 window-1 window-2; fi  # one speed test at a time, or two would wait for each other for ever
+if [[ $run == *speed* ]]; then take 10 speed; take 3 window-1; take 3 window-2; touch -c "${held[@]}"; else take 3 window-1 window-2; fi  # one speed test at a time, or two would wait for each other for ever
 timeout 90 "$GODOT" --path . "${gpu[@]}" --windowed --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 $run -- "${args[@]}" 2>&1 | grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp"
