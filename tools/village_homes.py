@@ -49,11 +49,11 @@ def maize(d, x0, x1, y, z, gap=.18):
             p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); d.beam('paint', p, p + [G.normal(0, .015), -.21, 0], .095, vary((.68, .36, .04), 1, .16)[0], sides=4, w2=.5, caps=False); d.beam('cloth', p + [0, .05, 0], p + [0, -.04, 0], .045, (.55, .47, .28), sides=3, w2=2.2, caps=False)
 def firewood(m, x, z, w=1.5, h=.95, d=.5):
     """a neat stack; the cut ends show"""
-    Y, A = np.arange(.1, h, .19), np.arange(.09, w, .2)
+    Y, A = np.arange(.12, h, .23), np.arange(.11, w, .24)
     for y in Y:
-        for a in A: r = G.uniform(.155, .205); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5, ends=y < Y[-1] and A[0] < a < A[-1])
+        for a in A: r = G.uniform(.19, .245); q = G.normal(0, .012, 2); m.beam('wood', (x + a + q[0], y + q[1], z - d / 2 + G.normal(0, .03)), (x + a + q[0], y + q[1], z + d / 2 + G.normal(0, .03)), r, vary((.24, .16, .095), 1, .22)[0], sides=5, ends=y < Y[-1] and A[0] < a < A[-1])
 def pot(m, x, y, z, r=.2, c=BRASS, mat='brass'): 
-    with m.pen(x, y, z): m.lathe(mat, [(0, 0), (.62 * r, 0), (r, .55 * r), (r * .92, 1.05 * r), (r * .45, 1.45 * r), (r * .42, 1.7 * r), (r * .62, 1.85 * r), (r * .5, 1.8 * r), (0, 1.5 * r)], c, 10)
+    with m.pen(x, y, z): m.lathe(mat, [(0, 0), (.62 * r, 0), (r, .55 * r), (r * .92, 1.05 * r), (r * .42, 1.55 * r), (r * .62, 1.85 * r), (0, 1.6 * r)], c, 9)
 def marigold(m, x, y, z, k=1.):
     with m.pen(x, y, z, k=k):
         m.lathe('plaster', [(0, 0), (.13, 0), (.18, .24), (.2, .26), (.17, .27), (0, .24)], (.42, .17, .08), 9); a = G.random(26) * 6.28; r = G.random(26) ** .5 * .22; p = np.stack([np.cos(a) * r, .36 + G.uniform(-.06, .12, 26), np.sin(a) * r], 1); m.leaves(p, .09, (.07, .14, .03))
@@ -78,7 +78,7 @@ def roof(m, mat, c, w, d, y, rise, o=.95, side=.8, missing=0., moss=0., thatch=F
         if thatch:
             n = np.array([0, d / 2, k * rise]) / math.hypot(d / 2, rise); L = 5
             for i in range(L):                                              # thick straw in steps, with a combed edge
-                a, b = i / L, min(1, (i + 1.5) / L); t = .24; p, q, u, v = A + (C - A) * a + n * t, B + (D - B) * a + n * t, B + (D - B) * b + n * .09, A + (C - A) * b + n * .09; N = int(X * 2.4); j = np.linspace(0, 1, N + 1)[:, None]; low = lambda f: np.outer(sag * np.sin(j[:, 0] * math.pi) * (.3 + .7 * f), [0, 1, 0]); P = p + (q - p) * j + np.stack([0 * j[:, 0], G.normal(0, .05, N + 1), G.normal(0, .04, N + 1)], 1) - low(a); Q = v + (u - v) * j - low(b); kc = vary(c, N, .10)
+                a, b = i / L, min(1, (i + 1.5) / L); t = .24; p, q, u, v = A + (C - A) * a + n * t, B + (D - B) * a + n * t, B + (D - B) * b + n * .09, A + (C - A) * b + n * .09; N = int(X * 1.8); j = np.linspace(0, 1, N + 1)[:, None]; low = lambda f: np.outer(sag * np.sin(j[:, 0] * math.pi) * (.3 + .7 * f), [0, 1, 0]); P = p + (q - p) * j + np.stack([0 * j[:, 0], G.normal(0, .05, N + 1), G.normal(0, .04, N + 1)], 1) - low(a); Q = v + (u - v) * j - low(b); kc = vary(c, N, .10)
                 m.quads('cloth', np.stack([P[:-1], P[1:], Q[1:], Q[:-1]], 1), kc); m.quads('cloth', np.stack([P[:-1] - n * .26, P[1:] - n * .26, P[1:], P[:-1]], 1), kc * .62)
             m.face('wood', B, A - B, D - B, W * .8, .9)
         else: m.tiles(mat, A, B, C, D, c, missing=missing, moss=moss, sag=sag)
