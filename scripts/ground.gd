@@ -9,7 +9,8 @@ static var river: Image = _picture("res://art/ground/river.png")   ## r gravel, 
 static var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 
 static func _picture(path: String) -> Image:
-	var image: Image = (load(path) as Texture2D).get_image()
+	var file := load(path)
+	var image: Image = file if file is Image else (file as Texture2D).get_image()
 	if image.is_compressed():
 		image.decompress()
 	return image

@@ -15,7 +15,7 @@ const VIEWS := {                          # eye, what it looks at (height as met
 	"village": [Vector3(-150, 14, 70), Vector3(-60, 5, 20), 8.0],
 	"bridge": [Vector3(66, 1.7, 62), Vector3(-20, 3, 40), 15.0],
 	"night": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 21.0]}
-const PARTS := ["shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "House", "World/Sky/Dome", "World/Ground"]
+const PARTS := ["shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "Farm", "People", "UI", "House", "World/Sky/Dome", "World/Ground", "World", "Player", "Bike", "."]
 
 var main: Main
 var camera := Camera3D.new()
@@ -43,7 +43,7 @@ func _ready() -> void:
 		for view: String in o.views.split(","):
 			_go(VIEWS[view])
 			var ms := await _measure(view)
-			if ms > LIMIT[int(q)]: slow += 1
+			if ms.x > LIMIT[int(q)]: slow += 1
 			if o.strip == "1":
 				await _strip(ms)
 				return
@@ -61,7 +61,7 @@ func _process(_delta: float) -> void: Settings._since = 0.0
 func _spot(p: Vector3) -> Vector3: return p if p.y > 20.0 else Vector3(p.x, Ground.height(p.x, p.z) + p.y, p.z)
 
 ## The middle frame of sixty, so one hiccup of the computer does not count.
-func _measure(what: String) -> float:
+func _measure(what: String) -> Vector3:
 	var view := get_viewport().get_viewport_rid()
 	for i in 40: await get_tree().process_frame
 	var gpu := []; var cpu := []; var whole := []
@@ -75,14 +75,15 @@ func _measure(what: String) -> float:
 	assert(is_equal_approx(get_viewport().scaling_3d_scale, Settings.SHARP[Settings.values.quality]))
 	print("  %-22s graphics %5.1f ms   processor %4.1f ms   frame %5.1f ms   %7d triangles %5d draws" % [what, gpu[30], cpu[30], whole[30],
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-	return gpu[30]
+	return Vector3(gpu[30], cpu[30], whole[30])
 
-func _strip(before: float) -> void:
+func _strip(before: Vector3) -> void:
 	for part: String in PARTS:
 		if part == "shadows":
 			for light: Light3D in main.find_children("*", "Light3D", true, false): light.shadow_enabled = false
+		elif part == ".": main.free()
 		else: main.get_node(part).free()
 		var now := await _measure("without " + part)
-		print("     %s cost %.1f ms" % [part, before - now])
+		print("     %s cost: graphics %.1f, processor %.1f, frame %.1f ms" % [part, before.x - now.x, before.y - now.y, before.z - now.z])
 		before = now
 	get_tree().quit()

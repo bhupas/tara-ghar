@@ -69,7 +69,7 @@ var _steps := 0.0
 func _walk(delta: float) -> void:
 	var progress := []
 	var state := ResourceLoader.load_threaded_get_status(VALLEY, progress)
-	_steps = move_toward(_steps, progress[0] * PAWS if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS else float(PAWS), delta * 6.0)
+	_steps = move_toward(_steps, progress[0] * PAWS if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS else float(PAWS), delta * 10.0)
 	for i in PAWS: $Paws.get_child(i).modulate.a = clampf(_steps - i, 0.0, 1.0) * 0.9
 	if state == ResourceLoader.THREAD_LOAD_LOADED and _steps >= PAWS:
 		_going = false

@@ -26,9 +26,9 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null: return
 	var far := player.global_position.distance_to(home)
-	if far > 110.0 and air == 0.0: return
-	_clock += delta
 	var night := Game.hour > 19.0 or Game.hour < 5.5 or Game.weather == "rain"
+	if far > 45.0 and air == 0.0 and not night: return
+	_clock += delta
 	if not flying and air == 0.0 and (far < shy or night):
 		var out := (home - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.8, 0.8))
 		away = home + Vector3(out.x, 0, out.z).normalized() * 42.0 + Vector3.UP * randf_range(13.0, 20.0)

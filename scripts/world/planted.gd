@@ -7,7 +7,7 @@ extends Node3D
 @export var kinds: PackedStringArray = []
 @export var levels: Array[ShaderMaterial] = []       ## one material per detail level, nearest first
 @export var reach: PackedFloat32Array = []           ## metres each level goes to; 0 means everywhere
-@export var squares: PackedInt32Array = []           ## how many 32 m squares side by side one group of each level covers
+@export var squares: PackedInt32Array = []           ## how many 32 m squares side by side one group of each level covers; the first is 1
 @export var shadow: ShaderMaterial                   ## draws nothing, only throws shadows, using the shapes of shadow_level
 @export var shadow_level := 2
 @export var shadow_reach := 80.0
@@ -17,10 +17,10 @@ extends Node3D
 var _rows: PackedFloat32Array
 var _groups: Array[Dictionary] = []                  ## per level: Vector2i -> Array of [kind, first, count]
 var _live: Array[Dictionary] = []                    ## per level: Vector2i -> Array of RIDs
-var _near := {}                                      ## 32 m square -> Array of [kind, first, count], for collisions
 var _todo: Array = []
 var _shapes: Array = []
 var _bodies: Array[CollisionShape3D] = []
+var _holds: PackedInt32Array = []                    ## the row each body stands for now; -1 is free
 var _at := Vector2(INF, INF)
 var _stood := Vector2(INF, INF)
 var _scale := 1.0
@@ -41,7 +41,6 @@ func _ready() -> void:
 			var key := Vector2i(floori(float(cells[i]) / wide), floori(float(cells[i + 1]) / wide))
 			if key not in _groups[k]: _groups[k][key] = []
 			_groups[k][key].append([cells[i + 2], cells[i + 3], cells[i + 4]])
-			if k == 0: _near[Vector2i(cells[i], cells[i + 1])] = _near.get(Vector2i(cells[i], cells[i + 1]), []) + [[cells[i + 2], cells[i + 3], cells[i + 4]]]
 	model.free()
 	set_quality(1 if Engine.is_editor_hint() else Settings.values.quality)
 	if not Engine.is_editor_hint():
@@ -49,7 +48,7 @@ func _ready() -> void:
 		for i in 48:
 			var one := CollisionShape3D.new(); one.disabled = true
 			one.shape = CylinderShape3D.new() if tall > 0.0 else SphereShape3D.new()
-			body.add_child(one); _bodies.append(one)
+			body.add_child(one); _bodies.append(one); _holds.append(-1)
 
 func _wide(level: int) -> int: return 1 if level >= levels.size() else squares[level]
 
@@ -72,8 +71,8 @@ func _process(_delta: float) -> void:
 	if at.distance_squared_to(_at) > 36.0:
 		var first := _at.x == INF
 		_at = at; _choose()
-		if first: _work(100000)
-	_work(5)
+		if first: _work(1000000)
+	if _todo: _work(700)
 
 func _choose() -> void:
 	_todo.clear()
@@ -84,17 +83,27 @@ func _choose() -> void:
 			if r > 7.0 and _away(key, size) > r + 10.0:
 				for rid: RID in _live[k][key]: RenderingServer.free_rid(rid)
 				_live[k].erase(key)
-		for key: Vector2i in _groups[k]:
-			if key not in _live[k] and (r <= 7.0 or _away(key, size) < r): _todo.append([_away(key, size), k, key])
+		if r <= 7.0:
+			if _live[k].size() < _groups[k].size():
+				for key: Vector2i in _groups[k]:
+					if key not in _live[k]: _todo.append([_away(key, size), k, key])
+			continue
+		var from := Vector2i(((_at - Vector2(r, r)) / size).floor()); var to := Vector2i(((_at + Vector2(r, r)) / size).floor())
+		for j in range(from.y, to.y + 1):          # only the squares round you: walking through all of them took 15 ms
+			for i in range(from.x, to.x + 1):
+				var key := Vector2i(i, j)
+				if key in _groups[k] and key not in _live[k]:
+					var away := _away(key, size)
+					if away < r: _todo.append([away, k, key])
 	_todo.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 
 func _away(key: Vector2i, size: float) -> float:
 	return _at.distance_to(_at.clamp(Vector2(key) * size, Vector2(key + Vector2i.ONE) * size))
 
-## Make a few squares each frame, nearest first, so riding fast never causes a hitch.
-func _work(count: int) -> void:
-	while _todo and count > 0:
-		count -= 1
+## Make squares for this many millionths of a second, nearest first, so riding fast never causes a hitch.
+func _work(time: int) -> void:
+	var until := Time.get_ticks_usec() + time
+	while _todo and Time.get_ticks_usec() < until:
 		var job: Array = _todo.pop_back(); var k: int = job[1]; var rids := []; var by_kind := {}
 		for group: Array in _groups[k][job[2]]:
 			if group[0] not in by_kind: by_kind[group[0]] = PackedFloat32Array()
@@ -119,17 +128,24 @@ func _stand(at: Vector2) -> void:
 	var here := Vector2i(floori(at.x / 32.0), floori(at.y / 32.0))
 	for j in range(-1, 2):
 		for i in range(-1, 2):
-			for group: Array in _near.get(here + Vector2i(i, j), []):
+			for group: Array in _groups[0].get(here + Vector2i(i, j), []):
 				if thickness[group[0]] <= 0.0: continue
 				for n in range(group[1] * 16, (group[1] + group[2]) * 16, 16):
 					var d := at.distance_squared_to(Vector2(_rows[n + 3], _rows[n + 11]))
 					if d < 625.0 and _rows[n + 13] > smallest: found.append([d, n, thickness[group[0]]])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	for i in _bodies.size():
-		_bodies[i].disabled = i >= found.size()
-		if i >= found.size(): continue
-		var n: int = found[i][1]; var size := _rows[n + 13]
-		_bodies[i].shape.radius = found[i][2] * size
+	var wanted := {}
+	for one: Array in found.slice(0, _bodies.size()): wanted[one[1]] = one[2]
+	var free: Array[int] = []
+	for i in _bodies.size():          # a body that already stands right stays where it is
+		if not wanted.erase(_holds[i]): free.append(i)
+	for i in free:
+		var n: int = wanted.keys()[0] if wanted else -1
+		if n == _holds[i]: continue
+		_holds[i] = n; _bodies[i].disabled = n < 0
+		if n < 0: continue
+		var size := _rows[n + 13]
+		_bodies[i].shape.radius = wanted[n] * size; wanted.erase(n)
 		if tall > 0.0: _bodies[i].shape.height = tall
 		_bodies[i].global_position = Vector3(_rows[n + 3], _rows[n + 7] + (tall * 0.5 if tall > 0.0 else 0.0), _rows[n + 11])
 

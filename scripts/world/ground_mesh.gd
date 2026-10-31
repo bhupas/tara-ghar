@@ -9,8 +9,6 @@ const TOP := 8                     ## 2^8 * 8 = 2048 m
 @export var reach := 40.0          ## metres that 1 m cells are used for
 var _mesh := ArrayMesh.new()
 var _live := {}                    ## patch -> RID
-var _low: Array[PackedFloat32Array] = []
-var _high: Array[PackedFloat32Array] = []
 var _at := Vector2(INF, INF)
 
 func _ready() -> void:
@@ -27,34 +25,19 @@ func _ready() -> void:
 	_mesh.surface_set_material(0, material)
 	material.set_shader_parameter("height_map", Land.picture)
 	material.set_shader_parameter("reach", reach)
-	_measure()
 	if not Engine.is_editor_hint():
 		var shape := HeightMapShape3D.new()
 		shape.map_width = 2048; shape.map_depth = 2048; shape.map_data = Land.heights
 		$Body/Shape.shape = shape
 
-## Lowest and highest point of every patch of every size, so the engine can skip what is out of view.
-func _measure() -> void:
-	var n := 2048 / CELLS
-	var low := PackedFloat32Array(); var high := PackedFloat32Array(); low.resize(n * n); high.resize(n * n)
-	for j in n:
-		for i in n:
-			var a := INF; var b := -INF
-			for q in range(0, 9, 4):
-				for p in range(0, 9, 4):
-					var y := Land.heights[mini(j * CELLS + q, 2047) * 2048 + mini(i * CELLS + p, 2047)]
-					a = minf(a, y); b = maxf(b, y)
-			low[j * n + i] = a - 6.0; high[j * n + i] = b + 6.0
-	_low = [low]; _high = [high]
-	while n > 1:
-		n /= 2
-		var l := PackedFloat32Array(); var h := PackedFloat32Array(); l.resize(n * n); h.resize(n * n)
-		for j in n:
-			for i in n:
-				var a := (j * 2) * n * 2 + i * 2; var b := a + n * 2
-				l[j * n + i] = minf(minf(low[a], low[a + 1]), minf(low[b], low[b + 1]))
-				h[j * n + i] = maxf(maxf(high[a], high[a + 1]), maxf(high[b], high[b + 1]))
-		low = l; high = h; _low.append(l); _high.append(h)
+## Lowest and highest point of a patch, with room to spare, so the engine can skip what is out of view.
+func _range(key: Vector3i) -> Vector2:
+	var size := CELLS << key.x; var step := maxi(size / 16, 4); var low := INF; var high := -INF
+	for q in range(key.z * size, (key.z + 1) * size + 1, step):
+		for p in range(key.y * size, (key.y + 1) * size + 1, step):
+			var y := Land.heights[mini(q, 2047) * 2048 + mini(p, 2047)]
+			low = minf(low, y); high = maxf(high, y)
+	return Vector2(low - step - 2.0, high + step + 2.0)
 
 func _process(_delta: float) -> void:
 	var camera := Land.camera(self)
@@ -79,10 +62,10 @@ func _split(level: int, i: int, j: int, wanted: Dictionary) -> void:
 		wanted[Vector3i(level, i, j)] = true
 
 func _show(key: Vector3i) -> RID:
-	var cell := float(1 << key.x); var size := CELLS * cell; var k := key.z * ((2048 / CELLS) >> key.x) + key.y
+	var cell := float(1 << key.x); var size := CELLS * cell; var y := _range(key)
 	var one := RenderingServer.instance_create2(_mesh.get_rid(), get_world_3d().scenario)
 	RenderingServer.instance_set_transform(one, Transform3D(Basis.from_scale(Vector3(cell, 1, cell)), Vector3(key.y * size - 1024.0, 0, key.z * size - 1024.0)))
-	RenderingServer.instance_set_custom_aabb(one, AABB(Vector3(0, _low[key.x][k], 0), Vector3(CELLS, _high[key.x][k] - _low[key.x][k], CELLS)))
+	RenderingServer.instance_set_custom_aabb(one, AABB(Vector3(0, y.x, 0), Vector3(CELLS, y.y - y.x, CELLS)))
 	RenderingServer.instance_geometry_set_cast_shadows_setting(one, RenderingServer.SHADOW_CASTING_SETTING_OFF)
 	return one
 

@@ -1,12 +1,12 @@
 #!/bin/bash
 # One picture of the game in build/shots/. Example:
 #   bash tools/shot.sh scene=res://scenes/house.tscn cam=300,+6,125 look=330,84,110 hour=17.5 weather=rain out=house.png
-# Options: scene cam look fov hour weather wet flags=a,b lamps=1,2 wait=frames out; gpu=amd uses the integrated chip; fps=1 prints frame times; size=1280x720.
+# Options: scene cam look fov hour weather wet flags=a,b lamps=1,2 wait=frames out; gpu=amd uses the integrated chip; d3d=1 draws with Direct3D 12, as on computers with a bad Vulkan driver; fps=1 prints frame times; size=1280x720.
 # run=res://tests/speed.tscn starts that scene instead, alone: it takes both slots, so nothing else is drawing while it measures.
 # Waits for one of two slots, so helpers working side by side never open more than two windows.
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 gpu=(); size=1280x720; run=res://tools/shot.tscn; args=()
-for a in "$@"; do case $a in gpu=amd) gpu=(--gpu-index "${AMD_INDEX:-1}");; size=*) size=${a#size=};; run=*) run=${a#run=};; *) args+=("$a");; esac; done
+for a in "$@"; do case $a in gpu=amd) gpu=(--gpu-index "${AMD_INDEX:-1}");; d3d=1) gpu=(--rendering-driver d3d12);; size=*) size=${a#size=};; run=*) run=${a#run=};; *) args+=("$a");; esac; done
 mkdir -p build/shots; touch build/.gdignore; held=(); trap 'rmdir "${held[@]}" 2>/dev/null' EXIT
 # take <minutes before a lock counts as forgotten> <names>: waits for the first free one of these
 take() {
