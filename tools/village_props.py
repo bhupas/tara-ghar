@@ -11,7 +11,7 @@ def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None
     for x, z, w, lx, lz in trunks:
         base = np.array([x, -.4, z]); top = np.array([x + lx, h * .42, z + lz]); P = [base + (top - base) * k + np.array([G.normal(0, .06), 0, G.normal(0, .06)]) * (0 < k < 1) for k in (0, .35, .7, 1)]
         for i in range(3): t.beam('wood', P[i], P[i + 1] + (P[i + 1] - P[i]) * .05, w * (1.25 - .2 * i), bark, sides=9, w2=(1.04 - .2 * i) / (1.25 - .2 * i), smooth=True, caps=False)
-        for a in np.arange(0, 6.28, 1.05): t.beam('wood', base + [math.cos(a) * w * .3, .75, math.sin(a) * w * .3], base + [math.cos(a) * w * 1.25, .28, math.sin(a) * w * 1.25], w * .5, bark, sides=5, w2=.3, caps=False)
+        for a in np.arange(0, 6.28, 1.05): t.beam('wood', base + [math.cos(a) * w * .3, .75, math.sin(a) * w * .3], base + [math.cos(a) * w * 1.25, .28, math.sin(a) * w * 1.25], w * .5, bark, sides=5 if leaves > 100 else 3, w2=.3, caps=False)
         n = limbs or (6 if len(trunks) > 1 else 9)
         for i in range(n):
             a = i * 2.4 + G.normal(0, .25); s = P[2] + (P[3] - P[2]) * G.uniform(-.2, 1); L = r * G.uniform(.45, .78); e = s + np.array([math.cos(a) * L, h * G.uniform(.12, .36), math.sin(a) * L]); mid = (s + e) / 2 + [0, G.uniform(-.1, .35), 0]
@@ -22,7 +22,7 @@ def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None
     tot = sum(q ** 2 for _, q in B)
     for e, q in B:
         l.clump(e, q, c, *cut, int(leaves * q * q / tot), size); f.clump(e, q * 1.03, c, *((7, 4) if to > 50 else (6, 3)), 0)
-        if fruit: d = G.normal(size=(int(q * 5), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .08, fruit, 4, 2) for v in d]        # on the skin of the crown
+        if fruit: d = G.normal(size=(int(q * 5), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .085, fruit, 3, 2) for v in d]        # on the skin of the crown
     shade = M(f'Shade_to{to}_shadowonly'); shade.parts = f.parts; write(name, [t, l, f, shade, solid('Trunk', [((x - w * .5, -.5, z - w * .5), (x + w * .5, h * .4, z + w * .5)) for x, z, w, _, _ in trunks])], reach=3., cell=.16)
 
 def heap(m, p, r, n, one, layers=3):
@@ -42,13 +42,13 @@ def pile(name, kind, tray=True):
     m = M('Pile_to45_noshadow'); one, r, n = crop_one(kind); tray and basket(m, (0, 0, 0), .29, .13); heap(m, (0, .05 if tray else 0, 0), r, n, one); write(name, [m], reach=.8, cell=.04)
 
 def haystack():
-    m = M('Hay_to220'); m.beam('wood', (0, 0, 0), (.05, 3.5, 0), .1, BAMBOO, sides=6); P = [(0, 3.3), (.35, 2.95), (.95, 2.1), (1.28, 1.2), (1.2, .65), (.95, .5), (0, .5)][::-1]; m.lathe('cloth', P, stain(STRAW, .4, 1.8, k=.35), 14); a = G.random(130) * 6.28; y = G.uniform(.5, 3.1, 130); r = np.interp(y, [.5, .65, 1.2, 2.1, 2.95, 3.3], [.98, 1.2, 1.28, .95, .35, 0.]) + .02; p = np.stack([np.cos(a) * r, y, np.sin(a) * r], 1); d = np.stack([np.cos(a) * .12, -.4 + 0 * a, np.sin(a) * .12], 1) * G.uniform(.7, 1.3, (130, 1)); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * .06
-    m.quads('leaf', np.stack([p - s, p + s, p + s + d, p - s + d], 1), vary(STRAW, 130, .25), np.repeat(np.stack([np.cos(a), .4 + 0 * a, np.sin(a)], 1)[:, None], 4, 1)); [m.beam('wood', (math.cos(k) * .8, -.2, math.sin(k) * .8), (math.cos(k) * .8, .6, math.sin(k) * .8), .1, W * 1.5, sides=5) for k in np.arange(0, 6, 1.05)]; write('haystack', [m, solid('Hay', [((-.95, 0, -.95), (.95, 3, .95))])], reach=2.)
+    m = M('Hay_to220'); m.beam('wood', (0, 0, 0), (.05, 3.5, 0), .1, BAMBOO, sides=6); P = [(0, 3.3), (.35, 2.95), (.95, 2.1), (1.28, 1.2), (1.2, .65), (.95, .5), (0, .5)][::-1]; m.lathe('cloth', P, stain(STRAW, .4, 1.8, k=.35), 11); a = G.random(80) * 6.28; y = G.uniform(.5, 3.1, 80); r = np.interp(y, [.5, .65, 1.2, 2.1, 2.95, 3.3], [.98, 1.2, 1.28, .95, .35, 0.]) + .02; p = np.stack([np.cos(a) * r, y, np.sin(a) * r], 1); d = np.stack([np.cos(a) * .12, -.4 + 0 * a, np.sin(a) * .12], 1) * G.uniform(.8, 1.5, (80, 1)); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * .08
+    m.quads('leaf', np.stack([p - s, p + s, p + s + d, p - s + d], 1), vary(STRAW, 80, .25), np.repeat(np.stack([np.cos(a), .4 + 0 * a, np.sin(a)], 1)[:, None], 4, 1)); [m.beam('wood', (math.cos(k) * .8, -.2, math.sin(k) * .8), (math.cos(k) * .8, .6, math.sin(k) * .8), .1, W * 1.5, caps=False) for k in np.arange(0, 6, 1.05)]; write('haystack', [m, solid('Hay', [((-.95, 0, -.95), (.95, 3, .95))])], reach=2.)
 def woodpile(): m = M('Wood_to60'); f = M('Far_from60_noshadow'); f.box('paint', (-1.15, 0, -.28), (1.15, 1.2, .28), (.22, .15, .09), skip='D'); firewood(m, -1.1, 0, 2.2, 1.05, .55); m.boxes('wood', [[-1.2, 0, -.3], [1.12, 0, -.3]], [[-1.1, 1.3, -.2], [1.22, 1.3, -.2]], W * 1.5); m.tiles('slate', (-1.35, 1.12, .5), (1.35, 1.12, .5), (-1.35, 1.42, -.45), (1.35, 1.42, -.45), SLATE); write('woodpile', [m, f, solid('Wood', [((-1.15, 0, -.3), (1.2, 1.3, .35))])], reach=2., cell=.06)
 def tulsi():
     m = M('Tulsi_to70'); m.box('stone', (-.45, -.3, -.45), (.45, .15, .45), (.38, .34, .29), skip='D'); m.box('plaster', (-.3, .15, -.3), (.3, .85, .3), stain(WHITE, .1, .3), .4); m.box('plaster', (-.36, .85, -.36), (.36, .95, .36), CLAY); m.box('paint', (-.09, .4, .29), (.09, .66, .305), DARK); m.beam('paint', (0, .41, .3), (0, .47, .3), .03, (.7, .35, .05), sides=5); m.lathe('earth', [(.24, .95), (0, .97)], (.10, .06, .035), 8)
     for _ in range(7): a, k = G.random(2); m.beam('wood', (0, .95, 0), (math.cos(a * 6.28) * .2 * k, 1.35, math.sin(a * 6.28) * .2 * k), .02, (.12, .09, .05), sides=3, caps=False)
-    bushy(m, (0, 1.38, 0), .3, 80, .065, (.075, .14, .045), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .045, (.8, .35, .02), 4, 2) for a in np.arange(0, 6.28, .6)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
+    bushy(m, (0, 1.38, 0), .3, 50, .075, (.075, .14, .045), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .045, (.8, .35, .02), 4, 2) for a in np.arange(0, 6.28, .6)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
 def laundry():
     m = M('Posts_to70'); c = M('Clothes_to70')
     for x in (-2, 2): m.beam('wood', (x, -.3, 0), (x * 1.02, 1.95, .02), .07, BAMBOO, sides=5)
@@ -69,9 +69,9 @@ def flowers(): m = M('Flowers_to50'); [marigold(m, x, 0, z, k) for x, z, k in ((
 def yardwall(name='yard_wall', L=4., gap=False):
     m = M('Wall_to60'); f = M('Far_from60_noshadow'); f.box('paint', (-L / 2, -1.2, -.26), (L / 2, .88, .26), np.array(STONE) * 1.05, skip='D'); m.box('stone', (-L / 2, -1.2, -.24), (L / 2, .78, .24), stain(np.array((.27, .25, .22)) * .65, -.2, .6), 9., 'D')
     for q in (0, math.pi):
-        with m.pen(-L / 2 * (1 if q == 0 else -1), -.5, .24 if q == 0 else -.24, q): m.stones(L, 1.28, STONE, size=.52)
-    m.foot((-L / 2, 0, .32), (L / 2, 0, .32), 3); m.foot((L / 2, 0, -.32), (-L / 2, 0, -.32), 2)
-    for x in np.arange(-L / 2, L / 2, .57): m.rock('stone', (x + .28, .8, G.normal(0, .02)), (.36, .14, .28), STONE, .35, 5, 3)
+        with m.pen(-L / 2 * (1 if q == 0 else -1), -.5, .24 if q == 0 else -.24, q): m.stones(L, 1.28, STONE, size=.62)
+    m.foot((-L / 2, 0, .32), (L / 2, 0, .32), 2); m.foot((L / 2, 0, -.32), (-L / 2, 0, -.32), 1)
+    for x in np.arange(-L / 2, L / 2 - .1, .8): m.rock('stone', (x + .4, .8, G.normal(0, .02)), (.48, .15, .29), STONE, .35, 5, 3)
     write(name, [m, f, solid('Wall', [((-L / 2, -1.2, -.25), (L / 2, .9, .25))])], reach=2.)
 def shed():
     """open shed for a buffalo: four posts, thatch, a manger"""
@@ -92,13 +92,13 @@ def doko():
 def bench():
     m = M('Bench_to90'); m.box('stone', (-.85, .36, -.24), (.85, .47, .24), (.33, .31, .28), .5); [m.box('stone', (x - .13, -.3, -.2), (x + .13, .36, .2), (.26, .24, .21), skip='DU') for x in (-.6, .6)]; m.foot((-.9, 0, .22), (.9, 0, .22), 3, tall=.3); write('stone_bench', [m, solid('Bench', [((-.85, 0, -.24), (.85, .47, .24))])], reach=1., cell=.06)
 def lanterns():
-    m = M('Lantern_to160'); m.box('stone', (-.26, -.3, -.26), (.26, .12, .26), STONE, skip='D'); m.beam('stone', (0, .12, 0), (0, .85, 0), .2, (.31, .29, .26), sides=8); m.box('stone', (-.23, .85, -.23), (.23, .95, .23), STONE); [m.box('stone', (x - .035, .95, z - .035), (x + .035, 1.25, z + .035), STONE) for x in (-.17, .17) for z in (-.17, .17)]
+    m = M('Lantern_to160'); m.box('stone', (-.26, -.3, -.26), (.26, .12, .26), STONE, skip='D'); m.beam('stone', (0, .12, 0), (0, .85, 0), .2, (.31, .29, .26), sides=7, caps=False); m.box('stone', (-.23, .85, -.23), (.23, .95, .23), STONE); [m.box('stone', (x - .035, .95, z - .035), (x + .035, 1.25, z + .035), STONE, skip='DU') for x in (-.17, .17) for z in (-.17, .17)]
     m.quads('stone', [[[-.33 * a - .33 * b, 1.24, .33 * a - .33 * b], [.33 * a - .33 * b, 1.24, .33 * a + .33 * b], [.05 * a - .05 * b, 1.5, .05 * a + .05 * b], [-.05 * a - .05 * b, 1.5, .05 * a - .05 * b]] for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))], (.24, .23, .21)); m.box('stone', (-.33, 1.21, -.33), (.33, 1.245, .33), (.22, .21, .19)); m.ball('stone', (0, 1.55, 0), .07, STONE, 6, 4); m.lathe('brass', [(0, .96), (.05, .955), (.075, 1.), (0, .99)], BRASS, 8); write('lantern_stone', [m, solid('Lantern', [((-.22, 0, -.22), (.22, 1.4, .22))])], reach=1., cell=.05)
-    m = M('Lantern_to160'); m.beam('wood', (0, -.4, 0), (0, 2.35, 0), .11, W * 1.6, sides=6); m.beam('wood', (0, 2.2, 0), (0, 2.3, .55), .07, W * 1.6, sides=5); m.beam('wood', (0, 1.75, 0), (0, 2.22, .34), .05, W * 1.6, sides=4); hang(m, 0, 2.24, .48); m.rock('stone', (0, 0, 0), (.22, .14, .22), STONE, .3, 7, 4); write('lantern_post', [m, solid('Lantern', [((-.08, 0, -.08), (.08, 2.3, .08))])], reach=1., cell=.05)
+    m = M('Lantern_to160'); m.beam('wood', (0, -.4, 0), (0, 2.35, 0), .11, W * 1.6, sides=6, caps='end'); m.beam('wood', (0, 2.2, 0), (0, 2.3, .55), .07, W * 1.6, caps='end'); m.beam('wood', (0, 1.75, 0), (0, 2.22, .34), .05, W * 1.6, caps=False); hang(m, 0, 2.24, .48); m.rock('stone', (0, 0, 0), (.22, .14, .22), STONE, .3, 6, 3); write('lantern_post', [m, solid('Lantern', [((-.08, 0, -.08), (.08, 2.3, .08))])], reach=1., cell=.05)
     m = M('Lantern_to90'); hang(m, 0, 0, 0); write('lantern_hanging', [m], ground=None, reach=.6, cell=.04)
 def hang(m, x, y, z):
     """a brass lantern hanging from (x, y, z); its light is 0.3 below"""
-    with m.pen(x, y, z): m.beam('metal', (0, 0, 0), (0, -.1, 0), .012, IRON, sides=3, caps=False); m.lathe('brass', [(.115, -.19), (.13, -.18), (.03, -.1), (0, -.1)], BRASS, 8, False); m.lathe('brass', [(0, -.42), (.1, -.42), (.115, -.4), (.1, -.385), (0, -.385)], BRASS, 8, False); [m.beam('brass', (math.cos(a) * .1, -.4, math.sin(a) * .1), (math.cos(a) * .1, -.18, math.sin(a) * .1), .014, BRASS, sides=3, caps=False) for a in np.arange(.4, 6.5, 1.571)]
+    with m.pen(x, y, z): m.beam('metal', (0, 0, 0), (0, -.1, 0), .012, IRON, sides=3, caps=False); m.lathe('brass', [(.115, -.19), (.13, -.18), (.03, -.1), (0, -.1)], BRASS, 7, False); m.lathe('brass', [(0, -.42), (.1, -.42), (.115, -.4), (.1, -.385), (0, -.385)], BRASS, 7, False); [m.beam('brass', (math.cos(a) * .1, -.4, math.sin(a) * .1), (math.cos(a) * .1, -.18, math.sin(a) * .1), .014, BRASS, sides=3, caps=False) for a in np.arange(.4, 6.5, 1.571)]
 def signpost():
     """arms are separate so each junction can point its own way"""
     m = M('Post_to90'); m.beam('wood', (0, -.4, 0), (0, 2.1, 0), .12, W * 1.9, sides=6); m.rock('stone', (0, 0, 0), (.26, .16, .24), STONE, .4, 7, 4); m.beam('wood', (0, 2.1, 0), (0, 2.2, 0), .16, W * 1.4, sides=6, w2=.2); write('signpost', [m, solid('Post', [((-.08, 0, -.08), (.08, 2, .08))])], reach=1., cell=.05)
@@ -128,4 +128,4 @@ def flagline(): m = M('Flags_to250_noshadow'); m.flags((-5, 0, 0), (5, 0, 0), .8
 PROPS = dict(haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
              lanterns=lanterns, signpost=signpost, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
              tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=700, size=.24),
-             tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=90, size=.15, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=5), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})
+             tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=70, size=.17, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=4), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})

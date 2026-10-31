@@ -92,6 +92,7 @@ static func _heap(things: Array, frame: Transform3D, far: float) -> StaticBody3D
 		if node.name != "Day": node.custom_aabb = box        # the same middle for all, or there would be a gap where one takes over from the other
 		if node.name != "Far":
 			node.visibility_range_end = {"Small": maxf(SMALL, far / 2.0), "Day": 60.0}.get(str(node.name), far) + more; node.visibility_range_end_margin = 5.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if node.name in ["Small", "Body"]: node.lod_bias = 0.4        # a piece is as near as its nearest corner, so it may become simpler sooner
 		if node.name in ["Rough", "Far"]:        # there just before the other begins to fade
 			node.visibility_range_begin = (SMALL if node.name == "Rough" else far) + more - 6.0; node.visibility_range_begin_margin = 0.5
 	return root

@@ -63,12 +63,13 @@ class M(Node):
         p = lo[:, None] + (hi - lo)[:, None] * k; f = [i for n, i in (('B', [1, 0, 3, 2]), ('F', [4, 5, 6, 7]), ('D', [0, 1, 5, 4]), ('U', [7, 6, 2, 3]), ('R', [5, 1, 2, 6]), ('L', [0, 4, 7, 3])) if n not in skip]
         c = np.asarray(c, np.float32); s.quads(mat, p[:, f].reshape(-1, 4, 3), np.repeat(c, len(f), 0) if c.ndim == 2 else c)
     def beam(s, mat, p, q, w, c, h=None, sides=4, w2=1., caps=True, smooth=False, ends=False):
-        """ends: only the two ends, for a log in the middle of a stack"""
+        """ends: only the two ends, for a log in the middle of a stack. caps='end': only the far one, for a post in the ground"""
         p, q = np.array(p, float), np.array(q, float); d = q - p; d /= np.linalg.norm(d) + 1e-9; u = np.cross(d, [0, 1, 0] if abs(d[1]) < .95 else [0, 0, 1]); u /= np.linalg.norm(u); v = np.cross(u, d); h = h or w
         a = (np.arange(sides) + .5) * 2 * math.pi / sides; k = 1 / math.cos(math.pi / sides) if sides == 4 else 1.
         r = np.outer(np.cos(a), u) * w / 2 * k + np.outer(np.sin(a), v) * h / 2 * k; A, B, j = p + r, q + r * w2, np.roll(np.arange(sides), -1); m = r / np.linalg.norm(r, axis=1, keepdims=True)
         ends or s.quads(mat, np.stack([A[j], A, B, B[j]], 1), c, np.stack([m[j], m, m, m[j]], 1) if smooth else None)
-        if caps: s.tris(mat, np.stack([np.broadcast_to(q, A.shape), B[j], B], 1), c); s.tris(mat, np.stack([np.broadcast_to(p, A.shape), A, A[j]], 1), c)
+        if caps: s.tris(mat, np.stack([np.broadcast_to(q, A.shape), B[j], B], 1), c)
+        if caps is True: s.tris(mat, np.stack([np.broadcast_to(p, A.shape), A, A[j]], 1), c)
     def lathe(s, mat, prof, c, sides=12, smooth=True, yaw=0.):
         """turn a line of (radius, height), bottom to top"""
         prof = np.array(prof, float); a = np.arange(sides + 1) * 2 * math.pi / sides + yaw; P = np.stack([np.outer(prof[:, 0], np.sin(a)), np.repeat(prof[:, 1:], sides + 1, 1), np.outer(prof[:, 0], np.cos(a))], -1)
@@ -106,7 +107,7 @@ class M(Node):
             if G.random() < .25: continue
             p = a + (b - a) * (i + G.uniform(.1, .9)) / n + o * G.uniform(-.04, .16); s.tuft(p, tall * G.uniform(.6, 1.25))
             if G.random() < .45: r = G.uniform(.10, .22); s.ball('leaf', p + o * .04 + [0, r * .35, 0], (r * 1.5, r, r * 1.2), (.095, .155, .035), 6, 3)
-            if flowers and G.random() < .5: c = FLOWERS[G.integers(len(FLOWERS))]; [s.bloom(p + [G.normal(0, .13), tall * G.uniform(.55, 1.), G.normal(0, .1)], .055, c) for _ in range(4)]
+            if flowers and G.random() < .5: c = FLOWERS[G.integers(len(FLOWERS))]; [s.bloom(p + [G.normal(0, .13), tall * G.uniform(.55, 1.), G.normal(0, .1)], .055, c) for _ in range(3)]
     def tuft(s, p, h, c=(.12, .20, .045), n=6):
         a = np.arange(n) * 6.283 / n + G.random(); d = np.stack([np.cos(a), 0 * a, np.sin(a)], 1); w = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * h * .13; p = np.array(p, float); m = p + d * h * .22 + np.outer(G.uniform(.45, .65, n), [0, h, 0]); t = p + d * h * G.uniform(.4, .6, (n, 1)) + np.outer(G.uniform(.75, 1.1, n), [0, h, 0]); c = vary(c, n, .1); up = np.broadcast_to([0., 1, 0], (n, 4, 3))
         s.quads('leaf', np.stack([p - w, p + w, m + w * .8, m - w * .8], 1), np.stack([c * .62, c * .62, c, c], 1), up); s.tris('leaf', np.stack([m - w * .8, m + w * .8, t], 1), np.stack([c, c, c * 1.35], 1), n=up[:, :3])
@@ -154,7 +155,10 @@ def solid(name, boxes=(), ramps=()):
     return m
 def write(name, nodes, ground=0., reach=5., cell=.12, ao=True, crooked=0):
     """nodes whose name ends in _to80 vanish beyond 80 m, _from80 appear there (tools/village_import.gd)"""
-    nodes = [n for n in nodes if n.parts]; crooked and crook(nodes, crooked); seen = [n for n in nodes if 'colonly' not in n.name and '_from' not in n.name]; f = None
+    nodes = [n for n in nodes if n.parts]; crooked and crook(nodes, crooked)
+    for n in nodes:                                                         # the triangles of no size at the poles of every ball
+        for ps in n.parts.values(): ps[:] = [tuple(None if a is None else a[ok] for a in p) for p in ps for ok in [np.linalg.norm(np.cross(p[0][:, 1] - p[0][:, 0], p[0][:, 2] - p[0][:, 0]), axis=1) > 1e-7]]
+    seen = [n for n in nodes if 'colonly' not in n.name and '_from' not in n.name]; f = None
     if ao and seen:
         g = Node('ground'); p = np.concatenate([n.all(m)[0].reshape(-1, 3) for n in seen for m in n.parts]); a, b = p.min(0) - .6, p.max(0) + .6
         g.quads('paint', [[[a[0], ground, b[2]], [b[0], ground, b[2]], [b[0], ground, a[2]], [a[0], ground, a[2]]]])
