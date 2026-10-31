@@ -107,11 +107,11 @@ transform = Transform3D(-0.67572, 0, -0.73715, 0, 1, 0, 0.73715, 0, -0.67572, -1
 [node name="chautari_dust" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.738, 44.200)
 [node name="anvil" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.60290, 0, -0.79782, 0, 1, 0, 0.79782, 0, -0.60290, -103.363, 57.652, 73.356)
+transform = Transform3D(0.20311, 0, 0.97916, 0, 1, 0, -0.97916, 0, 0.20311, -108.060, 57.900, 67.041)
 [node name="forge_rest" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -105.010, 57.652, 76.276)
+transform = Transform3D(-0.10746, 0, -0.99421, 0, 1, 0, 0.99421, 0, -0.10746, -107.760, 57.900, 69.206)
 [node name="forge_watch" type="Marker3D" parent="Places"]
-transform = Transform3D(0.65194, 0, 0.75827, 0, 1, 0, -0.75827, 0, 0.65194, -101.462, 57.652, 74.990)
+transform = Transform3D(0.54074, 0, 0.84119, 0, 1, 0, -0.84119, 0, 0.54074, -106.105, 57.654, 68.640)
 [node name="stall_sell" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.84805, 0, -0.52992, 0, 1, 0, 0.52992, 0, -0.84805, -71.207, 46.974, 116.081)
 [node name="stall_greens" type="Marker3D" parent="Places"]
@@ -143,7 +143,7 @@ transform = Transform3D(0.89219, 0, -0.45166, 0, 1, 0, 0.45166, 0, 0.89219, 480.
 [node name="Maya" parent="." instance=ExtResource("maya")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125.200, 59.410, 19.300)
 [node name="Bir" parent="." instance=ExtResource("bir")]
-transform = Transform3D(-0.60290, 0, -0.79782, 0, 1, 0, 0.79782, 0, -0.60290, -103.363, 57.652, 73.356)
+transform = Transform3D(0.20311, 0, 0.97916, 0, 1, 0, -0.97916, 0, 0.20311, -108.060, 57.900, 67.041)
 [node name="Asha" parent="." instance=ExtResource("asha")]
 transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.738, 44.200)
 [node name="Suntali" parent="." instance=ExtResource("suntali")]

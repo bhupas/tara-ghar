@@ -1,4 +1,4 @@
-extends Node3D
+class_name Bird extends Node3D
 ## A sparrow or a crow. It hops and pecks where it was put, flies up when you come near, and comes back when you are gone.
 
 @export var shy := 6.0
@@ -10,6 +10,10 @@ var home := Vector3.ZERO
 var away := Vector3.ZERO                ## where it flies to: high and far enough to be a dot
 var air := 0.0                          ## 0 on the ground, 1 gone
 var flying := false
+var busy := false                       ## pecks where you can see it
+var flies := false                      ## on the way up or down
+var lived := 0.0                        ## when people.gd last called live()
+var _wings: PackedInt32Array
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _hop := 1.0
@@ -18,16 +22,25 @@ var _clock := randf() * 20.0
 
 func _ready() -> void:
 	bones = $Model/Skeleton3D
+	_wings = [bones.find_bone("wing_l"), bones.find_bone("wing_r")]
 	home = global_position
 	_from = home; _to = home
 	add_to_group("animals")
 
-func _process(delta: float) -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
+func _process(delta: float) -> void: live(delta)
+
+func shade(on: bool) -> void:
+	($Model/Skeleton3D/Shape as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func live(delta: float) -> void:
+	if not is_instance_valid(Puppet.rider): Puppet.rider = get_tree().get_first_node_in_group("player")
+	var player := Puppet.rider
 	if player == null: return
 	var far := player.global_position.distance_to(home)
 	var night := Game.hour > 19.0 or Game.hour < 5.5 or Game.weather == "rain"
-	if far > 45.0 and air == 0.0 and not night: return
+	busy = far < 45.0
+	if air == 0.0 and not busy and not night: return
+	if air == 1.0 and flying and (night or far < shy + 10.0): return            # gone, and not coming back yet
 	_clock += delta
 	if not flying and air == 0.0 and (far < shy or night):
 		var out := (home - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.8, 0.8))
@@ -37,6 +50,7 @@ func _process(delta: float) -> void:
 	var before := global_position
 	air = move_toward(air, 1.0 if flying else 0.0, delta / 5.0)
 	visible = air < 1.0
+	flies = air > 0.0 and air < 1.0
 	if air > 0.0:
 		var t := smoothstep(0.0, 1.0, air)
 		global_position = _from.lerp(away, t) + Vector3.UP * sin(t * PI) * 3.0
@@ -46,8 +60,8 @@ func _process(delta: float) -> void:
 	var beat := sin(_clock * flap) * open
 	for side in 2:
 		var q := 1.0 if side else -1.0
-		bones.set_bone_pose_rotation(bones.find_bone("wing_r" if side else "wing_l"), Quaternion.from_euler(Vector3(0, q * 1.35 * open, q * beat * 0.95)))
-		bones.set_bone_pose_scale(bones.find_bone("wing_r" if side else "wing_l"), Vector3.ONE.lerp(Vector3(3.2, 0.7, 2.1), open))
+		bones.set_bone_pose_rotation(_wings[side], Quaternion.from_euler(Vector3(0, q * 1.35 * open, q * beat * 0.95)))
+		bones.set_bone_pose_scale(_wings[side], Vector3.ONE.lerp(Vector3(3.2, 0.7, 2.1), open))
 
 func _heading(way: Vector3, delta: float) -> void:
 	if Vector2(way.x, way.z).length() > 0.0005: rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), minf(1.0, delta * 9.0))

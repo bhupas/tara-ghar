@@ -3,7 +3,14 @@ class_name Ways
 
 const JOIN := 9.0           ## metres: the end of a path is tied to whatever other way passes this near
 const DECK := 1.6           ## half the width of a bridge
+static var decks: PackedVector3Array = _decks()          ## both ends of every bridge
 static var net: AStar3D = _build()
+
+static func _decks() -> PackedVector3Array:
+	var ends := PackedVector3Array()
+	for bridge: Array in Ground.world.bridges.values():
+		for end: Array in bridge: ends.append(Vector3(end[0], end[1], end[2]))
+	return ends
 
 static func _build() -> AStar3D:
 	var star := AStar3D.new()
@@ -46,8 +53,9 @@ static func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 ## The ground a foot stands on here: the deck on a bridge, the earth everywhere else.
 static func height(x: float, z: float) -> float:
 	var ground := Ground.height(x, z)
-	for ends: Array in Ground.world.bridges.values():
-		if x > ends[0][0] or x < ends[1][0]: continue                       # every bridge runs west to east
-		var t: float = (x - ends[1][0]) / (ends[0][0] - ends[1][0])
-		if absf(z - lerpf(ends[1][2], ends[0][2], t)) < DECK: return maxf(ground, lerpf(ends[1][1], ends[0][1], t))
+	for i in range(0, decks.size(), 2):
+		var east := decks[i]; var west := decks[i + 1]
+		if x > east.x or x < west.x: continue                               # every bridge runs west to east
+		var t := (x - west.x) / (east.x - west.x)
+		if absf(z - lerpf(west.z, east.z, t)) < DECK: return maxf(ground, lerpf(west.y, east.y, t))
 	return ground

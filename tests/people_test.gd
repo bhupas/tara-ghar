@@ -12,7 +12,6 @@ func check(ok: bool, what: String) -> void:
 func _ready() -> void:
 	people = load("res://scenes/people.tscn").instantiate()
 	add_child(people)
-	for one in people.find_children("*", "Puppet", true, false): one.set_process(false)
 	people.set_process(false)
 	var count := 0
 	for method in get_method_list():
@@ -142,6 +141,72 @@ func test_the_dog_goes_where_you_go() -> void:
 	check(dog.pose in ["sit", "lie"], "and sits down when you stay")
 	you.free()
 
+func test_only_what_you_see_moves() -> void:
+	var rider := Node3D.new()
+	rider.add_to_group("player"); add_child(rider)
+	var eyes := Camera3D.new()
+	rider.add_child(eyes); eyes.make_current()
+	Game.day = 5; Game.hour = 10.0
+	for one: Person in people.villagers: one._be_there()
+	var suntali: Person = people.get_node("Suntali")
+	var maya: Person = people.get_node("Maya")
+	eyes.look_at_from_position(suntali.global_position + Vector3(6, 1.6, 0), suntali.global_position + Vector3.UP)
+	var before := {}
+	var most := 0; var works := 0; var hers := 0; var mayas := 0
+	for i in 240:
+		for one: Puppet in people.all: before[one] = one.clock
+		people._process(1.0 / 60.0)
+		var moved: Array = people.all.filter(func(one: Puppet) -> bool: return one.clock != before[one])
+		most = maxi(most, moved.size())
+		works = maxi(works, moved.filter(func(one: Puppet) -> bool: return one._loop == null).size())
+		hers += int(suntali in moved); mayas += int(maya in moved)
+	check(most <= 7 and works <= 1, "at most seven bodies move in one frame, one of them worked out anew, not %d and %d" % [most, works])
+	check(hers > 100, "she who stands before you moves: %d of 240 frames" % hers)
+	check(mayas == 0, "Maya, 100 m away, does not: %d" % mayas)
+	eyes.look_at(suntali.global_position + Vector3(20, 1, 0))
+	for i in 20: people._process(1.0 / 60.0)
+	var then := suntali.clock
+	for i in 60: people._process(1.0 / 60.0)
+	check(suntali.clock == then, "nor does she when you look away")
+	maya.go_to("market")
+	var from := maya.global_position
+	for i in 600: people._process(1.0 / 60.0)
+	check(maya.global_position.distance_to(from) > 5.0, "but people walk on behind your back: %.1f m" % maya.global_position.distance_to(from))
+	maya.free_again(); rider.free()
+
+## A recorded loop must look like the real thing, or people twitch when you come near.
+func test_loops_look_like_the_real_thing() -> void:
+	print("  %d loops" % Puppet.loops.size())
+	for title: String in ["Bir hammer", "Farmer hoe", "Hajurba play", "Maya pour", "Carrier doko", "Cow graze", "Hen1 peck", "Waterwoman pot step", "Asha sack step", "Dog step 8", "Dog step 2"]:
+		var one: Puppet = people.get_node(title.get_slice(" ", 0))
+		var wanted := title.substr(title.find(" ") + 1)
+		var step := "step" in wanted
+		check(Puppet.loops.has(one._kind + wanted), title + " is recorded")
+		one.look_at_point = null; one.looking = 0.0
+		one.far = 20.0; one.near = false
+		one.walking = 1.0 if step else 0.0
+		one.speed = 0.0
+		if one is Beast and step: (one as Beast).gait = float(wanted.right(1)) / 4.0; one.speed = one.pace * (1.0 + one.gait * 1.6)
+		one.snap("stand" if one is Beast and step else wanted.get_slice(" ", 0), 0.0)
+		if one is Person and step: one.speed = one._pace()
+		var worst := 0.0; var where := ""
+		for i in 80:
+			if step: one.stride = i / 24.0 + 0.001
+			one._animate(0.05)
+			var real: Array[Quaternion] = []
+			for bone in one.bones.get_bone_count(): real.append(one.bones.get_bone_pose_rotation(bone))
+			var at := one.clock
+			one.clock = at - 0.0499
+			check(one.replay(0.05), title + " runs as a loop"); one.clock = at
+			if wanted in ["peck"] or i < 12 and not step: continue                    # the loop's beginning melts into its end
+			for bone in real.size():
+				if one.bones.get_bone_name(bone).left(3) in ["eye", "lid", "low", "tai", "mou", "ear"]: continue
+				var off := rad_to_deg(real[bone].angle_to(one.bones.get_bone_pose_rotation(bone)))
+				if off > worst: worst = off; where = one.bones.get_bone_name(bone)
+		print("  %s: at most %.1f degrees off, %s" % [title, worst, where])
+		check(worst < 15.0, "%s differs by %.1f degrees at %s" % [title, worst, where])
+		one.walking = 0.0; one.speed = 0.0; one.snap("stand")
+
 func test_bought_animals_arrive() -> void:
 	var hen: Beast = people.get_node("Bought_hen1")
 	hen._think(0.1)
@@ -224,7 +289,7 @@ func test_the_road_is_alive() -> void:
 			var parts := maxi(1, int(before.distance_to(road[i]) / 2.5))
 			for j in parts:                                              # 5 m/s, half a second at a time
 				rider.global_position = before.lerp(road[i], float(j) / parts)
-				people._fill_road(false)
+				for k in 30: people._look_after_road()                   # as many frames
 				var near := 1e9
 				for one: Person in people.villagers:
 					one._think(0.5)

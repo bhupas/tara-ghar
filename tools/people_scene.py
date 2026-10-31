@@ -23,7 +23,8 @@ t = (-123., 59.11, 18.); shop = lambda n, x, z, look, y=.3: put(n, t[0] + z, t[2
 shop('tea_shop', -1.3, -2.2, -90); shop('maya', -1.9, -2.6, -90); shop('tea_counter', .3, -.6, -90); shop('tea_bench_1', 2.9, 1.1, -90); shop('tea_bench_2', 2.3, 1.1, -90); shop('tea_bench_3', -3., 1.1, -90)
 shop('rain_1', 2.3, -2., -90); shop('rain_2', 1.6, -.4, -60); shop('rain_3', -.6, .7, -110); put('tea_front', -119.6, 16.4, 60)
 put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-112.6, 54.), 58.92); put('path_work', -112.9, 54.2, (-111.7, 55.3)); put('chautari_dust', -114.6, 44.2, (-117., 46.))
-x, z, h = home('forge', 4.4, 1.6); put('anvil', x, z, math.degrees(h['yaw']) + 180 - 25); x, z, h = home('forge', 3.4, -1.6); put('forge_rest', x, z, math.degrees(h['yaw']) + 180); fx, fz, h = home('forge', 6.6, .4); put('forge_watch', fx, fz, (S['anvil'][0], S['anvil'][2]))
+smithy = lambda x, z: (-109.5 + .2092 * x + .9779 * z, 67.3 - .9779 * x + .2092 * z)             # where the village put it; its stone floor is at 57.9
+put('anvil', *smithy(.555, 1.354), smithy(.55, .55), 57.9); put('forge_rest', *smithy(-1.5, 2.1), smithy(-1.2, 5.), 57.9); put('forge_watch', *smithy(-.6, 3.6), smithy(.55, .55))
 mx, my, mz = W['places']['market']
 def stall(n, x, z, yaw, lx, lz, front):
     s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); put(n, mx + x + lx * c + lz * s, mz + z - lx * s + lz * c, yaw + (0 if front else 180))
