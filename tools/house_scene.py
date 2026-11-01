@@ -10,7 +10,8 @@ HEART = dict(living=(4.4, 6.3, 1.1), kitchen=(4.4, 9.6, 6.9), bedroom=(4.6, 1.2,
 # through walls and no pixel pays for lamps it cannot see. Layer 1 is people and animals, 18 what stands between rooms
 # (doors, arches, stairs), 20 the outside. Whoever should throw a lamp shadow must be on 18 too: grass on layer 1 sways,
 # and would make every lamp draw its shadows again each frame.
-OUT, BETWEEN = 1 << 19, 1 << 17; LAYER = {**{r: 2 << i for i, r in enumerate(ROOMS)}, "terrace": OUT, "balcony": OUT}
+OUT, BETWEEN = 1 << 19, 1 << 17; DOORED = dict(library=["LibraryDoor"], bath=["BathDoor"], art=["ArtDoor"], art2=["ArtDoor"], guest=["GuestDoor"], bedroom=["BedroomDoor"], prayer=["PrayerDoor", "PrayerDoor2"])        # rooms without an open arch
+LAYER = {**{r: 2 << i for i, r in enumerate(ROOMS)}, "terrace": OUT, "balcony": OUT}
 OPEN = dict(living=("hall0",), hall0=("living",), art=("art2",), art2=("art",), nook=("hall1",), hall1=("nook",), kitchen=("hall2",), hall2=("kitchen",))
 lights = lambda r, near=True: 1 | BETWEEN | LAYER[r] | sum(LAYER[o] for o in OPEN.get(r, ()) if near) | OUT * (r in ("living", "nook"))
 
@@ -21,11 +22,11 @@ def at(p, yaw=0.):
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); return "Transform3D(%s)" % ", ".join(f(x) for x in (c, 0, s, 0, 1, 0, -s, 0, c, *turn(V(*p))))
 q = lambda t: '"%s"' % t
 class Scene:
-    def __init__(s, root): s.ext_, s.sub_, s.nodes, s.tail = {}, {}, ['[node name="%s" type="Node3D"]' % root], []
+    def __init__(s, root): s.ext_, s.sub_, s.tail = {}, {}, []; s.nodes = ['[node name="%s" type="Node3D"]\nscript = %s' % (root, s.ext(CODE + "house.gd", "Script"))]
     def ext(s, path, kind="PackedScene"): return 'ExtResource("%s")' % s.ext_.setdefault((kind, "res://" + path), "e%d" % (len(s.ext_) + 1))
     def sub(s, kind, **p): body = "".join("%s = %s\n" % x for x in p.items()); return 'SubResource("%s")' % s.sub_.setdefault((kind, body), "s%d" % (len(s.sub_) + 1))
     def node(s, name, parent=".", kind=None, scene=None, script=None, groups=(), pos=None, yaw=0., **p):
-        paths = [k for k, v in p.items() if str(v).startswith("NodePath")]; head = '[node name="%s"%s parent="%s"%s%s%s]' % (name, ' type="%s"' % kind if kind else "", parent, ' node_paths=PackedStringArray(%s)' % ", ".join(map(q, paths)) if paths else "", ' instance=%s' % s.ext(scene) if scene else "", " groups=[%s]" % ", ".join(map(q, groups)) if groups else "")
+        paths = [k for k, v in p.items() if str(v).startswith(("NodePath", "[NodePath"))]; head = '[node name="%s"%s parent="%s"%s%s%s]' % (name, ' type="%s"' % kind if kind else "", parent, ' node_paths=PackedStringArray(%s)' % ", ".join(map(q, paths)) if paths else "", ' instance=%s' % s.ext(scene) if scene else "", " groups=[%s]" % ", ".join(map(q, groups)) if groups else "")
         first = {} if pos is None else dict(transform=at(pos, yaw))
         if script: first["script"] = s.ext(script, "Script")
         s.nodes.append(head + "".join("\n%s = %s" % x for x in {**first, **p}.items())); return name if parent == "." else parent + "/" + name
@@ -39,6 +40,7 @@ def scene():
     s = Scene("House"); s.node("Outside", scene=MODEL + "outside.glb"); s.node("Bump", scene=MODEL + "bump.glb"); room = {}; s.node("Garden", kind="Node3D"); room["outside"] = "Garden"
     for r, name in NAMES.items():
         x0, y0, x1, y1, l = ROOMS[r][:5] if r in ROOMS else (0, 0, 0, 0, 0); c = HEART.get(r, ((x0 + x1) / 2, (y0 + y1) / 2, F[l] + 1.)); extra = dict(clean="Vector4(%s, 0.75)" % ", ".join(f(x) for x in turn(V(3., 4.72, .9)))) if r == "living" else {}
+        if r in DOORED: lo, hi = V(.5 if r == "art2" else x0, y0, F[l]) - .3, V(10.5 if r == "art" else x1, y1, F[l] + 3) + .3; extra.update(doors="[%s]" % ", ".join('NodePath("../%s/%s")' % (NAMES[THINGS[d]["room"]], d) for d in DOORED[r]), box="AABB(%s)" % ", ".join(f(q) for q in (lo[0], lo[2], -hi[1], *(hi - lo)[[0, 2, 1]])))
         room[r] = s.node(name, kind="Node3D", script=CODE + "room.gd", flag=q("room_" + FLAGS[r]), heart=spot(c), layer=LAYER[r], **extra)
         if r in ROOMS: s.node("Walls", room[r], scene=MODEL + "room_%s.glb" % r); i = s.node("Indoors", room[r], "Area3D", groups=("indoors",), collision_layer=0, collision_mask=8); s.shape(i, (x0 - .4 * (x0 < 1), y0 - .4 * (y0 < 1), F[l]), (x1 + .4, y1 + .4, C[l] if l < 2 else 10.8))
         for w in ("Asleep", "Awake"): s.node(w, room[r], "Node3D")
@@ -67,7 +69,7 @@ def scene():
     for nm, r, id, lo, hi, eye, yaw in (("Chair_", "living", "dusted_chair", (2.62, 4.34, .5), (3.38, 5.1, 1.65), (3.02, 4.74, 1.66), -40.5), ("StarSeat_", "terrace", "star_seat", (.92, 5.22, 6.3), (1.8, 5.98, 7.9), (1.18, 5.62, 7.52), 90), ("BaySeat_", "nook", "nook_window", (-.4, 5.4, 3.95), (.48, 7.6, 4.6), (-.12, 6.5, 5.0), 90), ("Stool_", "kitchen", "kitchen_stool", (2.08, 8.33, 6.3), (2.52, 8.77, 6.8), (2.3, 8.55, 7.35), 0)):
         p = V(lo[0] + hi[0], lo[1] + hi[1], 2 * lo[2]) / 2; n = use(nm, r, p, lo, hi, groups=("seats",), id=q(id), prompt=q("Sit")); s.node("Eyes", n, "Marker3D", pos=V(*eye) - p, yaw=yaw)
     # lamps: the numbers are in docs/architecture.md. Rooms without a number light up when they wake.
-    for nm, r, id, p, e, reach in (("Lamp1", "living", 1, (2.1, 4.45, 1.2), 2.2, 7), ("Lamp5", "kitchen", 5, (2.45, 9.5, 8.2), 2.2, 8), ("Lamp6", "bedroom", 6, (4.76, 2.12, 4.14), 1.6, 7), ("Lamp7", "guest", 7, (8.4, 2.3, 5.5), 1.6, 6), ("Lamp8", "nook", 8, (2.6, 6.5, 5.5), 1.6, 6), ("Lamp9", "balcony", 9, (3.6, -.45, 5.), 1.4, 6), ("Lamp10", "prayer", 10, (9.55, 10.75, 7.78), 1.3, 6), ("Lamp11", "terrace", 11, (.9, 4.75, 7.9), 1.6, 8),
+    for nm, r, id, p, e, reach in (("Lamp1", "living", 1, (2.1, 4.45, 1.2), 2.4, 5.5), ("Lamp5", "kitchen", 5, (2.45, 9.5, 8.2), 2.2, 8), ("Lamp6", "bedroom", 6, (4.76, 2.12, 4.14), 1.6, 7), ("Lamp7", "guest", 7, (8.4, 2.3, 5.5), 1.6, 6), ("Lamp8", "nook", 8, (2.6, 6.5, 5.5), 1.6, 6), ("Lamp9", "balcony", 9, (3.6, -.45, 5.), 1.4, 6), ("Lamp10", "prayer", 10, (9.55, 10.75, 7.78), 1.3, 6), ("Lamp11", "terrace", 11, (.9, 4.75, 7.9), 1.6, 8),
             ("LampLibrary", "library", 12, (9.6, 9.75, 2.62), 1.5, 6), ("LampBath", "bath", 24, (9.4, 2.4, 2.62), 1.5, 6), ("LampArt", "art", 56, (2.7, 10.2, 5.5), 1.5, 6), ("Bulb0", "hall0", 0, (6.13, 4.35, 2.33), .8, 6), ("Bulb1", "hall1", 0, (6.13, 4.35, 5.23), .8, 6), ("Bulb2", "hall2", 0, (6.13, 4.75, 8.13), .8, 6)):
         n = s.node(nm, room[r] + ("" if id else "/Awake"), scene="scenes/lamp.tscn", pos=p, id=id, energy=e, reach=float(reach)); s.node("Light", n, shadow_enabled="true" if id not in (0, 1, 5) else "false", omni_shadow_mode=0, light_cull_mask=lights(r, id), shadow_caster_mask=lights(r, id) & ~OUT & ~1, distance_fade_begin=45., distance_fade_shadow=8., distance_fade_length=4.); s.nodes[-1] = s.nodes[-1].replace("]", ' index="0"]', 1); s.tail.append('[editable path="%s"]' % n)
         if id: use(nm + "Switch", r, p, V(*p) - V(.18, .18, .25), V(*p) + V(.18, .18, .25), script=CODE + "lamp_switch.gd", lamp='NodePath("../%s")' % nm)

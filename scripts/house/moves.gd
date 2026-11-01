@@ -2,6 +2,8 @@ class_name Moves extends Interactable
 ## A thing with two poses: a door, a shutter, a drawer, a tap, an eyelid. Use it to go back and forth.
 ## Give it a flag instead and it moves by itself, once, when the story sets that flag.
 
+signal swung                          ## it starts to open, or has just closed
+
 @export var turn := Vector3.ZERO       ## degrees from the first pose to the second
 @export var shift := Vector3.ZERO      ## metres from the first pose to the second
 @export var seconds := 0.9
@@ -12,6 +14,7 @@ class_name Moves extends Interactable
 @export var sound := ""
 
 var moved := false
+var shut := true                       ## in the first pose and still
 @onready var _first := transform
 @onready var _prompt := prompt
 
@@ -35,6 +38,7 @@ func go(to_second: bool) -> void:
 	if shows: shows.visible = moved
 	_solid(false)                      # never pushes or traps anyone while it swings
 	prompt = prompt_back if moved else _prompt
+	shut = false; swung.emit()
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_method(_pose, 0.0 if moved else 1.0, 1.0 if moved else 0.0, seconds).set_trans(Tween.TRANS_BOUNCE if falls else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if falls else Tween.EASE_IN_OUT)
 	tween.tween_callback(_settle)
@@ -44,6 +48,7 @@ func _pose(t: float) -> void:
 	position += shift * t
 
 func _settle() -> void:
+	shut = not moved; swung.emit()
 	prompt = prompt_back if moved else _prompt
 	if shows: shows.visible = moved
 	_solid(not moved)

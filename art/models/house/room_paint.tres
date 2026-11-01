@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://art/models/house/room.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/tex/clay_plaster_diff.jpg" id="2"]
+[resource]
+resource_name = "paint"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/mean = Vector3(0.169, 0.102, 0.045)
+shader_parameter/repeats = 1.0
+shader_parameter/grain = 0.15
