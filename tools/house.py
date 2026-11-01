@@ -15,6 +15,12 @@ meshes/create_shadow_meshes=true
 meshes/light_baking=0
 import_script/path="res://scripts/house/import.gd"
 """
+MATT = ("wood", "plaster", "cloth", "brick", "paint", "floor", "earth", "stone", "paving", "tile")
+def matt():
+    """Inside, the materials of art/materials/ without shine, bumps and air. They cover most of the screen there."""
+    for m in MATT:
+        s = open("art/materials/%s.tres" % m).read().replace("res://shaders/solid.gdshader", "res://art/models/house/room.gdshader")
+        open(OUT + "room_%s.tres" % m, "w", newline="\n").write("\n".join(x for x in s.splitlines() if not any(k in x for k in ("nor_gl", "normal_tex", "/bump", "/rough", "/metal"))) + "\n")
 def write():
     solid = [n for F_ in FILES.values() for n in F_]; t = time.time(); light = daylight(solid); print("light baked for", round(time.time() - t, 1), "s"); total = 0
     for name, nodes in FILES.items():
@@ -32,5 +38,6 @@ def write():
     print(total, "triangles in all")
 if __name__ == "__main__":
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); bump(); shade(); far()
+    matt()
     if "scene" not in sys.argv: write()
     scene()
