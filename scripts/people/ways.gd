@@ -1,9 +1,10 @@
 class_name Ways
 ## How people get about: every road, footpath and bridge of world.json joined into one net.
 
-const JOIN := 9.0           ## metres: the end of a path is tied to whatever other way passes this near
+const JOIN := 9.0           ## metres: the end of a path is tied to every other way that passes this near
 const DECK := 1.6           ## half the width of a bridge
 static var decks: PackedVector3Array = _decks()          ## both ends of every bridge
+static var rises: Array = Ground.world.rise.values()     ## how far the middle of each deck arches up, or hangs down
 static var net: AStar3D = _build()
 
 static func _decks() -> PackedVector3Array:
@@ -32,13 +33,12 @@ static func _build() -> AStar3D:
 			if i > 0: star.connect_points(id - 1, id)
 			if i == 0 or i == lines[n].size() - 1: tips.append(id)
 	for tip: int in tips:
-		var best := -1
-		var near := JOIN
+		var best := {}
 		for id in star.get_point_count():
 			if way_of[id] == way_of[tip]: continue
 			var d := star.get_point_position(id).distance_to(star.get_point_position(tip))
-			if d < near: near = d; best = id
-		if best >= 0: star.connect_points(tip, best)
+			if d < best.get(way_of[id], [JOIN])[0]: best[way_of[id]] = [d, id]
+		for join: Array in best.values(): star.connect_points(tip, join[1])
 	return star
 
 ## From door to door: straight to the nearest way, along it, and straight to the place.
@@ -57,5 +57,5 @@ static func height(x: float, z: float) -> float:
 		var east := decks[i]; var west := decks[i + 1]
 		if x > east.x or x < west.x: continue                               # every bridge runs west to east
 		var t := (x - west.x) / (east.x - west.x)
-		if absf(z - lerpf(west.z, east.z, t)) < DECK: return maxf(ground, lerpf(west.y, east.y, t))
+		if absf(z - lerpf(west.z, east.z, t)) < DECK: return maxf(ground, lerpf(west.y, east.y, t) + 0.1 + rises[i / 2] * 4.0 * t * (1.0 - t))
 	return ground

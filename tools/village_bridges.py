@@ -2,13 +2,13 @@
 from village_kit import *
 from village_homes import W
 import json
-ROOT = os.path.join(os.path.dirname(__file__), '..'); HEIGHT = None
+ROOT = os.path.join(os.path.dirname(__file__), '..'); HEIGHT = None; WORLD = json.load(open(os.path.join(ROOT, 'data', 'world.json'))); RISE = WORLD['rise']
 def start(seed): import village_kit as kit; kit.G = globals()['G'] = np.random.default_rng(seed)
 def line(name):
     """length, height difference of the ends, and the ground below as a function of x (all from the first end)"""
     global HEIGHT
     if HEIGHT is None: HEIGHT = np.fromfile(os.path.join(ROOT, 'art', 'ground', 'height.bin'), np.float32).reshape(2048, 2048)
-    a, b = (np.array(p) for p in json.load(open(os.path.join(ROOT, 'data', 'world.json')))['bridges'][name]); d = b - a; L = math.hypot(d[0], d[2]); u = np.array([d[0], d[2]]) / L
+    a, b = (np.array(p) for p in WORLD['bridges'][name]); d = b - a; L = math.hypot(d[0], d[2]); u = np.array([d[0], d[2]]) / L
     def ground(x, z=0.):
         p = np.array([a[0], a[2]]) + u * x + np.array([-u[1], u[0]]) * z + 1024; i = np.clip(p.astype(int), 0, 2046); f = p - i; h = HEIGHT[i[1]:i[1] + 2, i[0]:i[0] + 2]
         return float((h[0, 0] * (1 - f[0]) + h[0, 1] * f[0]) * (1 - f[1]) + (h[1, 0] * (1 - f[0]) + h[1, 1] * f[0]) * f[1]) - a[1]
@@ -41,7 +41,7 @@ def block(m, lo, hi, c=STONE, size=.6, moss=True):
 
 def hanging():
     """the long footbridge below the chautari: planks on two sagging cables, prayer flags all the way"""
-    start(201); L, dy, g = line('bridge'); W_ = 1.7; sag = 1.25; y0 = way(L, dy, g, 0., 3.); y = lambda x: y0(x) - (sag * 4 * (x / L) * (1 - x / L) if 0 < x < L else 0); m, n, f = M('Bridge_to160'), M('Detail_to60_noshadow'), M('Far_from160_noshadow'); T = 4.1
+    start(201); L, dy, g = line('bridge'); W_ = 1.7; sag = -RISE['bridge']; y0 = way(L, dy, g, 0., 3.); y = lambda x: y0(x) - (sag * 4 * (x / L) * (1 - x / L) if 0 < x < L else 0); m, n, f = M('Bridge_to160'), M('Detail_to60_noshadow'), M('Far_from160_noshadow'); T = 4.1
     planks(m, y, -.2, L + .2, W_ - .2, .34); X = np.arange(0, L + .1, L / 24); top = lambda x: dy * x / L + T - (T - .75 + sag) * 4 * (x / L) * (1 - x / L)
     for s in (-1, 1):
         z = s * W_ / 2; zt = s * (W_ / 2 + .12)
@@ -60,15 +60,23 @@ def hanging():
         for k in (1, -1): A, B, C, D = [x - .95 * k, h - .12, k * 1.95], [x + .95 * k, h - .12, k * 1.95], [x - .95 * k, h + .75, 0], [x + .95 * k, h + .75, 0]; m.tiles('slate', A, B, C, D, SLATE, moss=.25, sag=.03); f.quads('paint', [[A, B, D, C]], SLATE)
         for q in (-.7, .7): m.beam('wood', (x + q * .5, h - .16, -1.7), (x + q * .5, h - .16, 1.7), .16, W * 1.8)
         m.foot((x - .9, g(x), 1.62), (x + .9, g(x), 1.62), 4); m.foot((x + .9, g(x), -1.62), (x - .9, g(x), -1.62), 4)
+    guide = []                                                                 # low walls that open towards the path, so a bicycle is led onto the deck and not past it down the bank
+    for x, s in ((-.9, -1), (L + .9, 1)):
+        for z in (-1, 1):
+            P = [np.array([x + s * k * 1.2, z * (1.2 + k * .2)]) for k in range(4)]
+            for a, b in zip(P[:-1], P[1:]):
+                lo = min(g(*a), g(*b)) - .5; hi = (g(*a) + g(*b)) / 2 + .72; d = b - a; l = math.hypot(*d); u = np.array([-d[1], d[0]]) / l * .19
+                with m.pen(a[0], lo, a[1], math.atan2(-d[1], d[0])): block(m, (0, 0, -.19), (l, hi - lo, .19), size=.42)
+                c = [a - u, b - u, b + u, a + u]; guide += [[[p[0], lo, p[1]], [q[0], lo, q[1]], [q[0], hi + .3, q[1]], [p[0], hi + .3, p[1]]] for p, q in zip(c, c[1:] + c[:1])]
     with m.pen(0, 0, 0): [m.slab('stone', (x, y(x) + .03, G.normal(0, .1)), .5, .62, .5, vary(STONE, 1, .1)[0]) for x in (-2.6, -1.8, -1., L + 1., L + 1.8, L + 2.6)]
-    write('bridge_hanging', [m, n, f, walk(y, -3., L + 3., W_, 1.05, wall0=0, wall1=L), solid('Towers', [((x - .45, -3, q * (W_ / 2 + .34) - .34), (x + .45, dy + T, q * (W_ / 2 + .34) + .34)) for x in (-.55, L + .55) for q in (-1, 1)])], ground=None, reach=2., cell=.2, crooked=0)
+    write('bridge_hanging', [m, n, f, walk(y, -3., L + 3., W_, 1.05, wall0=0, wall1=L), solid('Towers', [((x - .45, -3, q * (W_ / 2 + .34) - .34), (x + .45, dy + T, q * (W_ / 2 + .34) + .34)) for x in (-.55, L + .55) for q in (-1, 1)], guide)], ground=None, reach=2., cell=.2, crooked=0)
 def _flags(top, a, b, z, size=.34, gap=.44):
     x = np.arange(a + .2, b - .1, gap); t = np.array([top(q) for q in x]); u = np.array([size / 2, 0, 0]); P = np.stack([x, t, 0 * x + z], 1); i = (x / gap).astype(int)
     return np.stack([P - u - [0, size * 1.1, 0], P + u - [0, size * 1.1, 0], P + u, P - u], 1), np.array(FLAGS)[i % 5] * G.uniform(.85, 1.15, (len(x), 1))
 
-def timber(name, seed, hump, piers, cantilever=False):
+def timber(name, seed, piers, cantilever=False):
     """a road bridge of big logs. cantilever: the old mountain way, logs stacked out from both banks"""
-    start(seed); L, dy, g = line(name); w = 4.2; y = way(L, dy, g, hump); m, n, f = M('Bridge_to200'), M('Detail_to60_noshadow'), M('Far_from200_noshadow'); planks(m, y, -3.5, L + 3.5, w, .42); X = np.linspace(0, L, max(6, round(L / 3.2)) + 1); log = np.array((.17, .10, .055))
+    start(seed); L, dy, g = line(name); hump = RISE[name]; w = 4.2; y = way(L, dy, g, hump); m, n, f = M('Bridge_to200'), M('Detail_to60_noshadow'), M('Far_from200_noshadow'); planks(m, y, -3.5, L + 3.5, w, .42); X = np.linspace(0, L, max(6, round(L / 3.2)) + 1); log = np.array((.17, .10, .055))
     for z in (-1.7, -.6, .6, 1.7): [m.beam('wood', (a, y(a) - .28, z), (b + .1, y(b) - .28, z), .36, vary(log, 1, .1)[0], sides=7, smooth=True) for a, b in zip(X[:-1], X[1:])]
     for s in (-1, 1):
         z = s * (w / 2 - .02)
@@ -92,9 +100,9 @@ def timber(name, seed, hump, piers, cantilever=False):
         for z in (-1, 1): m.foot((x0 - 1.4, g(x0, z * 2.7), z * 2.7), (x0 + 1.4, g(x0, z * 2.7), z * 2.7), 4)
     write('bridge_' + name.split('_')[0], [m, n, f, walk(y, -3.5, L + 3.5, w - .3, 1.2, wall0=0, wall1=L)] + ([solid('Piers', [((x * L - .75, low, -2.3), (x * L + .75, y(x * L) - .6, 2.3)) for x in piers])] if piers else []), ground=None, reach=2., cell=.2)
 
-def arches(name, seed, hump, n_):
+def arches(name, seed, n_):
     """a high stone bridge on round arches"""
-    start(seed); L, dy, g = line(name); w = 5.0; y = way(L, dy, g, hump); m, f = M('Bridge_to220'), M('Far_from220_noshadow'); low = min(g(x) for x in np.linspace(0, L, 60)) - 1.4; pw = 1.6; S = (L - 1.6 - pw * (n_ - 1)) / n_; C = [.8 + S / 2 + i * (S + pw) for i in range(n_)]; rise = [min(S / 2, y(c) - .95 - (g(c) + .3)) for c in C]; c0 = np.array((.36, .32, .27))
+    start(seed); L, dy, g = line(name); hump = RISE[name]; w = 5.0; y = way(L, dy, g, hump); m, f = M('Bridge_to220'), M('Far_from220_noshadow'); low = min(g(x) for x in np.linspace(0, L, 60)) - 1.4; pw = 1.6; S = (L - 1.6 - pw * (n_ - 1)) / n_; C = [.8 + S / 2 + i * (S + pw) for i in range(n_)]; rise = [min(S / 2, y(c) - .95 - (g(c) + .3)) for c in C]; c0 = np.array((.36, .32, .27))
     def under(x):
         for c, r in zip(C, rise):
             if abs(x - c) < S / 2: return y(c) - .95 - r + r * math.sqrt(max(0, 1 - ((x - c) / (S / 2)) ** 2))
@@ -128,4 +136,4 @@ def arches(name, seed, hump, n_):
         f.box('paint', (-2.4, 0, s * (w / 2 - .2) - .25), (L + 2.4, .95, s * (w / 2 - .2) + .25), c0 * 1.1, skip='D') if hump < .3 else None
     for _ in range(26): x = G.uniform(.5, L - .5); s = G.choice((-1, 1)); m.clump((x, y(x) - G.uniform(.1, .9), s * (w / 2 + .05)), (G.uniform(.25, .6), G.uniform(.2, .5), .16), (.085, .15, .035), 7, 4, 6, .14)     # ferns and moss hang from the joints
     write('bridge_' + name.split('_')[0], [m, f, walk(y, -3.5, L + 3.5, w - .8, .9, wall0=-2.5, wall1=L + 2.5), solid('Piers', [((a, low, -w / 2), (b, y(a) - 1, w / 2)) for a, b in zip([c + S / 2 for c in C[:-1]], [c - S / 2 for c in C[1:]])])], ground=None, reach=2.5, cell=.22)
-BRIDGES = dict(bridge_hanging=hanging, bridge_small=lambda: timber('small_bridge', 203, .45, (), True), bridge_south=lambda: timber('south_bridge', 204, .55, (.33, .67)), bridge_north=lambda: arches('north_bridge', 205, .25, 3))
+BRIDGES = dict(bridge_hanging=hanging, bridge_small=lambda: timber('small_bridge', 203, (), True), bridge_south=lambda: timber('south_bridge', 204, (.33, .67)), bridge_north=lambda: arches('north_bridge', 205, 3))

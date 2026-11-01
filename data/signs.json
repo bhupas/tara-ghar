@@ -5,6 +5,7 @@
 "crossings": [
  {"at": [566, 326], "arms": [[583, 341, "landslide"], [542, 294, "tara_ghar"], [585, 225, "forest_shrine"], [556, 490, "mine"]]},
  {"at": [352, 138], "arms": [[292, 183, "chautari"], [403, 178, "roadside_chautari"]]},
+ {"at": [300, 128], "arms": [[282, 126, "chautari"]]},
  {"at": [-392, -170], "arms": [[-346, -128, "chautari"], [-407, -235, "stupa"], [-413, -56, "mani_wall"]]},
  {"at": [-104, 48], "arms": [[-116, 46, "chautari"], [-60, 112, "market"], [-160, -89, "temple"]]}]
 }

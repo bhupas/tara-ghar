@@ -19,7 +19,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | Command | Does |
 |---|---|
 | `"$GODOT" --headless --path . --import` | import new art (needed once in a fresh worktree) |
-| `bash tools/test.sh` | all quick tests, side by side (about 15 s). `bash tools/test.sh play ride` runs the slow ones: a robot that plays the whole first day, and the ride home |
+| `bash tools/test.sh` | all quick tests, side by side (about 15 s). `bash tools/test.sh play ride bridges` runs the slow ones: a robot that plays the whole first day, the ride home, and every bridge on foot and by bicycle |
 | `bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080` | frame times from nine places on each Picture setting; `quality=0 views=yard strip=1` shows what each part costs |
 | `bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080` | rides along the roads and names every stutter and its cause |
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |

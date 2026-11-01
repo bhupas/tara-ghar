@@ -197,7 +197,7 @@ func signposts() -> void:
 	for c: Dictionary in signs.crossings:
 		var at := Vector2(c.at[0], c.at[1]); var arms := []
 		for arm: Array in c.arms: arms.append([Vector2(arm[0], arm[1]), arm[2]])
-		posts["crossing_" + arms[0][1]] = {"at": at, "arms": arms, "along": Vector2(1, 0).rotated(hash(arms[0][1]) % 6)}
+		posts["crossing_%d_%d" % c.at] = {"at": at, "arms": arms, "along": Vector2(1, 0).rotated(hash(arms[0][1]) % 6)}
 	for id: String in posts:
 		var at: Vector2 = posts[id].at; var best := at; var room := 0.0
 		for i in 16:        # beside the road, not on it

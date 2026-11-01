@@ -56,8 +56,8 @@ ROADS = {
                (-110, 44), (-128, -14), (-150, -72), (-168, -96), (-188, -90), (-196, -58), (-196, 0), (-206, 66), (-222, 128), (-246, 158), (-268, 146), (-276, 100), (-282, 30), (-300, -50), (-330, -110), (-392, -170)],
     'ring': [(566, 326), (596, 400), (570, 476), (504, 524), (420, 596), (330, 634), (220, 646), (120, 634), (20, 630), (-80, 634), (-180, 662), (-280, 634), (-356, 566), (-398, 470), (-424, 370), (-404, 276), (-412, 184), (-436, 100), (-428, 10), (-408, -80), (-392, -170),
              (-420, -262), (-484, -330), (-500, -412), (-446, -492), (-352, -530), (-246, -516), (-150, -484), (-90, -492), (-20, -500), (60, -508), (160, -524), (280, -502), (396, -478), (500, -430), (590, -350), (640, -240), (652, -120), (622, 0), (598, 110), (586, 220), (566, 326)]}
-# where a road crosses the river: z, half the length of the bridge, how high the deck is above the water. 'bridge' is the hanging footbridge.
-BRIDGES = {'bridge': (58., 24, None), 'small_bridge': (338., 13, 2.4), 'south_bridge': (630., 17, 4.), 'north_bridge': (-500., 19, 8.)}
+# where a road crosses the river: z, half the length of the bridge, how high the deck is above the water, how far its middle arches up (minus: sags). 'bridge' is the hanging footbridge.
+BRIDGES = {'bridge': (58., 24, None, -1.25), 'small_bridge': (338., 13, 2.4, .45), 'south_bridge': (630., 17, 4., .55), 'north_bridge': (-500., 19, 8., .25)}
 # id, owner, x, z, style (0 slate+white, 1 slate+stone, 2 slate+ochre, 3 tile+brick), floors
 HOMES = [('tea', 'maya', -120, 18, 3, 2), ('forge', 'bir', -108, 74, 1, 2), ('hajurba', 'hajurba', -152, 34, 0, 2), ('hari', 'hari', -150, 128, 3, 2), ('dolma', 'dolma', -170, 118, 2, 2),
          ('gopal', 'gopal', -112, 186, 0, 2), ('sarita', 'sarita', -236, 20, 0, 2), ('rajan', 'rajan', -160, -40, 1, 2), ('ram', 'ram', -338, 56, 2, 2), ('anju', 'anju', -356, -70, 1, 2),
@@ -72,14 +72,15 @@ PLACES = {'tara_ghar': HOUSE, 'chautari': (-116, 46), 'temple': (-368, 34), 'stu
           'lake': (690, 96), 'walnut_tree': (188, 236), 'herb_meadow': (150, 128), 'otter_beach': (30, 214), 'flying_hill': (-650, 70), 'yak_hut': (-400, -760), 'old_bus': (640, 408), 'forest_shrine': (610, 190), 'cave': (130, -628), 'haystacks': (-330, 330), 'market': (-66, 122)}
 CLEAR = {'lake': 58, 'market': 26, 'orange_orchard': 34, 'tea_garden': 46, 'kite_hill': 46, 'pasture': 80, 'flying_hill': 30, 'herb_meadow': 30, 'firefly_glade': 17, 'stupa': 26, 'telescope': 24, 'mine': 26, 'miners_huts': 20, 'old_fort': 24, 'crater': 34, 'rhododendrons': 0, 'monkey_grove': 0, 'bamboo': 0, 'cliffs': 0, 'waterfall': 0, 'hot_spring': 8, 'cave': 8}   # metres without forest; 13 if not named
 FIELDS = [(-225, 70, 250, 330), (-190, 668, 130, 70), (-535, -262, 90, 70), (250, 20, 60, 40), (120, 470, 70, 80), (400, 430, 50, 36)]
+CYCLE = 24, 25             # the footpaths over the hanging bridge, from the house to the village: never too steep to ride
 PATHS = [[(-116, 30), (-120, 24)], [(-116, 46), (-110, 60), (-108, 68)], [(-116, 46), (-130, 42), (-146, 38)], [(-152, 40), (-166, 60), (-172, 84), (-166, 110)], [(-166, 110), (-156, 122)],
          [(-108, 80), (-118, 104), (-140, 120)], [(-112, 180), (-128, 156), (-146, 134)], [(-152, 28), (-168, 4), (-164, -32)], [(-172, 84), (-200, 78), (-226, 60), (-236, 28)], [(-236, 28), (-262, 20), (-300, 2), (-326, -6)],
          [(-326, -6), (-338, 24), (-338, 48)], [(-338, 48), (-354, 40), (-366, 36)], [(-326, -6), (-344, -40), (-354, -62)], [(-300, 2), (-280, -30), (-262, -54)], [(-262, -54), (-270, -100), (-276, -134)], [(-164, -46), (-190, -90), (-210, -112)],
          [(-172, 112), (-204, 140), (-230, 164)], [(-230, 164), (-262, 178), (-294, 172)], [(-338, 62), (-322, 90), (-314, 110)], [(-314, 124), (-344, 126), (-366, 122)], [(-176, 202), (-150, 210), (-116, 192)], [(-354, -76), (-420, -160), (-500, -290), (-550, -360)],
-         [(352, 138), (344, 128), (326, 121), (321, 113)], [(321, 113), (316, 124), (322, 134)], [(300, 128), (240, 120), (170, 96), (90, 70), (48, 58)], [(-20, 52), (-60, 50), (-92, 48), (-116, 46)],
+         [(352, 138), (344, 128), (326, 121), (321, 113)], [(321, 113), (316, 124), (322, 134)], [(300, 128), (240, 120), (212, 102), (192, 97), (180, 105), (174, 116), (166, 127), (157, 137), (149, 146), (137, 150), (124, 146), (112, 134), (103, 116), (96, 97), (84, 76), (68, 60), (60, 58), (54.8, 58)], [(6.8, 58), (1, 58), (-8, 56), (-20, 52), (-60, 50), (-92, 48), (-116, 46)],
          [(340, 100), (380, 40), (360, -60), (310, -160), (330, -230), (400, -300), (500, -440)], [(410, 210), (440, 340), (462, 470), (492, 528)], [(566, 326), (600, 250), (610, 190)], [(598, 110), (630, 104), (644, 100)], [(652, -120), (600, -110), (548, -92)], [(540, -86), (490, -70), (436, -60), (366, -50)], [(640, -300), (664, -318), (684, -328)],
          [(-94, 122), (-84, 122), (-74, 122)], [(-60, 112), (-62, 80), (-88, 52)], [(-436, 100), (-520, 96), (-590, 84), (-640, 72)], [(-404, 276), (-450, 256), (-494, 238)], [(-404, 276), (-376, 240), (-356, 218)], [(-484, -330), (-520, -350), (-552, -374)], [(-420, -262), (-470, -240), (-500, -232), (-530, -250), (-560, -242)], [(-560, -380), (-600, -330), (-644, -294)], [(-530, -268), (-546, -290)],
-         [(-446, -492), (-470, -600), (-430, -700), (-404, -752)], [(-404, -752), (-450, -800), (-510, -818)], [(-400, -756), (-300, -790), (-180, -800)], [(-352, -530), (-318, -552), (-304, -560)], [(60, -508), (96, -560), (124, -618)], [(206, 292), (196, 262), (190, 244)], [(170, 96), (158, 112), (152, 124)],
+         [(-446, -492), (-470, -600), (-430, -700), (-404, -752)], [(-404, -752), (-450, -800), (-510, -818)], [(-400, -756), (-300, -790), (-180, -800)], [(-352, -530), (-318, -552), (-304, -560)], [(60, -508), (96, -560), (124, -618)], [(206, 292), (196, 262), (190, 244)], [(166, 127), (160, 127), (154, 126)],
          [(-80, 634), (-56, 604), (-40, 574)], [(-196, 662), (-200, 688), (-160, 690)], [(-270, 640), (-250, 660), (-206, 692)], [(420, 596), (400, 612), (394, 620)], [(510, -440), (540, -560), (530, -700), (522, -790)], [(-280, 634), (-306, 648), (-316, 656)], [(-398, 470), (-420, 500), (-436, 516)]]
 
 @njit(parallel=True, cache=True)
@@ -159,7 +160,7 @@ def build():
         g = np.abs(np.arange(len(c))[:, None] - np.arange(len(c))) * np.linalg.norm(np.diff(c, axis=0), axis=1).mean() * .19          # never steeper than 0.19, and exact at the gate and the bridge
         meet = lambda other, q: float(out['roads'][other][np.argmin(np.hypot(*(np.array(out['roads'][other])[:, [0, 2]] - q).T))][1])          # roads meet at the same height
         pins = {'arrival': lambda: [(len(c) - 1, hy + .5)], 'ring': lambda: [(0, meet('arrival', P[0])), (len(c) - 1, meet('arrival', P[0]))], 'valley': lambda: [(0, hy + .5), (len(c) - 1, meet('ring', P[-1]))]}[name]()
-        for bz, half, up in BRIDGES.values():
+        for bz, half, up, _ in BRIDGES.values():
             if up: pins += [(int(i), float(river(RY, bz)) + up) for i in np.flatnonzero((abs(c[:, 0] - river(RX, c[:, 1])) < half + 1) & (abs(c[:, 1] - bz) < 40))]
         for i, lv in pins: yy = np.clip(yy, lv - g[i], lv + g[i])
         yy = ((yy + g).min(1) + (yy - g).max(1)) / 2
@@ -178,7 +179,9 @@ def build():
         if px is None: px = float(river(RX, pz)) + (18 if k == 'hot_spring' else 0)
         if k not in ('tara_ghar', 'waterfall', 'hot_spring', 'terraces', 'bamboo', 'cliffs', 'pasture', 'lake', 'tea_garden', 'orange_orchard', 'rhododendrons', 'monkey_grove', 'fishing_beach', 'otter_beach', 'kite_hill', 'landslide', 'cave', 'haystacks'): flat(px, pz, 6 if 'chautari' in k else 16 if k == 'market' else 11, 7)
         out['places'][k] = [round(px, 2), round(float(at(h, px, pz)), 2), pz]
-    C = [curve(P, 1.) for P in PATHS]; S = [np.convolve(np.pad(at(h, c[:, 0], c[:, 1]), 3, 'edge'), np.ones(7) / 7, 'valid') for c in C]; D, J = nearest(np.concatenate(C), N, 5.)
+    C = [curve(P, 1.) for P in PATHS]; S = [np.convolve(np.pad(at(h, c[:, 0], c[:, 1]), 3, 'edge'), np.ones(7) / 7, 'valid') for c in C]
+    for i in CYCLE: g = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C[i], axis=0), axis=1))]; g = abs(g[:, None] - g) * .22; S[i] = ((S[i] + g).min(1) + (S[i] - g).max(1)) / 2
+    D, J = nearest(np.concatenate(C), N, 5.)
     w = fade((2.6 - D) / 1.7) * (1 - kinds[..., 1]) * dry; h = h * (1 - w) + np.concatenate(S)[J] * w; kinds[..., 1] = np.maximum(kinds[..., 1], .5 * fade((1.15 - D) / .5) * dry); fld *= 1 - fade((2.4 - D) / 1.2)
     out['paths'] = [np.round(np.column_stack([c[:, 0], at(h, c[:, 0], c[:, 1]), c[:, 1]])[::2], 2).tolist() for c in C]
     gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
@@ -192,8 +195,8 @@ def build():
     out['house'] = [324.5, round(hy, 2), 116.5]; out['pond'] = [316, round(hy - .55, 2), 141, 8.2, 5.8]
     kinds[..., 0] *= 1 - wet[..., 0]
     out['river'] = np.round(np.column_stack([RX, RY, RZ, RW])[76:2125:3], 2).tolist()                     # x, water level, z, half width
-    out['bridges'] = {}
-    for name, (bz, half, up) in BRIDGES.items():
+    out['bridges'] = {}; out['rise'] = {name: b[3] for name, b in BRIDGES.items()}
+    for name, (bz, half, up, _) in BRIDGES.items():
         ends = []
         for q in (1, -1):                                                    # east end, west end; on the line of its road
             ex = float(river(RX, bz)) + q * half; ez = bz; line = [c for c in map(np.array, out['roads'].values()) if abs(c[:, 2] - bz).min() < 40 and up]
