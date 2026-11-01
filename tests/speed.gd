@@ -31,7 +31,8 @@ func _ready() -> void:
 	add_child(main)
 	for flag: String in ["door_fell", "stove_lit", "room_living", "room_kitchen"]: Game.set_flag(flag)
 	for lamp in [1, 2, 3, 4, 5]: Game.light(lamp)
-	main.ui.mode = "play"; main.ui.get_node("Fade").color.a = 0.0
+	while main.ui.mode != "letter": await get_tree().process_frame          # the start is over when the letter lies on the screen
+	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	camera.fov = 70.0; camera.far = 4000.0; camera.near = 0.05
 	add_child(camera); camera.make_current()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)

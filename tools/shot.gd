@@ -18,6 +18,7 @@ func _ready() -> void:
 	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
 	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # and with its own hour
 	var screens := find_children("UI", "CanvasLayer", true, false)
+	if screens: while screens[0].mode != "letter": await get_tree().process_frame          # the start is over
 	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
 		screens[0].get_node("Fade").color.a = 0.0
 		screens[0].mode = o.mode

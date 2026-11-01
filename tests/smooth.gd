@@ -19,7 +19,8 @@ func _ready() -> void:
 	for i in 3: await get_tree().process_frame
 	print("%s, loaded in %.1f s, %d nodes, memory %d MB, graphics memory %d MB" % [RenderingServer.get_video_adapter_name(), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_node_count(),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
-	main.ui.mode = "play"; main.ui.get_node("Fade").color.a = 0.0
+	while main.ui.mode != "letter": await get_tree().process_frame          # the start is over when the letter lies on the screen
+	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	var camera := Camera3D.new(); camera.fov = 70.0; camera.far = 4000.0; add_child(camera); camera.make_current()
 	await get_tree().create_timer(2.0).timeout
 	RenderingServer.frame_pre_draw.connect(func() -> void: pre = Time.get_ticks_usec())
