@@ -25,7 +25,7 @@ class Shape:
         v = np.asarray(v, float).reshape(-1, 3, 3); f = unit(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])); s.v.append(v); s.n.append(np.repeat(f[:, None], 3, 1) if n is None else np.asarray(n, float).reshape(-1, 3, 3))
         c = np.asarray(c, float); s.c.append(np.broadcast_to(c, (len(v), 3, 3)) if c.ndim == 1 else np.repeat(c[:, None], 3, 1) if c.ndim == 2 else c); s.a.append(np.broadcast_to(np.asarray(a, float), (len(v), 3)) if np.ndim(a) < 2 else np.asarray(a, float)); s.p.append(np.full((len(v), 3), petal)); return s
     def node(s, name):
-        nd = Node(name); v, c, n, a, p = (np.concatenate(q) for q in (s.v, s.c, s.n, s.a, s.p)); nd.tris('paint', v, np.sqrt(np.clip(c, 0, 1)), np.stack([a, p], -1), n); return nd        # soft shadow travels in uv.x, 'this is a petal' in uv.y; colours as square roots, 8 bits are too few for dark greens
+        nd = Node(name); v, c, n, a, p = (np.concatenate(q) for q in (s.v, s.c, s.n, s.a, s.p)); assert all(np.isfinite(q).all() for q in (v, c, n, a)), name; nd.tris('paint', v, np.sqrt(np.clip(c, 0, 1)), np.stack([a, p], -1), n); return nd        # soft shadow travels in uv.x, 'this is a petal' in uv.y; colours as square roots, 8 bits are too few for dark greens
 def tube(S, P, R, sides, c0, c1, a=1.):
     P = np.array(P, float); R = np.broadcast_to(np.array(R, float), (len(P),)); t = np.gradient(P, axis=0); t = unit(t); ref = np.array([.31, .02, .95]); u = unit(np.cross(t, ref)); w = np.cross(t, u); an = np.arange(sides + 1) / sides * 2 * np.pi
     ring = P[:, None] + (u[:, None] * np.cos(an)[None, :, None] + w[:, None] * np.sin(an)[None, :, None]) * R[:, None, None]; nrm = unit(ring - P[:, None]); f = np.linspace(0, 1, len(P))[:, None]; col = np.asarray(c0) * (1 - f) + np.asarray(c1) * f
@@ -118,7 +118,7 @@ def stone(name, seed, points, squash, tones, flat=0., moss=None):
         key = np.round(n @ np.array([3.1, 5.7, 9.3]) * 2.); pick = (np.sin(key * 12.9) * 43758.5) % 1; c = np.array(tones)[(pick * len(tones)).astype(int)] * (.90 + .16 * (n[:, 1:2] * .5 + .5))
         if moss is not None: c = np.where((n[:, 1] > .72)[:, None], moss, c)
         if flat: T, c, n = (q[n[:, 1] > (-.5 if lod == 0 else .9)] for q in (T, c, n))                  # nobody sees a slab from below
-        T = T[:, ::-1]; S = Shape(); y = T[..., 1]; S.add(T[:, ::-1], c, None, np.clip(.62 + (y - y.min()) / np.ptp(y) * .7, 0, 1)); out.append(S.node(f'{name}_{lod}'))
+        T = T[:, ::-1]; S = Shape(); y = T[..., 1]; S.add(T[:, ::-1], c, None, np.clip(.62 + (y - y.min()) / np.ptp(y) * .7, 0, 1) if lod == 0 or not flat else .95); out.append(S.node(f'{name}_{lod}'))
     return out
 
 def blade(S, root, way, tall, wide, c0, c1, steps=2, droop=.3, petal=0., side=None):
