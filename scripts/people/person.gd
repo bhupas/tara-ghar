@@ -21,6 +21,7 @@ const POSES := {
 	"hoe": {"hip_at": Vector3(0, -0.07, 0.06), "hips": Vector3(-30, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-42, 0, 0), "hand_l": Vector3(-0.06, 0.92, -0.42), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.13, 0.98, -0.22), "turn_r": Vector3(84, 0, -47), "foot_l": Vector3(-0.03, 0, -0.16), "foot_r": Vector3(0.04, 0, 0.16), "eyes": Vector3(50, 0, 0)},
 	"sweep": {"hip_at": Vector3(0, -0.06, 0.08), "hips": Vector3(-34, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-36, 0, 0), "hand_l": Vector3(-0.17, 1.0, 0.02), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.1, 0.86, -0.22), "turn_r": Vector3(34, 20, -20), "foot_l": Vector3(-0.02, 0, -0.14), "foot_r": Vector3(0.02, 0, 0.1), "eyes": Vector3(50, 0, 0)},
 	"stall": {"hip_at": Vector3(0, -0.785, 0), "hips": Vector3(-2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_l": Vector3(-0.17, 0.99, -0.25), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.14, 1.05, -0.34), "turn_r": Vector3(0, -79, -110), "foot_l": Vector3(0.17, 0.0, -0.27), "foot_r": Vector3(-0.17, 0.0, -0.36), "toes": Vector3(-35, 0, 2.4)},
+	"serve": {"hip_at": Vector3(0, -0.02, 0.05), "hips": Vector3(-13, 0, 0), "chest": Vector3(-10, 0, 0), "head": Vector3(-27, 0, 0), "hand_l": Vector3(-0.17, 1.0, -0.3), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.13, 1.03, -0.37), "turn_r": Vector3(2, 95, 46), "eyes": Vector3(46, 0, -3)},
 	"bargain": {"chest": Vector3(-3, 0, 0), "hand_l": Vector3(-0.2, 1.06, -0.24), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.18, 1.12, -0.28), "turn_r": Vector3(0, -79, -110), "eyes": Vector3(62, 0, -5)},
 	"chat": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 6, -2), "chest": Vector3(0, -3, 3), "hand_l": Vector3(-0.2, 0.99, -0.12), "turn_l": Vector3(-30, 17, 24), "hand_r": Vector3(0.16, 1.08, -0.24), "turn_r": Vector3(0, -79, -110)},
 	"beads": {"hip_at": Vector3(0, -0.375, 0.03), "feet": Vector3(0, 0, -0.36), "chest": Vector3(-6, 0, 0), "head": Vector3(-14, 0, 0), "hand_l": Vector3(-0.115, 1.0, -0.28), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.08, 1.14, -0.26), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(38, 0, -3)},
@@ -29,12 +30,13 @@ const POSES := {
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
 const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1}      ## seconds from one stroke to the next
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
 @export var who := "hajurba"        ## the row in data/people.json
 @export var stoop := 0.0            ## degrees: how bent the back is
+@export var dye := 0.0              ## radians round the colour wheel: the same body in other clothes
 
 var steps: PackedVector3Array = []  ## places still to walk to
 var place := ""                     ## where they are, or are going
@@ -66,6 +68,7 @@ func _ready() -> void:
 	super()
 	_held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_"))
 	_props(9.0)
+	_shape.set_instance_shader_parameter("dye", dye)
 	_has_day = who in Day.people and get_parent().has_node("Places")
 	if not _has_day: return
 	Game.loaded.connect(_be_there)
@@ -379,6 +382,10 @@ func _work(_delta: float) -> void:
 			var lift := smoothstep(0.1, 0.45, t) - smoothstep(0.6, 0.85, t)
 			for hand in [HAND_L, HAND_R]: add[hand].y += 0.12 * lift * s
 			add[HIPS].x += 9.0 * lift
+		"serve":                                                 # one hand holds, the other turns things over and lays them straight
+			add[HAND_R] += Vector3(sin(t * TAU) * 0.11, maxf(0.0, cos(t * TAU)) * 0.05, cos(t * TAU) * -0.05) * s
+			add[HAND_L] += Vector3(sin(t * TAU) * 0.03, 0, 0) * s
+			add[CHEST].y -= sin(t * TAU) * 4.0
 		"draw": add[HAND_R] += Vector3(sin(t * TAU), 0, cos(t * TAU)) * 0.055 * s
 		"beads": add[HAND_R] += Vector3(sin(t * TAU) * 0.012, cos(t * TAU) * 0.016, 0) * s; add[TURN_R].x += sin(t * TAU) * 9.0
 		"wave": add[HAND_R].x += sin(t * TAU) * 0.075 * s; add[TURN_R].z += sin(t * TAU) * 16.0

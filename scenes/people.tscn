@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/people/maya.tscn" id="maya"]
 [ext_resource type="PackedScene" path="res://scenes/people/nima.tscn" id="nima"]
 [ext_resource type="PackedScene" path="res://scenes/people/pema.tscn" id="pema"]
+[ext_resource type="PackedScene" path="res://scenes/people/sanu.tscn" id="sanu"]
 [ext_resource type="PackedScene" path="res://scenes/people/sparrow.tscn" id="sparrow"]
 [ext_resource type="PackedScene" path="res://scenes/people/suntali.tscn" id="suntali"]
 [ext_resource type="PackedScene" path="res://scenes/people/waterwoman.tscn" id="waterwoman"]
@@ -113,15 +114,43 @@ transform = Transform3D(-0.10746, 0, -0.99421, 0, 1, 0, 0.99421, 0, -0.10746, -1
 [node name="forge_watch" type="Marker3D" parent="Places"]
 transform = Transform3D(0.54074, 0, 0.84119, 0, 1, 0, -0.84119, 0, 0.54074, -106.105, 57.654, 68.640)
 [node name="stall_sell" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.84805, 0, -0.52992, 0, 1, 0, 0.52992, 0, -0.84805, -71.207, 46.974, 116.081)
+transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, -70.677, 46.974, 117.214)
+[node name="stall_seeds" type="Marker3D" parent="Places"]
+transform = Transform3D(0.32557, 0, -0.94552, 0, 1, 0, 0.94552, 0, 0.32557, -72.401, 46.974, 126.093)
+[node name="stall_animals" type="Marker3D" parent="Places"]
+transform = Transform3D(0.97030, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.97030, -67.619, 46.974, 127.299)
 [node name="stall_greens" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, -0.99452, -65.974, 46.974, 114.293)
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, -65.947, 46.974, 115.296)
+[node name="stall_cloth" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.73135, 0, 0.68200, 0, 1, 0, -0.68200, 0, -0.73135, -61.261, 46.974, 117.144)
+[node name="stall_pots" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.01745, 0, 0.99985, 0, 1, 0, -0.99985, 0, -0.01745, -58.200, 46.974, 121.579)
+[node name="stall_fruit" type="Marker3D" parent="Places"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -62.478, 46.974, 129.311)
+[node name="stall_snacks" type="Marker3D" parent="Places"]
+transform = Transform3D(0.45399, 0, 0.89101, 0, 1, 0, -0.89101, 0, 0.45399, -59.033, 46.974, 126.036)
 [node name="greens_front" type="Marker3D" parent="Places"]
-transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -65.922, 46.974, 116.701)
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -66.500, 46.974, 118.129)
+[node name="greens_front_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -65.301, 46.974, 118.066)
+[node name="cloth_front" type="Marker3D" parent="Places"]
+transform = Transform3D(0.73135, 0, -0.68200, 0, 1, 0, 0.68200, 0, 0.73135, -63.025, 46.974, 118.302)
+[node name="pots_front" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01745, 0, -0.99985, 0, 1, 0, 0.99985, 0, 0.01745, -61.095, 46.974, 121.930)
+[node name="fruit_front" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -63.751, 46.974, 127.274)
+[node name="snacks_front" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.45399, 0, -0.89101, 0, 1, 0, 0.89101, 0, -0.45399, -61.314, 46.974, 126.108)
+[node name="snacks_bench" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.45399, 0, -0.89101, 0, 1, 0, 0.89101, 0, -0.45399, -60.723, 46.974, 124.838)
 [node name="market_kid" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.37139, 0, -0.92848, 0, 1, 0, 0.92848, 0, -0.37139, -60.400, 46.974, 125.400)
+transform = Transform3D(-0.92320, 0, 0.38432, 0, 1, 0, -0.38432, 0, -0.92320, -59.244, 46.974, 124.469)
 [node name="market_kid_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.34174, 0, -0.93979, 0, 1, 0, 0.93979, 0, 0.34174, -60.600, 46.974, 127.000)
+transform = Transform3D(-0.99857, 0, -0.05353, 0, 1, 0, 0.05353, 0, -0.99857, -59.863, 46.974, 123.481)
+[node name="market_tree" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.90374, 0, 0.42809, 0, 1, 0, -0.42809, 0, -0.90374, -65.400, 46.974, 124.200)
+[node name="market_pen" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.84549, 0, -0.53399, 0, 1, 0, 0.53399, 0, -0.84549, -68.700, 46.974, 127.600)
 [node name="school_1" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.21444, 0, -0.97674, 0, 1, 0, 0.97674, 0, -0.21444, -246.572, 96.201, 64.936)
 [node name="school_2" type="Marker3D" parent="Places"]
@@ -162,6 +191,48 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -49.
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -48.000, 46.142, 128.000)
 [node name="Pema" parent="." instance=ExtResource("pema")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -46.500, 45.359, 128.000)
+[node name="Sanu" parent="." instance=ExtResource("sanu")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -45.000, 44.596, 128.000)
+[node name="Seedman" parent="." instance=ExtResource("farmer")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -43.500, 44.179, 128.000)
+who = "seedman"
+dye = 1.2
+[node name="Herder" parent="." instance=ExtResource("buyer")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -42.000, 43.939, 128.000)
+who = "herder"
+dye = 1.6
+[node name="Clothier" parent="." instance=ExtResource("waterwoman")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -40.500, 43.691, 128.000)
+who = "clothier"
+dye = 2.6
+[node name="Potwoman" parent="." instance=ExtResource("grandmother")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -39.000, 43.430, 128.000)
+who = "potwoman"
+dye = 2.0
+[node name="Fruiterer" parent="." instance=ExtResource("carrier")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -37.500, 43.147, 128.000)
+who = "fruiterer"
+dye = 1.9
+[node name="Cook" parent="." instance=ExtResource("waterwoman")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -36.000, 42.842, 128.000)
+who = "cook"
+dye = 3.6
+[node name="Shopper" parent="." instance=ExtResource("carrier")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -34.500, 42.507, 128.000)
+who = "shopper"
+dye = 0.6
+[node name="Trader" parent="." instance=ExtResource("farmer")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -33.000, 42.148, 128.000)
+who = "trader"
+dye = 2.9
+[node name="Idler" parent="." instance=ExtResource("buyer")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -31.500, 41.765, 128.000)
+who = "idler"
+dye = -2.4
+[node name="Porter" parent="." instance=ExtResource("carrier")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -30.000, 41.371, 128.000)
+who = "porter"
+dye = -0.5
 [node name="Dog" parent="." instance=ExtResource("dog")]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="Cow" parent="." instance=ExtResource("cow")]
@@ -171,6 +242,13 @@ transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -147
 [node name="Goat2" parent="." instance=ExtResource("goat")]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -148.600, 64.153, -50.600)
 tint = Color(0.62, 0.5, 0.42, 1)
+[node name="Goat3" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -67.800, 46.974, 129.500)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 0.7
+[node name="Hen6" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, 0.86603, -66.900, 46.974, 129.800)
+roams = 0.7
 [node name="Hen1" parent="." instance=ExtResource("hen")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -117.200, 59.074, 26.600)
 [node name="Hen2" parent="." instance=ExtResource("hen")]

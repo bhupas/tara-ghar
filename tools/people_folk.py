@@ -232,7 +232,15 @@ def pema():
     b = pupil('pema', True, '#b98660', .72, head=1.62, fine=.5); b.cap(ball((0, 1.55, .11), (.03, .034, .03)), cone((0, 1.545, .125), (0, 1.43, .14), .024, .012), side=-.002)
     b.add(ball((0, 1.553, .118), (.026, .017, .017)), '#e0322f', 60, CLOTH, 'head', cell=.006); b.done()
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema]
+def sanu():
+    """The smallest one, too young for school."""
+    b = Folk('sanu', '#b98660', '#16110f', build=.98, size=.62, head=1.72, hand=1.5, thin=True, smile=1.9, jaw=.95, nose=.78, brow=.0042, fine=.5)
+    b.shirt('#e8a23a', hem=.955, end=1.07, cuff=.05); b.forearm(1.04); b.flare('#d9483b', 1.0, .47, .125, .24, PRINT, 620, pleats=10, deep=.014, color2='#f6e0a0', move=('hips', 'thigh_l', 'thigh_r')); b.legs('#b98660', .3); b.feet(None, '#4a2f22')
+    b.cap(side=-.002)
+    for q in (-1, 1): b.add(cone(P(q, .08, 1.575, .05), P(q, .125, 1.545, .07), .02, .012), b.hair, 90, HAIR, 'head', cell=.006); b.add(ball(P(q, .088, 1.572, .053), (.012, .018, .018)), '#3f9a6a', 50, CLOTH, 'head', cell=.006)
+    tool(b, 'p_stick', 'paw_r', lambda c: cone(c + A(0, .12, .03), c + A(0, -.3, -.05), .01, .007), '#8a6238', 40, grip=(34, 50, -6)); b.done()
+
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

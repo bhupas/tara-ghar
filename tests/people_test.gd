@@ -300,6 +300,27 @@ func test_the_road_is_alive() -> void:
 		check(worst < 60.0 and alone < 30.0, "somebody is near at %.1f h" % hour)
 	rider.free()
 
+## While the market is open: somebody behind every stall, people who buy, a child, and nobody inside somebody else.
+func test_the_market_is_alive() -> void:
+	var middle := Day.spot("market", people).origin
+	for weather: String in ["clear", "rain"]:
+		Game.weather = weather; Game.day = 4
+		for quarter in range(28, 72):
+			Game.hour = quarter * 0.25
+			var taken := {}; var buyers := 0; var children := 0
+			for who: String in Day.people:
+				var plan := Day.plan(who)
+				if plan[0] == "road" or plan[1] == "home": continue
+				check(not taken.has(plan[0]), "%s and %s both have %s at %.2f in %s" % [who, taken.get(plan[0]), plan[0], Game.hour, weather])
+				taken[plan[0]] = who
+				if Day.spot(plan[0], people).origin.distance_to(middle) > 14.0: continue
+				if who in ["asha", "nima", "pema", "sanu"]: children += 1
+				elif not plan[0].begins_with("stall_"): buyers += 1
+			for stall: String in ["sell", "seeds", "animals", "greens", "cloth", "pots", "fruit", "snacks"]: check(taken.has("stall_" + stall), "somebody sells %s at %.2f in %s" % [stall, Game.hour, weather])
+			check(buyers in [2, 3] or weather == "rain", "two or three buyers at %.2f, not %d" % [Game.hour, buyers])
+			check(children > 0 or weather == "rain", "a child at %.2f" % Game.hour)
+	Game.weather = "clear"
+
 func test_everybody_has_a_plan_in_every_weather() -> void:
 	for weather: String in ["clear", "rain"]:
 		Game.weather = weather
