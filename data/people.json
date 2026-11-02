@@ -46,12 +46,12 @@
 		"rain": ["greens_front", "bargain"]
 	},
 	"nima": {
-		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.4, "school_1", "stand"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
-		"rain": ["school_1", "stand"]
+		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.2, "school_1", "sit"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
+		"rain": ["school_porch_1", "stand"]
 	},
 	"pema": {
-		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.4, "school_2", "stand"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
-		"rain": ["school_2", "stand"]
+		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.2, "school_2", "sit"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
+		"rain": ["school_porch_2", "stand"]
 	},
 	"sanu": {
 		"day": [[0, "n1", "home"], [6.2, [["market_tree", "draw"], ["market_tree", "draw"], ["market_pen", "stand"], ["market_kid", "stand"]]], [19, "n1", "home"]],
@@ -89,5 +89,19 @@
 	},
 	"porter": {
 		"day": [[0, "hajurba", "home"], [5.8, "road", "doko"], [20, "hajurba", "home"]]
+	},
+	"hari": {
+		"story": [{"when": ["wall_open", "hour>=17", "!hour>=20"], "be": ["shared_bench", "sit"]}],
+		"day": [[0, "hari", "home"], [6.2, "potters_wheel", "throw"], [12.3, "hari_porch", "floor"], [13.4, "potters_wheel", "throw"], [18.2, "hari_porch", "floor"], [20.2, "hari", "home"]],
+		"rain": ["hari_porch", "floor"]
+	},
+	"dolma": {
+		"story": [{"when": ["wall_open", "hour>=17", "!hour>=20"], "be": ["shared_bench_2", "sit"]}],
+		"day": [[0, "dolma", "home"], [6.5, "loom", "weave"], [12, "dolma_porch", "floor"], [13, "loom", "weave"], [18, "dolma_porch", "floor"], [20.5, "dolma", "home"]],
+		"rain": ["dolma_porch", "floor"]
+	},
+	"sarita": {
+		"day": [[0, "sarita", "home"], [6.6, "road", "walk"], [8.6, "school_board", "teach"], [15.5, "road", "walk"], [16.4, "tea_bench_3", "sit"], [18.2, "road", "chat"], [20, "sarita", "home"]],
+		"rain": ["school_porch", "teach"]
 	}
 }
