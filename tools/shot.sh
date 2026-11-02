@@ -20,4 +20,6 @@ take() {
   done; echo "no free window slot"; exit 1
 }
 if [[ $run == *speed* ]]; then take 10 speed; take 3 window-1; take 3 window-2; touch -c "${held[@]}"; else take 3 window-1 window-2; fi  # one speed test at a time, or two would wait for each other for ever
-timeout 90 "$GODOT" --path . "${gpu[@]}" --windowed --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 $run -- "${args[@]}" 2>&1 | grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp"
+log=$(mktemp); timeout 90 "$GODOT" --path . "${gpu[@]}" --windowed --disable-vsync --audio-driver Dummy --resolution $size --position 6000,6000 $run -- "${args[@]}" > $log 2>&1 & job=$!
+while kill -0 $job 2>/dev/null; do grep -q "SCRIPT ERROR" $log && { sleep .5; kill $job; break; }; sleep .3; done          # a script with a mistake would keep its window open until the time is up
+grep -vE "^Godot Engine|^$|OpenGL API|^Vulkan|Unreferenced static|string_name.cpp|leaked at exit|PagedAllocator|paged_allocator|Thread object|wait_to_finish|thread.cpp" $log; rm -f $log
