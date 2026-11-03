@@ -138,7 +138,7 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 1500, "fewer than 1500 nodes, not %d" % nodes)
+	check(nodes < 1600, "fewer than 1600 nodes, not %d" % nodes)
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -163,3 +163,24 @@ func test_washing_is_taken_in_and_put_out() -> void:
 	check(mat.visible, "out on a dry morning"); Game.weather = "rain"; village.look(); check(not mat.visible, "in when it rains")
 	Game.weather = "clear"; village.look(); check(mat.visible, "out again"); Game.hour = 21.0; village.look(); check(not mat.visible, "in at night")
 	Game.hour = 6.0; village.look(); check(village.smoking, "and smoke in the morning")
+
+## ---- the places of chapter 2 ----
+
+func scene_of(file: String) -> Node3D:
+	var scene: Node3D = load("res://scenes/%s.tscn" % file).instantiate(); add_child(scene); return scene
+
+func test_the_forge_is_cold_until_it_is_lit() -> void:
+	var village := scene_of("village"); var forge := village.get_node("Forge")
+	check(forge.get_node("Cold").visible and not forge.get_node("Lit").visible, "dust and cobwebs, no fire")
+	check(forge.has_node("forge_fire"), "you can light it")
+	Game.light(71); check(not forge.get_node("Lit").visible, "the lamp alone does not light the forge")
+	Game.set_flag("forge_lit"); check(forge.get_node("Lit").visible, "then fire, smoke and glow")
+	Game.loaded.emit(); check(not forge.get_node("Cold").visible, "and the dust is gone")
+
+func test_the_upper_path_waits_for_six_stones() -> void:
+	var village := scene_of("village"); var lamp: Node3D = village.get_node("Repairs/Lamp_57")
+	for i in range(1, 7):
+		var stone: Interactable = village.get_node("Upper_footpath/upper_stone_%d" % i); var place: Vector3 = stone.get_meta("place")
+		check(place.distance_to(lamp.position) < 9.0, "stone %d lies beside lamp 57" % i)
+		check(stone.enabled and stone.position.distance_to(place) > 0.8, "stone %d lies beside its place" % i)
+		Game.set_flag(stone.id); Game.loaded.emit(); check(not stone.enabled and stone.position == place, "stone %d is laid" % i)

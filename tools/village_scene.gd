@@ -105,7 +105,7 @@ func village() -> void:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes)
 	signposts()
-	tea_shop(); chautari(); lower_path(); market(); bridges()
+	tea_shop(); chautari(); footpaths(); market(); bridges()
 	forge(); mill(); school(); water_spout(); temple()
 	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
 
@@ -237,27 +237,31 @@ func chautari() -> void:
 	model("stone_bench", "Bench", ground(place, -4.6, 1.6), 1.1, place)
 	lantern(70, "stone", ground(place, 3.6, 1.2), 0.0, place)
 
-## the way from the chautari down to the forge
-func lower_path() -> void:
-	var place := group("Lower_footpath")
-	var line: Array = world.paths[1]
+## six loose stones beside a footpath, from its point first on
+func loose_stones(id: String, place: Node3D, line: Array, first: int) -> void:
 	for i in 6:
-		var a: Array = line[2 + i]; var b: Array = line[3 + i]
+		var a: Array = line[first + i]; var b: Array = line[first + 1 + i]
 		var here := Vector3(a[0], 0, a[2]).lerp(Vector3(b[0], 0, b[2]), 0.5)
 		var ahead := Vector3(b[0] - a[0], 0, b[2] - a[2]).normalized(); var side := Vector3(-ahead.z, 0, ahead.x) * (0.28 if i % 2 else -0.28)
 		var spot := Ground.on(here.x + side.x, here.z + side.z)
-		var stone := thing("path_stone_%d" % (i + 1), "Set the stone", spot, Vector3(1.0, 0.6, 0.9), place, "res://scripts/village/path_stone.gd")
+		var stone := thing(id + "_%d" % (i + 1), "", spot, Vector3(1.0, 0.6, 0.9), place, "res://scripts/village/path_stone.gd")
 		stone.set_meta("place", spot)
 		var out := Ground.on(spot.x + side.x * 4.2, spot.z + side.z * 4.2)
 		stone.aside = out - spot + Vector3(0, 0.08, 0); stone.tilt = Vector3(0.25 - 0.1 * (i % 3), 0.9 + i, 0.3 * (1 if i % 2 else -1))
 		model("path_stone_%d" % (i + 1), "Stone", Vector3.ZERO, 0.0, stone)
+		clear.append("[%.2f, %.2f, %.3f, 1.05, 0.9]" % [here.x, here.z, atan2(-ahead.z, ahead.x)])        # no other slabs here
+
+## the way from the chautari down to the forge, and the one up to the homes
+func footpaths() -> void:
+	var place := group("Lower_footpath"); var line: Array = world.paths[1]
+	loose_stones("path_stone", place, line, 2); loose_stones("upper_stone", group("Upper_footpath"), world.paths[2], 5)
 	var l: Array = line[7]; lantern(4, "stone", Ground.on(l[0] + 1.7, l[2] - 0.5), 0.0, place)
 
 func market() -> void:
 	var at: Array = world.places.market
 	var place := group("Market", Vector3(at[0], at[1], at[2]))
 	# a loose ring round the shade tree, open to the two footpaths (west and north)
-	var stalls := {"stall_sell": [-5.0, -5.4, 0.55], "stall_seeds": [-6.6, 3.8, 1.9], "stall_animals": [-1.2, 8.2, 3.0], "stall_greens": [0.0, -7.0, 0.1], "stall_cloth": [5.4, -5.0, -0.7], "stall_pots": [7.6, -0.4, -1.5], "stall_fruit": [4.4, 7.4, -2.7], "stall_snacks": [7.6, 4.2, -2.0]}
+	var stalls := {"stall_sell": [-4.4, -4.3, 0.7], "stall_seeds": [-5.6, 3.5, 1.9], "stall_animals": [-1.4, 6.9, 2.9], "stall_greens": [0.0, -5.8, 0.05], "stall_cloth": [4.5, -4.6, -0.75], "stall_pots": [6.6, -0.4, -1.55], "stall_fruit": [3.3, 6.7, -2.8], "stall_snacks": [6.7, 3.9, -2.05]}
 	var spots := {}
 	for file: String in stalls:
 		var s: Array = stalls[file]
@@ -304,7 +308,12 @@ func hanging(number: int, at: Vector3, parent: Node, reach := 6.0, size := 1.2) 
 func forge() -> void:
 	var place := group("Forge", Vector3(-109.5, 57.8, 67.3), 1.36)
 	model("forge", "Smithy", Vector3.ZERO, 0.0, place)
-	shown(model("forge_fire", "Fire", Vector3.ZERO, 0.0, place), "", 71)
+	var hearth := Vector3(-1.2, 0.9, -1.42)
+	shown(model("forge_cold", "Cold", hearth, 0.0, place), "!forge_lit")
+	var lit := group("Lit", hearth, 0.0, place); shown(lit, "forge_lit")
+	model("forge_fire", "Fire", -hearth, 0.0, lit); smoke(Vector3(0, 4.6, -0.4), lit); lamp(0, Vector3(0, 0.5, 0.2), lit, 7.0, 1.8)
+	var up: MeshInstance3D = lit.get_node("Kitchen_smoke"); up.name = "Smoke"; up.remove_from_group("kitchen_smoke"); up.material_override = load("res://art/models/village/smoke.tres").duplicate(); up.material_override.set_shader_parameter("strength", 0.8)        # all day, not only at supper
+	thing("forge_fire", "", Vector3(-1.2, 1.15, -1.0), Vector3(1.8, 0.9, 1.1), place)
 	hanging(71, Vector3(0.3, 2.5, 0.9), place, 9.0)
 
 ## the wheel stands north of the miller's home, the water comes from the slope behind it

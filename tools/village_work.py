@@ -38,7 +38,17 @@ def forge():
     for i in range(4): hang(d, -1.9 + i * 1.25, 2.55, dp / 2 + .1)            # finished lamps hang at the front
     firewood(m, -2.7, 1.2, 1.1, .7, .5); [m.foot(a, b, 5) for a, b in (((-3.4, 0, 2.4), (-1, 0, 2.9)), ((3.2, 0, 1.4), (3.2, 0, -1.4)))]
     write('forge', [m, d, f, solid('Forge', [((x - .2, 0, z - .2), (x + .2, 2.7, z + .2)) for x in (-w / 2, w / 2) for z in (-dp / 2, dp / 2)] + [((-2.8, 0, -2.5), (2.8, 1.5, -2.1)), ((-2.1, 0, -2.1), (1.05, .95, -.85)), ((.2, 0, .2), (.95, .95, .9)), ((-1.1, 0, .35), (-.4, .55, 1.05)), ((1.5, 0, -2.), (2.6, .85, -.15)), ((-2.75, 0, .9), (-1.5, .8, 1.5))], [[[-3.2, .1, 2.6], [3.2, .1, 2.6], [3.2, .1, -2.6], [-3.2, .1, -2.6]]])], cell=.09, crooked=302)
-    e = M('Embers_to60_noshadow'); [e.beam('glow', (-1.2 + G.normal(0, .2), .9, -1.42 + G.normal(0, .1)), (-1.2 + G.normal(0, .12), G.uniform(.98, 1.18), -1.42), .08, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04), (1, .42, .08))]; write('forge_fire', [e], ao=False)
+    e = M('Embers_to60_noshadow'); [e.beam('glow', (-1.2 + G.normal(0, .2), .9, -1.42 + G.normal(0, .1)), (-1.2 + G.normal(0, .12), G.uniform(1.02, 1.42), -1.42 + G.normal(0, .05)), .13, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04), (1, .42, .08), (1, .26, .03), (1, .5, .12), (.95, .3, .05))]; write('forge_fire', [e], ao=False)
+    # years without a fire: grey ash, dust on everything, cobwebs, leaves blown in. Seen from the middle of the hearth
+    start(303); m = M('Dust_to45_noshadow'); dust = (.27, .24, .21)
+    with m.pen(1.2, -.9, 1.42):
+        [m.rock('paint', (-1.2 + x, .85, -1.42 + z), (r, r * .36, r * .8), vary((.15, .145, .14), 1, .12)[0], 0, 8, 5) for x, z, r in ((0, 0, .42), (.36, .08, .26), (-.36, -.05, .28), (.08, .2, .22))]
+        for x, y, z, a, b in ((2.05, .835, -1.1, .47, .8), (-1.2, .855, -.93, .8, .06)): m.slab('paint', (x, y, z), a, b, .01, dust, sides=9, rough=.12)
+        for o, u, v, R in (((-.32, 1.8, -.75), (-1, 0, 0), (0, -1, 0), .75), ((-2.65, 2.45, -2.05), (1, 0, .12), (0, -1, .05), 1.), ((2.65, 2.45, 2.12), (-1, 0, 0), (0, -1, 0), .9), ((2.62, 2.4, -2.0), (0, 0, 1), (0, -1, 0), .8), ((1.45, .72, -.18), (0, 0, -1), (0, -1, 0), .55)):
+            o, u, v = (np.array(k, float) for k in (o, u, v)); T = np.linspace(0, math.pi / 2, 5); D = [u * math.cos(t) + v * math.sin(t) for t in T]        # a cobweb in a corner: threads out of it, and across them
+            [m.beam('paint', o, o + d * R * G.uniform(.85, 1.1), .012, (.62, .61, .58), sides=3, caps=False) for d in D]; [m.beam('paint', o + a * R * q, o + b * R * q - [0, .02, 0], .009, (.62, .61, .58), sides=3, caps=False) for q in (.35, .6, .82) for a, b in zip(D[:-1], D[1:])]
+        m.litter(np.stack([G.uniform(-2.3, 2.3, 34), 0 * G.random(34) + .125, G.uniform(-.7, 2.2, 34)], 1), .11, (.30, .17, .06))
+    write('forge_cold', [m], ao=False)
 
 def mill():
     """the wheel turns by itself (its own file); a wooden channel on posts brings the water from the slope"""
