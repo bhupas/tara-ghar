@@ -120,4 +120,12 @@ def stones():
     """six loose stones of the lower footpath, all different"""
     for i in range(6): import village_kit as kit; kit.G = np.random.default_rng(60 + i); m = M('Stone_to90'); m.slab('stone', (0, .06, 0), .52 + .05 * (i % 3), .40, .2, vary((.36, .34, .30), 1, .08)[0], .3 * i, 7 + i % 2, .16); m.leaves(np.stack([G.normal(0, .4, 9), 0 * G.random(9) + .03, G.normal(0, .3, 9)], 1), .05, MOSS); write(f'path_stone_{i + 1}', [m, solid('Stone', [((-.42, -.12, -.3), (.42, .06, .3))])], reach=.6, cell=.05)
 
-PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones)
+def paws():
+    """one muddy print, walking to +z; and the stones a cat likes: small ones to stop on, a broad one that is warm in the sun"""
+    import village_kit as kit; mud = (.075, .045, .03); m = M('Paw_to50_noshadow')
+    def pad(x, z, rx, rz, n): a = np.arange(n + 1) * 2 * math.pi / n; p = np.stack([x + np.sin(a) * rx, 0 * a, z + np.cos(a) * rz], 1); m.tris('paint', np.stack([np.broadcast_to([x, .004, z], (n, 3)), p[:-1], p[1:]], 1), mud)
+    pad(0, -.012, .036, .030, 7); [pad(x, z, .015, .020, 5) for x, z in ((-.042, .022), (-.016, .043), (.016, .043), (.042, .022))]; write('paw_print', [m], ao=False)
+    kit.G = np.random.default_rng(71); m = M('Stone_to140'); m.slab('paint', (0, .44, 0), .74, .60, .75, (.50, .46, .39), .2, 9, .10); m.slab('paint', (-.62, .16, .5), .42, .34, .4, (.42, .39, .34), .9, 7); m.foot((-.8, 0, .75), (.8, 0, .8), 4, flowers=False); m.foot((.85, 0, -.6), (-.8, 0, -.7), 3); write('paw_stone', [m, solid('Stone', [((-.55, -.3, -.45), (.55, .44, .45))])], reach=1., cell=.06)
+    kit.G = np.random.default_rng(72); m = M('Stone_to160'); m.slab('paint', (0, .5, 0), 1.75, 1.35, .95, (.58, .45, .31), .15, 11, .08); m.slab('paint', (1.5, .22, 1.05), .7, .5, .5, (.46, .38, .29), .5, 8); m.slab('paint', (-1.55, .3, -.7), .55, .6, .6, (.44, .37, .29), 1.2, 8); m.foot((-1.7, 0, 1.3), (1.0, 0, 1.6), 7); m.foot((1.9, 0, -1.), (-1.4, 0, -1.6), 6); write('warm_stone', [m, solid('Stone', [((-1.4, -.4, -1.), (1.4, .5, 1.))])], reach=1.5, cell=.08)
+
+PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones, paws=paws)

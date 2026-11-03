@@ -94,7 +94,22 @@ def farroof(f, c, w, d, y, rise, o=.95, side=.8, z=0., hip=0.):
         A, B, C, D = [-X * k, e, z + Z * k], [X * k, e, z + Z * k], [(X - H) * k, y + rise + .1, z], [-(X - H) * k, y + rise + .1, z]; g = [[c * .92, c * .92, c * 1.12, c * 1.12]]; f.quads('paint', [[A, B, C, D]], np.array(g)); f.quads('paint', [[B, A, D, C]], W * 1.3)
         if hip: f.quads('paint', [[[X * k, e, z + Z * k], [X * k, e, z - Z * k], C, C]], c * .85)
 
-def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=False, seed=1, thatch=False, moss=.12, paint=(.05, .17, .21), wall=None, hip=0., rise=2.0, roofc=None):
+def open_roof(m, tiles, first, hole, top, s, seed):
+    """a hole in the front slope with the dark loft in it; the slates that lay there become school_slates.glb, to be put back by the story"""
+    x0, x1, z0, z1 = hole; new = M('Slates_to130'); new.parts['slate'] = []; at = tiles[first][0].reshape(-1, 6, 3).mean(1); out = np.repeat((at[:, 0] > x0) & (at[:, 0] < x1) & (at[:, 2] > z0) & (at[:, 2] < z1), 2)
+    for i in (first, first + 1): new.parts['slate'].append(tuple(None if a is None else a[out].copy() for a in tiles[i])); tiles[i] = tuple(None if a is None else a[~out] for a in tiles[i])
+    a, b, c, d = x0 - .35, x1 + .35, z0 - .35, z1 + .35; n = np.array([0, 1, s]) / math.hypot(1, s); P = lambda x, z, down=0.: np.array([x, top - s * z, z]) - n * down; E = [(a, d), (b, d), (b, c), (a, c)]; dark = (.035, .028, .035)
+    m.quads('paint', [[P(*e, .55) for e in E]], dark); m.quads('paint', [[P(*E[i], .55), P(*E[i], .0), P(*E[i - 1], .0), P(*E[i - 1], .55)] for i in range(4)], dark, both=True)
+    for x in np.linspace(x0 + .1, x1 - .1, 3): m.beam('wood', P(x, d, .16), P(x, c, .16), .11, W * 1.9)
+    m.beam('wood', P(a, z0 + .55, .06), P(x0 + .75, z0 + .62, .1), .07, W * 2.4); m.beam('wood', P(x1 - .5, z0 + .95, .08), P(b, z0 + .9, .04), .07, W * 2.4)        # laths that broke
+    for x, z, t in ((x0 + .15, z1 - .3, .5), (x1 - .25, z1 - .1, -.7), (x1 - .45, z0 + .3, 1.2)):                                                                       # slates that hang on, crooked
+        with m.pen(*P(x, z, -.03), yaw=t, pitch=math.atan(s) + .16): m.box('slate', (-.21, -.02, -.27), (.2, .02, .24), np.array(SLATE) * .9)
+    crook([new], seed); mid = np.array(MENDED)
+    for v, *_ in new.parts['slate']: v -= mid.astype(np.float32)
+    write('school_slates', [new], ground=-4., ao=False)
+MENDED = (2.4, 3.85, 1.4)        # the middle of the hole; village_scene.gd puts the slates back there
+
+def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=False, seed=1, thatch=False, moss=.12, paint=(.05, .17, .21), wall=None, hip=0., rise=2.0, roofc=None, hole=None):
     """paint is the family's own colour (door, shutters, band), wall the colour of the upper wall"""
     import village_kit as kit; global G; G = kit.G = np.random.default_rng(seed); m, n, f = M('House_to130'), M('Detail_to45_noshadow'), M('Far_from130_noshadow'); by = .4; H = [2.35, 2.2][:floors]; h = sum(H); rise = 2.3 if thatch else rise; lived = not empty; paint = np.array(paint); O = .95
     rc, rm = (STRAW, 'cloth') if thatch else (roofc or TILE, 'tile') if style == 3 else (roofc or SLATE, 'slate'); (um, uc), (lm, lc) = UP[style], LOW[style]; uc = wall or uc; F = d / 2 + 1.9
@@ -138,7 +153,9 @@ def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=Fal
         for x, o in ((w / 2, 1), (-w / 2, -1)):
             gable(m, um, x, d, by + h, rise, stain(uc, 0, .1, k=0), o); z = (d / 2, -d / 2) if o > 0 else (-d / 2, d / 2); f.tris('paint', [[[x, by + h, z[0]], [x, by + h, z[1]], [x, by + h + rise, 0]]], np.array(uc) * .95)
             with m.pen(x, by + h + .5, .28 * o, math.pi / 2 * o): m.box('wood', (0, 0, 0), (.56, .56, .12), paint, skip='B'); m.quads('paint', [[[.1, .1, .125], [.46, .1, .125], [.46, .46, .125], [.1, .46, .125]]], (.03, .03, .045))   # smoke hole
+    first = len(m.parts.get(rm, []))
     roof(m, rm, rc, w, d, by + h, rise, O, missing=.05 if empty else 0., moss=moss, thatch=thatch, hip=hip); farroof(f, rc, w, d, by + h, rise, O, hip=hip); s = rise / (d / 2)
+    if hole: open_roof(m, m.parts[rm], first, hole, by + h + rise, s, seed)
     for x in np.arange(-w / 2 - .2, w / 2 + .3, .8):                        # rafter ends and, on brick homes, slanted struts
         for q in (1, -1): n.beam('wood', (x, by + h - .13, q * d / 2 * .98), (x, by + h - (O - .05) * s - .14, q * (d / 2 + O - .05)), .12, W * 1.7)
     if style == 3: [m.beam('wood', (x, by + h - 1.3, q * (d / 2 + .02)), (x, by + h - .82, q * (d / 2 + .72)), .15, W * 2.1) for x in np.linspace(-w / 2 + .2, w / 2 - .2, 5) for q in (1, -1)]
@@ -188,7 +205,7 @@ HOMES = dict(hajurba=dict(paint=SUN, front='balcony', hip=0., rise=2.2), hari=di
     n1=dict(paint=TEAL, w=7.6, wing=-1, wall=(.60, .30, .12)), n2=dict(front='bay', paint=TEAL, w=8.4), n3=dict(front='balcony', paint=RUST, w=7.4), low1=dict(paint=LEAF, w=7.2, front='balcony'), low2=dict(paint=ROSE, w=7.8, hip=1.), low3=dict(paint=SKY, thatch=True, w=7.4, d=4.7), low4=dict(paint=SUN, w=7.2, d=5.0),
     high1=dict(paint=SUN, wing=1, w=7.2), high2=dict(paint=RED_, thatch=True, w=6.8, d=4.6), high3=dict(paint=SKY, w=7.6, wing=-1, rise=2.4), high4=dict(paint=PLUM, w=7.0, hip=1.), n4=dict(paint=LEAF, w=8.2, front='wide', wall=(.62, .42, .20)), n5=dict(paint=RUST, front='balcony', w=8.4), n6=dict(paint=TEAL, thatch=True, w=7.0, d=4.6),
     n7=dict(paint=ROSE, w=7.8, wing=1), n8=dict(front='bay', paint=LEAF, w=8.0, d=5.0), n9=dict(paint=SUN, thatch=True, w=6.6, d=4.6),
-    forge=dict(paint=RUST, w=6.4, d=4.8), mill=dict(paint=LEAF, w=7.4, d=5.0), school=dict(paint=SKY, w=11., d=5.6, front='wide', rise=2.2))
+    forge=dict(paint=RUST, w=6.4, d=4.8), mill=dict(paint=LEAF, w=7.4, d=5.0), school=dict(paint=SKY, w=11., d=5.6, front='wide', rise=2.2, hole=(1.6, 3.2, .7, 2.1)))
 def build():
     import json; world = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'world.json')))
     return {'home_' + o['id']: dict(style=o['style'], floors=o['floors'], seed=101 + i, **HOMES[o['id']]) for i, o in enumerate(world['homes']) if o['id'] in HOMES}

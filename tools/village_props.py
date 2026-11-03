@@ -73,6 +73,18 @@ def yardwall(name='yard_wall', L=4., gap=False):
     m.foot((-L / 2, 0, .32), (L / 2, 0, .32), 2); m.foot((L / 2, 0, -.32), (-L / 2, 0, -.32), 1)
     for x in np.arange(-L / 2, L / 2 - .1, .8): m.rock('stone', (x + .4, .8, G.normal(0, .02)), (.48, .15, .29), STONE, .35, 5, 3)
     write(name, [m, f, solid('Wall', [((-L / 2, -1.2, -.25), (L / 2, .9, .25))])], reach=2.)
+def wallgate():
+    """the gate in the wall of two families: two stone posts and a small roof; the leaf is its own file, seen from its hinge; and the bench for two in a niche of the same wall"""
+    from village_bridges import block
+    m, f = M('Gate_to140'), M('Far_from140_noshadow')
+    for s in (-1, 1): block(m, (s * .87 - .21, -1.4, -.26), (s * .87 + .21, 1.9, .26), size=.42); m.foot((s * .87 - .3, 0, .34), (s * .87 + .3, 0, .34), 2)
+    m.beam('wood', (-1.3, 1.98, 0), (1.3, 1.98, 0), .2, W * 1.8); [m.tiles('slate', (-1.5 * k, 2.0, .62 * k), (1.5 * k, 2.0, .62 * k), (-1.5 * k, 2.5, 0), (1.5 * k, 2.5, 0), SLATE, moss=.45, tw=.42, tl=.5, sag=.06) for k in (1, -1)]; m.beam('slate', (-1.45, 2.5, 0), (1.45, 2.5, 0), .2, np.array(SLATE) * .8, h=.14, sides=5)
+    [m.clump((-.95 - .1 * i, .4 + .45 * i, .22), (.3, .28, .2), (.085, .155, .035), 6, 3, 6, .13) for i in range(4)]; f.box('paint', (-1.1, -1, -.26), (1.1, 2.3, .26), np.array(STONE) * .9, skip='D')
+    write('wall_gate', [m, f, solid('Posts', [((s * .87 - .21, -1.4, -.26), (s * .87 + .21, 1.9, .26)) for s in (-1, 1)])], reach=1.5, cell=.06)
+    m = M('Leaf_to100'); k = np.arange(0, 1.27, .212); c = np.array((.10, .16, .15)); m.boxes('wood', np.stack([k + .01, 0 * k + .1, 0 * k - .03], 1), np.stack([k + .2, 1.62 + .07 * np.sin(k * 5), 0 * k + .03], 1), vary(c, len(k), .22)); m.boxes('wood', [[0, y, s * .055 - .025] for y in (.36, 1.24) for s in (-1, 1)], [[1.27, y + .13, s * .055 + .025] for y in (.36, 1.24) for s in (-1, 1)], W * 1.8)
+    [m.box('metal', (-.03, y - .01, s * .085 - .006), (.42, y + .05, s * .085 + .006), (.24, .10, .045)) for y in (.40, 1.28) for s in (-1, 1)]; m.box('metal', (1.05, .78, -.07), (1.2, .92, .07), (.24, .10, .045)); write('wall_gate_leaf', [m, solid('Leaf', [((0, .05, -.05), (1.27, 1.65, .05))])], reach=.8, cell=.05)
+    m = M('Bench_to90'); block(m, (-1.02, -1.7, -.42), (1.02, 0, .95), size=.5); m.box('stone', (-1.02, -.02, -.42), (1.02, .0, .95), (.33, .31, .28), .7, 'D'); block(m, (-1.02, -.2, -.42), (1.02, .98, -.16), size=.42); [m.rock('stone', (x, 1.0, -.29), (.38, .12, .2), STONE, .4, 6, 3) for x in (-.68, 0, .68)]
+    m.box('wood', (-.95, .40, -.14), (.95, .46, .30), W * 2.9, .7); [m.box('stone', (x - .1, 0, -.12), (x + .1, .40, .26), (.26, .24, .21), skip='DU') for x in (-.7, .7)]; m.foot((-1.0, 0, .85), (1., 0, .85), 3, tall=.25); write('shared_bench', [m, solid('Bench', [((-1.02, -1.7, -.42), (1.02, 0, .95)), ((-1.02, 0, -.42), (1.02, 1.05, -.16)), ((-.95, 0, -.14), (.95, .46, .30))])], reach=1.2, cell=.06)
 def shed():
     """open shed for a buffalo: four posts, thatch, a manger"""
     m, f = M('Shed_to140'), M('Hay_to60_noshadow'); from village_homes import roof
@@ -125,7 +137,7 @@ def flagpole():
     for i in range(5): y0, y1 = 5.9 - i, 4.95 - i; c.quads('flag', [[[.05, y1, 0], [.62, y1 - .04, .03], [.62, y0 - .04, .03], [.05, y0, 0]]], np.array(FLAGS[i]))
     write('flag_pole', [m, c], reach=1.)
 def flagline(): m = M('Flags_to250_noshadow'); m.flags((-5, 0, 0), (5, 0, 0), .8, .42, .5); [m.beam('wood', (x * 1.02, -4.6, 0), (x, .15, 0), .1, BAMBOO, sides=6) for x in (-5, 5)]; write('flag_line_10m', [m], ao=False)
-PROPS = dict(haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
+PROPS = dict(haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, wall_gate=wallgate, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
              lanterns=lanterns, signpost=signpost, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
              tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=700, size=.24),
              tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=70, size=.17, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=4), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})
