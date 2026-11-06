@@ -139,7 +139,7 @@ func test_sixteen_dinners() -> void:
 	Story.moment.connect(hear)
 	var at := func(step: String, lamps: Array) -> void: check(Story.step.id == step and lamps.all(func(l: int) -> bool: return l in Game.lamps), "step %s with lamps %s, not %s with %s" % [step, lamps, Story.step.id, Game.lamps])
 	for who: String in ["maya", "hari", "dolma", "bir", "sarita"]: _do("talk_" + who)
-	at.call("home", []); check(Story.cat_names().size() == 5 and Story.cat_names()[0] == "Chiya (Maya)", "five names in the notebook: %s" % [Story.cat_names()])
+	at.call("home", []); check(Story.cat_names().size() == 5 and Story.cat_names()[0] == "Chiya", "five names in the notebook: %s" % [Story.cat_names()])
 	_do("talk_nima"); at.call("forge", []); _do("talk_bir"); _do("forge_fire"); at.call("forge", [])
 	for i in [1, 2, 3]: _do("log_%d" % i)
 	_do("forge_fire"); at.call("door", [71]); _do("hang_door"); at.call("upper", [30])

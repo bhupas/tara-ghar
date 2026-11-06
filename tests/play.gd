@@ -26,6 +26,7 @@ func _ready() -> void:
 	get_tree().quit(1 if wrong else 0)
 
 func _first_day() -> void:
+	_true(main.ui._seen.get_pixel(32, 32).r == 0.0, "the map shows only where you have been")
 	await _use("talk_hajurba"); await _check("met_hajurba")
 	await _use("front_door"); await _listen(); await _until(func() -> bool: return Game.has_flag("door_fell"), 8.0, "the door falls")
 	await _wait(3.0); await _listen()

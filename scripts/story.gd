@@ -51,9 +51,9 @@ func holds(condition: String) -> bool:
 		return Market.open()
 	return Game.has_flag(condition)
 
-## "Chiya (Maya)" for everybody who has told you
+## what the cat is called by everybody who has told you
 func cat_names() -> Array:
-	return kitler.keys().filter(func(who: String) -> bool: return Game.has_flag("name_" + who)).map(func(who: String) -> String: return "%s (%s)" % [kitler[who], names[who]])
+	return kitler.keys().filter(func(who: String) -> bool: return Game.has_flag("name_" + who)).map(func(who: String) -> String: return kitler[who])
 
 func _beds() -> float:
 	var ready := 0.0

@@ -9,7 +9,7 @@ const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "le
 @onready var line: Label = $Talk/Line
 @onready var answers: VBoxContainer = $Talk/Answers
 
-var mode := "play": set = _set_mode ## play, talk, book, letter, menu, dark
+var mode := "dark": set = _set_mode ## play, talk, book, letter, menu, dark
 var _lines: Array = []
 var _chosen := 0
 var _since := 0.0
@@ -150,7 +150,7 @@ func _fill_book() -> void:
 		if Game.items[item] > 0: bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 	$Book/Page/Bag.text = "In my bag: " + (", ".join(bag) if bag else "nothing but the letter")
 	var called := Story.cat_names()
-	if called: $Book/Page/Bag.text += "\nThe cat is called " + ", ".join(called)
+	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
 	var at := player.rig.global_position
 	_pin($Book/Page/Map/You, Vector2(at.x, at.z))
 	$Book/Page/Map/You.rotation = -player.rig.rotation.y
