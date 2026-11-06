@@ -133,6 +133,7 @@ func _moment(id: String) -> void:
 			await get_tree().create_timer(1.6).timeout
 			Story.say("kanchha_welcome")
 		"cat_on_stone": _cat_on_stone()
+		"cat_wall": Story.say("cat_wall")
 		"sleep": _sleep()
 		"rest":
 			await ui.fade(1.0, 1.0)

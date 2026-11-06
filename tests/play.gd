@@ -1,15 +1,15 @@
 extends Node
-## Plays the first day in the real game: stands by each thing, looks at it, presses E, and clicks through what people say.
+## Plays the first day (1) or chapter 2, part one (2) in the real game: stands by each thing, looks at it, presses E, and clicks through what people say.
 ## Walking there is not tested here (see ride.tscn and house_walk.tscn), only that everything can be found, reached with the eyes and used.
-## Run: "$GODOT" --headless --fixed-fps 60 --path . res://tests/play.tscn
+## Run: "$GODOT" --headless --fixed-fps 60 --path . res://tests/play.tscn -- 1
 
 var main: Main
 var player: Player
 var wrong := 0
 
 func _ready() -> void:
-	Game.save_path = "user://play_save"
-	Settings.path = "user://play_settings.cfg"
+	Game.save_path = "user://play_save" + "".join(OS.get_cmdline_user_args())      # both parts may run at once
+	Settings.path = Game.save_path + ".cfg"
 	Main.fresh = true
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -18,7 +18,14 @@ func _ready() -> void:
 	await _wait(1.5); await _press()
 	await _until(func() -> bool: return main.ui.mode == "play", 6.0, "the letter goes away")
 	player.get_off()
+	if "2" in OS.get_cmdline_user_args(): await _sixteen_dinners()
+	else: await _first_day()
+	print("PLAY ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
+	for ending: String in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
+	DirAccess.remove_absolute(Settings.path)
+	get_tree().quit(1 if wrong else 0)
 
+func _first_day() -> void:
 	await _use("talk_hajurba"); await _check("met_hajurba")
 	await _use("front_door"); await _listen(); await _until(func() -> bool: return Game.has_flag("door_fell"), 8.0, "the door falls")
 	await _wait(3.0); await _listen()
@@ -57,10 +64,39 @@ func _ready() -> void:
 	await _wait(5.0); await _listen()
 	await _use("doorstep"); await _check("saw_gift")
 	_true(Story.step.id == "home", "the first part is finished, at step " + Story.step.id)
-	print("PLAY ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
-	for ending: String in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
-	DirAccess.remove_absolute(Settings.path)
-	get_tree().quit(1 if wrong else 0)
+
+func _sixteen_dinners() -> void:
+	for flag: String in ["door_fell", "met_hajurba", "stove_lit", "room_living", "saw_bed", "saw_cat", "room_bedroom", "met_maya", "met_asha", "maya_has_wood", "has_seeds", "path_open", "path_done", "cooked", "room_kitchen", "heard_story", "gift_1", "saw_gift"]: Game.flags[flag] = true
+	Game.flags.step = "home"; Game.lamps = [1, 2, 3, 4, 5]; Game.day = 3; await _at(9.5)
+	for who: String in ["maya", "hari", "dolma", "bir", "sarita", "hajurba"]: await _use("talk_" + who); await _check("name_" + who)
+	await _step("forge"); await _use("talk_bir")
+	for i in [1, 2, 3]: await _use("log_%d" % i)
+	await _use("forge_fire"); await _step("door", 71)
+	await _use("hang_door"); await _step("upper", 30)
+	for i in 6: await _use("upper_stone_%d" % (i + 1))
+	await _step("harvest", 57); Game.give("radish", 3); await _use("talk_maya"); await _step("asha", 23)
+	await _use("talk_asha"); await _use("talk_asha"); await _step("paws")
+	for i in 5: await _use("paw_%d" % (i + 1))
+	await _step("page"); await _use("talk_asha"); await _step("nook", 34)
+	await _use("wake_nook"); await _step("school", 8); await _at(10.0)
+	for i in 4: await _use("slate_%d" % (i + 1))
+	await _use("school_ladder"); await _step("library", 66)
+	await _use("wake_library"); await _step("wall", 12); await _at(14.0)
+	for who: String in ["hari", "dolma", "hari", "dolma"]: await _use("talk_" + who)
+	await _step("gate"); await _use("wall_gate"); await _step("rooms", 58)
+	await _use("wake_guest"); await _use("wake_art"); await _step("visit", 56)
+	player.put(_v(Ground.world.house) + Vector3(0, 0.6, 14.0), 0.0); await _at(18.5); var cat: Kitler = main.get_node("People/Kitler")
+	await _until(func() -> bool: return cat.visible, 5.0, "Kitler sits on the garden wall")
+	player.put(_floor(cat.global_position + (player.global_position - cat.global_position).normalized() * 9.0), 0.0)
+	for i in 600:
+		var to := player.camera.global_position.direction_to(cat.global_position); player.yaw = atan2(-to.x, -to.z); player.pitch = asin(to.y)
+		await get_tree().process_frame
+		if main.ui.mode == "talk": break
+	await _check("saw_cat_wall"); await _use("doorstep"); await _step("live"); _true(Game.lamps.size() == 18, "18 lamps: %s" % [Game.lamps])
+
+## The clock at once, as after sleeping.
+func _at(hour: float) -> void: await _listen(); Game.hour = hour; Game.loaded.emit(); await _wait(1.0)
+func _step(id: String, lamp := 1) -> void: await _listen(); _true(Story.step.id == id and lamp in Game.lamps, "step %s, lamp %d (now %s)" % [id, lamp, Story.step.id])
 
 func _true(ok: bool, what: String) -> void:
 	if ok: print("ok    ", what)
