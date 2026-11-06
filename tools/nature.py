@@ -49,6 +49,16 @@ def from_boxes(x, z, world):
         i = np.flatnonzero((abs(X - cx) < w + d + 6) & (abs(Z - cz) < w + d + 6)); p, q, c, s = X[i] - cx, Z[i] - cz, np.cos(yaw), np.sin(yaw); u, v = abs(p * c - q * s) - w, abs(p * s + q * c) - d
         out[i] = np.minimum(out[i], np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0))
     return out.reshape(np.shape(x))
+def in_the_way(x, z, scale, kind, h, world):
+    """True for a tree that would hide a lamp from the star seat on the roof"""
+    tall = np.array([9.5, 8.5, 9., 11., 14., 13., 5.5, 9., 8.])[kind] * scale + 1; wide = np.array([3.4, 3.2, 3., 4.2, 2.2, 2.1, 2.4, 1.6, .4])[kind] * scale * .8 + .5; y = at(h, x, z); out = np.zeros(len(x), bool); e = np.array(world['star_seat'])
+    for _, *lamp in json.load(open('data/lamps.json')) + [[0, *world['cat_stone']]]:
+        d = np.array(lamp) + (0, .4, 0) - e; L = np.hypot(d[0], d[2])
+        if L < 30: continue
+        q = np.linspace(.04, .985, 400); line = e + q[:, None] * d; d[1] += max(0, ((at(h, line[:, 0], line[:, 2]) - line[:, 1]) / q).max() + .5)          # behind a hill its light hangs higher (scripts/lamp.gd)
+        u = d[[0, 2]] / L; a = (x - e[0]) * u[0] + (z - e[2]) * u[1]; side = abs((z - e[2]) * u[0] - (x - e[0]) * u[1]); line = e[1] + d[1] * a / L
+        out |= (a > 4) & (a < L - 3) & (side < wide) & (line < y + tall) & (line > y + tall * .28)
+    print(out.sum(), 'trees left out, so that every lamp is seen from the roof'); return ~out
 def place():
     h, k, r, world = load(); rng = np.random.default_rng(4); gy, gx = np.gradient(gaussian_filter(h, 1)); steep = np.hypot(gx, gy); P = world['places']
     def patch(x, z, size, seed): return fbm(x / size, z / size, 3, seed)
@@ -63,7 +73,7 @@ def place():
     a, b = jitter(17., rng); ka = pick(k, a, b); s = pick(steep, a, b); lone = (ka[:, 2] < .3) & (ka[:, 3] < .3) & (pick(r[..., 0], a, b) < .1) & (s < 1.) & (at(h, a, b) < 380) & keep_clear(a, b, world, 12, 15, 30, 5.5, 3)
     lone &= rng.random(len(a)) < np.where(ka[:, 0] > .5, .26, .30); a, b = a[lone], b[lone]; q = rng.choice([0, 1, 2, 3, 4, 6, 6, 7], len(a), p=[.2, .16, .14, .08, .08, .14, .14, .06])
     x, z, kind = np.r_[x, a], np.r_[z, b], np.r_[kind, q]; scale = rng.uniform(.78, 1.22, len(x)) * np.where(rng.random(len(x)) < .12, .62, 1.)
-    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))])[from_boxes(x, z, world) > 1.5])
+    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))])[(from_boxes(x, z, world) > 1.5) & in_the_way(x, z, scale, kind, h, world)])
     # stones: river boulders, crags on the slopes, slabs on the footpaths
     R = np.array(world['river']); rows = []
     def add(x, z, size, kind, sink=.25): rows.append(np.column_stack([x, at(h, x, z) - size * sink, z, rng.uniform(0, 2 * np.pi, len(x)), size, kind, rng.random(len(x))]))

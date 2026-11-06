@@ -192,7 +192,9 @@ def build():
     for k, (px, _, pz) in out['places'].items():
         if CLEAR.get(k, 13): q = near(px, pz, CLEAR.get(k, 13) + 7); forest[q] *= fade((np.hypot(x[q] - px, z[q] - pz) - CLEAR.get(k, 13)) / 6)
     kinds[..., 0] = fld; kinds[..., 2] = forest; kinds[..., 3] = fade((h + (fbm(x / 40, z / 40, 4, 23) - .5) * 60 - 370) / 40) * (1 - .75 * fade((steep - 1.1) / .7))
-    out['house'] = [324.5, round(hy, 2), 116.5]; out['pond'] = [316, round(hy - .55, 2), 141, 8.2, 5.8]
+    out['house'] = [324.5, round(hy, 2), 116.5]; out['star_seat'] = [325.45, round(hy + 12.75, 2), 107.];          # the eye of whoever sits on the lookout: every lamp must be seen from here
+    out['cat_stone'] = [234., round(float(at(h, 234., 113.5)), 2), 113.5]                                          # in a clearing beside the path: here Kitler shows himself on the first evening
+    out['pond'] = [316, round(hy - .55, 2), 141, 8.2, 5.8]
     kinds[..., 0] *= 1 - wet[..., 0]
     out['river'] = np.round(np.column_stack([RX, RY, RZ, RW])[76:2125:3], 2).tolist()                     # x, water level, z, half width
     out['bridges'] = {}; out['rise'] = {name: b[3] for name, b in BRIDGES.items()}

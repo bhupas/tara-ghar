@@ -3,13 +3,13 @@ class_name UI extends CanvasLayer
 
 signal closed                       ## the letter was put away
 
-const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils"}
+const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils", "hinge": "hinges", "slate": "slates", "page": "page of sums", "cushion": "cushion", "books": "box of books", "blanket": "blanket", "paints": "box of paints"}
 
 @export var player: Player
 @onready var line: Label = $Talk/Line
 @onready var answers: VBoxContainer = $Talk/Answers
 
-var mode := "play": set = _set_mode ## play, talk, book, letter, menu, dark
+var mode := "dark": set = _set_mode ## play, talk, book, letter, menu, dark
 var _lines: Array = []
 var _chosen := 0
 var _since := 0.0
@@ -149,6 +149,8 @@ func _fill_book() -> void:
 	for item: String in Game.items:
 		if Game.items[item] > 0: bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 	$Book/Page/Bag.text = "In my bag: " + (", ".join(bag) if bag else "nothing but the letter")
+	var called := Story.cat_names()
+	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
 	var at := player.rig.global_position
 	_pin($Book/Page/Map/You, Vector2(at.x, at.z))
 	$Book/Page/Map/You.rotation = -player.rig.rotation.y
@@ -187,7 +189,7 @@ func _load_seen() -> void:
 func _nice(item: String, amount: int) -> String:
 	if item.begins_with("seed_"): return Market.goods.sell[item.trim_prefix("seed_")].one + (" seeds" if amount > 1 else " seed")
 	if item in Market.goods.sell: return Market.goods.sell[item].one if amount == 1 else Market.goods.sell[item].many
-	return "log" if item == "log" and amount == 1 else NICE.get(item, item)
+	return item if item in ["log", "slate"] and amount == 1 else NICE.get(item, item)
 
 var _had := {}
 func _on_item(item: String, count: int) -> void:

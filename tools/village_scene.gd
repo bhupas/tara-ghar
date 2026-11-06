@@ -7,6 +7,7 @@ const Bake := preload("res://tools/village_bake.gd")
 var world: Dictionary = Ground.world
 var top: Node3D
 var clear: PackedStringArray
+var lamps: PackedStringArray = []
 var ways: PackedVector2Array        ## all points of roads and footpaths
 
 func _ready() -> void:
@@ -19,21 +20,30 @@ func _ready() -> void:
 	keep_clear()
 	Bake.bake(top, top)
 	keep("farm")
+	lamps.sort(); FileAccess.open("res://data/lamps.json", FileAccess.WRITE).store_string("[\n" + ",\n".join(lamps) + "\n]\n")
 	FileAccess.open("res://data/clear.json", FileAccess.WRITE).store_string("[\n" + ",\n".join(clear) + "\n]\n")
 	get_tree().quit()
 
 ## Where no grass or bush may grow: every solid thing wider than a post, as x, z, yaw, half width, half depth. World reads data/clear.json.
 func keep_clear() -> void:
+	for one: Lamp in top.find_children("*", "Lamp", true, false):          # no tree may stand between a lamp and the star seat (tools/nature.py)
+		var at := place_of(one).origin
+		if one.id: lamps.append("[%3d, %.1f, %.1f, %.1f]" % [one.id, at.x, at.y, at.z])
 	for shape: CollisionShape3D in top.find_children("*", "CollisionShape3D", true, false):
 		var bed: bool = shape.get_parent() is Interactable
 		if (bed and not shape.get_parent().name.begins_with("bed_")) or top.get_node("Bridges" if top.has_node("Bridges") else "Fence").is_ancestor_of(shape): continue
 		var box := AABB(); var points: PackedVector3Array = shape.shape.get_faces() if shape.shape is ConcavePolygonShape3D else PackedVector3Array([-shape.shape.size / 2, shape.shape.size / 2])
 		for i in points.size(): box = AABB(points[i], Vector3.ZERO) if i == 0 else box.expand(points[i])
-		var node: Node = shape; var to := Transform3D.IDENTITY
-		while node != top: to = node.transform * to; node = node.get_parent()
+		var to := place_of(shape)
 		if minf(box.size.x, box.size.z) < 0.9: continue
 		var at := to * box.get_center()
 		clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [at.x, at.z, to.basis.get_euler().y, box.size.x / 2 * to.basis.get_scale().x, box.size.z / 2 * to.basis.get_scale().z])
+
+## Where something stands in the valley; it is not in the scene tree yet, so it cannot say so itself.
+func place_of(node: Node) -> Transform3D:
+	var to := Transform3D.IDENTITY
+	while node != top: to = node.transform * to; node = node.get_parent()
+	return to
 
 func keep(file: String) -> void:
 	var packed := PackedScene.new()
@@ -106,6 +116,7 @@ func village() -> void:
 	between_the_two(homes); paws()
 	signposts()
 	tea_shop(); chautari(); footpaths(); market(); bridges()
+	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
 	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
 
