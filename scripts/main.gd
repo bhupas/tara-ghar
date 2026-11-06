@@ -132,7 +132,7 @@ func _moment(id: String) -> void:
 			Sound.mood("house_dark")
 			await get_tree().create_timer(1.6).timeout
 			Story.say("kanchha_welcome")
-		"cat_on_ridge": _cat_on_ridge()
+		"cat_on_stone": _cat_on_stone()
 		"sleep": _sleep()
 		"rest":
 			await ui.fade(1.0, 1.0)
@@ -149,22 +149,24 @@ func _moment(id: String) -> void:
 			ui.fade(0.0, 1.5)
 			Game.set_flag("cooked")
 
-## Dusk becomes night while you sit; then, for a moment, somebody is on a roof across the valley.
-func _cat_on_ridge() -> void:
+## Dusk becomes night while you sit; then, for a moment, somebody sits on a stone at the edge of the wood.
+func _cat_on_stone() -> void:
 	player.frozen = true
-	if Game.hour < 19.6 and Game.hour > 12.0:
-		create_tween().tween_property(Game, "hour", 19.6, 5.0)
+	if Game.hour < 20.2 and Game.hour > 12.0:
+		create_tween().tween_property(Game, "hour", 20.2, 6.0)
 	Sound.mood("kitler")
-	await get_tree().create_timer(3.0).timeout
-	var ridge: Vector3 = $People/Places/Cat_ridge.global_position
+	await get_tree().create_timer(4.5).timeout
+	var stone: Vector3 = $People/Places/Cat_stone.global_position
 	var wide := player.camera.fov
-	$People/Kitler.appear(ridge, player.global_position, "sit")
-	await _look_at(ridge, 14.0)
+	create_tween().tween_property($UI/Hud, "modulate:a", 0.0, 1.0)
+	$People/Kitler.appear(stone, player.global_position, "sit")
+	await _look_at(stone + Vector3.UP * 0.2, 2.6)
 	Sound.purr(6.0)
 	await get_tree().create_timer(4.0).timeout
 	$People/Kitler.leave()
 	await get_tree().create_timer(2.5).timeout
-	await _look_at(ridge, wide)
+	await _look_at(stone, wide)
+	create_tween().tween_property($UI/Hud, "modulate:a", 1.0, 1.0)
 	player.frozen = false
 	Story.say("cat_seen")
 

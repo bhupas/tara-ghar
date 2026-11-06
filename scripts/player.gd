@@ -24,6 +24,7 @@ var _eye := EYES
 var _walked := 0.0
 var _swing := 0.0
 var _seat_eyes := Transform3D()
+var _climbing: Tween
 
 func _ready() -> void:
 	add_to_group("player")
@@ -167,12 +168,26 @@ func sit(thing: Interactable) -> void:
 	pitch = 0.0
 	velocity = Vector3.ZERO
 	Sound.play("sit", null)
+	if rig.global_position.distance_to(_seat_eyes.origin) > 3.0: _climb_to(_seat_eyes.origin)
 
-func stand_up() -> void:
-	if seat:
-		seat = null
-		_eye = global_position.y + EYES
-		Sound.play("stand", null)
+func stand_up(at_once := false) -> void:
+	if seat == null or (not at_once and _climbing and _climbing.is_running()): return
+	if _climbing: _climbing.kill()
+	var up := global_position + Vector3.UP * EYES
+	if not at_once and rig.global_position.distance_to(up) > 3.0: await _climb_to(up).finished
+	seat = null
+	_eye = global_position.y + EYES
+	Sound.play("stand", null)
+
+## A seat far above, with a ladder: straight up first and then over the edge of the roof, and the same way back.
+func _climb_to(to: Vector3) -> Tween:
+	var from := rig.global_position
+	var foot := global_position
+	var over := Vector3(foot.x, maxf(from.y, to.y) + 0.8, foot.z)
+	_climbing = create_tween().set_trans(Tween.TRANS_SINE)
+	_climbing.tween_method(func(k: float) -> void: _seat_eyes.origin = from.lerp(over, k).lerp(over.lerp(to, k), k), 0.0, 1.0, 2.8)
+	for i in 5: get_tree().create_timer(0.3 + 0.5 * i).timeout.connect(func() -> void: Sound.step("wood"))
+	return _climbing
 
 func get_on(b: Bike) -> void:
 	bike = b
@@ -194,7 +209,7 @@ func get_off() -> void:
 			break
 
 func put(at: Vector3, facing: float) -> void:
-	stand_up()
+	stand_up(true)
 	global_position = at
 	velocity = Vector3.ZERO
 	yaw = facing

@@ -232,10 +232,10 @@ func test_a_talk_moves_the_right_mouth() -> void:
 
 func test_kitler_comes_and_goes() -> void:
 	var cat: Kitler = people.get_node("Kitler")
-	var ridge: Vector3 = people.get_node("Places/Cat_ridge").global_position
+	var stone: Vector3 = people.get_node("Places/Cat_stone").global_position
 	check(not cat.visible, "nobody has seen him yet")
-	cat.appear(ridge, Vector3(325, 88, 111))
-	check(cat.visible and cat.global_position.is_equal_approx(ridge), "there he is")
+	cat.appear(stone, Vector3(325, 88, 111))
+	check(cat.visible and cat.global_position.is_equal_approx(stone), "there he is")
 	var left := [false]
 	cat.gone.connect(func() -> void: left[0] = true)
 	cat.leave()

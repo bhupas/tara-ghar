@@ -117,6 +117,26 @@ func test_every_lamp_and_seat_is_there_once() -> void:
 	var house := [1, 5, 6, 7, 8, 9, 10, 11, 12, 24, 56]; var story := [104, 105, 108]        # hang elsewhere, see PLAN.md
 	for i in range(1, 109): check((i in lamps) != (i in house or i in story), "lamp %d hangs in the right part" % i)
 
+func test_every_lamp_can_be_seen_from_the_roof() -> void:
+	var seat: Array = Ground.world.star_seat; var eye := Vector3(seat[0], seat[1], seat[2]); var hidden := []
+	for line: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")):
+		var lamp: Lamp = load("res://scenes/lamp.tscn").instantiate(); lamp.id = int(line[0]); lamp.position = Vector3(line[1], line[2], line[3]); add_child(lamp); lamp._show(1.0)
+		var glow := lamp.position + Vector3.UP * lamp.lift
+		for i in range(10, 195):
+			var p := eye.lerp(glow, i / 200.0)
+			if Ground.height(p.x, p.z) > p.y: hidden.append(lamp.id); break
+		lamp.free()
+	check(hidden.size() == 0, "no hill hides a lamp from the star seat, but it does for %s" % [hidden])
+
+func test_a_home_wakes_with_its_lamp() -> void:
+	var village: Node3D = load("res://scenes/village.tscn").instantiate(); add_child(village)
+	var light := func(home: String) -> float: return village.get_node(home).find_children("*", "GeometryInstance3D", true, false)[0].get_instance_shader_parameter("awake")
+	var lit := func() -> int: return village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_") and light.call("Homes/" + h.name) == 1.0).size()
+	check(lit.call() == 0 and light.call("Tea_shop") == 0.0, "the whole valley is dark, all of it"); Game.light(2); Game.light(26)
+	check(light.call("Tea_shop") == 1.0 and light.call("Homes/Home_hari") == 1.0 and light.call("Homes/Home_dolma") == 0.0, "Maya and Hari have light, Dolma has not")
+	for i in range(1, 109): if i not in Game.lamps: Game.lamps.append(i)
+	Game.loaded.emit(); check(lit.call() == village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_")).size(), "at the end every home has light")
+
 func test_things_that_appear_keep_their_size() -> void:
 	Game.reset()
 	var thing := Node3D.new(); thing.set_script(preload("res://scripts/village/shown.gd")); thing.flag = "test_shown"; thing.scale = Vector3.ONE * 2.0

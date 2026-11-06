@@ -102,7 +102,7 @@ func test_the_whole_first_day() -> void:
 		moments.append(moment)
 		match moment:      # what main.gd shows on screen, without the picture
 			"door_falls": Game.set_flag("door_fell"); Story.say("kanchha_welcome")
-			"cat_on_ridge": Story.say("cat_seen")
+			"cat_on_stone": Story.say("cat_seen")
 			"sleep": Game.day += 1; Game.hour = 6.5; Story.new_day()
 			"path_stone": Story.count_stones()
 			"cook": Game.set_flag("cooked")

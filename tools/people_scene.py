@@ -32,7 +32,7 @@ stall('stall_sell', -5., -5.4, 32, .1, -.55, False); stall('stall_greens', 0, -7
 put('market_kid', mx + 5.6, mz + 3.4, (mx + 7.6, mz + 4.2)); put('market_kid_2', mx + 5.4, mz + 5., (mx + 7.6, mz + 4.2))
 for n, side in (('school_1', -1.2), ('school_2', .8)): x, z, h = home('school', 5.4, side); put(n, x, z, math.degrees(h['yaw']) + 180 + side * 30)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
-x, z, h = home('n1', 0); put('Cat_ridge', x, z, (hx, hz), h['y'] + 7.02)          # the nearest roof you can see from the star seat: trees hide the forge
+x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)                 # he sits on top of the stone (rock_2, placed by tools/village_scene.gd)
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
