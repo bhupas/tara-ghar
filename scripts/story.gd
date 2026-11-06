@@ -1,6 +1,6 @@
 extends Node
 ## Runs the story in data/story.json and data/talk.json. It knows what comes next; it does not know how it looks.
-## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "lamp:1", "market_open"; "!" in front turns one around.
+## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open"; "!" in front turns one around.
 ## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone.
 
 signal step_changed(step: Dictionary)
@@ -14,6 +14,7 @@ var things: Dictionary = _read("story").things
 var talks: Dictionary = _read("talk").talks
 var names: Dictionary = _read("talk").names
 var called: Dictionary = _read("talk").called
+var kitler: Dictionary = _read("talk").kitler          ## who calls him what
 var step: Dictionary = steps[0]
 var talk := {}
 var _next: Array[String] = []               ## talks waiting for this one to end
@@ -42,13 +43,17 @@ func holds(condition: String) -> bool:
 		return not holds(condition.substr(1))
 	if ">=" in condition:
 		var name := condition.get_slice(">=", 0)
-		var have: float = Game.hour if name == "hour" else float(Game.day) if name == "day" else _beds() if name == "beds" else float(Game.count(name))
+		var have: float = Game.hour if name == "hour" else float(Game.day) if name == "day" else _beds() if name == "beds" else float(cat_names().size()) if name == "names" else float(Game.count(name))
 		return have >= float(condition.get_slice(">=", 1))
 	if condition.begins_with("lamp:"):
 		return int(condition.get_slice(":", 1)) in Game.lamps
 	if condition == "market_open":
 		return Market.open()
 	return Game.has_flag(condition)
+
+## "Chiya (Maya)" for everybody who has told you
+func cat_names() -> Array:
+	return kitler.keys().filter(func(who: String) -> bool: return Game.has_flag("name_" + who)).map(func(who: String) -> String: return "%s (%s)" % [kitler[who], names[who]])
 
 func _beds() -> float:
 	var ready := 0.0
@@ -143,8 +148,8 @@ func advance() -> void:
 	_busy = false
 
 func count_stones() -> void:
-	if range(1, 7).all(func(i: int) -> bool: return Game.has_flag("path_stone_%d" % i)):
-		Game.set_flag("path_done")
+	for way: String in ["path", "upper"]:
+		if range(1, 7).all(func(i: int) -> bool: return Game.has_flag("%s_stone_%d" % [way, i])): Game.set_flag(way + "_done")
 
 ## Called every morning: the wall has logs again, beds are thirsty.
 func new_day() -> void:

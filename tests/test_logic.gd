@@ -131,6 +131,32 @@ func test_the_whole_first_day() -> void:
 	check(Game.lamps == [1, 2, 3, 4, 5], "five lamps, in order")
 	Story.moment.disconnect(hear)
 
+func test_sixteen_dinners() -> void:
+	Game.lamps = [1, 2, 3, 4, 5]; Game.day = 3; Game.hour = 9.0
+	for flag: String in ["door_fell", "met_maya", "met_asha", "maya_has_wood", "path_open", "path_done", "heard_story", "gift_1", "saw_gift"]: Game.set_flag(flag)
+	Game.set_flag("step", "home"); Story.start()
+	var hear := func(moment: String) -> void: if moment == "path_stone": Story.count_stones()
+	Story.moment.connect(hear)
+	var at := func(step: String, lamps: Array) -> void: check(Story.step.id == step and lamps.all(func(l: int) -> bool: return l in Game.lamps), "step %s with lamps %s, not %s with %s" % [step, lamps, Story.step.id, Game.lamps])
+	for who: String in ["maya", "hari", "dolma", "bir", "sarita"]: _do("talk_" + who)
+	at.call("home", []); check(Story.cat_names().size() == 5 and Story.cat_names()[0] == "Chiya (Maya)", "five names in the notebook: %s" % [Story.cat_names()])
+	_do("talk_nima"); at.call("forge", []); _do("talk_bir"); _do("forge_fire"); at.call("forge", [])
+	for i in [1, 2, 3]: _do("log_%d" % i)
+	_do("forge_fire"); at.call("door", [71]); _do("hang_door"); at.call("upper", [30])
+	for i in 6: _do("upper_stone_%d" % (i + 1))
+	at.call("harvest", [57]); _do("talk_maya"); at.call("harvest", []); Game.give("radish", 3); _do("talk_maya"); at.call("asha", [23])
+	_do("talk_asha"); _listen(); at.call("asha", []); _do("talk_asha"); at.call("paws", [])          # first what she calls him, then what is wrong
+	for i in 5: _do("paw_%d" % (i + 1))
+	at.call("page", []); _do("talk_asha"); at.call("nook", [34]); _do("wake_nook"); at.call("school", [8]); _do("school_ladder"); at.call("school", [])
+	for i in 4: _do("slate_%d" % (i + 1))
+	_do("school_ladder"); at.call("library", [66]); _do("wake_library"); at.call("wall", [12]); _do("wall_gate"); at.call("wall", [])
+	for who: String in ["hari", "hari", "dolma", "dolma", "hari", "dolma"]: _do("talk_" + who)          # asking twice only makes them impatient
+	at.call("gate", []); _do("wall_gate"); at.call("rooms", [26, 28, 58]); _do("wake_guest"); _do("wake_art"); at.call("visit", [7, 56])
+	Story.say("cat_wall"); _listen(); at.call("clapper", []); _do("doorstep"); at.call("live", [])
+	check(Game.lamps.size() == 18, "18 lamps, not %d" % Game.lamps.size())
+	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
+	Story.moment.disconnect(hear)
+
 func test_story_words_all_exist() -> void:
 	var rules := []
 	for id: String in Story.things: rules += Story.things[id]
