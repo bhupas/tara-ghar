@@ -61,28 +61,23 @@ func test_the_way_to_the_tea_shop_crosses_a_bridge() -> void:
 func test_every_home_and_plan_can_be_reached() -> void:
 	var tea := Day.spot("tea_shop", people).origin
 	for who: String in Day.people:
-		var them: Dictionary = Day.people[who]
-		var rows: Array = them.day + them.get("day_1", [])
-		for beat: Dictionary in them.get("story", []): rows.append([0] + beat.be)
-		if them.has("rain"): rows.append([0] + them.rain)
-		var each := []
-		for row: Array in rows:
-			if row[1] is Array: for part: Array in row[1]: each.append([0] + part)
-			else: each.append(row)
-		for row: Array in each:
-			var able: Person = people.get_node(who.capitalize())
-			for thing: String in able.IN_HAND.get(row[2], []): check(able.part.has(thing), "%s has a %s for %s" % [who, thing, row[2]])
-			if row[1] == "road": continue
-			var spot := Day.spot(row[1], people)
-			check(spot.origin != Vector3.ZERO, "%s knows where %s is" % [who, row[1]])
-			check(row[2] == "home" or people.get_node(who.capitalize()).poses.has(row[2]), "%s can do %s" % [who, row[2]])
-			check(Ways.route(tea, spot.origin).size() > 0, "a way to " + row[1])
-			check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < 1.2, "%s is on the ground (%.1f m off)" % [row[1], spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
+		var able: Person = people.get_node(who.capitalize())
+		for pose: String in Day.poses(who):
+			check(able.poses.has(pose) or pose in ["home", "walk"], "%s can do %s" % [who, pose])
+		for work: Array in Day.people[who].get("job", {}).get("at", []) + Day.people[who].get("story", []).map(func(b: Dictionary) -> Array: return b.be):
+			for thing: String in able.IN_HAND.get(work[1], []): check(able.part.has(thing), "%s has a %s for %s" % [who, thing, work[1]])
+		for friend: String in Day.people[who].get("friends", []): check(Mind.all.has(friend), "%s's friend %s exists" % [who, friend])
+	for place: String in Mind.at:
+		var spot := Day.spot(place, people)
+		check(spot.origin != Vector3.ZERO and Ways.route(tea, spot.origin).size() > 0, "a way to " + place)
+		check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < 1.2, "%s is on the ground (%.1f m off)" % [place, spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
+	for group: String in Mind.SEATS:
+		if group not in ["fire", "road"]: for seat: Array in Mind.SEATS[group]: check(Mind.at.has(seat[0]), "there is a place " + seat[0])
 
 func test_people_are_where_the_day_says() -> void:
 	var maya: Person = people.get_node("Maya")
 	Game.day = 4
-	for want: Array in [[7.0, "tea_shop"], [12.0, "tea_shop"], [18.0, "tea_shop"], [22.0, "maya"]]:
+	for want: Array in [[7.0, "tea_shop"], [12.0, "tea_shop"], [18.0, "tea_shop"], [22.0, "tea"]]:
 		Game.hour = want[0]
 		maya._be_there()
 		check(maya.global_position.distance_to(Day.spot(want[1], people).origin) < 8.0, "Maya at %s o'clock is at %s" % want)
@@ -90,7 +85,7 @@ func test_people_are_where_the_day_says() -> void:
 	Game.hour = 12.0; Game.weather = "rain"
 	var hajurba: Person = people.get_node("Hajurba")
 	hajurba._be_there()
-	check(hajurba.global_position.distance_to(Day.spot("tea_shop", people).origin) < 8.0, "in the rain Hajurba is at the tea shop")
+	check(Mind.doing("hajurba") == "shelter" and Mind.roofed(hajurba.place) and hajurba.global_position.distance_to(Day.spot("chautari", people).origin) < 45.0, "in the rain Hajurba is under a roof near his board, not at " + hajurba.place)
 
 func test_the_first_day() -> void:
 	Game.day = 1; Game.hour = 17.6
@@ -262,13 +257,13 @@ func test_rain_makes_them_run_with_a_sack() -> void:
 	Game.weather = "rain"
 	var fast := 0.0; var sack := false
 	for i in 6000:
-		if i > 0 and asha.steps.is_empty() and asha.place == "rain_2": break
+		if i > 0 and asha.steps.is_empty() and Mind.roofed(asha.place): break
 		asha._think(0.05)
 		fast = maxf(fast, asha.speed)
 		sack = sack or asha.pose == "sack"
 	check(sack and fast > 1.8, "Asha runs with a sack on her head: %.1f m/s" % fast)
-	var left := asha.global_position.distance_to(Day.spot("rain_2", people).origin)
-	check(left < 1.0, "to the tea shop: %.1f m left, %d steps, going to %s" % [left, asha.steps.size(), asha.place])
+	var left := asha.global_position.distance_to(Day.spot(Day.plan("asha")[0], people).origin)
+	check(left < 1.0 and asha.pose != "sack", "to the nearest roof: %.1f m left, %d steps, going to %s" % [left, asha.steps.size(), asha.place])
 	Game.weather = "clear"
 
 ## Ride along the whole village road at every hour: somebody is always near and busy.
@@ -373,45 +368,165 @@ func test_kitler_visits() -> void:
 	Story.moment.disconnect(ear); you.free()
 
 ## While the market is open: somebody behind every stall, people who buy, a child, and nobody inside somebody else.
-func test_the_market_is_alive() -> void:
-	var middle := Day.spot("market", people).origin
-	Game.lamps = range(1, 13)                                       # by now every stall is there
-	for weather: String in ["clear", "rain"]:
-		Game.weather = weather; Game.day = 4
-		for quarter in range(28, 72):
-			Game.hour = quarter * 0.25
-			var taken := {}; var buyers := 0; var children := 0
-			for who: String in Day.people:
-				var plan := Day.plan(who)
-				if plan[0] == "road" or plan[1] == "home": continue
-				check(not taken.has(plan[0]), "%s and %s both have %s at %.2f in %s" % [who, taken.get(plan[0]), plan[0], Game.hour, weather])
-				taken[plan[0]] = who
-				if Day.spot(plan[0], people).origin.distance_to(middle) > 14.0: continue
-				if who in ["asha", "nima", "pema", "sanu"]: children += 1
-				elif not plan[0].begins_with("stall_"): buyers += 1
-			for stall: String in ["sell", "seeds", "animals", "greens", "cloth", "pots", "fruit", "snacks"]: check(taken.has("stall_" + stall), "somebody sells %s at %.2f in %s" % [stall, Game.hour, weather])
-			check(buyers in [2, 3] or weather == "rain", "two or three buyers at %.2f, not %d" % [Game.hour, buyers])
-			check(children > 0 or weather == "rain", "a child at %.2f" % Game.hour)
-	Game.weather = "clear"
+## [doing, place, pose] for each quarter of an hour from 4 h to 4 h.
+func _whole_day(who: String, day: int) -> Array:
+	var all := []
+	for quarter in range(16, 112): _at(day, quarter * 0.25); all.append([Mind.doing(who)] + Day.plan(who).slice(0, 2) + [Mind.at_home(who), Mind.company(who)])
+	return all
+func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game.hour = fmod(hour, 24.0)
 
-func test_nobody_sells_at_a_stall_that_is_not_there() -> void:
+func test_everybody_lives_a_whole_life() -> void:
+	for lit: int in [0, 12]:
+		Game.lamps = range(1, lit + 1)
+		var before := {}
+		for day in range(5, 10):
+			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
+			var changed := 0
+			for who: String in Mind.all:
+				var life := _whole_day(who, day); var child: bool = Mind.all[who].child
+				var name := "%s on day %d with %d lamps" % [who, day, lit]
+				var sleep := life.filter(func(q: Array) -> bool: return q[0] == "sleep" and q[3]).size() * 0.25
+				var work := life.filter(func(q: Array) -> bool: return q[0] == "work" or child and q[0] == "play").size() * 0.25
+				var friend := life.filter(func(q: Array) -> bool: return q[4].size() > 0).size()
+				var meals := 0
+				for i in range(1, life.size()): meals += int(life[i][0] == "eat" and life[i - 1][0] != "eat")
+				check(sleep >= 7.0 and sleep <= 10.0, "%s sleeps %.2f h at home" % [name, sleep])
+				check(meals >= 2, "%s eats %d times" % [name, meals])
+				check(work >= 4.0, "%s works %.2f h" % [name, work])
+				check(friend > 0, "%s is with no friend" % name)
+				least = {"sleep": minf(least.sleep, sleep), "work": minf(least.work, work), "eat": mini(least.eat, meals), "friend": mini(least.friend, friend)}
+				changed += int(before.get(who) != life); before[who] = life
+			check(changed > 20, "day %d is not like the day before: %d of %d changed" % [day, changed, Mind.all.size()])
+			if day == 7: print("  %d lamps, day %d, whoever has least: %s" % [lit, day, least])
+	Game.lamps = []
+
+func test_one_seat_one_person_and_a_full_market() -> void:
 	var before := Day.stalls
-	Day.stalls = {"fruit": 7, "cloth": 9, "pots": 12}
-	for lit: int in [0, 7, 9, 12]:
-		Game.lamps = range(1, lit + 1); Game.day = 4
+	Day.stalls = {"fruit": 7, "cloth": 9, "pots": 12}; Mind._lamps = -1
+	for lit: int in [0, 7, 12]:
+		Game.lamps = range(1, lit + 1)
 		for weather: String in ["clear", "rain"]:
 			Game.weather = weather
-			var used := {}; var taken := {}
-			for quarter in range(28, 72):
-				Game.hour = quarter * 0.25
-				taken.clear()
-				for who: String in Day.people:
-					var place: String = Day.plan(who)[0]
-					check(place == "road" or Day.plan(who)[1] == "home" or not taken.has(place), "%s and %s both have %s at %.2f with %d lamps" % [who, taken.get(place), place, Game.hour, lit])
-					taken[place] = who
-					used[place.trim_prefix("stall_").trim_suffix("_front")] = true
-			for stall: String in Day.stalls: check(used.has(stall) == (lit >= Day.stalls[stall]), "%s with %d lamps in %s" % [stall, lit, weather])
-	Day.stalls = before; Game.weather = "clear"
+			for day in range(5, 10):
+				for quarter in range(16, 96):
+					_at(day, quarter * 0.25)
+					var taken := {}; var market := 0
+					for who: String in Mind.all:
+						var plan := Day.plan(who)
+						if plan[0] == "road" or plan[1] == "home": continue
+						check(not taken.has(plan[0]), "%s and %s both have %s on day %d at %.2f in %s" % [who, taken.get(plan[0]), plan[0], day, Game.hour, weather])
+						taken[plan[0]] = who
+						market += int(Mind.at[plan[0]].distance_to(Day.spot("market", people).origin) < 14.0)
+						check(Day.stands(plan[0]), "%s goes to %s, which is not there with %d lamps" % [who, plan[0], lit])
+						if weather == "rain": check(not plan[1] in ["nap", "lie"] or Mind.roofed(plan[0]), "%s naps in the rain at %s" % [who, plan[0]])
+					if Market.open():
+						for stall: String in ["sell", "seeds", "animals", "greens", "snacks"]: check(taken.has("stall_" + stall), "nobody sells %s on day %d at %.2f in %s" % [stall, day, Game.hour, weather])
+					if quarter == 44: check(market >= 8 or weather == "rain", "%d people at the market at 11 h on day %d with %d lamps" % [market, day, lit])
+	Game.weather = "clear"; Game.lamps = []; Day.stalls = before
+
+func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
+	var first := {}
+	for who: String in Mind.all: first[who] = _whole_day(who, 6)
+	for quarter: int in [92, 40, 61, 60, 20, 111]:                          # jumps to and fro, as when you sleep and load
+		_at(9, 13.0); Mind.doing("maya")
+		_at(6, quarter * 0.25)
+		for who: String in Mind.all: check(Day.plan(who)[0] == first[who][quarter - 16][1] and Mind.doing(who) == first[who][quarter - 16][0], "%s at %.2f is as before" % [who, quarter * 0.25])
+
+func test_a_whole_night_is_quick() -> void:
+	var all := []
+	for day in range(5, 25):
+		_at(day - 1, 21.0); Mind.doing("maya")
+		_at(day, 23.9)                                                        # more than any night: a whole day and evening
+		var t := Time.get_ticks_usec(); Mind.doing("maya"); all.append(Time.get_ticks_usec() - t)
+	all.sort()
+	print("  a whole day at once: %.1f ms, at worst %.1f" % [all[10] / 1000.0, all[-1] / 1000.0])
+	check(all[10] < 30000, "a whole day takes %.1f ms" % (all[10] / 1000.0))      # the middle one: this computer does other things too
+
+func test_what_others_ask_the_mind() -> void:
+	_at(5, 23.5)
+	for home: String in ["tea", "hari", "n1"]: check(not Mind.up(home), home + " sleeps at half past eleven")
+	check(Mind.doing("maya") == "sleep" and Mind.at_home("maya"), "Maya sleeps at home")
+	_at(5, 12.0)
+	check(Mind.up("tea") and Mind.up("n3") and not Mind.at_home("maya"), "at noon everybody is awake")
+	_at(6, 11.0)
+	check(Mind.doing("nima") == "work", "Nima is at school")
+	Game.set_flag("path_open")
+	check(Mind.doing("bir") == "work" and Day.plan("bir")[0] == "path_work", "the story comes first: Bir mends the path")
+	Game.set_flag("guests")
+	check(Mind.doing("maya") == "company" and not Mind.at_home("maya"), "Maya sits by your fire")
+	Game.flags = {}; Game.weather = "rain"
+	var wet: Array = Mind.all.keys().filter(func(who: String) -> bool: return Mind.doing(who) == "shelter")
+	check(wet.size() > 1, "some run for a roof at once: %s" % [wet])
+	for who: String in wet: check(Mind.roofed(Day.plan(who)[0]), "%s stands dry at %s" % [who, Day.plan(who)[0]])
+	Game.weather = "clear"
+	for who: String in wet: check(Mind.doing(who) != "shelter", who + " comes out again")
+
+func _you(at: Vector3, to: Vector3) -> Node3D:
+	var you := Node3D.new(); you.add_to_group("player"); add_child(you); you.global_position = at
+	var eye := Camera3D.new(); you.add_child(eye); eye.position.y = 1.6; eye.make_current(); eye.look_at(to + Vector3.UP * 1.2)
+	return you
+
+func test_friends_take_turns_and_look_at_each_other() -> void:
+	var pair := []
+	for quarter in range(40, 80):                                          # the first two who sit or stand together today
+		_at(6, quarter * 0.25)
+		for who: String in Mind.all:
+			if Mind.doing(who) == "company" and Mind.at_home(who) == false:
+				for friend: String in Mind.company(who): if Mind.doing(friend) in ["company", "rest", "play"] and Mind.at[Mind.where(who)].distance_to(Mind.at[Mind.where(friend)]) < 3.0: pair = [who, friend]; break
+			if pair: break
+		if pair: break
+	check(pair.size() == 2, "two friends meet")
+	if pair.is_empty(): return
+	var a: Person = people.get_node(pair[0].capitalize()); var b: Person = people.get_node(pair[1].capitalize())
+	for one: Person in people.villagers: one._be_there()
+	var you := _you(a.global_position + Vector3(4, 0, 0), a.global_position)
+	var spoke := {a: 0, b: 0}; var both := 0; var looks := 0
+	for i in 800:
+		people._now += 0.05
+		for one: Person in [a, b]: one.far = 4.0; one._think(0.05); one._animate(0.05)
+		var open := [a, b].map(func(one: Person) -> bool: return one.bones.get_bone_pose_scale(one.part.mouth).y > 0.3)
+		spoke[a] += int(open[0]); spoke[b] += int(open[1]); both += int(open[0] and open[1])
+		looks += int(a.look_at_point != null and (a.look_at_point as Vector3).distance_to(b.global_position + Vector3.UP) < 1.0)
+	print("  %s and %s at %s: %d and %d of 800, both %d" % [a.who, b.who, a.place, spoke[a], spoke[b], both])
+	check(spoke[a] > 60 and spoke[b] > 60, "both have something to say")
+	check(both < 40, "but not at the same time: %d" % both)
+	check(looks > 300, "they look at each other: %d of 800" % looks)
+	you.free()
+
+func test_whoever_knows_you_greets_you_once_a_day() -> void:
+	_at(6, 11.0)
+	var bir: Person = people.get_node("Bir")
+	var greetings := func() -> int:
+		var count := 0; var before := false
+		for i in 400:
+			bir._think(0.05); var now := bir.pose.begins_with("namaste"); count += int(now and not before); before = now
+		return count
+	bir._be_there()
+	var you := _you(bir.global_position + Vector3(20, 0, 0), bir.global_position)
+	Game.set_flag("met_bir")
+	check(greetings.call() == 0, "not from 20 m")
+	you.global_position = bir.global_position + Vector3(3, 0, 0)
+	check(greetings.call() == 1, "a namaste when you come near")
+	check(greetings.call() == 0, "but only one a day")
+	_at(7, 11.0); bir._be_there(); Game.flags = {}
+	you.global_position = bir.global_position + Vector3(3, 0, 0)
+	check(greetings.call() == 0, "and none from somebody you never met")
+	Game.set_flag("met_bir")
+	check(greetings.call() == 1, "the next day again")
+	you.free()
+
+func test_a_new_lamp_is_looked_at() -> void:
+	_at(6, 12.0)
+	for one: Person in people.villagers: one._be_there()
+	var lamp := Vector3(-121.3, 61.0, 22.8)                                 # number 25, beside the tea shop
+	Game.light(25)
+	var came: Array = people.villagers.filter(func(one: Person) -> bool: return one._called > 0.0)
+	check(came.size() > 0 and came.size() <= 4, "%d come to look" % came.size())
+	for one: Person in came: check(one.global_position.distance_to(lamp) < 62.0, one.who + " was near")
+	for i in 3000:
+		for one: Person in came: if one._called > 0.0: one._think(0.05)
+		if i == 1200: for one: Person in came: check(Vector2(one.global_position.x - lamp.x, one.global_position.z - lamp.z).length() < 4.0, "%s stands at the lamp, not %.0f m away" % [one.who, one.global_position.distance_to(lamp)])
+	for one: Person in came: check(one._called <= 0.0, one.who + " goes back to what they did")
 
 func test_everybody_has_a_plan_in_every_weather() -> void:
 	for weather: String in ["clear", "rain"]:

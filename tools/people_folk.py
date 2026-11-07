@@ -310,7 +310,20 @@ def loom():
     for i, (c, x) in enumerate((('#c23b4a', -.44), ('#2f7fb0', -.34), ('#f0c26a', -.24), ('#4aa06a', .42))): b.add(ball((x, .475, .1), .052), c, 60, KNIT, 'root', cell=.014, edge=lambda p: p[:, 1] * 60, color2=c)
     b.save(.2)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, wheel, loom]
+def plate():
+    """Dal bhat on a steel plate: rice, lentils, greens, something red. The middle of the plate is where the hand holds it."""
+    b = Body('plate', ((-.2, -.05, -.2), (.2, .12, .2))); b.bone('root', None, (0, 0, 0)); food = dict(kind=LEATHER, shadow=False)
+    def lump(x, z, r, h, c, n): b.add(ball((x, .012, z), (r, h, r)), c, n, food['kind'], 'root', cell=.008, shadow=False)
+    b.add(cut(lathe((0, 0, 0), [(0, .105), (.008, .125), (.026, .14)]), lathe((0, .009, 0), [(0, .112), (.03, .134)]), k=.003), '#c3cace', 260, BRASS, 'root', cell=.008)
+    lump(.03, .02, .062, .042, '#f6f0df', 90); lump(-.055, .045, .036, .02, '#e2a63c', 50); lump(-.05, -.04, .034, .022, '#4f8f3d', 50); lump(.035, -.07, .02, .016, '#c23b2a', 30)
+    b.save(.2)
+def glass():
+    """Tea, milky and hot, in a small glass."""
+    b = Body('glass', ((-.08, -.08, -.08), (.08, .1, .08))); b.bone('root', None, (0, 0, 0))
+    b.add(lathe((0, 0, 0), [(-.055, .03), (.045, .038)]), '#b9733a', 90, LEATHER, 'root', cell=.006); b.add(lathe((0, 0, 0), [(.043, .039), (.062, .041)]), '#efe9da', 60, LEATHER, 'root', cell=.004, shadow=False)
+    b.save(.2)
+
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, wheel, loom, plate, glass]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

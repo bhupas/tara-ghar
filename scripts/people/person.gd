@@ -30,10 +30,18 @@ const POSES := {
 	"beads": {"hip_at": Vector3(0, -0.375, 0.03), "feet": Vector3(0, 0, -0.36), "chest": Vector3(-6, 0, 0), "head": Vector3(-14, 0, 0), "hand_l": Vector3(-0.115, 1.0, -0.28), "turn_l": Vector3(2, -95, -46), "hand_r": Vector3(0.08, 1.14, -0.26), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(38, 0, -3)},
 	"doko": {"hips": Vector3(-13, 0, 0), "chest": Vector3(-5, 0, 0), "head": Vector3(2, 0, 0), "hands": Vector3(0.17, 1.47, -0.09), "turns": Vector3(169, 60, -20), "elbows": Vector3(0.2, -0.5, -1.2)},
 	"pot": {"spine": Vector3(0, 0, -6), "hips": Vector3(0, 0, 3), "chest": Vector3(0, 0, -2), "hand_l": Vector3(-0.21, 1.05, -0.24), "turn_l": Vector3(-71, -180, 31), "elbows": Vector3(0.6, 0, 0), "hand_r": Vector3(0.26, 0.85, -0.05), "turn_r": HANG},
+	"eat": {"like": "floor", "chest": Vector3(-7, 0, 0), "head": Vector3(-20, 0, 0), "hand_l": Vector3(-0.07, 1.04, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.19, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
+	"eat_sit": {"like": "sit", "chest": Vector3(-7, 0, 0), "head": Vector3(-20, 0, 0), "hand_l": Vector3(-0.07, 1.04, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.19, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
+	"eat_stand": {"chest": Vector3(-5, 0, 0), "head": Vector3(-18, 0, 0), "hand_l": Vector3(-0.07, 1.08, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.23, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
+	"sip": {"like": "sit", "hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, -4)},
+	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
+	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6}      ## seconds from one stroke to the next
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"]}
+## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
+const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)]}
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -57,32 +65,40 @@ var _held: Array = []                ## the names of everything this body can ho
 var _beat := 0.0
 var _size := 1.0
 var _has_day := false
+var friend: Person = null          ## whom they talk with
+var _greeted := 0                  ## the day they last greeted you
+var _called := 0.0                 ## seconds they still look at a new lamp
+var _lamp := Vector3.ZERO
+var _waits := -1.0                 ## seconds until they get up and go: not everybody at the stroke of the hour
+var _seek := randf() * 2.0
+var _seat := 0.0                   ## the turn of their seat
 var on_road := false              ## people.gd gave them a place beside the road
 var _work_pose := "stand"
 var _planned := randf() * 0.5
 var _grown := 1.0
 var _aside := randf_range(0.25, 0.6)
 
-func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor"]
+func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie"]
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
 
 func _ready() -> void:
 	super()
-	_held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_"))
+	_held = part.keys().filter(func(title: String) -> bool: return title.begins_with("p_")) + LAID.keys()
 	_props(9.0)
 	_shape.set_instance_shader_parameter("dye", dye)
 	_has_day = who in Day.people and get_parent().has_node("Places")
 	if not _has_day: return
 	Game.loaded.connect(_be_there)
-	_be_there()
 
 ## Turns the easy way of writing a pose into hands and feet for this body.
 func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
+	if table.has("like"): base = _packed(POSES[table.like], base)
 	_size = rest.hips.y / 0.9
 	var unit := _unit()
 	var t := {}
 	for key: String in table:
+		if key == "like": continue
 		var v: Vector3 = table[key]
 		var other := v * Vector3(-1, 1, 1)
 		match key:
@@ -113,7 +129,12 @@ func look_at_player(on: bool) -> void:
 ## A gesture that ends by itself: "namaste", "wave", "give". "nod" and "shake" only move the head.
 func act(gesture: String, seconds := 2.2) -> void:
 	if _gesture <= 0.0: _before = pose
-	if poses.has(gesture): pose = gesture
+	if poses.has(gesture):
+		var both := gesture + " " + _before                         # whoever sits stays seated
+		if not poses.has(both):
+			var table: Dictionary = POSES[gesture].duplicate(); table.erase("hips"); table.erase("hip_at")
+			poses[both] = _packed(table, poses[_before])
+		pose = both
 	_nod = 0.0 if gesture in ["nod", "shake"] else -1.0
 	_shake = gesture == "shake"
 	_gesture = seconds
@@ -136,7 +157,8 @@ func free_again() -> void:
 func _be_there() -> void:
 	if borrowed: return
 	var plan := Day.plan(who)
-	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""
+	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""; friend = null; _called = 0.0; _waits = -1.0
+	if _gesture > 0.0: _gesture = 0.0; _nod = -1.0
 	visible = plan[1] != "home" and place != "road"
 	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
 	_put(Day.spot(place, get_parent()))
@@ -144,7 +166,8 @@ func _be_there() -> void:
 
 func _put(spot: Transform3D) -> void:
 	global_position = spot.origin
-	rotation = Vector3(0, spot.basis.get_euler().y, 0)
+	_seat = spot.basis.get_euler().y
+	rotation = Vector3(0, _seat, 0)
 
 ## people.gd: work beside the road here. Whoever carries something walks to and fro.
 func work_at(spot: Transform3D) -> void:
@@ -152,6 +175,16 @@ func work_at(spot: Transform3D) -> void:
 	_put(spot)
 	visible = true; _grown = 0.0
 	snap(_work_pose if poses.has(_work_pose) else "stand", clock)
+
+## A lamp was lit near here: go and look at it for a quarter of an hour. side: 0, 1, -1, 2: they do not stand in a heap.
+func come_and_look(lamp: Vector3, side: int) -> void:
+	_called = 25.0; _lamp = lamp
+	var way := (global_position - lamp) * Vector3(1, 0, 1)
+	var spot := lamp + (way.normalized() if way.length() > 0.1 else Vector3.BACK).rotated(Vector3.UP, side * 0.7) * 2.6
+	spot.y = Ways.height(spot.x, spot.z)
+	visible = true
+	_walk_to(spot, "stand")
+	_face = atan2(spot.x - lamp.x, spot.z - lamp.z)
 
 func _stroll() -> void:
 	var all: Array = get_parent().spots
@@ -169,7 +202,7 @@ func _walk_to(where: Variant, then: String) -> void:
 	place = where if where is String else ""
 	_face = null if where is Vector3 else spot.basis.get_euler().y
 	_then = then if poses.has(then) else "stand"
-	on_road = false
+	on_road = false; friend = null
 	var into := Day.doors(place, here) if place != "" else PackedVector3Array()
 	var from := out[-1] if out.size() else global_position
 	steps = out + Ways.route(from, into[0] if into.size() else spot.origin)
@@ -177,7 +210,12 @@ func _walk_to(where: Variant, then: String) -> void:
 
 func _follow_the_day() -> void:
 	var plan := Day.plan(who)
-	if plan[0] != place:
+	if plan[0] == place: _waits = -1.0
+	else:
+		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * 9.0
+		_waits -= 0.5
+		if _waits > 0.0: return
+		_waits = -1.0
 		if plan[0] == "road":
 			place = "road"; _work_pose = plan[1]; on_road = false
 			_stroll()                                          # until people.gd has a better idea
@@ -187,7 +225,8 @@ func _follow_the_day() -> void:
 		if not visible: visible = true; _grown = 0.0
 		_walk_to(plan[0], plan[1])
 		carrying = plan[2] if plan.size() > 2 else ""
-	elif steps.is_empty():
+		return
+	if steps.is_empty():
 		if place == "road":
 			_work_pose = plan[1]
 			if _work_pose in ["doko", "pot", "walk"]: _stroll()
@@ -200,7 +239,8 @@ func _think(delta: float) -> void:
 	_planned -= delta
 	if _planned < 0.0:
 		_planned = 0.5
-		if _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
+		if _called > 0.0: _called -= 0.5 if steps.is_empty() else 0.0
+		elif _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
 	if not visible: return
 	if _grown < 1.0:
 		_grown = minf(1.0, _grown + delta * 1.4)
@@ -250,18 +290,46 @@ func _walk(delta: float, player: Node3D, away: float) -> void:
 func _arrive() -> void:
 	speed = 0.0; carrying = ""
 	pose = _then
+	if _face != null: _seat = _face
 	if _face != null: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _face), 0.6)
 	arrived.emit(place)
 
-## People look up when you come near, and then go on with what they do.
+## People look up when you come near, greet you if they know you, and then go on with what they do: a talk with a friend, a new lamp.
 func _notice(delta: float, player: Node3D, away: float) -> void:
-	if player == null: look_at_point = null; return
-	if watching or (away < 6.0 and fposmod(clock, 11.0) < 4.0):
+	if player == null or pose in ["nap", "lie"]: look_at_point = null; friend = null; return
+	if _has_day and away < 5.0 and _greeted != Game.day and steps.is_empty() and not talking and not borrowed and _gesture <= 0.0 and Game.has_flag("met_" + who):
+		_greeted = Game.day
+		act("wave" if Day.people[who].get("child", false) else "namaste", 2.6)
+	_seek -= delta
+	if _seek < 0.0: _seek = 2.0; _find_friend()
+	if watching or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
 		look_at_point = player.global_position + Vector3(0, 1.55, 0)
-		if talking and steps.is_empty() and pose in ["stand", "chat", "bargain", "namaste", "give", "wave"]:
+		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "stall", "beads"]:
 			var way := player.global_position - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-delta * 3.7))
+	elif _called > 19.0 and steps.is_empty(): look_at_point = _lamp
+	elif friend and far < LIVE and _posed == pose: look_at_point = friend.global_position + Vector3(0, friend.eye_height(), 0)
 	else: look_at_point = null
+
+## Whoever has time talks with whoever is beside them. They turn to each other: standing all the way, sitting a little.
+func _find_friend() -> void:
+	friend = null
+	if not steps.is_empty() or borrowed or talking or place == "road" or not (_called > 0.0 or _has_day and Mind.doing(who) in ["company", "rest", "play", "eat"]): return
+	var near := 3.0
+	for other: Person in get_parent().villagers:
+		var metres := other.global_position.distance_to(global_position)
+		if other != self and metres < near and other.visible and other.steps.is_empty() and not other.pose in ["nap", "lie"]: near = metres; friend = other
+	if friend == null: return
+	var way := friend.global_position - global_position
+	var turn := angle_difference(_seat, atan2(-way.x, -way.z))
+	if pose != "chat" and pose != "stand": turn = clampf(turn, -0.4, 0.4)
+	if absf(angle_difference(rotation.y, _seat + turn)) > 0.1: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _seat + turn), 0.8)
+
+func eye_height() -> float: return 1.5 * _size + poses[_posed][HIP_AT].y
+## Theirs is every other turn.
+func _says() -> bool:
+	if friend == null or _gesture > 0.0 or pose.begins_with("eat"): return false
+	return (int(get_parent()._now / 3.4) + int(who > friend.who)) % 2 == 0
 
 # ---- small movements
 
@@ -310,10 +378,12 @@ func _motion(delta: float) -> void:
 		var wag := sin(_nod * 8.0) * 9.0 * smoothstep(1.6, 0.6, _nod)
 		if _shake: add[HEAD].y += wag * 1.4
 		else: add[HEAD].x += wag
-	if talking:
+	var says := talking or _says()
+	if friend and not says and pose != "eat": add[HEAD].x += 3.0 * maxf(0.0, sin(clock * 3.0) * sin(clock * 0.9))      # nods, listening
+	if says:
 		var say := sin(clock * 2.1) * sin(clock * 0.83 + 1.0)
 		add[HEAD] += Vector3(sin(clock * 3.1) * 2.0, say * 4.0, sin(clock * 1.7) * 2.0)
-		if pose in ["stand", "chat"]:
+		if pose in ["stand", "chat", "sit", "floor"]:
 			var lift := smoothstep(0.1, 0.7, say)
 			add[HAND_R] += Vector3(-0.06, 0.22, -0.2) * lift * _size
 			add[TURN_R] += Vector3(0, -60, -60) * lift
@@ -347,14 +417,15 @@ func _step() -> void:
 
 ## The rhythm of each job. The hand goes where the work is; beat() tells the others when it lands.
 func _work(_delta: float) -> void:
-	if walking > 0.3 or _gesture > 0.0: return
-	var every: float = EVERY.get(pose, 0.0)
+	if walking > 0.3 or (_gesture > 0.0 and not pose.begins_with("wave")): return
+	var what := pose.get_slice(" ", 0)
+	var every: float = EVERY.get(what, 0.0)
 	if every == 0.0: return
 	var t := fposmod(clock, every) / every
 	if t < _beat and pose in ["hammer", "hoe", "sweep", "play"]: beat.emit(pose)
 	_beat = t
 	var s := _size
-	match pose:
+	match what:
 		"hammer":
 			var up := smoothstep(0.08, 0.6, t) - smoothstep(0.82, 1.0, t)
 			add[HAND_R] += Vector3(0.09, 0.36, 0.2) * up * s; add[HAND_L] -= Vector3(0, 0.1, 0.02) * up * s      # the iron stays on the anvil
@@ -405,6 +476,16 @@ func _work(_delta: float) -> void:
 			add[HAND_R] += Vector3(0.04, 0.08 + sin(clock * 3.4) * 0.03, -0.05) * tell * s
 			add[HEAD] += Vector3(-20.0 * (1.0 - tell), 14.0 * sin(clock * 0.8) * tell, 0)
 			add[EYES] += Vector3(-10.0 * (1.0 - tell), 0, 0)
+		"eat", "eat_sit", "eat_stand":                            # mixes rice and dal with the fingers, then to the mouth: always the right hand
+			var up := smoothstep(0.42, 0.56, t) - smoothstep(0.68, 0.86, t)
+			var mix := 1.0 - smoothstep(0.3, 0.42, t) + smoothstep(0.86, 0.95, t)
+			add[HAND_R] += (Vector3(-0.03, 0.15, 0.03) * up + Vector3(sin(t * TAU * 5.0), 0, cos(t * TAU * 5.0)) * 0.018 * mix) * s
+			add[TURN_R] += Vector3(110.0, 0, 0) * up
+			add[HEAD].x += 10.0 * up
+		"sip":
+			var up := smoothstep(0.3, 0.45, t) - smoothstep(0.6, 0.78, t)
+			add[HAND_R] += Vector3(-0.07, 0.27, 0.07) * up * s
+			add[TURN_R].x += 22.0 * up; add[HEAD].x += 8.0 * up
 		"draw": add[HAND_R] += Vector3(sin(t * TAU), 0, cos(t * TAU)) * 0.055 * s
 		"beads": add[HAND_R] += Vector3(sin(t * TAU) * 0.012, cos(t * TAU) * 0.016, 0) * s; add[TURN_R].x += sin(t * TAU) * 9.0
 		"wave": add[HAND_R].x += sin(t * TAU) * 0.075 * s; add[TURN_R].z += sin(t * TAU) * 16.0
@@ -420,7 +501,7 @@ func _work(_delta: float) -> void:
 
 func _mouth() -> void:
 	if not part.has("mouth"): return
-	var chatty := talking or (pose in ["chat", "bargain"] and sin(clock * 0.7) > 0.0)
+	var chatty := talking or (_says() if friend else pose in ["chat", "bargain"] and sin(clock * 0.7) > 0.0)
 	var open := absf(sin(clock * 11.0) * sin(clock * 6.3 + 0.7)) * (0.4 + 0.6 * absf(sin(clock * 1.9))) if chatty else 0.0
 	bones.set_bone_pose_scale(part.mouth, Vector3(1.0 - open * 0.25, 0.08 + open, 1.0))
 
@@ -432,4 +513,21 @@ func _props(delta: float) -> void:
 		var size := move_toward(maxf(before, 0.0), 1.0 if title in wanted else 0.0, delta * 3.0 if before >= 0.0 else 1.0)
 		if size != before:
 			_shown[title] = size
-			bones.set_bone_pose_scale(part[title], Vector3.ONE * maxf(smoothstep(0.0, 1.0, size), 0.001))
+			if part.has(title): bones.set_bone_pose_scale(part[title], Vector3.ONE * maxf(smoothstep(0.0, 1.0, size), 0.001))
+			else: _lay(title, smoothstep(0.0, 1.0, size))
+
+## Puts a plate or a glass into the hand. Made when somebody first needs one.
+func _lay(title: String, size: float) -> void:
+	var hand: Node3D = bones.get_node_or_null(title)
+	if hand == null:
+		if size == 0.0: return
+		var how: Array = LAID[title]
+		hand = BoneAttachment3D.new(); hand.name = title; bones.add_child(hand); hand.bone_name = how[0]
+		var model: Node = load("res://art/models/people/%s.glb" % title).instantiate()
+		var thing := MeshInstance3D.new(); thing.mesh = model.find_child("Shape").mesh; model.free()
+		thing.material_override = _shape.material_override; thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; thing.visibility_range_end = 45.0
+		var flat := _spin(how[1]).transposed()                                 # level, however the hand is turned
+		thing.transform = Transform3D(flat, Vector3(0.012 if how[0] == "paw_r" else -0.012, -0.05, -0.012) + flat * how[2])
+		hand.add_child(thing)
+	hand.visible = size > 0.0
+	hand.get_child(0).basis = _spin(LAID[title][1]).transposed().scaled(Vector3.ONE * maxf(size, 0.01))

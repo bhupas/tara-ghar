@@ -91,11 +91,13 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125
 [node name="tea_counter" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -123.600, 59.410, 17.700)
 [node name="tea_bench_1" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 15.100)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 14.750)
 [node name="tea_bench_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 15.700)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 15.850)
 [node name="tea_bench_3" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 21.000)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 20.350)
+[node name="tea_bench_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -121.900, 59.410, 21.650)
 [node name="rain_1" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125.000, 59.410, 15.700)
 [node name="rain_2" type="Marker3D" parent="Places"]
@@ -104,6 +106,10 @@ transform = Transform3D(0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.50000, -123
 transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, -122.300, 59.410, 18.600)
 [node name="tea_front" type="Marker3D" parent="Places"]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -119.600, 59.109, 16.400)
+[node name="tea_stand_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, -0.89443, -119.900, 59.108, 22.300)
+[node name="tea_stand_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, -119.300, 59.104, 23.500)
 [node name="chautari_board" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -117.500, 59.340, 47.000)
 [node name="path_wall" type="Marker3D" parent="Places"]
@@ -112,6 +118,18 @@ transform = Transform3D(-0.76941, 0, -0.63876, 0, 1, 0, 0.63876, 0, -0.76941, -1
 transform = Transform3D(-0.67572, 0, -0.73715, 0, 1, 0, 0.73715, 0, -0.67572, -112.900, 58.601, 54.200)
 [node name="chautari_dust" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.738, 44.200)
+[node name="chautari_dust_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, -115.400, 58.738, 43.100)
+[node name="chautari_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, -118.466, 58.740, 49.462)
+[node name="chautari_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -118.466, 58.740, 44.538)
+[node name="chautari_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, -0.96593, -119.547, 58.740, 49.415)
+[node name="chautari_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -119.547, 58.740, 44.585)
+[node name="chautari_nap" type="Marker3D" parent="Places"]
+transform = Transform3D(0.89101, 0, -0.45399, 0, 1, 0, 0.45399, 0, 0.89101, -117.300, 59.210, 51.600)
 [node name="anvil" type="Marker3D" parent="Places"]
 transform = Transform3D(0.20311, 0, 0.97916, 0, 1, 0, -0.97916, 0, 0.20311, -108.060, 57.900, 67.041)
 [node name="forge_rest" type="Marker3D" parent="Places"]
@@ -148,22 +166,28 @@ transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -6
 transform = Transform3D(-0.45399, 0, -0.89101, 0, 1, 0, 0.89101, 0, -0.45399, -61.314, 46.974, 126.108)
 [node name="snacks_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.45399, 0, -0.89101, 0, 1, 0, 0.89101, 0, -0.45399, -60.723, 46.974, 124.838)
+[node name="sell_side" type="Marker3D" parent="Places"]
+transform = Transform3D(0.95976, 0, -0.28083, 0, 1, 0, 0.28083, 0, 0.95976, -71.430, 46.974, 119.739)
+[node name="seeds_side" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.96731, 0, 0.25359, 0, 1, 0, -0.25359, 0, -0.96731, -71.433, 46.974, 123.221)
+[node name="animals_side" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.71115, 0, -0.70304, 0, 1, 0, 0.70304, 0, -0.71115, -69.414, 46.974, 127.470)
 [node name="market_kid" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.92320, 0, 0.38432, 0, 1, 0, -0.38432, 0, -0.92320, -59.244, 46.974, 124.469)
 [node name="market_kid_2" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.99857, 0, -0.05353, 0, 1, 0, 0.05353, 0, -0.99857, -59.863, 46.974, 123.481)
 [node name="market_tree" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.90374, 0, 0.42809, 0, 1, 0, -0.42809, 0, -0.90374, -65.400, 46.974, 124.200)
+[node name="market_tree_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.47885, 0, 0.87790, 0, 1, 0, -0.87790, 0, 0.47885, -65.700, 46.974, 121.100)
+[node name="market_tree_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.47885, 0, -0.87790, 0, 1, 0, 0.87790, 0, -0.47885, -66.800, 46.974, 120.500)
 [node name="market_pen" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.84549, 0, -0.53399, 0, 1, 0, 0.53399, 0, -0.84549, -68.700, 46.974, 127.600)
 [node name="potters_wheel" type="Marker3D" parent="Places"]
 transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -145.725, 69.770, 124.830)
-[node name="hari_porch" type="Marker3D" parent="Places"]
-transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -146.524, 70.170, 129.331)
 [node name="loom" type="Marker3D" parent="Places"]
 transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -165.224, 75.450, 120.142)
-[node name="dolma_porch" type="Marker3D" parent="Places"]
-transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.830, 75.850, 115.561)
 [node name="school_board" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.11116, 0, -0.99380, 0, 1, 0, 0.99380, 0, -0.11116, -247.860, 96.200, 66.906)
 [node name="school_1" type="Marker3D" parent="Places"]
@@ -176,6 +200,86 @@ transform = Transform3D(-0.91624, 0, -0.40063, 0, 1, 0, 0.40063, 0, -0.91624, -2
 transform = Transform3D(0.83275, 0, 0.55365, 0, 1, 0, -0.55365, 0, 0.83275, -252.080, 96.600, 66.241)
 [node name="school_porch_2" type="Marker3D" parent="Places"]
 transform = Transform3D(0.97189, 0, 0.23544, 0, 1, 0, -0.23544, 0, 0.97189, -251.530, 96.600, 66.001)
+[node name="porch_forge_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -108.068, 58.050, 79.690)
+[node name="porch_forge_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.901, 58.050, 78.908)
+[node name="porch_forge_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.734, 58.050, 78.126)
+[node name="porch_forge_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -106.918, 58.050, 74.312)
+[node name="porch_hajurba_1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -147.693, 69.100, 34.991)
+[node name="porch_hajurba_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -148.112, 69.100, 34.310)
+[node name="porch_hajurba_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -148.531, 69.100, 33.628)
+[node name="porch_hajurba_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -150.573, 69.100, 30.306)
+[node name="porch_hari_1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -146.370, 70.170, 130.522)
+[node name="porch_hari_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -146.506, 70.170, 129.733)
+[node name="porch_hari_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -146.641, 70.170, 128.945)
+[node name="porch_hari_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -147.302, 70.170, 125.101)
+[node name="porch_dolma_1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.812, 75.850, 121.061)
+[node name="porch_dolma_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.822, 75.850, 120.261)
+[node name="porch_dolma_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.832, 75.850, 119.461)
+[node name="porch_dolma_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.880, 75.850, 115.562)
+[node name="porch_sarita_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.22486, 0, -0.97439, 0, 1, 0, 0.97439, 0, -0.22486, -233.628, 88.110, 23.729)
+[node name="porch_sarita_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.22486, 0, -0.97439, 0, 1, 0, 0.97439, 0, -0.22486, -233.448, 88.110, 22.949)
+[node name="porch_sarita_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.22486, 0, -0.97439, 0, 1, 0, 0.97439, 0, -0.22486, -233.268, 88.110, 22.170)
+[node name="porch_sarita_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.22486, 0, -0.97439, 0, 1, 0, 0.97439, 0, -0.22486, -232.391, 88.110, 18.370)
+[node name="porch_gopal_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -109.087, 56.650, 189.324)
+[node name="porch_gopal_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -109.028, 56.650, 188.526)
+[node name="porch_gopal_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -108.969, 56.650, 187.728)
+[node name="porch_gopal_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -108.682, 56.650, 183.839)
+[node name="porch_n1_1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.20475, 0, -0.97882, 0, 1, 0, 0.97882, 0, 0.20475, -172.282, 82.340, 210.389)
+[node name="porch_n1_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.20475, 0, -0.97882, 0, 1, 0, 0.97882, 0, 0.20475, -172.446, 82.340, 209.606)
+[node name="porch_n1_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.20475, 0, -0.97882, 0, 1, 0, 0.97882, 0, 0.20475, -172.610, 82.340, 208.823)
+[node name="porch_n1_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.20475, 0, -0.97882, 0, 1, 0, 0.97882, 0, 0.20475, -173.408, 82.340, 205.006)
+[node name="porch_n5_1" type="Marker3D" parent="Places"]
+transform = Transform3D(0.06416, 0, -0.99794, 0, 1, 0, 0.99794, 0, 0.06416, -272.658, 124.060, -139.108)
+[node name="porch_n5_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.06416, 0, -0.99794, 0, 1, 0, 0.99794, 0, 0.06416, -272.709, 124.060, -139.907)
+[node name="porch_n5_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.06416, 0, -0.99794, 0, 1, 0, 0.99794, 0, 0.06416, -272.760, 124.060, -140.705)
+[node name="porch_n5_4" type="Marker3D" parent="Places"]
+transform = Transform3D(0.06416, 0, -0.99794, 0, 1, 0, 0.99794, 0, 0.06416, -273.010, 124.060, -144.597)
+[node name="porch_n9_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.16701, 0, -0.98596, 0, 1, 0, 0.98596, 0, -0.16701, -137.412, 67.560, 253.583)
+[node name="porch_n9_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.16701, 0, -0.98596, 0, 1, 0, 0.98596, 0, -0.16701, -137.278, 67.560, 252.794)
+[node name="porch_n9_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.16701, 0, -0.98596, 0, 1, 0, 0.98596, 0, -0.16701, -137.145, 67.560, 252.005)
+[node name="porch_n9_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.16701, 0, -0.98596, 0, 1, 0, 0.98596, 0, -0.16701, -136.493, 67.560, 248.160)
+[node name="porch_mill_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.13934, 0, -0.99024, 0, 1, 0, 0.99024, 0, -0.13934, -51.363, 41.900, 179.509)
+[node name="porch_mill_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.13934, 0, -0.99024, 0, 1, 0, 0.99024, 0, -0.13934, -51.251, 41.900, 178.716)
+[node name="porch_mill_3" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.13934, 0, -0.99024, 0, 1, 0, 0.99024, 0, -0.13934, -51.140, 41.900, 177.924)
+[node name="porch_mill_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.13934, 0, -0.99024, 0, 1, 0, 0.99024, 0, -0.13934, -50.596, 41.900, 174.062)
 [node name="shared_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161.400, 75.180, 118.800)
 [node name="shared_bench_2" type="Marker3D" parent="Places"]
@@ -184,6 +288,8 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 304.220, 81.660, 139.350)
 [node name="water_spout" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.349, 52.000)
+[node name="water_spout_2" type="Marker3D" parent="Places"]
+transform = Transform3D(0.95578, 0, 0.29409, 0, 1, 0, -0.29409, 0, 0.95578, -182.500, 80.349, 53.300)
 [node name="Cat_stone" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.03313, 0, -0.99945, 0, 1, 0, 0.99945, 0, -0.03313, 234.000, 76.640, 113.500)
 [node name="dog_first" type="Marker3D" parent="Places"]

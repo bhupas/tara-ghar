@@ -308,7 +308,10 @@ func _animate(delta: float) -> void:
 		if legs:
 			var leg := legs[right]
 			var toes: float = now[TOES].x + add[TOES][right]
-			_reach(leg, hip_turn, hip + hip_turn * leg.from, leg.rest + now[FOOT_L + right] + add[FOOT_L + right], Vector3(outward * (0.12 + now[TOES].z), 0, -1), _spin(Vector3(toes, 0, 0)))
+			var knee := Vector3(outward * (0.12 + now[TOES].z), 0, -1); var sole := _spin(Vector3(toes, 0, 0))
+			if now[TOES].y > 0.0:                               # lying down: knees and toes point where the belly does
+				knee = knee.lerp(hip_turn * knee, now[TOES].y); sole = Basis(sole.get_rotation_quaternion().slerp(hip_turn.get_rotation_quaternion(), now[TOES].y))
+			_reach(leg, hip_turn, hip + hip_turn * leg.from, leg.rest + now[FOOT_L + right] + add[FOOT_L + right], knee, sole)
 	var bend_tail := hip_turn.transposed() * _spin(now[TAIL] + add[TAIL])   # the pose holds the tail in the world, not on the back
 	for i in tail.size():
 		bones.set_bone_pose_rotation(tail[i], bend_tail.get_rotation_quaternion())

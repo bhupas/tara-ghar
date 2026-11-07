@@ -45,7 +45,12 @@ func _ready() -> void:
 	add_to_group("quality")
 	set_quality(Settings.values.quality)
 	_find_spots()
+	var places := {}
+	for marker: Node3D in $Places.get_children() + get_parent().find_children("evening_fire_*", "Node3D", true, false): places[str(marker.name)] = marker.global_position
+	Mind.know(places, road)
+	for one in villagers: one._be_there()
 	Story.talk_changed.connect(_talk)
+	Game.lamp_lit.connect(_look_at_lamp)
 	_fill_road.call_deferred(true)
 
 ## Fast: no shadows of people.
@@ -199,3 +204,12 @@ func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
 func _talk(talk: Dictionary) -> void:
 	var speaking: Array = talk.get("lines", []).map(func(l: Array) -> String: return "suntali" if l[0] == "market" else l[0])
 	for one in villagers: one.talk(one.who in speaking)
+
+## Up to four who are outside and awake within 60 metres come and look at a lamp you have just lit.
+func _look_at_lamp(id: int) -> void:
+	for row: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")):
+		if int(row[0]) != id: continue
+		var lamp := Vector3(row[1], row[2], row[3])
+		var free := villagers.filter(func(one: Person) -> bool: return one._has_day and one.visible and not one.borrowed and not one.talking and one.global_position.distance_to(lamp) < 60.0 and Day.story(one.who).is_empty() and Mind.doing(one.who) != "sleep" and not one.place in ["stall_sell", "stall_seeds", "stall_animals"])
+		free.sort_custom(func(a: Person, b: Person) -> bool: return a.global_position.distance_to(lamp) < b.global_position.distance_to(lamp))
+		for i in mini(free.size(), 4): free[i].come_and_look(lamp, [0, 1, -1, 2][i])

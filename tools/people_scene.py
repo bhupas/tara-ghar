@@ -20,9 +20,11 @@ px, py, pz, pr, ps = W['pond']; put('pond_side', px - 3.2, pz - ps - .9, (px, pz
 rx, _, rz = W['places']['roadside_chautari']; a = min(W['roads']['arrival'], key=lambda p: math.dist((p[0], p[2]), (rx, rz))); d = math.dist((a[0], a[2]), (rx, rz)); k = max(0, d - 3.4) / d
 put('roadside_board', rx + (a[0] - rx) * k, rz + (a[2] - rz) * k, (a[0], a[2]))
 t = (-123., 59.11, 18.); shop = lambda n, x, z, look, y=.3: put(n, t[0] + z, t[2] - x, look, t[1] + y)      # the shop looks east: its x is our -z
-shop('tea_shop', -1.3, -2.2, -90); shop('maya', -1.9, -2.6, -90); shop('tea_counter', .3, -.6, -90); shop('tea_bench_1', 2.9, 1.1, -90); shop('tea_bench_2', 2.3, 1.1, -90); shop('tea_bench_3', -3., 1.1, -90)
-shop('rain_1', 2.3, -2., -90); shop('rain_2', 1.6, -.4, -60); shop('rain_3', -.6, .7, -110); put('tea_front', -119.6, 16.4, 60)
-put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-112.6, 54.), 58.92); put('path_work', -112.9, 54.2, (-111.7, 55.3)); put('chautari_dust', -114.6, 44.2, (-117., 46.))
+shop('tea_shop', -1.3, -2.2, -90); shop('maya', -1.9, -2.6, -90); shop('tea_counter', .3, -.6, -90); [shop(f'tea_bench_{i + 1}', x, 1.1, -90) for i, x in enumerate((3.25, 2.15, -2.35, -3.65))]      # you sit in the middle of each bench
+shop('rain_1', 2.3, -2., -90); shop('rain_2', 1.6, -.4, -60); shop('rain_3', -.6, .7, -110); put('tea_front', -119.6, 16.4, 60); put('tea_stand_1', -119.9, 22.3, (-119.3, 23.5)); put('tea_stand_2', -119.3, 23.5, (-119.9, 22.3))
+put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-112.6, 54.), 58.92); put('path_work', -112.9, 54.2, (-111.7, 55.3)); put('chautari_dust', -114.6, 44.2, (-117., 46.)); put('chautari_dust_2', -115.4, 43.1, (-114.6, 44.2))
+for i, turn in enumerate((80, -80, 105, -105)): c, d = math.cos(math.radians(turn)), math.sin(math.radians(turn)); put(f'chautari_{i + 1}', -118.9 + 2.5 * c, 47 + 2.5 * d, (-118.9 + 9 * c, 47 + 9 * d), 58.74)      # on the lower ring, your own seats are at 42 degrees
+put('chautari_nap', -117.3, 51.6, -27, 59.21)                                   # on the stone bench beside it
 smithy = lambda x, z: (-109.5 + .2092 * x + .9779 * z, 67.3 - .9779 * x + .2092 * z)             # where the village put it; its stone floor is at 57.9
 put('anvil', *smithy(.555, 1.354), smithy(.55, .55), 57.9); put('forge_rest', *smithy(-1.5, 2.1), smithy(-1.2, 5.), 57.9); put('forge_watch', *smithy(-.6, 3.6), smithy(.55, .55))
 mx, my, mz = W['places']['market']
@@ -30,14 +32,17 @@ STALLS = dict(sell=(-4.4, -4.3, 40), seeds=(-5.6, 3.5, 109), animals=(-1.4, 6.9,
 def by(stall, lx, lz): x, z, yaw = STALLS[stall]; s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); return mx + x + lx * c + lz * s, mz + z - lx * s + lz * c      # buyers stand at +lz
 for n, at in dict(sell=(.1, -.55), seeds=(-.3, -.95), animals=(.6, 1.5), greens=(.1, -.9), cloth=(0, -.35), pots=(0, -1.2), fruit=(0, -.65), snacks=(0, -.3)).items(): put('stall_' + n, *by(n, *at), STALLS[n][2] + 180)
 for n, stall, *at in (('greens_front', 'greens', -.6, 1.9), ('greens_front_2', 'greens', .6, 1.9), ('cloth_front', 'cloth', -.5, 1.7), ('pots_front', 'pots', .3, 1.7), ('fruit_front', 'fruit', .5, 1.7), ('snacks_front', 'snacks', 1.1, 1.7), ('snacks_bench', 'snacks', -.3, 1.75)): put(n, *by(stall, *at), STALLS[stall][2])
-put('market_kid', *by('snacks', -1.3, .6), by('snacks', 0, .5)); put('market_kid_2', *by('snacks', -1.9, 1.6), by('snacks', 0, .5)); put('market_tree', mx + .6, mz + 2.2, (mx - 1.2, mz + 6.)); put('market_pen', mx - 2.7, mz + 5.6, (mx - 1.5, mz + 7.5))
-def at_home(id, x, z): a, b, h = home(id, z, x); a, b = (a - 3., b + 1.3) if id == 'school' else (a, b); return a, b, math.degrees(h['yaw']), h['y'] + (.4 if z < 3.9 else 0)      # x to the right, z out of the front door; the porch is .4 high
+for stall, x in (('sell', -2.1), ('seeds', 2.1), ('animals', 2.3)): put(stall + '_side', *by(stall, x, .9), by(stall, 0, -.5))      # a friend stands beside the stall, never between you and the scales
+put('market_kid', *by('snacks', -1.3, .6), by('snacks', 0, .5)); put('market_kid_2', *by('snacks', -1.9, 1.6), by('snacks', 0, .5)); put('market_tree', mx + .6, mz + 2.2, (mx - 1.2, mz + 6.)); put('market_tree_2', mx + .3, mz - .9, (mx - .8, mz - 1.5)); put('market_tree_3', mx - .8, mz - 1.5, (mx + .3, mz - .9)); put('market_pen', mx - 2.7, mz + 5.6, (mx - 1.5, mz + 7.5))
+def at_home(id, x, z): a, b, h = home(id, z, x); dx, dz = dict(school=(-3., 1.3), forge=(-2.5, 2.)).get(id, (0, 0)); a, b = a + dx, b + dz; return a, b, math.degrees(h['yaw']), h['y'] + (.4 if z < 3.9 else 0)      # x to the right, z out of the front door; the porch is .4 high
 def yard(n, id, x, z, turn): a, b, yaw, y = at_home(id, x, z); put(n, a, b, yaw + turn, y)
-yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('hari_porch', 'hari', -1.9, 3.2, 180); yard('loom', 'dolma', -2.2, 4.75, 180); yard('dolma_porch', 'dolma', 2.4, 3.2, 180)
+yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('loom', 'dolma', -2.2, 4.75, 180)
 yard('school_board', 'school', -2.5, 6.7, 150); yard('school_1', 'school', -4.8, 8.45, 0); yard('school_2', 'school', -3.2, 8.45, 0); yard('school_porch', 'school', 1.6, 3.2, 90); yard('school_porch_1', 'school', -.2, 3.1, -80); yard('school_porch_2', 'school', -.2, 3.7, -100)
+for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n5', 'n9', 'mill'):      # every home with one of ours in it: four places on the porch, the last with room to lie down
+    for i, side in enumerate((-3.1, -2.3, -1.5, 2.4)): yard(f'porch_{id}_{i + 1}', id, side, 3.15, 180)
 for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
 put('garden_wall', 304.22, 139.35, 90, 81.66)
-x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
+x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z)); put('water_spout_2', x + 1.5, z + 1.3, (x + 1.1, z))
 x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)                 # he sits on top of the stone (rock_2, placed by tools/village_scene.gd)
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)

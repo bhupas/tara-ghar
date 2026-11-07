@@ -1,22 +1,20 @@
 class_name Day
-## Who is where, when. The plan is data/people.json. A place is a marker under Places in people.tscn, a home, or a place of
-## world.json; "road" means: wherever the village road needs somebody (people.gd). The pose "home" means: indoors.
+## Who is where, now. data/people.json says who they are; what they want they decide themselves (mind.gd). A place is a marker under
+## Places in people.tscn, a home, or a place of world.json; "road" means: wherever the village road needs somebody (people.gd).
+## The pose "home" means: indoors.
 
 static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
 static var stalls: Dictionary = (load("res://scripts/village/shown.gd") as Script).get_script_constant_map().get("STALLS", {})      ## stall: how many lamps it waits for
 
-## [place, pose, what is carried on the way]. The story comes first, then rain, then the hour.
+## [place, pose, what is carried on the way]. The story comes first, then rain, then what they want themselves.
 static func plan(who: String) -> Array:
-	var them: Dictionary = people[who]
-	for beat: Dictionary in them.get("story", []):
-		if beat.when.all(Story.holds): return beat.be
-	var rows: Array = them.get("day_%d" % Game.day, them.day)
-	var now: Array = rows[-1]                          # before the first row it is still last night
-	for row: Array in rows:
-		if Game.hour >= row[0]: now = row
-	if Game.weather == "rain" and them.has("rain") and (now[-1] is Array or now[-1] != "home") and stands(them.rain[0]): return them.rain
-	var turns: Array = (now[1] if now[1] is Array else [now.slice(1)]).filter(func(part: Array) -> bool: return stands(part[0]))
-	return turns[int(Game.hour * 4.0) % turns.size()] if turns else ["road", "walk"]      # several things in turn, a new one every quarter
+	var now := story(who)
+	return now.be if now else Mind.plan(who)
+
+static func story(who: String) -> Dictionary:
+	for beat: Dictionary in people[who].get("story", []):
+		if beat.when.all(Story.holds): return beat
+	return {}
 
 ## Three stalls come to the market later, with the lamps. Until then nobody sells or buys there.
 static func stands(place: String) -> bool:
@@ -26,10 +24,10 @@ static func stands(place: String) -> bool:
 static func poses(who: String) -> PackedStringArray:
 	var them: Dictionary = people[who]
 	var found := {"stand": true}
-	var rows: Array = them.get("story", []).map(func(b: Dictionary) -> Array: return [0] + b.be) + them.day + [[0] + them.get("rain", ["", "stand"])]
-	for day in range(1, 9): rows += them.get("day_%d" % day, [])
-	for row: Array in rows:
-		for part: Variant in row.slice(1) if not row[1] is Array else row[1].map(func(r: Array) -> String: return r[1]): found[part] = true
+	for beat: Dictionary in them.get("story", []): found[beat.be[1]] = true
+	if them.has("home"):
+		for part: Array in them.job.at: found[part[1]] = true
+		for pose: String in (["draw", "floor", "eat"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "nap", "lie"]): found[pose] = true
 	return found.keys()
 
 static func spot(place: String, all: Node) -> Transform3D:
