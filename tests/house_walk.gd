@@ -1,5 +1,5 @@
 extends Node3D
-## Walks through the whole house with the real player's body: from the yard to the star seat and back.
+## Walks through the whole house with the real player's body: from the yard to the star seat and back. Then the front door is hung again.
 ## Run: "$GODOT" --headless --path . res://tests/house_walk.tscn      Fails if it gets stuck or falls through a floor.
 
 const PATH := [      # x east, y how high the floor is, z south; from the house's south-west corner
@@ -20,11 +20,45 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	for thing: Node in house.find_children("*", "Area3D", true, false):
 		if thing is Moves and thing.prompt == "Open" and not thing.name.begins_with("Drawer"): thing.use()
-	for i in 90: await get_tree().physics_frame
+	await _wait(90)
+	var problem := await _walk(PATH)
+	if problem == "": print("walked to all %d places" % PATH.size()); problem = await _hang_the_door()
+	_end(problem)
+
+func _wait(frames: int) -> void:
+	for i in frames: await get_tree().physics_frame
+
+## door_fell stays set all the time: door_hung comes on top of it.
+func _hang_the_door() -> String:
+	var door: Moves = house.get_node("LivingRoom/FrontDoor")
+	var inside := PATH.slice(1, 3)
+	if door.id != "hang_door" or door.basis.y.y > 0.1: return "the fallen front door cannot be hung"
+	Game.set_flag("door_hung")
+	await _wait(200)
+	if door.id != "" or door.prompt != "Open" or door.basis.y.y < 0.99: return "the front door does not hang"
+	if await _walk(inside) == "": return "walked through the shut front door"
+	door.use(); await _wait(90)
+	var problem := await _walk(inside)
+	if problem: return "front door open: " + problem
+	door.use(); await _wait(90)
+	var guest := AnimatableBody3D.new(); guest.collision_layer = 2; guest.sync_to_physics = false
+	var shape := CollisionShape3D.new(); shape.shape = CapsuleShape3D.new(); guest.add_child(shape)
+	guest.position = _at(inside[0]) + Vector3(-3, 0.9, 0); add_child(guest)
+	for i in 180: guest.position.x += 0.02; await get_tree().physics_frame
+	if door.shut: return "the front door does not open for a guest"
+	Game.loaded.emit(); await _wait(2)
+	if door.id != "" or not door.shut: return "after loading, the hung door has fallen again"
+	Game.flags = {}; Game.loaded.emit(); await _wait(2)
+	if door.id != "front_door" or door.get_node("Model/CatDoor").visible: return "a new story begins with the mended door"
+	print("the front door falls, hangs, opens and shuts")
+	return ""
+
+## Goes from the first spot to the last; says what went wrong, or nothing.
+func _walk(path: Array) -> String:
 	var step := 1.0 / Engine.physics_ticks_per_second
 	var last := "start"
-	body.global_position = _at(PATH[0]) + Vector3.UP * 0.1
-	for spot: Array in PATH:
+	body.global_position = _at(path[0]) + Vector3.UP * 0.1
+	for spot: Array in path:
 		var goal := _at(spot)
 		var time := 0.0
 		while Vector2(goal.x - body.global_position.x, goal.z - body.global_position.z).length() > 0.12:
@@ -34,16 +68,15 @@ func _ready() -> void:
 			body._climb(step)
 			body.move_and_slide()
 			time += step
-			if time > 12.0: return _end("stuck between %s and %s at %s" % [last, spot[0], house.to_local(body.global_position)])
-			if body.global_position.y < goal.y - 4.0: return _end("fell through the floor near " + spot[0])
+			if time > 12.0: return "stuck between %s and %s at %s" % [last, spot[0], house.to_local(body.global_position)]
+			if body.global_position.y < goal.y - 4.0: return "fell through the floor near " + spot[0]
 			await get_tree().physics_frame
 		for i in 12:
 			body.velocity = Vector3(0, -3.0, 0)
 			body.move_and_slide()
-		if absf(body.global_position.y - goal.y) > 0.12: return _end("%s: feet at %.2f, floor at %.2f" % [spot[0], body.global_position.y, goal.y])
+		if absf(body.global_position.y - goal.y) > 0.12: return "%s: feet at %.2f, floor at %.2f" % [spot[0], body.global_position.y, goal.y]
 		last = spot[0]
-	print("walked to all %d places" % PATH.size())
-	_end("")
+	return ""
 
 func _at(spot: Array) -> Vector3:
 	return house.to_global(Vector3(spot[1], spot[2], spot[3]))

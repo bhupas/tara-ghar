@@ -93,7 +93,12 @@ def door(n, w, h, c, t=.05, glass=False, grand=False, handle=True):
 DOORS = {}
 def doors():
     def add(name, room, hinge, yaw, w, h, turn_, **k): n = thing(name, room, hinge, solid=False); n.put(hinge, yaw); door(n, w, h, k.pop("c", WOOD * 2.1), **k); n.put(); DOORS[name] = dict(turn=turn_, w=w, h=h, yaw=yaw)
-    n = thing("FrontDoor", "living", (.24, 6.5, .5), solid=False); n.put((.2, 7.08, .505), -90); door(n, 1.16, 2.12, WOOD * 2.2, .07, grand=True); wire(n, (1.0, -.05, .98), .02, 4); n.put()
+    hinge = (.24, 7.08, .5); n = thing("FrontDoor", "living", hinge, solid=False); n.put((.2, 7.08, .505), -90); door(n, 1.16, 2.12, WOOD * 2.2, .07, grand=True); wire(n, (1.0, -.05, .98), .02, 4); n.put()
+    n = part("things/FrontDoor", "CatDoor", hinge, False); n.put((.2, 7.08, .505), -90)               # new wood, there once the door is hung again
+    for s in (-1, 1):
+        for lo, hi in (((.41, .02), (.45, .3)), ((.71, .02), (.75, .3)), ((.39, .3), (.77, .345)), ((.41, 0), (.75, .025))): a, b = sorted((s * .03, s * .062)); box(n, "wood", (lo[0], a, lo[1]), (hi[0], b, hi[1]), HONEY * 1.25, .008)
+        a, b = sorted((s * .03, s * .046)); box(n, "wood", (.462, a, .035), (.698, b, .28), HONEY * .8, .006); ball(n, "brass", (.58, s * .05, .07), .012, BRASS, 8, 4)
+    n.put()
     add("BackDoor", "hall0", (10.75, 5.8, .5), 90, 1., 2.06, 100); add("LibraryDoor", "library", (9.67, 8.93, .505), 180, .84, 2.07, -100); add("BathDoor", "bath", (9.67, 3.58, .505), 180, .84, 2.07, 100); add("ArtDoor", "art2", (9.67, 8.93, 3.405), 180, .84, 2.07, -100); add("GuestDoor", "guest", (9.67, 3.58, 3.405), 180, .84, 2.07, 100)
     add("BedroomDoor", "bedroom", (3.63, 4.5, 3.405), 0, .84, 2.07, -100); add("BalconyDoor", "bedroom", (2.03, .2, 3.405), 0, 1.04, 2.06, 110, glass=True); add("KitchenDoor", "kitchen", (3.03, 6.2, 6.305), 0, .89, 1.95, 95); add("TerraceDoor", "hall2", (8.42, 4.45, 6.305), 180, .89, 2.02, -100); add("PrayerDoor", "prayer", (8.27, 8.93, 6.305), 180, .84, 2.07, -100, c=RED * .55 + WOOD); add("PrayerDoor2", "prayer", (5.5, 10.58, 6.305), 90, .89, 2.02, -88, c=RED * .55 + WOOD)
     for r, y0, y1, z0, h in (("living", 1.8, 2.8, 1.36, .93), ("living", 10.3, 11.3, 1.36, .93), ("bedroom", 1.75, 2.8, 4.11, 1.28)):

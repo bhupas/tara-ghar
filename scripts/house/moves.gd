@@ -15,6 +15,7 @@ signal swung                          ## it starts to open, or has just closed
 
 var moved := false
 var shut := true                       ## in the first pose and still
+var _tween: Tween
 @onready var _first := transform
 @onready var _prompt := prompt
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 ## The saved pose, without animation.
 func _at_once() -> void:
+	if _tween: _tween.kill()
 	moved = flag != "" and Game.has_flag(flag)
 	_pose(1.0 if moved else 0.0)
 	_settle()
@@ -39,9 +41,10 @@ func go(to_second: bool) -> void:
 	_solid(false)                      # never pushes or traps anyone while it swings
 	prompt = prompt_back if moved else _prompt
 	shut = false; swung.emit()
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_method(_pose, 0.0 if moved else 1.0, 1.0 if moved else 0.0, seconds).set_trans(Tween.TRANS_BOUNCE if falls else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if falls else Tween.EASE_IN_OUT)
-	tween.tween_callback(_settle)
+	if _tween: _tween.kill()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_method(_pose, 0.0 if moved else 1.0, 1.0 if moved else 0.0, seconds).set_trans(Tween.TRANS_BOUNCE if falls else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if falls else Tween.EASE_IN_OUT)
+	_tween.tween_callback(_settle)
 
 func _pose(t: float) -> void:
 	transform = _first * Transform3D(Basis.from_euler(turn * t * PI / 180.0), Vector3.ZERO)
