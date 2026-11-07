@@ -1,6 +1,6 @@
 """Where people work, learn, wash and pray: forge, mill, school yard, water spout, temple."""
 from village_kit import *
-from village_homes import W, roof, farroof, pot, marigold, firewood, window, door
+from village_homes import W, ladder, roof, farroof, pot, marigold, firewood, window, door
 from village_places import kettle
 from village_props import bushy, basket, hang
 from village_bridges import block
@@ -38,7 +38,17 @@ def forge():
     for i in range(4): hang(d, -1.9 + i * 1.25, 2.55, dp / 2 + .1)            # finished lamps hang at the front
     firewood(m, -2.7, 1.2, 1.1, .7, .5); [m.foot(a, b, 5) for a, b in (((-3.4, 0, 2.4), (-1, 0, 2.9)), ((3.2, 0, 1.4), (3.2, 0, -1.4)))]
     write('forge', [m, d, f, solid('Forge', [((x - .2, 0, z - .2), (x + .2, 2.7, z + .2)) for x in (-w / 2, w / 2) for z in (-dp / 2, dp / 2)] + [((-2.8, 0, -2.5), (2.8, 1.5, -2.1)), ((-2.1, 0, -2.1), (1.05, .95, -.85)), ((.2, 0, .2), (.95, .95, .9)), ((-1.1, 0, .35), (-.4, .55, 1.05)), ((1.5, 0, -2.), (2.6, .85, -.15)), ((-2.75, 0, .9), (-1.5, .8, 1.5))], [[[-3.2, .1, 2.6], [3.2, .1, 2.6], [3.2, .1, -2.6], [-3.2, .1, -2.6]]])], cell=.09, crooked=302)
-    e = M('Embers_to60_noshadow'); [e.beam('glow', (-1.2 + G.normal(0, .2), .9, -1.42 + G.normal(0, .1)), (-1.2 + G.normal(0, .12), G.uniform(.98, 1.18), -1.42), .08, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04), (1, .42, .08))]; write('forge_fire', [e], ao=False)
+    e = M('Embers_to60_noshadow'); [e.beam('glow', (-1.2 + G.normal(0, .2), .9, -1.42 + G.normal(0, .1)), (-1.2 + G.normal(0, .12), G.uniform(1.02, 1.42), -1.42 + G.normal(0, .05)), .13, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04), (1, .42, .08), (1, .26, .03), (1, .5, .12), (.95, .3, .05))]; write('forge_fire', [e], ao=False)
+    # years without a fire: grey ash, dust on everything, cobwebs, leaves blown in. Seen from the middle of the hearth
+    start(303); m = M('Dust_to45_noshadow'); dust = (.27, .24, .21)
+    with m.pen(1.2, -.9, 1.42):
+        [m.rock('paint', (-1.2 + x, .85, -1.42 + z), (r, r * .36, r * .8), vary((.15, .145, .14), 1, .12)[0], 0, 8, 5) for x, z, r in ((0, 0, .42), (.36, .08, .26), (-.36, -.05, .28), (.08, .2, .22))]
+        for x, y, z, a, b in ((2.05, .835, -1.1, .47, .8), (-1.2, .855, -.93, .8, .06)): m.slab('paint', (x, y, z), a, b, .01, dust, sides=9, rough=.12)
+        for o, u, v, R in (((-.32, 1.8, -.75), (-1, 0, 0), (0, -1, 0), .75), ((-2.65, 2.45, -2.05), (1, 0, .12), (0, -1, .05), 1.), ((2.65, 2.45, 2.12), (-1, 0, 0), (0, -1, 0), .9), ((2.62, 2.4, -2.0), (0, 0, 1), (0, -1, 0), .8), ((1.45, .72, -.18), (0, 0, -1), (0, -1, 0), .55)):
+            o, u, v = (np.array(k, float) for k in (o, u, v)); T = np.linspace(0, math.pi / 2, 5); D = [u * math.cos(t) + v * math.sin(t) for t in T]        # a cobweb in a corner: threads out of it, and across them
+            [m.beam('paint', o, o + d * R * G.uniform(.85, 1.1), .012, (.62, .61, .58), sides=3, caps=False) for d in D]; [m.beam('paint', o + a * R * q, o + b * R * q - [0, .02, 0], .009, (.62, .61, .58), sides=3, caps=False) for q in (.35, .6, .82) for a, b in zip(D[:-1], D[1:])]
+        m.litter(np.stack([G.uniform(-2.3, 2.3, 34), 0 * G.random(34) + .125, G.uniform(-.7, 2.2, 34)], 1), .11, (.30, .17, .06))
+    write('forge_cold', [m], ao=False)
 
 def mill():
     """the wheel turns by itself (its own file); a wooden channel on posts brings the water from the slope"""
@@ -82,6 +92,13 @@ def pennant(m, x, y, z, k=1.):
 def school():
     """what stands in the school yard"""
     start(321); m, d = M('Flag_to200'), M('Yard_to70'); m.beam('wood', (0, -.5, 0), (0, 6.6, 0), .12, (.55, .52, .46), sides=7, w2=.6); block(m, (-.55, -.4, -.55), (.55, .35, .55), size=.4); m.ball('brass', (0, 6.65, 0), .09, BRASS, 7, 4); pennant(m, .04, 5.0, 0, 1.05); write('school_flag', [m, solid('Flag', [((-.55, 0, -.55), (.55, .35, .55)), ((-.08, 0, -.08), (.08, 4, .08))])], reach=1.)
+    m = M('Ladder_to100'); ladder(m, (0, -.1, 0), (0, 3.5, -1.45), .46); m.slab('stone', (0, .03, .05), .42, .22, .12, (.30, .28, .26)); write('school_ladder', [m, solid('Ladder', [((-.28, 0, -.5), (.28, 1.6, .12))])], reach=1.)
+    m = M('Slate_to70'); m.box('slate', (-.24, 0, -.022), (.23, .66, .022), SLATE); m.box('slate', (-.19, .64, -.02), (.17, .71, .02), np.array(SLATE) * 1.05); write('slate', [m], reach=.6)
+    m = M('Pile_to90')                                                      # what is left of the old roof: flat rows of slates behind the four good ones
+    for i in range(6):
+        for j in range(3):
+            with m.pen(-.72 + .7 * j + G.normal(0, .04), .07 * i, -.12 + G.normal(0, .04), G.normal(0, .12)): m.box('slate', (-.31, .0, -.24), (.30, .062, .22), vary(SLATE, 1, .16)[0], skip='D')
+    m.foot((-1.05, 0, .12), (1.05, 0, .12), 4, tall=.25); write('slate_pile', [m, solid('Pile', [((-1.05, -.2, -.36), (1.05, .42, .12))])], reach=1., cell=.05)
     m = M('Bell_to90'); [m.beam('wood', (x, -.4, 0), (x * .9, 2.5, 0), .16, W * 2.) for x in (-.7, .7)]; m.beam('wood', (-.95, 2.5, 0), (.95, 2.5, 0), .18, W * 2.2); bell(m, 0, 2.38, 0, .7); m.beam('cloth', (0, 1.75, 0), (.05, 1.25, .05), .025, (.6, .5, .3), sides=4); m.foot((-1, 0, .1), (1, 0, .1), 4); write('school_bell', [m, solid('Bell', [((x - .1, 0, -.1), (x + .1, 2.5, .1)) for x in (-.7, .7)])], reach=1., cell=.06)
     m = M('Desk_to50')
     m.box('wood', (-.65, .62, -.2), (.65, .67, .2), W * 3., .5); m.box('wood', (-.65, .36, .42), (.65, .41, .68), W * 2.8, .5); [m.box('wood', (x - .04, 0, -.16), (x + .04, .62, -.08), W * 2.2) or m.box('wood', (x - .04, 0, .5), (x + .04, .36, .58), W * 2.2) or m.box('wood', (x - .03, .1, -.1), (x + .03, .17, .55), W * 2.) for x in (-.55, .55)]

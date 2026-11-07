@@ -177,15 +177,15 @@ transform = Transform3D(0.83275, 0, 0.55365, 0, 1, 0, -0.55365, 0, 0.83275, -252
 [node name="school_porch_2" type="Marker3D" parent="Places"]
 transform = Transform3D(0.97189, 0, 0.23544, 0, 1, 0, -0.23544, 0, 0.97189, -251.530, 96.600, 66.001)
 [node name="shared_bench" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161.600, 74.850, 118.650)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161.400, 75.180, 118.800)
 [node name="shared_bench_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161.600, 74.850, 117.750)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161.400, 75.180, 117.900)
 [node name="garden_wall" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 304.220, 81.660, 139.350)
 [node name="water_spout" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.349, 52.000)
-[node name="Cat_ridge" type="Marker3D" parent="Places"]
-transform = Transform3D(0.17984, 0, -0.98370, 0, 1, 0, 0.98370, 0, 0.17984, -176.000, 88.960, 208.000)
+[node name="Cat_stone" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.03313, 0, -0.99945, 0, 1, 0, 0.99945, 0, -0.03313, 234.000, 76.640, 113.500)
 [node name="dog_first" type="Marker3D" parent="Places"]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="dog_village" type="Marker3D" parent="Places"]

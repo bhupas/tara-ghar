@@ -238,10 +238,10 @@ func test_a_talk_moves_the_right_mouth() -> void:
 
 func test_kitler_comes_and_goes() -> void:
 	var cat: Kitler = people.get_node("Kitler")
-	var ridge: Vector3 = people.get_node("Places/Cat_ridge").global_position
+	var stone: Vector3 = people.get_node("Places/Cat_stone").global_position
 	check(not cat.visible, "nobody has seen him yet")
-	cat.appear(ridge, Vector3(325, 88, 111))
-	check(cat.visible and cat.global_position.is_equal_approx(ridge), "there he is")
+	cat.appear(stone, Vector3(325, 88, 111))
+	check(cat.visible and cat.global_position.is_equal_approx(stone), "there he is")
 	var left := [false]
 	cat.gone.connect(func() -> void: left[0] = true)
 	cat.leave()
@@ -375,6 +375,7 @@ func test_kitler_visits() -> void:
 ## While the market is open: somebody behind every stall, people who buy, a child, and nobody inside somebody else.
 func test_the_market_is_alive() -> void:
 	var middle := Day.spot("market", people).origin
+	Game.lamps = range(1, 13)                                       # by now every stall is there
 	for weather: String in ["clear", "rain"]:
 		Game.weather = weather; Game.day = 4
 		for quarter in range(28, 72):
@@ -392,6 +393,25 @@ func test_the_market_is_alive() -> void:
 			check(buyers in [2, 3] or weather == "rain", "two or three buyers at %.2f, not %d" % [Game.hour, buyers])
 			check(children > 0 or weather == "rain", "a child at %.2f" % Game.hour)
 	Game.weather = "clear"
+
+func test_nobody_sells_at_a_stall_that_is_not_there() -> void:
+	var before := Day.stalls
+	Day.stalls = {"fruit": 7, "cloth": 9, "pots": 12}
+	for lit: int in [0, 7, 9, 12]:
+		Game.lamps = range(1, lit + 1); Game.day = 4
+		for weather: String in ["clear", "rain"]:
+			Game.weather = weather
+			var used := {}; var taken := {}
+			for quarter in range(28, 72):
+				Game.hour = quarter * 0.25
+				taken.clear()
+				for who: String in Day.people:
+					var place: String = Day.plan(who)[0]
+					check(place == "road" or Day.plan(who)[1] == "home" or not taken.has(place), "%s and %s both have %s at %.2f with %d lamps" % [who, taken.get(place), place, Game.hour, lit])
+					taken[place] = who
+					used[place.trim_prefix("stall_").trim_suffix("_front")] = true
+			for stall: String in Day.stalls: check(used.has(stall) == (lit >= Day.stalls[stall]), "%s with %d lamps in %s" % [stall, lit, weather])
+	Day.stalls = before; Game.weather = "clear"
 
 func test_everybody_has_a_plan_in_every_weather() -> void:
 	for weather: String in ["clear", "rain"]:

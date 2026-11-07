@@ -10,6 +10,7 @@ class_name Lamp extends Node3D
 const NEAR := 65.0       ## further away a lamp is only its glow
 
 var level := 0.0
+var lift := -1.0         ## metres its far glow hangs higher, so that no hill hides it from the star seat; -1: not worked out yet
 var waiting := false
 @onready var light: OmniLight3D = $Light
 @onready var glow: MeshInstance3D = $Glow
@@ -46,7 +47,21 @@ func _again() -> void:
 
 func _show(amount: float) -> void:
 	level = amount
+	if amount > 0.0 and lift < 0.0 and is_inside_tree() and not Engine.is_editor_hint():
+		lift = _over_the_hills()
+		glow.set_instance_shader_parameter("lift", lift)
 	light.light_energy = energy * amount
 	glow.visible = amount > 0.0
 	glow.set_instance_shader_parameter("level", amount)
 	look()
+
+func _over_the_hills() -> float:
+	var eye: Array = Ground.world.star_seat
+	var from := Vector3(eye[0], eye[1], eye[2])
+	var to := global_position
+	var need := 0.0
+	for i in range(8, 197):
+		var t := i / 200.0
+		var p := from.lerp(to, t)
+		need = maxf(need, (Ground.height(p.x, p.z) - p.y) / t + 0.5)
+	return minf(need, 40.0)

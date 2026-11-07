@@ -77,7 +77,7 @@
 	},
 	"shopper": {
 		"day": [[0, "n1", "home"], [5.9, [["cloth_front", "bargain"], ["cloth_front", "chat"], ["pots_front", "bargain"], ["fruit_front", "bargain"], ["fruit_front", "chat"], ["snacks_front", "stand"]]], [18.1, "road", "walk"], [20, "n1", "home"]],
-		"rain": ["cloth_front", "bargain"]
+		"rain": ["greens_front_2", "bargain"]
 	},
 	"trader": {
 		"day": [[0, "n9", "home"], [5.8, [["snacks_bench", "sit"], ["snacks_bench", "sit"], ["greens_front_2", "bargain"], ["pots_front", "chat"]]], [18, "road", "walk"], [20.2, "n9", "home"]],

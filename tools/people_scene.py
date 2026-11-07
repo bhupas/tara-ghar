@@ -35,10 +35,10 @@ def at_home(id, x, z): a, b, h = home(id, z, x); a, b = (a - 3., b + 1.3) if id 
 def yard(n, id, x, z, turn): a, b, yaw, y = at_home(id, x, z); put(n, a, b, yaw + turn, y)
 yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('hari_porch', 'hari', -1.9, 3.2, 180); yard('loom', 'dolma', -2.2, 4.75, 180); yard('dolma_porch', 'dolma', 2.4, 3.2, 180)
 yard('school_board', 'school', -2.5, 6.7, 150); yard('school_1', 'school', -4.8, 8.45, 0); yard('school_2', 'school', -3.2, 8.45, 0); yard('school_porch', 'school', 1.6, 3.2, 90); yard('school_porch_1', 'school', -.2, 3.1, -80); yard('school_porch_2', 'school', -.2, 3.7, -100)
-for n, z in (('shared_bench', 118.65), ('shared_bench_2', 117.75)): put(n, -161.6, z, -90, 74.85)
+for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
 put('garden_wall', 304.22, 139.35, 90, 81.66)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
-x, z, h = home('n1', 0); put('Cat_ridge', x, z, (hx, hz), h['y'] + 7.02)          # the nearest roof you can see from the star seat: trees hide the forge
+x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)                 # he sits on top of the stone (rock_2, placed by tools/village_scene.gd)
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
