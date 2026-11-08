@@ -44,6 +44,7 @@ class One:
 	var friends: Array = []
 	var likes: Array = []
 	var porch: Array = []              ## their own four places, to sit
+	var table: Array = []              ## and to eat
 	var bench: Array = []              ## and to lie down after midday
 	var up := 0.0
 	var bed := 0.0
@@ -88,7 +89,9 @@ static func _everybody() -> Dictionary:
 		var one := One.new()
 		one.who = who; one.home = row.home; one.circle = "home_" + row.home; one.friends = row.friends; one.likes = row.likes; one.up = row.up; one.bed = row.bed
 		one.from = roundi(row.job.from * 4.0); one.to = roundi(row.job.to * 4.0); one.work = row.job.at
-		for i in 4: one.porch.append(["porch_%s_%d" % [one.home, i + 1], "floor"])
+		for i in 4:
+			one.porch.append(["porch_%s_%d" % [one.home, i + 1], "sit" if i < 2 else "floor"])
+			one.table.append([one.porch[i][0], "eat_sit" if i < 2 else "eat"])
 		one.bench = [["porch_%s_4" % one.home, "lie"]]
 		one.pace = 1 if one.work.any(func(part: Array) -> bool: return part[0] != one.work[0][0]) else 2
 		one.late = absi(hash(who)) % 7
@@ -100,7 +103,7 @@ static func _everybody() -> Dictionary:
 ## people.gd: these places exist.
 static func know(places: Dictionary, road: PackedVector3Array) -> void:
 	all = _everybody(); _lamps = -1
-	at = places; _day = -99; _circles = BESIDE.duplicate(); 
+	at = places; _day = -99; _circles = BESIDE.duplicate()
 	_roofs = SHELTER.duplicate()
 	for table: Dictionary in [SEATS, CHILDREN]:
 		for circle: String in table: if circle != "road": for seat: Array in table[circle]: _circles[seat[0]] = circle
@@ -110,7 +113,7 @@ static func know(places: Dictionary, road: PackedVector3Array) -> void:
 	for place: String in at:
 		if place.begins_with("porch_"): _circles[place] = "home_" + place.get_slice("_", 1)
 		elif place.begins_with("stall_"): _circles[place] = place.trim_prefix("stall_")
-		if place.begins_with("porch_"): _roofs.append([place, "floor"])
+		if place.begins_with("porch_"): _roofs.append([place, "stand"])
 		elif place.begins_with("tea_bench"): _roofs.append([place, "sit"])
 		elif place.begins_with("forge_") or place.ends_with("_front"): _roofs.append([place, "stand"])
 	_roofs = _roofs.filter(func(seat: Array) -> bool: return at.has(seat[0]))
@@ -213,7 +216,7 @@ static func _far(from: Vector3, to: Vector3) -> int: return int(Vector2(from.x -
 static func _decide(one: One, quarter: int) -> void:
 	var home := quarter + _far(one.at, one.door)
 	if home + 3 >= one.sleeps and home < one.sleeps and one.food > 0.4 and one.doing != "eat":      # one more meal before bed
-		for seat in one.porch: if _free(seat[0], one): return _go(one, "eat", [seat[0], "eat"], at[seat[0]], quarter, one.sleeps)
+		for seat in one.table: if _free(seat[0], one): return _go(one, "eat", seat, at[seat[0]], quarter, one.sleeps)
 	if home >= one.sleeps:
 		_go(one, "sleep", [one.home, "home"], one.door, quarter, NIGHT)
 		return
@@ -231,7 +234,7 @@ static func _decide(one: One, quarter: int) -> void:
 	var pots := quarter - one.late                       # not every pot is ready at the same time
 	var meal := 1.5 if pots >= 36 and pots < 41 or pots >= 72 and pots < 80 else 0.85      # dal bhat at home twice a day, else tea or a snack
 	if one.food > 0.35:
-		_try_seats(one, one.food * meal, "eat", one.porch, 2, chance, "eat")
+		_try_seats(one, one.food * meal, "eat", one.table, 2, chance)
 		if one.work[0][0] == "road": _try(one, one.food * 0.9, "eat", ["road", "eat"], 2)
 		if "tea" in one.likes and quarter >= 26 and quarter < 80: _try_seats(one, one.food * 1.1, "eat", BENCHES, 3, chance >> 3)
 		if quarter >= 26 and quarter < 72: _try_seats(one, one.food, "eat", SWEETS if one.child else SNACKS, 2, 0)
@@ -258,12 +261,12 @@ static func _decide(one: One, quarter: int) -> void:
 static func _free(place: String, one: One) -> bool:
 	return place == "road" or (at.has(place) and _taken.get(place, one.who) == one.who and not _missing.has(place))
 
-## One free seat of these, a different one each time, in this pose or its own.
-static func _try_seats(one: One, value: float, what: String, seats: Array, stay: int, chance: int, pose := "") -> void:
+## One free seat of these, a different one each time.
+static func _try_seats(one: One, value: float, what: String, seats: Array, stay: int, chance: int) -> void:
 	if value <= _best: return
 	for i in seats.size():
 		var seat: Array = seats[(absi(chance) + i) % seats.size()]
-		if _free(seat[0], one): return _try(one, value, what, [seat[0], pose] if pose else seat, stay)
+		if _free(seat[0], one): return _try(one, value, what, seat, stay)
 
 static func _try(one: One, value: float, what: String, spot: Array, stay: int) -> void:
 	if one.stays and _quarter < one.from and what != "work":           # nobody keeps the class or the customers waiting

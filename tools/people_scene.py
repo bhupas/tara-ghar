@@ -3,6 +3,7 @@ village scenes put doors, seats and stalls. Move markers by hand in the editor a
 they go back. Run from the project root: python tools/people_scene.py"""
 import json, math
 import numpy as np
+from village_homes import HOMES
 W = json.load(open('data/world.json')); H = np.fromfile('art/ground/height.bin', np.float32).reshape(2048, 2048)
 def ground(x, z):
     u, v = x + 1024, z + 1024; i, j = int(u), int(v); f, g = u - i, v - j
@@ -38,8 +39,9 @@ def at_home(id, x, z): a, b, h = home(id, z, x); dx, dz = dict(school=(-3., 1.3)
 def yard(n, id, x, z, turn): a, b, yaw, y = at_home(id, x, z); put(n, a, b, yaw + turn, y)
 yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('loom', 'dolma', -2.2, 4.75, 180)
 yard('school_board', 'school', -2.5, 6.7, 150); yard('school_1', 'school', -4.8, 8.45, 0); yard('school_2', 'school', -3.2, 8.45, 0); yard('school_porch', 'school', 1.6, 3.2, 90); yard('school_porch_1', 'school', -.2, 3.1, -80); yard('school_porch_2', 'school', -.2, 3.7, -100)
-for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n5', 'n9', 'mill'):      # every home with one of ours in it: four places on the porch, the last with room to lie down
-    for i, side in enumerate((-3.1, -2.3, -1.5, 2.4)): yard(f'porch_{id}_{i + 1}', id, side, 3.15, 180)
+for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n9', 'mill'):      # every home with one of ours in it: two seats on the bench, the floor beside the door, and before the firewood room to lie down
+    w, d = HOMES[id].get('w', 8.4), HOMES[id].get('d', 5.2) / 2
+    for i, (side, out) in enumerate(((-w * .27 + .35, .57), (-w * .27 + 1.05, .57), (1.35, .7), (w * .28 + .55, 1.))): yard(f'porch_{id}_{i + 1}', id, side, d + out, 180)
 for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
 put('garden_wall', 304.22, 139.35, 90, 81.66)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z)); put('water_spout_2', x + 1.5, z + 1.3, (x + 1.1, z))
