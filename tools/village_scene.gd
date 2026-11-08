@@ -4,6 +4,8 @@ extends Node
 
 const MODELS := "res://art/models/village/%s.glb"
 const Bake := preload("res://tools/village_bake.gd")
+const Shown := preload("res://scripts/village/shown.gd")
+const Village := preload("res://scripts/village/village.gd")
 var world: Dictionary = Ground.world
 var top: Node3D
 var clear: PackedStringArray
@@ -14,6 +16,8 @@ func _ready() -> void:
 	Bake.clean()
 	village()
 	keep_clear()
+	var pieces := top.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == Shown and n.get_children().filter(func(c: Node) -> bool: return c.scene_file_path.ends_with(".glb")).size() > 1)
+	for piece in pieces: Bake.bake(piece, top)        # what comes and goes is a piece of its own
 	for place in top.get_node("Homes").get_children() + top.get_children(): if place.name != "Homes": Bake.bake(place, top)
 	keep("village")
 	farm()
@@ -103,8 +107,11 @@ func indoors(at: Vector3, size: Vector3, parent: Node) -> void:
 	var shape := CollisionShape3D.new(); shape.shape = BoxShape3D.new(); shape.shape.size = size
 	add(shape, "Shape", area)
 
-func shown(node: Node3D, flag := "", number := 0) -> void:
-	node.set_script(load("res://scripts/village/shown.gd")); node.flag = flag; node.lamp = number
+## rules: what scripts/village/shown.gd asks for
+func shown(node: Node3D, rules: Dictionary) -> Node3D:
+	node.set_script(Shown)
+	for key: String in rules: node.set(key, rules[key])
+	return node
 
 func village() -> void:
 	top = Node3D.new(); top.name = "Village"; top.set_script(load("res://scripts/village/village.gd"))
@@ -115,7 +122,7 @@ func village() -> void:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes); paws()
 	signposts()
-	tea_shop(); chautari(); footpaths(); market(); bridges()
+	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
 	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
@@ -138,15 +145,20 @@ func way_from(p: Vector3) -> float:
 const FIRST_LAMP := {"hari": 26, "dolma": 28, "bir": 30, "sarita": 32, "gopal": 44, "ram": 46, "hajurba": 48, "anju": 50, "rajan": 52, "kamala": 54}
 const CHILD_LAMP := {"hajurba": 34, "dolma": 36, "gopal": 38}        ## Asha, Pema and Nima live with them
 const SHIFT := {"n3": Vector3(-4.5, 0, 2.5), "forge": Vector3(-2.5, 0, 2.0), "school": Vector3(-3.0, 0, 1.3)}        ## off a footpath, off the road, and room for a school yard
+const DOORS := {"bir": Vector3(0, 1.35, 2.6), "hajurba": Vector3(0, 1.35, 2.8), "hari": Vector3(0, 1.35, 2.7), "dolma": Vector3(0, 1.35, 2.8), "sarita": Vector3(-1.2, 1.35, 2.8), "gopal": Vector3(0, 1.35, 2.8)}        ## to knock on; the story says when
 const WORK := ["forge", "mill", "school"]        ## their yards are full of work already
 const WING := ["hari", "anju", "n1", "high1", "high3", "n7"]
 
 func yard(home: Dictionary, homes: Node3D) -> void:
 	var move: Vector3 = SHIFT.get(home.id, Vector3.ZERO)
 	var place := group("Home_" + home.id, Vector3(home.x, home.y, home.z) + move, home.yaw, homes)
-	model("home_" + home.id, "House", Vector3.ZERO, 0.0, place)
+	var into := [place]          # where the things of the yard go
+	if home.id in Shown.FAMILIES:
+		var from: int = Shown.FAMILIES[home.id]; var empty := shown(group("Empty_" + home.id, Vector3.ZERO, 0.0, place), {"from_lamps": from, "until": true, "unseen": true})
+		into[0] = shown(group("Family_" + home.id, Vector3.ZERO, 0.0, place), {"from_lamps": from, "unseen": true})
+		model("home_" + home.id, "House", Vector3.ZERO, 0.0, empty); model("home_" + home.id + "_back", "House", Vector3.ZERO, 0.0, into[0])
+	else: model("home_" + home.id, "House", Vector3.ZERO, 0.0, place)
 	var random := RandomNumberGenerator.new(); random.seed = hash(home.id)
-	var lived: bool = not home.id.begins_with("empty")
 	var s := 1.0 if random.randf() < 0.5 else -1.0
 	if home.id in WING: s = -1.0 if home.id in ["hari", "n1", "high3"] else 1.0        # the shed stands on side s
 	# a thing in the yard, if the ground there is level enough and no path runs through it
@@ -155,7 +167,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 		if home.id in WORK and (absf(x) > 4.5 or home.id == "school"): return false
 		if absf(at.y) > 1.1 or way_from(place.transform * at) < free: return false
 		if file == "yard_wall" and minf(way_from(place.transform * (at + Vector3(2, 0, 0).rotated(Vector3.UP, yaw))), way_from(place.transform * (at - Vector3(2, 0, 0).rotated(Vector3.UP, yaw)))) < 1.3: return false        # nor its ends
-		var node := model(file, file.capitalize().replace(" ", "_"), at, yaw, place, random.randf_range(0.94, 1.08))
+		var node := model(file, file.capitalize().replace(" ", "_"), at, yaw, into[0], random.randf_range(0.94, 1.08))
 		if by_day: node.add_to_group("out_by_day", true)
 		return true
 	for i in 4:
@@ -163,14 +175,27 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 		if random.randf() < 0.8 and home.id != "dolma": put.call("yard_wall", x, 9.6, random.randf_range(-0.03, 0.03), 1.9)
 	for z: float in [7.6, 3.4]: put.call("yard_wall", -9.8 * s, z, PI / 2, 2.2)
 	put.call("banana", -6.8 * s, -4.4); put.call("rock_%d" % random.randi_range(1, 2), 6.6 * s, 8.4, random.randf() * 6.0)
-	if not lived:
+	if home.id in Shown.FAMILIES:
+		into[0] = place.get_node("Empty_" + home.id)
 		for i in 6: put.call("bed_weeds" if i % 2 else "rock_1", random.randf_range(-7, 7), random.randf_range(6, 9), random.randf() * 6.0)
-		return
+		into[0] = place.get_node("Family_" + home.id); var i := 0
+		for crop: String in ["mustard", "radish", "potato"]:
+			for x in 4: put.call("crop_" + crop, (-6.4 + 0.7 * x) * s, 7.2 + 0.75 * i, 0.0, 1.4)
+			i += 1
+	var own := []
+	for number: int in [FIRST_LAMP.get(home.owner, -1), CHILD_LAMP.get(home.owner, -1)]: if number > 0: own.append_array([number, number + 1])
+	var awake := {"lamps": own} if own else {"from_lamps": Village.turn(place.name)}
+	var yard_of: Node3D = into[0]; var cared := shown(group("Cared_for_" + home.id, Vector3.ZERO, 0.0, yard_of), awake)
+	model("care_" + home.id + ("_back" if home.id in Shown.FAMILIES else ""), "Flowers", Vector3.ZERO, 0.0, cared)
+	if not home.id in Shown.FAMILIES and home.id != "school": shown(model("yard_unswept", "Unswept", ground(place, 0.4, 7.0), 0.0, place), awake.merged({"until": true}))
+	if home.owner in DOORS: thing("door_" + home.owner, "", DOORS[home.owner], Vector3(1.2, 1.9, 0.5), place)
 	put.call("tulsi", -2.6 * s, 7.4)
 	put.call("woodpile", -5.7 * s, 0.4, PI / 2 * -s)
 	put.call("haystack", -8.0 * s, -1.6, random.randf() * 6.0, 2.2)
+	into[0] = cared
 	put.call("mat_chilli" if random.randf() < 0.4 else "mat_grain", 3.4 * s, 7.4, random.randf_range(-0.3, 0.3), 1.6, true)
 	put.call("laundry", 7.4 * s, 6.0, random.randf_range(0.5, 1.0) * s, 3.0, true)        # neither pole on a footpath
+	into[0] = yard_of
 	put.call("pots", 1.9 * s, 5.6, random.randf() * 6.0, 1.0)
 	put.call("doko", -4.2 * s, 5.5, random.randf() * 6.0, 1.0)
 	match random.randi_range(0, 2):
@@ -178,7 +203,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 		1: put.call("buffalo_shed", 9.0 * s, -0.6, -PI / 2 * s, 3.2) if home.id not in WING + ["hajurba"] else put.call("tree_orange", -7.4 * s, 5.6, 0.0, 2.2)
 		2: put.call("tree_orange", -7.2 * s, 5.4, 0.0, 2.2)
 	var low: bool = home.floors == 1
-	smoke(Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), place)
+	smoke(Vector3(1.6 * s, 4.6 if low else 6.6, -0.3), yard_of)
 	if home.owner in FIRST_LAMP:
 		lantern(FIRST_LAMP[home.owner], "stone", ground(place, 1.75, 5.9 if home.id in WORK + ["dolma"] else 8.9), 0.0, place)
 		model("lantern_hanging", "Lantern_at_the_door", Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2)
@@ -195,10 +220,11 @@ func between_the_two(homes: Node3D) -> void:
 	for far: float in [-3.1, 5.9, 9.95, 14.0, 18.05]:
 		var p := at + along * far; i += 1; model("yard_wall", "Wall_%d" % i, Ground.on(p.x, p.y) + Vector3.UP * 0.25, turn, place, 1.02)
 	var post := model("wall_gate", "Gate_posts", Ground.on(at.x, at.y), turn, place)
-	var gate := thing("wall_gate", "", post.transform * Vector3(-0.64, 0, 0), Vector3(1.3, 1.7, 0.5), place, "res://scripts/house/moves.gd"); gate.rotation.y = turn; gate.get_node("Shape").position = Vector3(0.64, 0.9, 0)
-	gate.flag = "wall_open"; gate.turn = Vector3(0, -105, 0); gate.seconds = 2.2; gate.prompt_back = ""; model("wall_gate_leaf", "Leaf", Vector3.ZERO, 0.0, gate)
+	var gate := thing("wall_gate", "", post.transform * Vector3(-0.64, 0, 0.25), Vector3(1.3, 1.7, 0.5), place, "res://scripts/house/moves.gd"); gate.rotation.y = turn; gate.get_node("Shape").position = Vector3(0.64, 0.9, -0.1)
+	gate.flag = "wall_open"; gate.turn = Vector3(0, -155, 0); gate.seconds = 2.2; gate.prompt_back = ""; model("wall_gate_leaf", "Leaf", Vector3.ZERO, 0.0, gate)
+	var light := group("Light_when_open", post.transform * Vector3(0, 1.92, 0.4), 0.0, place); gate.shows = light; model("lantern_hanging", "Lantern", Vector3.ZERO, 0.0, light, 1.1); lamp(0, Vector3(0, -0.34, 0), light, 7.0, 2.4)
 	var sit := at + along * 2.15; model("shared_bench", "Bench_for_two", Vector3(sit.x - 0.35, Ground.height(sit.x - 0.9, sit.y), sit.y), turn + PI, place)
-	var light := at + along * 3.55; lantern(58, "stone", Ground.on(light.x, light.y), 0.0, place)
+	var last := at + along * 3.55; lantern(58, "stone", Ground.on(last.x, last.y), 0.0, place)
 
 ## prints of a cat from the chautari past the water spout to a warm stone; they are there while paw_trail is set, the stones always
 func paws() -> void:
@@ -209,7 +235,7 @@ func paws() -> void:
 		var here := Ground.on(stops[i].x, stops[i].y); var warm := i == 4; var on_to: Vector2 = stops[mini(i + 1, 4)] - stops[mini(i, 3)]; var yaw := atan2(on_to.x, on_to.y)
 		model("warm_stone" if warm else "paw_stone", "Stone_%d" % (i + 1), here, PI / 2 if warm else yaw + 0.4 * i, place)
 		var paw := thing("paw_%d" % (i + 1), "", here, Vector3(3.2, 1.0, 3.2) if warm else Vector3(1.7, 1.0, 1.7), place, "res://scripts/village/take.gd"); paw.only_while = "paw_trail"; paw.get_node("Shape").position.y = 0.45
-		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.535 if warm else 0.475
+		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.36 if warm else 0.19
 		for k in 4: prints.append(Transform3D(turn, Vector3(0, top_, 0) + turn * Vector3(0.05 * (1 if k % 2 else -1), 0, -0.24 + 0.16 * k)))
 		if i < 4:
 			var line: Array = [stops[i]] + ways_between[i] + [stops[i + 1]]; var left := 1.1; var foot := 1.0        # one print every 0.4 m, left and right of the line
@@ -253,17 +279,18 @@ func tea_shop() -> void:
 	var home: Dictionary = world.homes[0]
 	var shop := group("Tea_shop", Vector3(home.x - 3.0, home.y, home.z), PI / 2)        # the front stays off the road
 	model("tea_shop", "Shop", Vector3.ZERO, 0.0, shop)
-	var wood := model("tea_wood", "Dry_wood", Vector3(3.75, 0.4, 0.75), PI / 2, shop); shown(wood, "maya_has_wood")
+	var wood := model("tea_wood", "Dry_wood", Vector3(3.75, 0.4, 0.75), PI / 2, shop); shown(wood, {"flag": "maya_has_wood"})
 	thing("maya_wood", "Stack the logs", Vector3(3.75, 0.8, 0.75), Vector3(0.8, 1.1, 1.4), shop)
 	seat("tea_seat", Vector3(1.0, 0.72, -1.2), 0.0, shop, Vector3(1.7, 0.4, 0.45)).get_node("Eyes").rotation.y = 0.0
 	seat("tea_bench", Vector3(2.75, 0.72, 1.15), PI, shop, Vector3(2.2, 0.4, 0.45))
 	seat("tea_bench_2", Vector3(-3.0, 0.72, 1.15), PI, shop, Vector3(1.9, 0.4, 0.45))
 	model("lantern_hanging", "Lantern", Vector3(-0.3, 2.62, -1.6), 0.0, shop)
 	lamp(2, Vector3(-0.3, 2.28, -1.6), shop, 9.0, 2.2)
-	var fire := model("stove_fire", "Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop); shown(fire, "", 2)
+	var fire := model("stove_fire", "Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop); shown(fire, {"lamps": [2]})
 	smoke(Vector3(-2.6, 5.9, -3.6), shop)
 	indoors(Vector3(0, 1.6, -2.5), Vector3(8.4, 2.6, 5.0), shop)
 	lantern(25, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
+	shown(model("care_tea", "Flowers", Vector3.ZERO, 0.0, shop), {"lamps": [2, 25]}); thing("door_maya", "", Vector3(4.6, 1.25, -2.4), Vector3(0.5, 1.9, 1.2), shop)
 
 func chautari() -> void:
 	var at: Array = world.places.chautari
@@ -298,37 +325,72 @@ func footpaths() -> void:
 func market() -> void:
 	var at: Array = world.places.market
 	var place := group("Market", Vector3(at[0], at[1], at[2]))
-	# a loose ring round the shade tree, open to the two footpaths (west and north)
-	var stalls := {"stall_sell": [-4.4, -4.3, 0.7], "stall_seeds": [-5.6, 3.5, 1.9], "stall_animals": [-1.4, 6.9, 2.9], "stall_greens": [0.0, -5.8, 0.05], "stall_cloth": [4.5, -4.6, -0.75], "stall_pots": [6.6, -0.4, -1.55], "stall_fruit": [3.3, 6.7, -2.8], "stall_snacks": [6.7, 3.9, -2.05]}
-	var spots := {}
-	for file: String in stalls:
-		var s: Array = stalls[file]
-		spots[file] = model(file, file.capitalize().replace(" ", "_"), Vector3(s[0], 0, s[1]), s[2], place)
-	var stall := func(file: String, title: String) -> Node3D: return group(title, spots[file].position, spots[file].rotation.y, place)
-	var sell: Node3D = stall.call("stall_sell", "Selling")
+	# a loose ring round the shade tree, open to the two footpaths (west, and north between greens and cloth)
+	var stalls := {"sell": [-4.4, -4.3, 0.7], "seeds": [-5.6, 3.5, 1.9], "animals": [-1.4, 6.9, 2.9], "greens": [-1.1, -5.9, 0.05], "cloth": [5.7, -4.1, -0.75], "pots": [7.3, 0.0, -1.55], "fruit": [3.3, 6.7, -2.8], "snacks": [7.4, 4.6, -2.05]}
+	var stands := {}
+	for kind: String in stalls:
+		var s: Array = stalls[kind]; var stand := group("Stall_" + kind, Vector3(s[0], 0, s[1]), s[2], place); stands[kind] = stand
+		if kind in Shown.STALLS:
+			shown(stand, {"from_lamps": Shown.STALLS[kind], "unseen": true})
+			shown(model("stall_frame", "Bare_frame_" + kind, stand.position, stand.rotation.y, place), {"from_lamps": Shown.STALLS[kind], "until": true, "unseen": true})
+		model("stall_" + kind, "Built_up", Vector3.ZERO, 0.0, stand)
+		if kind != "animals": shown(model("stall_cover", "Night_cover_" + kind, Vector3(0, 0, 0.1), 0.0, stand, 1.0), {"hours": Vector2(18.5, 6.0)})
+	var stall := func(kind: String, title: String) -> Node3D: return stands[kind] if kind in Shown.STALLS else group(title, stands[kind].position, stands[kind].rotation.y, place)
+	var sell: Node3D = stall.call("sell", "Selling")
 	thing("market_sell", "Sell", Vector3(1.1, 1.4, 0.9), Vector3(1.4, 1.4, 1.0), sell)
 	var sold := group("Sold", Vector3.ZERO, 0.0, sell); var i := 0
 	for crop: String in ["potato", "mustard", "radish", "chilli", "maize", "pumpkin"]:
 		model("pile_" + crop, crop, Vector3(-1.2 + 0.62 * (i % 3), 0.75, 0.42 - 0.42 * (i / 3)), i * 1.3, sold, 0.85).visible = false
 		i += 1
-	thing("market_seeds", "Buy", Vector3(0, 0.6, 0.8), Vector3(2.8, 1.2, 0.9), stall.call("stall_seeds", "Seeds"))
-	thing("market_animals", "Buy an animal", Vector3(0.2, 0.7, 1.0), Vector3(2.6, 1.4, 1.2), stall.call("stall_animals", "Animals"))
-	var greens: Node3D = stall.call("stall_greens", "Greens_goods"); i = 0
+	thing("market_seeds", "Buy", Vector3(0, 0.6, 0.8), Vector3(2.8, 1.2, 0.9), stall.call("seeds", "Seeds"))
+	thing("market_animals", "Buy an animal", Vector3(0.2, 0.7, 1.0), Vector3(2.6, 1.4, 1.2), stall.call("animals", "Animals"))
+	var greens: Node3D = stall.call("greens", "Greens_goods"); i = 0
 	for kind: String in ["onion", "cauliflower", "tomato", "mustard", "radish", "potato", "ginger", "onion"]:
 		model("pile_" + kind, kind, Vector3(-1.3 + 0.85 * (i % 4), 0.03 if i < 4 else 0.42, 0.55 if i < 4 else -0.45), i * 1.7, greens, 1.15); i += 1
-	var fruit: Node3D = stall.call("stall_fruit", "Fruit_goods"); i = 0
+	var fruit: Node3D = stall.call("fruit", "Fruit_goods"); i = 0
 	for kind: String in ["orange", "lemon", "orange", "pumpkin", "orange", "chilli", "lemon", "maize"]:
 		model("pile_" + kind, kind, Vector3(-1.05 + 0.7 * (i % 4), 0.62 if i < 4 else 0.38, -0.05 if i < 4 else 0.55), i * 1.1, fruit); i += 1
 	model("tree_shade", "Shade_tree", Vector3(2.2, 0, 1.4), 1.0, place)
 	model("seat_ring", "Seat_round_the_tree", Vector3(2.2, 0, 1.4), PI + 0.4, place, 0.66)
-	model("weighing_post", "Weighing_post", Vector3(-2.3, 0, -3.2), 0.3, place, 0.85)
+	model("weighing_post", "Weighing_post", Vector3(5.9, 0, 7.6), 0.3, place, 0.85)
 	var board := model("notice_board", "Notice_board", Vector3(-8.6, 0, -2.2), 1.25, place)
 	thing("market_board", "Read", board.position + Vector3(0, 1.3, 0), Vector3(1.4, 1.6, 1.4), place)
-	model("doko", "Doko", Vector3(-2.9, 0, -5.4), 0.0, place); model("doko", "Doko_2", Vector3(5.6, 0, 2.6), 2.0, place); model("doko", "Doko_3", Vector3(-6.2, 0, 1.6), 1.0, place, 1.1)
-	model("pots", "Water_pots", Vector3(-4.8, 0, -3.0), 0.8, place); model("mat_chilli", "Chilli_mat", Vector3(-3.6, 0.02, 5.4), 0.5, place).add_to_group("out_by_day", true); model("mat_grain", "Grain_mat", Vector3(2.4, 0.02, -4.4), -0.3, place).add_to_group("out_by_day", true)
+	model("doko", "Doko", Vector3(-3.3, 0, -6.6), 0.0, place); model("doko", "Doko_2", Vector3(8.6, 0, 2.3), 2.0, place); model("doko", "Doko_3", Vector3(-7.4, 0, 3.6), 1.0, place, 1.1)
+	model("pots", "Water_pots", Vector3(-6.9, 0, -4.4), 0.8, place); model("mat_chilli", "Chilli_mat", Vector3(-3.6, 0.02, 5.4), 0.5, place).add_to_group("out_by_day", true); model("mat_grain", "Grain_mat", Vector3(9.2, 0.02, -2.6), -0.3, place).add_to_group("out_by_day", true)
 	model("woodpile", "Firewood_to_sell", Vector3(-7.4, 0, 6.8), 2.2, place)
 	model("flag_line_10m", "Flags", Vector3(-2.4, 3.7, -6.6), 0.25, place)
 	lantern(72, "post", Vector3(-9.6, 0, 0.6), 1.2, place)
+	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, place), {"hours": Vector2(6.2, 17.3)})
+	model("market_edge", "Behind_the_stalls", Vector3.ZERO, 0.0, place)
+	# the evening fire takes the place of the goods
+	var hearth := Vector3(-1.5, 0, 0.2); var fire := shown(group("Evening_fire", hearth, 0.0, place), {"from_lamps": Shown.FIRE, "hours": Vector2(17.5, 20.5)})
+	for file: String in ["fire_ring", "fire_seats", "fire_flames"]: model(file, file.capitalize().replace(" ", "_"), Vector3.ZERO, 0.0, fire)
+	lamp(0, Vector3(0, 0.9, 0), fire, 11.0, 2.6); steady_smoke(Vector3(0, 1.0, 0), fire)
+	var round_it := group("Places_at_the_fire", hearth, 0.0, place)
+	for n in 8:
+		var q := n * PI / 4 + 0.39; var spot: Marker3D = add(Marker3D.new(), "evening_fire_%d" % (n + 1), round_it); spot.position = Vector3(sin(q), 0, cos(q)) * 2.0; spot.rotation.y = q
+
+## bamboo poles from the tea shop to the market, left and right of the lane in turn, and from 16 lamps on flags and small lights from one to the next
+func lane() -> void:
+	var place := group("Lane"); var line := PackedVector2Array(); var tops: Array[Vector3] = []; var side := 1.0; var next := 0.0
+	for p: Array in world.roads.valley: if p[2] > 27.0 and p[2] < 121.0 and p[0] < -60.0: line.append(Vector2(p[0], p[2]))
+	line.reverse()
+	for p: Array in world.paths[33]: line.append(Vector2(p[0], p[2]))
+	for i in range(1, line.size() - 1):
+		next -= line[i].distance_to(line[i - 1])
+		if next > 0.0: continue
+		var ahead := (line[i + 1] - line[i - 1]).normalized(); var out := 4.4 if line[i].x < -93.0 and line[i].y < 120.0 else 2.4; var at := line[i] + Vector2(-ahead.y, ahead.x) * side * out
+		while way_from(Vector3(at.x, 0, at.y)) < 1.6: at += Vector2(-ahead.y, ahead.x) * side * 0.3
+		next = 10.5; side = -side; tops.append(Ground.on(at.x, at.y) + Vector3.UP * 5.2)
+		model("lane_pole", "Pole_%d" % tops.size(), tops[-1] - Vector3.UP * 5.2, i, place)
+	for i in tops.size() - 1:
+		var along := (tops[i + 1] - tops[i]) / 12.0; var across := along.cross(Vector3.UP).normalized()
+		var string := model("lane_string", "String_%d" % (i + 1), Vector3.ZERO, 0.0, place); string.transform = Transform3D(along, across.cross(along).normalized(), across, (tops[i] + tops[i + 1]) / 2.0); shown(string, {"from_lamps": Shown.LANE})
+
+## smoke all day long, not only when the kitchens cook
+func steady_smoke(at: Vector3, parent: Node) -> void:
+	smoke(at, parent); var up: MeshInstance3D = parent.get_node("Kitchen_smoke"); up.name = "Smoke"; up.remove_from_group("kitchen_smoke")
+	up.material_override = load("res://art/models/village/smoke.tres").duplicate(); up.material_override.set_shader_parameter("strength", 0.8)
 
 func bridges() -> void:
 	var place := group("Bridges")
@@ -347,10 +409,9 @@ func forge() -> void:
 	var place := group("Forge", Vector3(-109.5, 57.8, 67.3), 1.36)
 	model("forge", "Smithy", Vector3.ZERO, 0.0, place)
 	var hearth := Vector3(-1.2, 0.9, -1.42)
-	shown(model("forge_cold", "Cold", hearth, 0.0, place), "!forge_lit")
-	var lit := group("Lit", hearth, 0.0, place); shown(lit, "forge_lit")
-	model("forge_fire", "Fire", -hearth, 0.0, lit); smoke(Vector3(0, 4.6, -0.4), lit); lamp(0, Vector3(0, 0.5, 0.2), lit, 7.0, 1.8)
-	var up: MeshInstance3D = lit.get_node("Kitchen_smoke"); up.name = "Smoke"; up.remove_from_group("kitchen_smoke"); up.material_override = load("res://art/models/village/smoke.tres").duplicate(); up.material_override.set_shader_parameter("strength", 0.8)        # all day, not only at supper
+	shown(model("forge_cold", "Cold", hearth, 0.0, place), {"flag": "!forge_lit"})
+	var lit := group("Lit", hearth, 0.0, place); shown(lit, {"flag": "forge_lit"})
+	model("forge_fire", "Fire", -hearth, 0.0, lit); steady_smoke(Vector3(0, 4.6, -0.4), lit); lamp(0, Vector3(0, 0.5, 0.2), lit, 7.0, 1.8)
 	thing("forge_fire", "", Vector3(-1.2, 1.15, -1.0), Vector3(1.8, 0.9, 1.1), place)
 	hanging(71, Vector3(0.3, 2.5, 0.9), place, 9.0)
 
@@ -360,7 +421,7 @@ func mill() -> void:
 	var place := group("Mill", home.transform * Vector3(5.5, 0, 0), home.rotation.y)
 	model("mill_channel", "Channel", Vector3.ZERO, 0.0, place)
 	var wheel := model("mill_wheel", "Wheel", Vector3(0, 1.55, 0), -PI / 2, place); wheel.set_script(load("res://scripts/village/wheel.gd"))
-	shown(model("mill_fall", "Falling_water", Vector3.ZERO, 0.0, place), "", 63)
+	shown(model("mill_fall", "Falling_water", Vector3.ZERO, 0.0, place), {"lamps": [63]})
 	model("mill_stones", "Millstones", Vector3(-9.0, 0, 6.4), 0.5, place)
 	lantern(63, "stone", ground(place, 1.9, 6.2), 0.0, place); lantern(64, "post", Vector3(-1.7, 0, 3.4), 0.6, place); lantern(65, "stone", Vector3(-7.0, 0, 7.4), 0.0, place)
 
@@ -370,7 +431,7 @@ func school() -> void:
 	for i in 6: model("school_desk", "Desk_%d" % (i + 1), Vector3(-4.8 + 1.6 * (i % 2), 0, 7.9 + 1.35 * (i / 2)), 0.05 * (i % 3 - 1), place)
 	model("school_flag", "Flag_of_Nepal", Vector3(3.2, 0, 9.4), 0.0, place)
 	model("school_bell", "Bell", Vector3(5.4, 0, 6.0), -0.4, place)
-	shown(model("school_slates", "Mended_roof", Vector3(2.4, 3.85, 1.4), 0.0, place), "school_roof")        # MENDED in village_homes.py
+	shown(model("school_slates", "Mended_roof", Vector3(2.4, 3.85, 1.4), 0.0, place), {"flag": "school_roof"})        # MENDED in village_homes.py
 	model("school_ladder", "Ladder", Vector3(2.4, 0, 6.15), 0.0, place); thing("school_ladder", "", Vector3(2.4, 1.2, 5.9), Vector3(1.1, 2.4, 1.1), place)
 	model("slate_pile", "Slate_pile", Vector3(6.8, 0, 8.6), -0.35, place)
 	for i in 4:
@@ -411,7 +472,7 @@ func telescope() -> void:
 	place.scale = Vector3.ONE * 1.3
 	model("telescope", "Telescope", Vector3.ZERO, 0.0, place)
 	lamp(106, Vector3(0, 1.7, 5.4), place, 12.0, 1.4)
-	shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, place), "", 106)
+	shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, place), {"lamps": [106]})
 
 func mine() -> void:
 	var place := far_place("mine", "Old_mine", 11.0, 0, -PI / 2)
@@ -479,7 +540,7 @@ func high_places() -> void:
 	var top_ := far_place("pass", "The_pass")
 	for i in 3: on(top_, "cairn", "Cairn_%d" % (i + 1), [-5.0, 4.6, 7.0][i], [-3.0, -4.6, 2.4][i], i * 2.0, [1.7, 1.2, 0.9][i]); on(top_, "flag_line_10m", "Line_%d" % (i + 1), -1.0 + i, -4.0 + 2.6 * i, 0.35 * i - 0.2).position.y += 4.0
 	bench(top_, 3.0, 5.0, 0.6); lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
-	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); shown(model("star_core", "Lonely_star", Vector3.ZERO, 0.6, star, 2.0), "", 107)
+	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); shown(model("star_core", "Lonely_star", Vector3.ZERO, 0.6, star, 2.0), {"lamps": [107]})
 	lamp(107, Vector3(0, 1.1, 0), star, 14.0, 1.4); lantern(94, "stone", ground(star, 7.4, 4.0), 0.0, star); lantern(95, "stone", ground(star, -7.0, -3.0), 0.0, star); bench(star, -5.4, 6.0, 2.5)
 	var yak := far_place("yak_hut", "Yak_hut"); smoke(on(yak, "hut_yak", "Hut", -1.0, -5.4, 0.0).position + Vector3(1.6, 3.9, -0.8), yak)
 	for i in 4: on(yak, "yard_wall", "Pen_%d" % (i + 1), [6.0, 8.0, 6.0, 4.0][i], [-5.6, -3.6, -1.6, -3.6][i], [0.0, PI / 2, PI, -PI / 2][i], 0.98)

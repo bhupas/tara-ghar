@@ -40,7 +40,12 @@ def door(m, d, a, w=1., h=1.85, c=WOOD, shut=True):
     m.boxes('wood', [[a, .1, .02], [a + w / 2 + .01, .1, .02]], [[a + w / 2 - .01, h, .09], [a + w, h, .09]], vary(c * 1.05, 2, .06), 'B'); k = np.arange(.3, h - .2, .52)
     for s in (0, .5): d.boxes('wood', np.stack([0 * k + a + s * w + .08, k, 0 * k + .09], 1), np.stack([0 * k + a + s * w + w / 2 - .08, k + .36, 0 * k + .125], 1), c * 1.4, 'B')
     for s in (-1, 1): d.ball('brass', (a + w / 2 + s * .1, 1., .13), .05, BRASS, 6, 3)
-    x = np.linspace(a - .34, a + w + .34, 11); [d.ball('paint', (q, h + .02 - .16 * math.sin((q - a + .34) / (w + .68) * 3.14), .3), .052, ((.80, .30, .02), (.82, .52, .03))[i % 2], 5, 3) for i, q in enumerate(x)] if shut else None
+    if shut: garland(d, a, w, h)
+def garland(d, a, w, h):
+    """marigolds and mango leaves on a string over a door, with two long ends"""
+    q = np.linspace(0, 1, 15); x, y = a - .36 + q * (w + .72), h + .05 - .22 * np.sin(q * math.pi); c = ((.80, .30, .02), (.82, .52, .03)); [d.ball('paint', (x[i], y[i], .33), .062, c[i % 2], 5, 3) for i in range(15)]
+    for i in range(1, 14, 2): d.quads('leaf', [[[x[i] - .045, y[i] - .04, .34], [x[i], y[i] - .22, .36], [x[i] + .045, y[i] - .04, .34], [x[i], y[i], .33]]], (.07, .15, .03))
+    for s in (0, 14): [d.ball('paint', (x[s], y[s] - .1 * k, .33), .055, c[k % 2], 5, 3) for k in range(1, 7)]
 def maize(d, x0, x1, y, z, gap=.18):
     """cobs tied by their husks along a pole, two rows"""
     d.beam('wood', (x0, y, z), (x1, y, z), .04, W * 1.5)
@@ -111,7 +116,7 @@ MENDED = (2.4, 3.85, 1.4)        # the middle of the hole; village_scene.gd puts
 
 def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=False, seed=1, thatch=False, moss=.12, paint=(.05, .17, .21), wall=None, hip=0., rise=2.0, roofc=None, hole=None):
     """paint is the family's own colour (door, shutters, band), wall the colour of the upper wall"""
-    import village_kit as kit; global G; G = kit.G = np.random.default_rng(seed); m, n, f = M('House_to130'), M('Detail_to45_noshadow'), M('Far_from130_noshadow'); by = .4; H = [2.35, 2.2][:floors]; h = sum(H); rise = 2.3 if thatch else rise; lived = not empty; paint = np.array(paint); O = .95
+    import village_kit as kit; global G; G = kit.G = np.random.default_rng(seed); m, n, f = M('House_to130'), M('Detail_to45_noshadow'), M('Far_from130_noshadow'); care = M('Care_to60'); by = .4; H = [2.35, 2.2][:floors]; h = sum(H); rise = 2.3 if thatch else rise; lived = not empty; paint = np.array(paint); O = .95
     rc, rm = (STRAW, 'cloth') if thatch else (roofc or TILE, 'tile') if style == 3 else (roofc or SLATE, 'slate'); (um, uc), (lm, lc) = UP[style], LOW[style]; uc = wall or uc; F = d / 2 + 1.9
     if empty: uc, lc, paint, moss = np.array(uc) * .74, np.array(lc) * .78, paint * .5 + .04, .35
     # a stone base with a clay floor and steps
@@ -120,7 +125,7 @@ def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=Fal
     m.box('earth' if not empty else 'stone', (-w / 2 - .8, by - .1, -d / 2 - .55), (w / 2 + .8, by, F + .1), (.36, .185, .105) if style != 1 else (.33, .26, .20), .9, 'D'); m.box('stone', (-1., -.3, F), (1., by - .18, F + .5), (.33, .30, .27), 1., 'DB'); m.slab('stone', (.05, .03, F + 1.05), 1.05, .5, .3, (.30, .28, .26)); f.box('paint', (-w / 2 - .7, -2.2, -d / 2 - .45), (w / 2 + .7, by, F), (.27, .24, .22), skip='D')
     for x, z, yaw, L in ((-w / 2, d / 2, 0., w), (w / 2, d / 2, math.pi / 2, d), (w / 2, -d / 2, math.pi, w), (-w / 2, -d / 2, -math.pi / 2, d)):
         fr = yaw == 0; side = abs(abs(yaw) - math.pi / 2) < .1; holes = []
-        with m.pen(x, by, z, yaw), n.pen(x, by, z, yaw), f.pen(x, by, z, yaw):
+        with m.pen(x, by, z, yaw), n.pen(x, by, z, yaw), f.pen(x, by, z, yaw), care.pen(x, by, z, yaw):
             split = 1.05 if style in (0, 2) else H[0] if style == 3 else 0.; jobs = []
             for j in range(floors):
                 Y = sum(H[:j])
@@ -146,7 +151,7 @@ def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=Fal
                     m.box(um, (-.04, split - .05, -.03), (L + .04, split + .06, .06), paint if not empty else np.array(uc) * .7, 1.5, skip='B')
             for kind, a, b, ww, hh in jobs:
                 if kind == 'door':
-                    with m.pen(0, b, 0), n.pen(0, b, 0): door(m, n, a, ww, hh, paint, lived)
+                    with m.pen(0, b, 0), n.pen(0, b, 0), care.pen(0, b, 0): door(m, n, a, ww, hh, paint, False); garland(care, a, ww, hh)
                     f.quads('paint', [[[a, b + .1, .04], [a + ww, b + .1, .04], [a + ww, b + hh, .04], [a, b + hh, .04]]], paint)
                 else: window(m, n, a, b, ww, hh, style, lived, empty and (not fr or G.random() < .85), f if fr or side else None, paint)
     if not hip:
@@ -190,7 +195,9 @@ def home(name, style, floors=2, w=8.4, d=5.2, front='veranda', wing=0, empty=Fal
         f.box('paint', (X0, -2, -d / 2 + .4), (X1, by + 1.6, d / 2 - .4), (.18, .165, .16), skip='D'); a, b = ((X0, by + 2.4), (X1 + .5, by + 1.6)) if wing > 0 else ((X1, by + 2.4), (X0 - .5, by + 1.6)); q = np.array([[a[0], a[1], -d / 2], [b[0], b[1], -d / 2], [b[0], b[1], d / 2 + .4], [a[0], a[1], d / 2 + .4]], float)
         E = (q[2], q[1], q[3], q[0]) if wing > 0 else (q[1], q[2], q[0], q[3]); m.tiles('slate', *E, SLATE, moss=.3); f.quads('paint', [[E[0], E[1], E[3], E[2]]], SLATE); m.beam('wood', (xo, by, d / 2 - .1), (xo, by + 1.6, d / 2 - .1), .2, W * 1.7); m.boxes('wood', [[min(X0, X1) + .2, by + q, d / 2 - .2] for q in (.4, .8)], [[max(X0, X1) - .1, by + q + .14, d / 2 - .1] for q in (.4, .8)], W * 2.1)
     if lived:
-        with n.pen(0, by, d / 2 + .3): firewood(n, w * .28, .12, 1.2, .8, .45); pot(n, -w * .33, 0, 1.0, .25); pot(n, -w * .33 + .5, 0, 1.1, .2); pot(n, -w * .33 - .44, 0, .9, .21, (.40, .165, .09), 'plaster'); marigold(n, -1.15, 0, 1.4, 1.25); marigold(n, 1.2, 0, 1.42, 1.1); n.box('wood', (-w * .27, .0, .02), (-w * .27 + 1.4, .4, .48), W * 2., skip='D')
+        with care.pen(0, by, d / 2 + .3): [marigold(care, x, 0, z, k) for x, z, k in ((-1.15, 1.4, 1.25), (1.2, 1.42, 1.1), (w * .44, 1.36, 1.0))]
+        write('care_' + name[5:], [care], ground=None, reach=1., crooked=seed)          # what a family puts out once its lamp burns
+        with n.pen(0, by, d / 2 + .3): firewood(n, w * .28, .12, 1.2, .8, .45); pot(n, -w * .33, 0, 1.0, .25); pot(n, -w * .33 + .5, 0, 1.1, .2); pot(n, -w * .33 - .44, 0, .9, .21, (.40, .165, .09), 'plaster');  n.box('wood', (-w * .27, .0, .02), (-w * .27 + 1.4, .4, .48), W * 2., skip='D')
         for k in range(9): x, y0 = -w / 2 - .02 + G.normal(0, .1), by + k * .30; r = .34 * (1 - k * .06); m.clump((x - .04, y0 + .1, d / 2 - .1 - G.uniform(0, .5)), (r * .6, r, r), (.085, .155, .035), 7, 4, 7, .13) if seed % 3 else None           # a climber on one corner of most homes
     else:                                                                   # nobody sweeps here: creepers and weeds
         for x, z in ((-w / 2, d / 2), (w * .3, d / 2), (w / 2, -.4)):
@@ -208,4 +215,5 @@ HOMES = dict(hajurba=dict(paint=SUN, front='balcony', hip=0., rise=2.2), hari=di
     forge=dict(paint=RUST, w=6.4, d=4.8), mill=dict(paint=LEAF, w=7.4, d=5.0), school=dict(paint=SKY, w=11., d=5.6, front='wide', rise=2.2, hole=(1.6, 3.2, .7, 2.1)))
 def build():
     import json; world = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'data', 'world.json')))
-    return {'home_' + o['id']: dict(style=o['style'], floors=o['floors'], seed=101 + i, **HOMES[o['id']]) for i, o in enumerate(world['homes']) if o['id'] in HOMES}
+    jobs = {'home_' + o['id']: dict(style=o['style'], floors=o['floors'], seed=101 + i, **HOMES[o['id']]) for i, o in enumerate(world['homes']) if o['id'] in HOMES}
+    return jobs | {k + '_back': dict(v, empty=False) for k, v in jobs.items() if 'empty' in k}          # the same house when a family lives there again

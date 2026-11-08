@@ -109,7 +109,7 @@ func test_every_lamp_and_seat_is_there_once() -> void:
 	for file: String in ["village", "farm"]:
 		var scene: Node = (load("res://scenes/%s.tscn" % file) as PackedScene).instantiate()
 		for node in scene.find_children("*", "", true, false):
-			if node is Lamp: check(node.id not in lamps, "lamp %d only once" % node.id); lamps[node.id] = true
+			if node is Lamp and node.id: check(node.id not in lamps, "lamp %d only once" % node.id); lamps[node.id] = true
 			if node is Interactable:
 				check(node.id not in ids, "only one thing called " + node.id); ids[node.id] = true
 				if node.is_in_group("seats"): check(node.has_node("Eyes"), node.id + " knows where the eyes go")
@@ -158,7 +158,7 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 1800, "fewer than 1800 nodes, not %d" % nodes)
+	check(nodes < 2200, "fewer than 2200 nodes, not %d" % nodes)
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -223,7 +223,7 @@ func test_the_gate_between_the_two_opens() -> void:
 	var village := scene_of("village"); var gate: Moves = village.get_node("Homes/Wall_of_the_two_families/wall_gate")
 	check(gate.shut and gate.prompt == "", "shut, and only the story knows what to say")
 	Game.set_flag("wall_open"); check(gate.moved, "open with its flag"); Game.loaded.emit(); check(gate.moved and gate.prompt == "", "and it stays open")
-	for lamp: Node3D in village.find_children("Lamp_*", "", true, false): check(Vector2(lamp.global_position.x + 161.0, lamp.global_position.z - 116.2).length() > 2.0, "%s does not stand in the gate" % lamp.name)
+	for lamp: Lamp in village.find_children("Lamp_*", "", true, false): check(lamp.id == 0 or Vector2(lamp.global_position.x + 161.0, lamp.global_position.z - 116.2).length() > 2.0, "%s does not stand in the gate" % lamp.name)
 
 func test_the_school_roof_is_mended() -> void:
 	var village := scene_of("village"); var yard := village.get_node("School_yard")
@@ -233,9 +233,67 @@ func test_the_school_roof_is_mended() -> void:
 	check(yard.has_node("school_ladder") and not yard.get_node("Mended_roof").visible, "a ladder below a hole in the roof")
 	Game.set_flag("school_roof"); check(yard.get_node("Mended_roof").visible, "the hole is gone")
 
+## ---- a village that wakes up ----
+
+func there(scene: Node, path: String) -> bool:
+	var node: Node3D = scene.get_node(path); check(node.visible == (node.process_mode != Node.PROCESS_MODE_DISABLED), path + " is only solid while it is there"); return node.is_visible_in_tree()
+
+func test_the_village_wakes_with_its_lamps() -> void:
+	var village := scene_of("village"); var market := village.get_node("Market")
+	for lit: int in [5, 12, 20, 60]:
+		Game.lamps = range(1, lit + 1); Game.hour = 12.0; Game.loaded.emit()
+		for stall: String in {"fruit": 7, "cloth": 9, "pots": 12}:
+			var up: bool = lit >= {"fruit": 7, "cloth": 9, "pots": 12}[stall]
+			check(there(market, "Stall_" + stall) == up and there(market, "Bare_frame_" + stall) != up, "%s at %d lamps" % [stall, lit])
+		for home: String in {"empty1": 20, "empty2": 40, "empty3": 60}:
+			var back: bool = lit >= {"empty1": 20, "empty2": 40, "empty3": 60}[home]; var place := "Homes/Home_%s/" % home
+			check(there(village, place + "Family_" + home) == back and there(village, place + "Empty_" + home) != back, "%s at %d lamps" % [home, lit])
+			check(there(village, place + "Family_%s/Cared_for_%s" % [home, home]) == back, "flowers at %s with the family" % home)
+		for i in range(1, 10): check(there(village, "Lane/String_%d" % i) == (lit >= 16), "string %d over the lane at %d lamps" % [i, lit])
+		for home: Array in [["hari", 26], ["dolma", 28], ["gopal", 44], ["anju", 50]]:
+			var place := "Homes/Home_%s/" % home[0]
+			check(there(village, place + "Cared_for_" + home[0]) == (lit >= home[1]) and there(village, place + "Unswept") == (lit < home[1]), "%s at %d lamps" % [home[0], lit])
+		check(not there(market, "Evening_fire") and there(market, "Goods_in_the_middle"), "no fire at noon, goods instead")
+		Game.hour = 19.0; Game.loaded.emit(); check(there(market, "Evening_fire") == (lit >= 12) and not there(market, "Goods_in_the_middle"), "the fire at %d lamps" % lit)
+		for stall: String in ["sell", "fruit"]: check(there(market, "Stall_%s/Night_cover_%s" % [stall, stall]) == (stall == "sell" or lit >= 7), "%s is covered in the evening" % stall)
+	Game.hour = 5.9; Game.loaded.emit(); check(there(market, "Stall_sell/Night_cover_sell"), "still covered before six"); Game.hour = 6.1; Game.loaded.emit(); check(not there(market, "Stall_sell/Night_cover_sell"), "then it opens")
+	for i in range(1, 9):
+		var spot: Marker3D = market.get_node("Places_at_the_fire/evening_fire_%d" % i)
+		check((-spot.basis.z).dot(-spot.position.normalized()) > 0.99, "place %d looks at the fire" % i)
+
+func test_what_changes_waits_for_its_lamp() -> void:
+	var village := scene_of("village"); var market := village.get_node("Market")
+	for i in range(1, 7): Game.light(i)
+	check(not there(market, "Stall_fruit"), "six lamps are not enough"); Game.light(7); check(there(market, "Stall_fruit"), "the seventh brings the fruit, when nobody looks")
+	var camera := Camera3D.new(); add_child(camera); camera.make_current(); var cloth: Node3D = market.get_node("Stall_cloth")
+	camera.look_at_from_position(cloth.global_position + Vector3(5, 2, 5), cloth.global_position); Game.light(8); Game.light(9); check(not there(market, "Stall_cloth"), "not before your eyes")
+	camera.rotate_y(PI); await get_tree().create_timer(0.7).timeout; check(there(market, "Stall_cloth"), "but behind your back")
+
+func test_there_are_doors_to_knock_on() -> void:
+	var village := scene_of("village")
+	for who: String in ["maya", "bir", "hajurba", "hari", "dolma", "sarita", "gopal"]:
+		var doors := village.find_children("door_" + who, "Interactable", true, false); check(doors.size() == 1 and doors[0].prompt == "", "one door of %s, and the story says what to do there" % who)
+
+## from both footpaths a clear way, 2.5 m wide, leads to where people stand to buy
+func test_the_market_has_room_to_walk() -> void:
+	var village := scene_of("village"); var market: Node3D = village.get_node("Market"); Game.lamps = range(1, 61); Game.hour = 10.0; Game.loaded.emit()
+	await get_tree().physics_frame; await get_tree().physics_frame
+	var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = CylinderShape3D.new(); ask.shape.radius = 1.25; ask.shape.height = 0.6; var space := village.get_world_3d().direct_space_state
+	var free := func(c: Vector2i) -> bool: ask.transform.origin = market.position + Vector3(c.x * 0.5, 0.65, c.y * 0.5); return space.intersect_shape(ask, 1).is_empty()
+	for start: Vector2i in [Vector2i(-16, 0), Vector2i(8, -19)]:
+		var been := {start: true}; var next := [start]
+		while next:
+			var c: Vector2i = next.pop_back()
+			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				if c + d not in been and Vector2(c + d).length() < 21.0 and free.call(c + d): been[c + d] = true; next.append(c + d)
+		for stall: String in ["sell", "seeds", "animals", "greens", "cloth", "pots", "fruit", "snacks"]:
+			var stand: Node3D = market.get_node("Animals" if stall == "animals" else "Stall_" + stall); var buyer := stand.transform * Vector3(0, 0, 2.6)
+			check(been.keys().any(func(c: Vector2i) -> bool: return Vector2(c * 0.5).distance_to(Vector2(buyer.x, buyer.z)) < 1.0), "a way of 2.5 m to %s" % stall)
+
 ## people walk and ride in the middle of every way (its ends lie at a door or a platform); only the shut gate of the two families may stand there
 func test_nothing_solid_on_a_way() -> void:
 	var village := scene_of("village"); village.get_node("Homes/Wall_of_the_two_families/wall_gate").free()
+	for part: Node3D in village.find_children("*", "Node3D", true, false): if part.get_script() == Village.Shown: part.process_mode = Node.PROCESS_MODE_INHERIT        # with all that may ever stand there
 	await get_tree().physics_frame; await get_tree().physics_frame
 	var space := village.get_world_3d().direct_space_state; var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = BoxShape3D.new(); ask.shape.size = Vector3(0.7, 1.0, 0.7); ask.collision_mask = 1
 	for line: Array in Ground.world.roads.values() + Ground.world.paths:

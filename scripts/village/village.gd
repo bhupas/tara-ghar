@@ -3,6 +3,7 @@ extends Node3D
 ## The village keeps its hours: windows go dark one by one, kitchens smoke at 6 and 18 h, grain and laundry are out on dry days.
 
 const WINDOW := preload("res://art/models/village/window.tres")
+const Shown := preload("res://scripts/village/shown.gd")
 const SMOKE := preload("res://art/models/village/smoke.tres")
 var smoking := true
 var out := true
@@ -18,11 +19,15 @@ func _ready() -> void:
 func wake() -> void:
 	for home: Node in find_children("Home_*", "", true, false) + find_children("Tea_shop", "", false, false):
 		var own := home.find_children("*", "Lamp", true, false).map(func(lamp: Lamp) -> int: return lamp.id)
-		var awake := own.any(func(id: int) -> bool: return id in Game.lamps) if own else hash(String(home.name)) % 108 < Game.lamps.size()
+		var awake := own.any(func(id: int) -> bool: return id in Game.lamps) if own else Game.lamps.size() >= turn(home.name)
 		for part: GeometryInstance3D in home.find_children("*", "GeometryInstance3D", true, false): part.set_instance_shader_parameter("awake", float(awake))
+
+## from how many lamps on a home without a lamp of its own wakes
+static func turn(home: String) -> int: return Shown.FAMILIES.get(home.trim_prefix("Home_"), hash(home) % 108 + 1)
 
 ## twice a second, and only what has changed
 func look() -> void:
+	get_tree().call_group("by_hour", "change")
 	WINDOW.set_shader_parameter("hour", Game.hour)
 	var fire := maxf(cooking(Game.hour, 6.0), cooking(Game.hour, 18.0))
 	if fire > 0.0: SMOKE.set_shader_parameter("strength", fire)

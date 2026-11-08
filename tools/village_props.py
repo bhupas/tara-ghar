@@ -79,7 +79,7 @@ def wallgate():
     m, f = M('Gate_to140'), M('Far_from140_noshadow')
     for s in (-1, 1): block(m, (s * .87 - .21, -1.4, -.26), (s * .87 + .21, 1.9, .26), size=.42); m.foot((s * .87 - .3, 0, .34), (s * .87 + .3, 0, .34), 2)
     m.beam('wood', (-1.3, 1.98, 0), (1.3, 1.98, 0), .2, W * 1.8); [m.tiles('slate', (-1.5 * k, 2.0, .62 * k), (1.5 * k, 2.0, .62 * k), (-1.5 * k, 2.5, 0), (1.5 * k, 2.5, 0), SLATE, moss=.45, tw=.42, tl=.5, sag=.06) for k in (1, -1)]; m.beam('slate', (-1.45, 2.5, 0), (1.45, 2.5, 0), .2, np.array(SLATE) * .8, h=.14, sides=5)
-    [m.clump((-.95 - .1 * i, .4 + .45 * i, .22), (.3, .28, .2), (.085, .155, .035), 6, 3, 6, .13) for i in range(4)]; f.box('paint', (-1.1, -1, -.26), (1.1, 2.3, .26), np.array(STONE) * .9, skip='D')
+    [m.clump((-.95 - .1 * i, .4 + .45 * i, -.24), (.3, .28, .2), (.085, .155, .035), 6, 3, 6, .13) for i in range(4)]; f.box('paint', (-1.1, -1, -.26), (1.1, 2.3, .26), np.array(STONE) * .9, skip='D')
     write('wall_gate', [m, f, solid('Posts', [((s * .87 - .21, -1.4, -.26), (s * .87 + .21, 1.9, .26)) for s in (-1, 1)])], reach=1.5, cell=.06)
     m = M('Leaf_to100'); k = np.arange(0, 1.27, .212); c = np.array((.10, .16, .15)); m.boxes('wood', np.stack([k + .01, 0 * k + .1, 0 * k - .03], 1), np.stack([k + .2, 1.62 + .07 * np.sin(k * 5), 0 * k + .03], 1), vary(c, len(k), .22)); m.boxes('wood', [[0, y, s * .055 - .025] for y in (.36, 1.24) for s in (-1, 1)], [[1.27, y + .13, s * .055 + .025] for y in (.36, 1.24) for s in (-1, 1)], W * 1.8)
     [m.box('metal', (-.03, y - .01, s * .085 - .006), (.42, y + .05, s * .085 + .006), (.24, .10, .045)) for y in (.40, 1.28) for s in (-1, 1)]; m.box('metal', (1.05, .78, -.07), (1.2, .92, .07), (.24, .10, .045)); write('wall_gate_leaf', [m, solid('Leaf', [((0, .05, -.05), (1.27, 1.65, .05))])], reach=.8, cell=.05)
@@ -137,7 +137,19 @@ def flagpole():
     for i in range(5): y0, y1 = 5.9 - i, 4.95 - i; c.quads('flag', [[[.05, y1, 0], [.62, y1 - .04, .03], [.62, y0 - .04, .03], [.05, y0, 0]]], np.array(FLAGS[i]))
     write('flag_pole', [m, c], reach=1.)
 def flagline(): m = M('Flags_to250_noshadow'); m.flags((-5, 0, 0), (5, 0, 0), .8, .42, .5); [m.beam('wood', (x * 1.02, -4.6, 0), (x, .15, 0), .1, BAMBOO, sides=6) for x in (-5, 5)]; write('flag_line_10m', [m], ao=False)
-PROPS = dict(haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, wall_gate=wallgate, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
+def unswept():
+    """a yard that nobody has swept for a long time: dry leaves, weeds, a broken pot"""
+    m = M('Leaves_to55_noshadow'); n = 90; m.litter(np.stack([G.uniform(-3.6, 3.6, n), 0 * G.random(n) + .02, G.normal(0, .8, n)], 1), .10, (.30, .17, .06)); [m.tuft((G.uniform(-3.4, 3.4), -.02, G.normal(0, .9)), G.uniform(.2, .45), (.20, .20, .07)) for _ in range(16)]
+    [m.slab('plaster', (1.9 + G.normal(0, .25), .06, .3 + G.normal(0, .2)), .12, .09, .05, (.36, .14, .07), G.random() * 6, 5) for _ in range(5)]; write('yard_unswept', [m], ao=False)
+def lane():
+    """poles beside the lane, and a string from one to the next, 12 m, drawn from its middle: paper flags and small lights"""
+    m = M('Pole_to160'); m.beam('wood', (0, -.6, 0), (0, 5.3, 0), .13, BAMBOO, sides=6, w2=.6); [m.beam('wood', (0, y, 0), (0, y + .05, 0), .15, np.array(BAMBOO) * .5, sides=6) for y in (1.1, 2.3, 3.4, 4.5)]; m.rock('stone', (.05, 0, 0), (.3, .2, .28), STONE, .2, 7, 4); write('lane_pole', [m, solid('Pole', [((-.1, 0, -.1), (.1, 3, .1))])], reach=1.)
+    m, g = M('String_to170_noshadow'), M('Lights_to260_noshadow'); y = lambda x: -.95 * (1 - (x / 6) ** 2); x = np.linspace(-6, 6, 13); [m.beam('flag', (a, y(a), 0), (b, y(b), 0), .025, (.45, .38, .28), sides=3, caps=False) for a, b in zip(x[:-1], x[1:])]
+    for i, a in enumerate(np.linspace(-5.6, 5.6, 25)):
+        if i % 3 == 2: g.ball('glow', (a, y(a) - .13, 0), (.055, .085, .055), (1, .36, .06), 5, 3)
+        else: c = FLAGS[i % 5]; m.tris('flag', [[[a - .16, y(a - .16), 0], [a, y(a) - .42, .02], [a + .16, y(a + .16), 0]], [[a + .16, y(a + .16), 0], [a, y(a) - .42, .02], [a - .16, y(a - .16), 0]]], np.array([c, np.array(c) * .8]))
+    write('lane_string', [m, g], ao=False)
+PROPS = dict(yard_unswept=unswept, lane_pole=lane, haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, wall_gate=wallgate, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
              lanterns=lanterns, signpost=signpost, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
              tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=700, size=.24),
              tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=70, size=.17, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=4), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})

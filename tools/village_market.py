@@ -1,7 +1,7 @@
 """The market below the tea shop: eight stalls that each sell something else. Customers stand at +z."""
 from village_kit import *
 from village_homes import W, firewood, pot, maize
-from village_props import basket, heap
+from village_props import basket, heap, crop_one
 from village_places import stove, jar, cup
 RED, BLUE, YELLOW, CREAM, TEAL = (.50, .05, .045), (.06, .13, .33), (.66, .40, .05), (.62, .56, .44), (.05, .24, .24)
 def posts(m, w, dp, hf, hb):
@@ -92,4 +92,71 @@ def extras():
     for x, y, a, b, c in ((-.7, 1.28, .34, .3, (.62, .57, .45)), (-.25, 1.18, .28, .4, (.60, .50, .30)), (.12, 1.32, .4, .26, (.62, .58, .48)), (.62, 1.2, .26, .36, (.45, .52, .5)), (-.55, .9, .4, .22, (.60, .55, .42)), (.05, .92, .3, .26, (.62, .45, .38)), (.55, .86, .36, .24, (.62, .58, .48))):
         with d.pen(x, y, .034, 0, 0, G.normal(0, .05)): d.box('paint', (-a / 2, -b / 2, 0), (a / 2, b / 2, .006), c, skip='B'); [d.quads('paint', [[[-a * .38, b * (.26 - k * .17), .0075], [a * (.38 - .2 * (k == 3)), b * (.26 - k * .17), .0075], [a * (.38 - .2 * (k == 3)), b * (.30 - k * .17), .0075], [-a * .38, b * (.30 - k * .17), .0075]]], (.12, .11, .10)) for k in range(4)]; d.ball('metal', (0, b * .43, .01), .012, (.5, .08, .06), 5, 3)
     write('notice_board', [m, d, solid('Board', [((-1, 0, -.08), (1, 2.1, .08))])], reach=1., cell=.05)
-MARKET = dict(stall_sell=sell, stall_seeds=seeds, stall_animals=animals, stall_greens=greens, stall_cloth=cloths, stall_pots=potters, stall_fruit=fruit, stall_snacks=snacks, market_extras=extras)
+def frame():
+    """a stall that nobody has set up yet: poles, bars and a stack of planks"""
+    m, d = start(81); posts(m, 3.0, 1.9, 2.45, 1.7); [m.beam('wood', (x, 2.44, .98), (x, 1.72, -.95), .055, BAMBOO, sides=5) for x in (-1.5, -.5, .5, 1.5)]; m.beam('wood', (-1.5, .7, -.95), (1.5, .74, -.95), .06, BAMBOO, sides=5)
+    for i in range(4): m.box('wood', (-1.1 + G.normal(0, .05), .02 + i * .05, -.62 + G.normal(0, .03)), (1.15 + G.normal(0, .08), .06 + i * .05, -.18), vary(W * 2.3, 1, .15)[0], skip='D')
+    d.blades(np.stack([G.uniform(-1.3, 1.3, 60), 0 * G.random(60), G.uniform(-.7, .8, 60)], 1), .10, STRAW, .012, bend=1.4); m.beam('cloth', (1.2, 1.75, .97), (1.2, 1.1, .99), .02, (.5, .42, .28), sides=3); done('stall_frame', m, d, P4(3.0, 1.9))
+def cover():
+    """the goods under a cloth for the night, held down with stones and a rope"""
+    m, d = start(82); u, v = np.linspace(-1, 1, 15), np.array([-1.05, -.98, -.8, -.45, 0, .45, .85, 1.12, 1.2]); h = np.array([0, .5, 1.02, 1.12, 1.14, 1.06, .82, .4, 0]); U, V = np.meshgrid(u, v); e = np.clip((1 - abs(U)) * 7, 0, 1) ** .6
+    Y = h[:, None] * e * (1 + .04 * np.sin(U * 9 + V * 3)) + .03 * np.sin(U * 5) * (h[:, None] > .3); X = U * 1.62 + .05 * np.sin(V * 7); Z = V + .05 * np.sin(U * 11) * (h[:, None] < .9); P = np.stack([X, np.maximum(Y, 0), Z], -1)
+    q = np.stack([P[1:, :-1], P[1:, 1:], P[:-1, 1:], P[:-1, :-1]], 2).reshape(-1, 4, 3); c = np.where((np.arange(len(q)) % 14 // 2 % 3 == 0)[:, None], (.42, .33, .20), (.16, .22, .27)); m.quads('cloth', q, c * G.uniform(.92, 1.06, (len(q), 1)), both=True)
+    for x in (-.75, .75): r = np.stack([0 * v + x, h * .98 + .035, v * 1.02], 1); [m.beam('cloth', a, b, .03, (.52, .44, .30), sides=3, caps=False) for a, b in zip(r[:-1], r[1:])]
+    [m.rock('stone', (x, .05, 1.2), (.15, .1, .12), STONE, 0, 6, 3) for x in (-1.3, -.45, .4, 1.25)]; write('stall_cover', [m], reach=1., cell=.07)
+def middle():
+    """what lies in the middle of the square by day, in metres from its centre: one piece, so that it stays cheap. The ways to the stalls stay free (tests/bed_test.gd)"""
+    m, d = start(83); solids = []; put = lambda x, z, w, dp, h: solids.append(((x - w, 0, z - dp), (x + w, h, z + dp))); goods = lambda kind, p, r, n: heap(d, p, r, n, crop_one(kind)[0])
+    a = G.random(320) * 6.28; r = 5.6 * G.random(320) ** .6; d.litter(np.stack([np.cos(a) * r * 1.15 - .4, 0 * a + .012, np.sin(a) * r + .3], 1), .10, STRAW)                                # trodden straw
+    for x, z, yaw, w, dp, c in ((-2.2, -.7, .25, 1.7, 1.2, (.42, .31, .14)), (-.55, -1.0, -.2, 1.35, 1.1, (.36, .14, .08)), (-1.9, 1.05, -.1, 1.7, 1.2, (.40, .30, .14))):
+        with m.pen(x, 0, z, yaw), d.pen(x, 0, z, yaw):
+            ground_mat(m, w, dp, 0, c); [m.box('cloth', (-w / 2 + q, .03, -dp / 2), (-w / 2 + q + .05, .034, dp / 2), np.array(c) * .6, skip='DBF') for q in (.12, w - .17)]
+            if z < -.9:                                                     # brass and copper: water pots, bowls, ladles
+                for i in range(7): pot(d, -.48 + (i % 4) * .32, .03, -.25 + (i // 4) * .36, .10 + .035 * ((i * 5) % 4), BRASS if i % 3 else (.40, .16, .07))
+                for i in range(4):
+                    with d.pen(-.45 + i * .28, .03, .42): d.lathe('brass', [(0, .01), (.07, .012), (.11, .06), (.1, .06), (.06, .025), (0, .02)], BRASS, 9, False)
+            elif z < 0:                                                     # vegetables in heaps, a price for each heap
+                for i, kind in enumerate(('onion', 'radish', 'tomato', 'potato', 'mustard', 'ginger')): goods(kind, (-.55 + (i % 3) * .55, .03, -.28 + (i // 3) * .55), .20, 11)
+            else:                                                           # spices in cones, on leaves
+                for i, c2 in enumerate(((.62, .40, .04), (.50, .05, .02), (.30, .16, .06), (.55, .47, .30), (.20, .20, .06), (.40, .10, .03), (.62, .52, .36), (.12, .07, .05))): x2, z2 = -.6 + (i % 4) * .4, -.26 + (i // 4) * .5; d.beam('cloth', (x2, .03, z2), (x2, .21, z2), .34, c2, sides=9, w2=.06, smooth=True)
+    for x, z, r2, kind, n in ((.75, -.30, .30, 'orange', 16), (.30, -.72, .26, 'lemon', 14), (-2.4, .18, .27, 'chilli', 24), (-.55, 1.75, .30, 'maize', 9), (1.15, -1.0, .28, 'cauliflower', 6)): basket(m, (x, 0, z), r2, .22); goods(kind, (x, .16, z), r2 * .72, n); put(x, z, r2, r2, .35)
+    for x, z, c, f in ((-.35, .15, (.45, .37, .24), (.62, .56, .42)), (.12, .52, (.42, .34, .22), (.55, .36, .10)), (1.75, -.75, (.46, .38, .25), (.60, .55, .42)), (2.3, -.8, (.40, .33, .22), (.40, .12, .05)), (2.0, -1.2, (.5, .42, .28), (.30, .30, .10))): sack(m, x, z, .24, .5, c, f); put(x, z, .24, .24, .5)
+    with m.pen(3.2, 0, -.45, .5), d.pen(3.2, 0, -.45, .5):                  # a porter's load at rest on its stick: a tall basket, a bundle on top, the head strap hanging down
+        m.lathe('cloth', [(.12, .04), (.17, .08), (.34, .62), (.36, .66), (.32, .62), (0, .5)], np.array(BAMBOO) * 1.05, 10, False); [m.lathe('cloth', [(.17 + .17 * k + .008, .08 + .54 * k), (.185 + .17 * k + .014, .12 + .54 * k)], np.array(BAMBOO) * .6, 10, False) for k in (.15, .4, .65, .9)]
+        d.beam('cloth', (-.42, .80, 0), (.42, .84, .03), .34, (.50, .13, .08), sides=8, smooth=True); d.beam('cloth', (-.36, 1.07, .03), (.34, 1.09, 0), .24, (.10, .22, .30), sides=8, smooth=True); [d.beam('cloth', (x, .64, .19), (x * .9, 1.2, .1), .025, (.5, .42, .28), sides=3) for x in (-.22, .22)]
+        m.beam('wood', (.05, 0, .52), (.03, .78, .36), .05, W * 2.4, sides=6); m.beam('wood', (-.17, .78, .36), (.23, .78, .36), .06, W * 2.4, sides=6); [d.beam('cloth', a2, b2, .04, (.45, .37, .22), sides=3) for a2, b2 in (((-.3, .6, .1), (-.2, .25, .4)), ((-.2, .25, .4), (.16, .24, .42)), ((.16, .24, .42), (.3, .6, .1)))]
+    put(3.2, -.45, .34, .34, 1.)
+    write('market_middle', [m, d, solid('Middle', solids)], reach=1.5, cell=.08)
+def edge():
+    """what stands behind the stalls all round the square: crates, baskets, sacks, bundles of bamboo, a handcart. One piece, in metres from the middle of the square"""
+    m, d = start(85); solids = []; put = lambda x, z, r, h: solids.append(((x - r, 0, z - r), (x + r, h, z + r)))
+    def crate(x, y, z, yaw, c=W * 2.5):
+        with m.pen(x, y, z, yaw): m.box('wood', (-.3, .02, -.2), (.3, .06, .2), np.array(c) * .6, skip='D'); [m.boxes('wood', [[-.32, .04 + i * .11, s - .012] for i in range(3)] , [[.32, .13 + i * .11, s + .012] for i in range(3)], vary(c, 3, .12)) for s in (-.21, .21)]; [m.boxes('wood', [[s - .012, .04 + i * .11, -.2] for i in range(3)], [[s + .012, .13 + i * .11, .2] for i in range(3)], vary(c, 3, .12)) for s in (-.31, .31)]
+    for x, z, n in ((-7.6, -6.4, 3), (2.2, -8.6, 2), (9.6, -2.9, 3), (9.8, 3.0, 2), (1.0, 9.6, 3), (-5.8, 8.6, 2)):          # crates one on the other, sacks and baskets leaning beside them
+        for i in range(n): crate(x + G.normal(0, .06) + (.75 if i == 1 and n == 2 else 0), .37 * i if n == 3 and i < 2 else 0, z + (0 if i < 2 else .7), G.normal(0, .25))
+        put(x, z, .42, .75); q = math.atan2(x, z); u, v = math.cos(q), -math.sin(q)
+        for i, c in enumerate(((.45, .37, .24), (.40, .33, .22), (.5, .42, .28))[:n]): sack(m, x + u * (.85 + i * .5), z + v * (.85 + i * .5) + G.normal(0, .08), .25, .55 + .06 * i, c, ((.60, .44, .14), (.62, .56, .40), (.42, .12, .05))[i])
+        basket(m, (x - u * .8, 0, z - v * .8), .36, .3); heap(d, (x - u * .8, .22, z - v * .8), .26, 12, crop_one(('orange', 'potato', 'cauliflower', 'onion', 'pumpkin', 'tomato')[int(abs(x * 7)) % 6])[0]); basket(m, (x - u * 1.5, 0, z - v * 1.4), .3, .26); basket(m, (x - u * 1.5, .12, z - v * 1.4), .29, .26)
+    for x, z, yaw in ((-9.6, 4.6, .4), (4.2, 9.9, 1.2)):                     # bamboo and rolled mats for sale, tied in bundles
+        with m.pen(x, 0, z, yaw): [m.beam('wood', (-1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), (1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), .1, vary(BAMBOO, 1, .12)[0], sides=5, ends=True) for i in range(10)]; [m.beam('cloth', (-.9 + i * .34, 0, .95), (-.9 + i * .34 + .1, 1.15, .75), .2, vary((.45, .35, .16), 1, .1)[0], sides=7, ends=True) for i in range(4)]
+    with m.pen(9.9, 0, .6, 1.2), d.pen(9.9, 0, .6, 1.2):                                       # the handcart
+        m.boxes('wood', [[-.62 + i * .21, .62, -.85] for i in range(6)], [[-.43 + i * .21, .67, .85] for i in range(6)], vary(W * 2.4, 6, .1)); [m.beam('wood', (x, .6, -.9), (x, .74, 1.95), .07, W * 2, sides=5) for x in (-.55, .55)]; m.beam('wood', (-.55, .74, 1.95), (.55, .74, 1.95), .06, W * 2, sides=5); m.beam('wood', (0, .6, .8), (0, 0, .85), .06, W * 2, sides=5)
+        for x in (-.74, .74): t = np.arange(13) * math.pi / 6; [m.beam('wood', (x, .45 + .43 * math.sin(p), .43 * math.cos(p) - .1), (x, .45 + .43 * math.sin(q), .43 * math.cos(q) - .1), .07, W * 1.7, sides=4, caps=False) for p, q in zip(t[:-1], t[1:])]; [m.beam('wood', (x, .45 - .4 * math.sin(p), -.1 - .4 * math.cos(p)), (x, .45 + .4 * math.sin(p), -.1 + .4 * math.cos(p)), .035, W * 2, sides=4) for p in t[:6]]
+        [d.beam('cloth', (-.5 + i * .33, .75 + .15 * (i % 2), -.7), (-.45 + i * .33, .76 + .15 * (i % 2), .55), .28, ((.46, .10, .07), (.10, .22, .30), (.60, .40, .10), (.12, .26, .09))[i], sides=8, smooth=True) for i in range(4)]
+    put(9.9, .6, .7, .9); a = G.random(420) * 6.28; r = 11.2 * G.random(420) ** .5; d.litter(np.stack([np.cos(a) * r, 0 * a + .012, np.sin(a) * r], 1), .085, STRAW)
+    k = np.repeat(np.stack([np.cos(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5), np.sin(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5)], 1), 34, 0) + G.normal(0, .55, (476, 2)); d.blades(np.stack([k[:, 0], 0 * k[:, 0], k[:, 1]], 1), .07, STRAW, .014, bend=2.6)          # trodden straw in patches
+    write('market_edge', [m, d, solid('Edge', solids)], reach=1.5, cell=.08)
+def fire():
+    """the evening fire: a ring of stones that stays, and what is put out for the evening: burning logs, eight low seats, a kettle"""
+    m, d = start(84); a = np.arange(9) * .698; [m.rock('stone', (math.sin(q) * .62, .04, math.cos(q) * .62), (.21, .15, .16), np.array(STONE) * .8, 0, 7, 4) for q in a]; m.slab('paint', (0, .03, 0), .56, .54, .04, (.07, .06, .055), 0, 10, .08); write('fire_ring', [m], reach=1., cell=.06)
+    m, d = M('Seats_to70'), M('Logs_to70')
+    for i in range(8):
+        q = i * math.pi / 4 + .39
+        with m.pen(math.sin(q) * 2.0, 0, math.cos(q) * 2.0, q):
+            if i % 3 == 0: m.beam('wood', (-.42, .18, 0), (.42, .18, 0), .36, W * 2.2, sides=8, ends=True)
+            else: r = .24; m.lathe('cloth', [(r * .95, 0), (r, .05), (r * .72, .17), (r * .98, .32), (r, .34), (r * .9, .36), (0, .35)], ((.44, .34, .15), (.46, .12, .07), (.12, .24, .28))[i % 3], 10, False)
+    for i in range(6): q = i * 1.05; d.beam('wood', (math.sin(q) * .44, .05, math.cos(q) * .44), (math.sin(q) * .06, .38, math.cos(q) * .06), .11, W * (1.1 + .3 * (i % 2)), sides=6)
+    write('fire_seats', [m, d], reach=1., cell=.06); e = M('Fire_to90_noshadow')
+    for i in range(13): q = i * 2.4; r = .22 * (i / 13) ** .5; e.beam('glow', (math.sin(q) * r, .08, math.cos(q) * r), (math.sin(q + .5) * r * .5, .95 - r * 1.6 + G.uniform(-.1, .12), math.cos(q + .5) * r * .5), .2, ((.95, .24, .03), (1, .36, .05), (.85, .15, .02), (1, .46, .08))[i % 4], sides=5, w2=.08)
+    write('fire_flames', [e], ao=False)
+MARKET = dict(stall_sell=sell, stall_seeds=seeds, stall_animals=animals, stall_greens=greens, stall_cloth=cloths, stall_pots=potters, stall_fruit=fruit, stall_snacks=snacks, market_extras=extras, stall_frame=frame, stall_cover=cover, market_middle=middle, market_edge=edge, fire_ring=fire)
