@@ -199,6 +199,27 @@
 [ext_resource type="PackedScene" path="res://art/models/house/things/Web11.glb" id="e197"]
 [ext_resource type="PackedScene" path="res://art/models/house/things/Web12.glb" id="e198"]
 [ext_resource type="PackedScene" path="res://art/models/house/things/Web13.glb" id="e199"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookRugAwake.glb" id="e200"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookCushionAwake.glb" id="e201"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookAwake.glb" id="e202"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryRugAwake.glb" id="e203"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryBooksAwake.glb" id="e204"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryAwake.glb" id="e205"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBlanketAwake.glb" id="e206"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestAwake.glb" id="e207"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestRugAwake.glb" id="e208"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CanvasAwake.glb" id="e209"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PaintsAwake.glb" id="e210"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrintsAwake.glb" id="e211"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LoomAwake.glb" id="e212"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/DhakaAwake.glb" id="e213"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BathAwake.glb" id="e214"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TowelsAwake.glb" id="e215"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerAwake.glb" id="e216"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLeaves.glb" id="e217"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyAwake.glb" id="e218"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LeafHeap.glb" id="e219"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceMatAwake.glb" id="e220"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(5.3, 2.65, 12.8)
@@ -243,34 +264,34 @@ size = Vector3(0.14, 2.06, 1.14)
 size = Vector3(0.08, 2.06, 1.08)
 
 [sub_resource type="BoxShape3D" id="s15"]
-size = Vector3(0.98, 2.07, 0.14)
+size = Vector3(1.04, 2.097, 0.14)
 
 [sub_resource type="BoxShape3D" id="s16"]
-size = Vector3(0.92, 2.07, 0.08)
+size = Vector3(0.98, 2.097, 0.08)
 
 [sub_resource type="BoxShape3D" id="s17"]
-size = Vector3(1.18, 2.06, 0.14)
+size = Vector3(1.24, 2.097, 0.14)
 
 [sub_resource type="BoxShape3D" id="s18"]
-size = Vector3(1.12, 2.06, 0.08)
+size = Vector3(1.18, 2.097, 0.08)
 
 [sub_resource type="BoxShape3D" id="s19"]
-size = Vector3(1.03, 1.95, 0.14)
+size = Vector3(1.09, 1.997, 0.14)
 
 [sub_resource type="BoxShape3D" id="s20"]
-size = Vector3(0.97, 1.95, 0.08)
+size = Vector3(1.03, 1.997, 0.08)
 
 [sub_resource type="BoxShape3D" id="s21"]
-size = Vector3(1.03, 2.02, 0.14)
+size = Vector3(1.09, 2.047, 0.14)
 
 [sub_resource type="BoxShape3D" id="s22"]
-size = Vector3(0.97, 2.02, 0.08)
+size = Vector3(1.03, 2.047, 0.08)
 
 [sub_resource type="BoxShape3D" id="s23"]
-size = Vector3(0.14, 2.02, 1.03)
+size = Vector3(0.14, 2.047, 1.09)
 
 [sub_resource type="BoxShape3D" id="s24"]
-size = Vector3(0.08, 2.02, 0.97)
+size = Vector3(0.08, 2.047, 1.03)
 
 [sub_resource type="BoxShape3D" id="s25"]
 size = Vector3(0.6197, 0.93, 0.1568)
@@ -352,38 +373,62 @@ size = Vector3(0.88, 0.65, 2.2)
 size = Vector3(0.44, 0.5, 0.44)
 
 [sub_resource type="BoxShape3D" id="s48"]
+size = Vector3(0.95, 1.1, 1)
+
+[sub_resource type="BoxShape3D" id="s49"]
+size = Vector3(1.4, 0.75, 0.9)
+
+[sub_resource type="BoxShape3D" id="s50"]
+size = Vector3(2, 0.55, 1.15)
+
+[sub_resource type="BoxShape3D" id="s51"]
+size = Vector3(1.05, 1.65, 0.85)
+
+[sub_resource type="BoxShape3D" id="s52"]
+size = Vector3(1.9, 0.65, 1.02)
+
+[sub_resource type="BoxShape3D" id="s53"]
+size = Vector3(0.6, 0.5, 1.3)
+
+[sub_resource type="BoxShape3D" id="s54"]
+size = Vector3(0.6, 0.7, 0.55)
+
+[sub_resource type="BoxShape3D" id="s55"]
+size = Vector3(1.1, 1.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="s56"]
 size = Vector3(0.36, 0.5, 0.36)
 
-[sub_resource type="QuadMesh" id="s49"]
+[sub_resource type="QuadMesh" id="s57"]
 size = Vector2(0.2, 0.26)
 center_offset = Vector3(0, 0.13, 0)
 material = ExtResource("e54")
 
-[sub_resource type="QuadMesh" id="s50"]
+[sub_resource type="QuadMesh" id="s58"]
 size = Vector2(0.24, 0.312)
 center_offset = Vector3(0, 0.156, 0)
 material = ExtResource("e54")
 
-[sub_resource type="QuadMesh" id="s51"]
+[sub_resource type="QuadMesh" id="s59"]
 size = Vector2(0.16, 0.208)
 center_offset = Vector3(0, 0.104, 0)
 material = ExtResource("e54")
 
-[sub_resource type="Gradient" id="s52"]
+[sub_resource type="Gradient" id="s60"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.62, 0.6, 0.66, 0, 0.62, 0.6, 0.66, 0.5, 0.62, 0.6, 0.66, 0)
 
-[sub_resource type="GradientTexture1D" id="s53"]
-gradient = SubResource("s52")
+[sub_resource type="GradientTexture1D" id="s61"]
+gradient = SubResource("s60")
 
-[sub_resource type="Curve" id="s54"]
+[sub_resource type="Curve" id="s62"]
 _data = [Vector2(0, 0.2059), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="s55"]
-curve = SubResource("s54")
+[sub_resource type="CurveTexture" id="s63"]
+curve = SubResource("s62")
 
-[sub_resource type="ParticleProcessMaterial" id="s56"]
+[sub_resource type="ParticleProcessMaterial" id="s64"]
 emission_shape = 1
 emission_sphere_radius = 0.08
 direction = Vector3(0, 1, 0)
@@ -395,27 +440,27 @@ angle_min = 0.0
 angle_max = 360.0
 scale_min = 1.36
 scale_max = 2.04
-scale_curve = SubResource("s55")
-color_ramp = SubResource("s53")
+scale_curve = SubResource("s63")
+color_ramp = SubResource("s61")
 
-[sub_resource type="QuadMesh" id="s57"]
+[sub_resource type="QuadMesh" id="s65"]
 material = ExtResource("e55")
 
-[sub_resource type="Gradient" id="s58"]
+[sub_resource type="Gradient" id="s66"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.85, 0.82, 0.8, 0, 0.85, 0.82, 0.8, 0.35, 0.85, 0.82, 0.8, 0)
 
-[sub_resource type="GradientTexture1D" id="s59"]
-gradient = SubResource("s58")
+[sub_resource type="GradientTexture1D" id="s67"]
+gradient = SubResource("s66")
 
-[sub_resource type="Curve" id="s60"]
+[sub_resource type="Curve" id="s68"]
 _data = [Vector2(0, 0.24), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="s61"]
-curve = SubResource("s60")
+[sub_resource type="CurveTexture" id="s69"]
+curve = SubResource("s68")
 
-[sub_resource type="ParticleProcessMaterial" id="s62"]
+[sub_resource type="ParticleProcessMaterial" id="s70"]
 emission_shape = 1
 emission_sphere_radius = 0.05
 direction = Vector3(0, 1, 0)
@@ -427,8 +472,8 @@ angle_min = 0.0
 angle_max = 360.0
 scale_min = 0.4
 scale_max = 0.6
-scale_curve = SubResource("s61")
-color_ramp = SubResource("s59")
+scale_curve = SubResource("s69")
+color_ramp = SubResource("s67")
 
 [node name="House" type="Node3D"]
 script = ExtResource("e1")
@@ -776,7 +821,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, -0.5)
 shape = SubResource("s14")
 
 [node name="LibraryDoor" type="Area3D" parent="Library"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.67, 0.505, -8.93)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.505, -8.93)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -787,7 +832,7 @@ turn = Vector3(0, -100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="Library/LibraryDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="Library/LibraryDoor" instance=ExtResource("e21")]
@@ -795,11 +840,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="Library/LibraryDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="Library/LibraryDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="BathDoor" type="Area3D" parent="Bathroom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.67, 0.505, -3.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.505, -3.58)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -810,7 +855,7 @@ turn = Vector3(0, 100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="Bathroom/BathDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="Bathroom/BathDoor" instance=ExtResource("e22")]
@@ -818,11 +863,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="Bathroom/BathDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="Bathroom/BathDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="ArtDoor" type="Area3D" parent="ArtRoomEast"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.67, 3.405, -8.93)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 3.405, -8.93)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -833,7 +878,7 @@ turn = Vector3(0, -100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="ArtRoomEast/ArtDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="ArtRoomEast/ArtDoor" instance=ExtResource("e23")]
@@ -841,11 +886,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="ArtRoomEast/ArtDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="ArtRoomEast/ArtDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="GuestDoor" type="Area3D" parent="GuestRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.67, 3.405, -3.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 3.405, -3.58)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -856,7 +901,7 @@ turn = Vector3(0, 100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="GuestRoom/GuestDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="GuestRoom/GuestDoor" instance=ExtResource("e24")]
@@ -864,11 +909,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="GuestRoom/GuestDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="GuestRoom/GuestDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="BedroomDoor" type="Area3D" parent="Bedroom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.63, 3.405, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 3.405, -4.5)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -879,7 +924,7 @@ turn = Vector3(0, -100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/BedroomDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="Bedroom/BedroomDoor" instance=ExtResource("e25")]
@@ -887,11 +932,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="Bedroom/BedroomDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/BedroomDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="BalconyDoor" type="Area3D" parent="Bedroom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.03, 3.405, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.405, -0.2)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -902,7 +947,7 @@ turn = Vector3(0, 110, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/BalconyDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.03, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.0485, 0)
 shape = SubResource("s17")
 
 [node name="Model" parent="Bedroom/BalconyDoor" instance=ExtResource("e26")]
@@ -910,11 +955,11 @@ shape = SubResource("s17")
 [node name="Body" type="StaticBody3D" parent="Bedroom/BalconyDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/BalconyDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.03, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.0485, 0)
 shape = SubResource("s18")
 
 [node name="KitchenDoor" type="Area3D" parent="Kitchen"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.03, 6.305, -6.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.305, -6.2)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -925,7 +970,7 @@ turn = Vector3(0, 95, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="Kitchen/KitchenDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.445, 0.975, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.9985, 0)
 shape = SubResource("s19")
 
 [node name="Model" parent="Kitchen/KitchenDoor" instance=ExtResource("e27")]
@@ -933,11 +978,11 @@ shape = SubResource("s19")
 [node name="Body" type="StaticBody3D" parent="Kitchen/KitchenDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="Kitchen/KitchenDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.445, 0.975, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.9985, 0)
 shape = SubResource("s20")
 
 [node name="TerraceDoor" type="Area3D" parent="HallTop"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.42, 6.305, -4.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.45, 6.305, -4.45)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -948,7 +993,7 @@ turn = Vector3(0, -100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="HallTop/TerraceDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.445, 1.01, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 1.0235, 0)
 shape = SubResource("s21")
 
 [node name="Model" parent="HallTop/TerraceDoor" instance=ExtResource("e28")]
@@ -956,11 +1001,11 @@ shape = SubResource("s21")
 [node name="Body" type="StaticBody3D" parent="HallTop/TerraceDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="HallTop/TerraceDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.445, 1.01, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 1.0235, 0)
 shape = SubResource("s22")
 
 [node name="PrayerDoor" type="Area3D" parent="PrayerRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.27, 6.305, -8.93)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 6.305, -8.93)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -971,7 +1016,7 @@ turn = Vector3(0, -100, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/PrayerDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s15")
 
 [node name="Model" parent="PrayerRoom/PrayerDoor" instance=ExtResource("e29")]
@@ -979,11 +1024,11 @@ shape = SubResource("s15")
 [node name="Body" type="StaticBody3D" parent="PrayerRoom/PrayerDoor"]
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/PrayerDoor/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.035, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.0485, 0)
 shape = SubResource("s16")
 
 [node name="PrayerDoor2" type="Area3D" parent="PrayerRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6.305, -10.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6.305, -10.55)
 script = ExtResource("e19")
 collision_layer = 4
 collision_mask = 0
@@ -994,7 +1039,7 @@ turn = Vector3(0, -88, 0)
 sound = "door"
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/PrayerDoor2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, -0.445)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0235, -0.475)
 shape = SubResource("s23")
 
 [node name="Model" parent="PrayerRoom/PrayerDoor2" instance=ExtResource("e30")]
@@ -1002,7 +1047,7 @@ shape = SubResource("s23")
 [node name="Body" type="StaticBody3D" parent="PrayerRoom/PrayerDoor2"]
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/PrayerDoor2/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, -0.445)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0235, -0.475)
 shape = SubResource("s24")
 
 [node name="ShutterLiving1a" type="Area3D" parent="LivingRoom"]
@@ -1466,6 +1511,102 @@ shape = SubResource("s47")
 [node name="Eyes" type="Marker3D" parent="Kitchen/Stool_"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
+[node name="Wake" type="Area3D" parent="ReadingNook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.625, 3.95, -5.3)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_nook"
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s48")
+
+[node name="Wake" type="Area3D" parent="Library"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 1.175, -10.6)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_library"
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s49")
+
+[node name="Wake" type="Area3D" parent="GuestRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 3.875, -1.075)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_guest"
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s50")
+
+[node name="Wake" type="Area3D" parent="ArtRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.575, 4.425, -11.375)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_art"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s51")
+
+[node name="Wake" type="Area3D" parent="Bathroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.925, -1.21)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_bathroom"
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s52")
+
+[node name="Wake" type="Area3D" parent="PrayerRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 7, -10.75)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_prayer"
+
+[node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s53")
+
+[node name="Wake" type="Area3D" parent="Balcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 3.75, 0.275)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_balcony"
+
+[node name="Shape" type="CollisionShape3D" parent="Balcony/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s54")
+
+[node name="Wake" type="Area3D" parent="Terrace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 6.85, -2.7)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "wake_terrace"
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s55")
+
 [node name="Lamp1" parent="LivingRoom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.2, -4.45)
 id = 1
@@ -1475,8 +1616,8 @@ reach = 5.5
 [node name="Light" parent="LivingRoom/Lamp1" index="0"]
 shadow_enabled = false
 omni_shadow_mode = 0
-light_cull_mask = 655371
-shadow_caster_mask = 131082
+light_cull_mask = 671755
+shadow_caster_mask = 147466
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1491,7 +1632,7 @@ lamp = NodePath("../Lamp1")
 
 [node name="Shape" type="CollisionShape3D" parent="LivingRoom/Lamp1Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp5" parent="Kitchen" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 8.2, -9.5)
@@ -1502,8 +1643,8 @@ reach = 8.0
 [node name="Light" parent="Kitchen/Lamp5" index="0"]
 shadow_enabled = false
 omni_shadow_mode = 0
-light_cull_mask = 141313
-shadow_caster_mask = 141312
+light_cull_mask = 206849
+shadow_caster_mask = 206848
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1518,7 +1659,7 @@ lamp = NodePath("../Lamp5")
 
 [node name="Shape" type="CollisionShape3D" parent="Kitchen/Lamp5Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp6" parent="Bedroom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.76, 4.14, -2.12)
@@ -1529,8 +1670,8 @@ reach = 7.0
 [node name="Light" parent="Bedroom/Lamp6" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 131329
-shadow_caster_mask = 131328
+light_cull_mask = 164097
+shadow_caster_mask = 164096
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1545,7 +1686,7 @@ lamp = NodePath("../Lamp6")
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/Lamp6Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp7" parent="GuestRoom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 5.5, -2.3)
@@ -1556,8 +1697,8 @@ reach = 6.0
 [node name="Light" parent="GuestRoom/Lamp7" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 132097
-shadow_caster_mask = 132096
+light_cull_mask = 164865
+shadow_caster_mask = 164864
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1572,7 +1713,7 @@ lamp = NodePath("../Lamp7")
 
 [node name="Shape" type="CollisionShape3D" parent="GuestRoom/Lamp7Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp8" parent="ReadingNook" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5.5, -6.5)
@@ -1583,8 +1724,8 @@ reach = 6.0
 [node name="Light" parent="ReadingNook/Lamp8" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 656001
-shadow_caster_mask = 131712
+light_cull_mask = 688769
+shadow_caster_mask = 164480
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1599,7 +1740,7 @@ lamp = NodePath("../Lamp8")
 
 [node name="Shape" type="CollisionShape3D" parent="ReadingNook/Lamp8Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp9" parent="Balcony" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 5, 0.45)
@@ -1610,8 +1751,8 @@ reach = 6.0
 [node name="Light" parent="Balcony/Lamp9" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 655361
-shadow_caster_mask = 131072
+light_cull_mask = 688129
+shadow_caster_mask = 163840
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1626,7 +1767,7 @@ lamp = NodePath("../Lamp9")
 
 [node name="Shape" type="CollisionShape3D" parent="Balcony/Lamp9Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp10" parent="PrayerRoom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.55, 7.78, -10.75)
@@ -1637,8 +1778,8 @@ reach = 6.0
 [node name="Light" parent="PrayerRoom/Lamp10" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 135169
-shadow_caster_mask = 135168
+light_cull_mask = 200705
+shadow_caster_mask = 200704
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1653,7 +1794,7 @@ lamp = NodePath("../Lamp10")
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Lamp10Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Lamp11" parent="Terrace" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 7.9, -4.75)
@@ -1664,8 +1805,8 @@ reach = 8.0
 [node name="Light" parent="Terrace/Lamp11" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 655361
-shadow_caster_mask = 131072
+light_cull_mask = 720897
+shadow_caster_mask = 196608
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1680,7 +1821,7 @@ lamp = NodePath("../Lamp11")
 
 [node name="Shape" type="CollisionShape3D" parent="Terrace/Lamp11Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="LampLibrary" parent="Library" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.62, -9.75)
@@ -1691,8 +1832,8 @@ reach = 6.0
 [node name="Light" parent="Library/LampLibrary" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 131077
-shadow_caster_mask = 131076
+light_cull_mask = 147461
+shadow_caster_mask = 147460
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1707,7 +1848,7 @@ lamp = NodePath("../LampLibrary")
 
 [node name="Shape" type="CollisionShape3D" parent="Library/LampLibrarySwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="LampBath" parent="Bathroom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 2.62, -2.4)
@@ -1718,8 +1859,8 @@ reach = 6.0
 [node name="Light" parent="Bathroom/LampBath" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 131089
-shadow_caster_mask = 131088
+light_cull_mask = 147473
+shadow_caster_mask = 147472
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1734,7 +1875,7 @@ lamp = NodePath("../LampBath")
 
 [node name="Shape" type="CollisionShape3D" parent="Bathroom/LampBathSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="LampArt" parent="ArtRoom" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.5, -10.2)
@@ -1745,8 +1886,8 @@ reach = 6.0
 [node name="Light" parent="ArtRoom/LampArt" index="0"]
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 131169
-shadow_caster_mask = 131168
+light_cull_mask = 163937
+shadow_caster_mask = 163936
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1761,7 +1902,7 @@ lamp = NodePath("../LampArt")
 
 [node name="Shape" type="CollisionShape3D" parent="ArtRoom/LampArtSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s48")
+shape = SubResource("s56")
 
 [node name="Bulb0" parent="HallGround/Awake" instance=ExtResource("e51")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.13, 2.33, -4.35)
@@ -1772,8 +1913,8 @@ reach = 6.0
 [node name="Light" parent="HallGround/Awake/Bulb0" index="0"]
 shadow_enabled = false
 omni_shadow_mode = 0
-light_cull_mask = 131081
-shadow_caster_mask = 131080
+light_cull_mask = 147465
+shadow_caster_mask = 147464
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1787,8 +1928,8 @@ reach = 6.0
 [node name="Light" parent="HallFirst/Awake/Bulb1" index="0"]
 shadow_enabled = false
 omni_shadow_mode = 0
-light_cull_mask = 131585
-shadow_caster_mask = 131584
+light_cull_mask = 164353
+shadow_caster_mask = 164352
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1802,8 +1943,23 @@ reach = 6.0
 [node name="Light" parent="HallTop/Awake/Bulb2" index="0"]
 shadow_enabled = false
 omni_shadow_mode = 0
-light_cull_mask = 139265
-shadow_caster_mask = 139264
+light_cull_mask = 204801
+shadow_caster_mask = 204800
+distance_fade_begin = 45.0
+distance_fade_shadow = 8.0
+distance_fade_length = 4.0
+
+[node name="Bulb3" parent="ArtRoomEast/Awake" instance=ExtResource("e51")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.5, -10.2)
+id = 0
+energy = 1.4
+reach = 6.0
+
+[node name="Light" parent="ArtRoomEast/Awake/Bulb3" index="0"]
+shadow_enabled = false
+omni_shadow_mode = 0
+light_cull_mask = 163905
+shadow_caster_mask = 163904
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
@@ -1820,8 +1976,8 @@ omni_range = 6.5
 omni_attenuation = 1.3
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 655363
-shadow_caster_mask = 131074
+light_cull_mask = 671747
+shadow_caster_mask = 147458
 distance_fade_enabled = true
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
@@ -1830,19 +1986,19 @@ distance_fade_length = 4.0
 [node name="FlameA" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.13, 0.95, -6.21)
 cast_shadow = 0
-mesh = SubResource("s49")
+mesh = SubResource("s57")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="FlameB" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.95, -6.37)
 cast_shadow = 0
-mesh = SubResource("s50")
+mesh = SubResource("s58")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="FlameC" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.12, 0.95, -6.3)
 cast_shadow = 0
-mesh = SubResource("s51")
+mesh = SubResource("s59")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Smoke" type="GPUParticles3D" parent="LivingRoom/StoveFire"]
@@ -1853,8 +2009,8 @@ lifetime = 6.0
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s56")
-draw_pass_1 = SubResource("s57")
+process_material = SubResource("s64")
+draw_pass_1 = SubResource("s65")
 
 [node name="HearthFire" type="Node3D" parent="Kitchen"]
 script = ExtResource("e53")
@@ -1868,8 +2024,8 @@ omni_range = 6.0
 omni_attenuation = 1.3
 shadow_enabled = true
 omni_shadow_mode = 0
-light_cull_mask = 133121
-shadow_caster_mask = 133120
+light_cull_mask = 198657
+shadow_caster_mask = 198656
 distance_fade_enabled = true
 distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
@@ -1878,13 +2034,13 @@ distance_fade_length = 4.0
 [node name="Flame0a" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 6.42, -9.3)
 cast_shadow = 0
-mesh = SubResource("s49")
+mesh = SubResource("s57")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Flame0b" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 6.42, -9.41)
 cast_shadow = 0
-mesh = SubResource("s50")
+mesh = SubResource("s58")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Steam0" type="GPUParticles3D" parent="Kitchen/HearthFire"]
@@ -1895,19 +2051,19 @@ lifetime = 2.6
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s62")
-draw_pass_1 = SubResource("s57")
+process_material = SubResource("s70")
+draw_pass_1 = SubResource("s65")
 
 [node name="Flame1a" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 6.42, -9.82)
 cast_shadow = 0
-mesh = SubResource("s49")
+mesh = SubResource("s57")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Flame1b" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 6.42, -9.93)
 cast_shadow = 0
-mesh = SubResource("s50")
+mesh = SubResource("s58")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Steam1" type="GPUParticles3D" parent="Kitchen/HearthFire"]
@@ -1918,8 +2074,8 @@ lifetime = 2.6
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s62")
-draw_pass_1 = SubResource("s57")
+process_material = SubResource("s70")
+draw_pass_1 = SubResource("s65")
 
 [node name="Gift" type="Node3D" parent="LivingRoom"]
 script = ExtResource("e53")
@@ -2357,6 +2513,69 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3.13, -3.65)
 [node name="Web13" parent="LivingRoom/Asleep" instance=ExtResource("e199")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 6.03, -8.85)
 
+[node name="NookRugAwake" parent="ReadingNook/Awake" instance=ExtResource("e200")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.4, -6.8)
+
+[node name="NookCushionAwake" parent="ReadingNook/Awake" instance=ExtResource("e201")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 4.1, -6.8)
+
+[node name="NookAwake" parent="ReadingNook/Awake" instance=ExtResource("e202")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.4, -5.1)
+
+[node name="LibraryRugAwake" parent="Library/Awake" instance=ExtResource("e203")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.5, -10.6)
+
+[node name="LibraryBooksAwake" parent="Library/Awake" instance=ExtResource("e204")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.5, -12.2)
+
+[node name="LibraryAwake" parent="Library/Awake" instance=ExtResource("e205")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.5, -10.8)
+
+[node name="GuestBlanketAwake" parent="GuestRoom/Awake" instance=ExtResource("e206")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.9, -1.1)
+
+[node name="GuestAwake" parent="GuestRoom/Awake" instance=ExtResource("e207")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 3.4, -1.2)
+
+[node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e208")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.4, -2.4)
+
+[node name="CanvasAwake" parent="ArtRoom/Awake" instance=ExtResource("e209")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.2, -11.1)
+
+[node name="PaintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e210")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 3.4, -12.1)
+
+[node name="PrintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e211")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.4, -9.06)
+
+[node name="LoomAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e212")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -10.8)
+
+[node name="DhakaAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e213")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 5.3, -12.45)
+
+[node name="BathAwake" parent="Bathroom/Awake" instance=ExtResource("e214")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.5, -1.3)
+
+[node name="TowelsAwake" parent="Bathroom/Awake" instance=ExtResource("e215")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 1.7, -2.7)
+
+[node name="PrayerAwake" parent="PrayerRoom/Awake" instance=ExtResource("e216") groups=["no_dust"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.87, -10.75)
+
+[node name="BalconyLeaves" parent="Balcony/Asleep" instance=ExtResource("e217")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.4, 0.6)
+
+[node name="BalconyAwake" parent="Balcony/Awake" instance=ExtResource("e218")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 3.4, 0.3)
+
+[node name="LeafHeap" parent="Terrace/Asleep" instance=ExtResource("e219")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 6.3, -2.6)
+
+[node name="TerraceMatAwake" parent="Terrace/Awake" instance=ExtResource("e220")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.3, -2.6)
+
 [editable path="LivingRoom/Lamp1"]
 
 [editable path="Kitchen/Lamp5"]
@@ -2384,3 +2603,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 6.03, -8.85)
 [editable path="HallFirst/Awake/Bulb1"]
 
 [editable path="HallTop/Awake/Bulb2"]
+
+[editable path="ArtRoomEast/Awake/Bulb3"]

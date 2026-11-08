@@ -5,10 +5,11 @@ extends Node3D
 const PATH := [      # x east, y how high the floor is, z south; from the house's south-west corner
 	["yard", -6.0, 0.0, -6.5], ["porch", -1.0, 0.5, -6.5], ["through the front door", 1.6, 0.5, -6.5], ["stove", 3.2, 0.5, -6.3], ["cat bed", 3.6, 0.5, -5.2],
 	["computer", 3.7, 0.5, -10.9], ["arch", 4.5, 0.5, -8.2], ["hall", 7.6, 0.5, -8.2], ["library door", 9.25, 0.5, -8.2], ["library", 9.0, 0.5, -9.8], ["hall again", 9.25, 0.5, -8.0], ["bath door", 9.2, 0.5, -4.4], ["bath", 9.2, 0.5, -2.6],
-	["back", 9.2, 0.5, -4.2], ["foot of the stairs", 6.55, 0.5, -4.05], ["top of the stairs", 6.55, 3.4, -8.3], ["hall", 8.0, 3.4, -8.3], ["art room", 9.25, 3.4, -10.2], ["through the thick wall", 4.0, 3.4, -10.7], ["back", 9.25, 3.4, -10.2], ["hall", 9.25, 3.4, -8.0], ["first arch", 5.5, 3.4, -8.2],
+	["back", 9.2, 0.5, -4.2], ["foot of the stairs", 6.55, 0.5, -4.05], ["top of the stairs", 6.55, 3.4, -8.3], ["hall", 8.0, 3.4, -8.3], ["art room", 9.25, 3.4, -10.2], ["through the thick wall", 4.0, 3.4, -10.7], ["easel", 2.7, 3.4, -10.8], ["back", 9.25, 3.4, -10.2], ["hall", 9.25, 3.4, -8.0], ["guest door", 9.25, 3.4, -4.4], ["guest room", 8.6, 3.4, -2.2], ["guest door", 9.25, 3.4, -4.4], ["hall", 9.25, 3.4, -8.0], ["first arch", 5.5, 3.4, -8.2],
 	["reading nook", 3.0, 3.4, -6.8], ["bedroom door", 4.05, 3.4, -5.1], ["bedroom", 4.05, 3.4, -3.2], ["bed", 2.7, 3.4, -1.9], ["balcony", 2.55, 3.4, 0.7], ["along the balcony", 5.5, 3.4, 0.7], ["balcony door", 2.55, 3.4, 0.6], ["bedroom", 2.6, 3.4, -2.2], ["door", 4.05, 3.4, -3.6], ["nook", 4.05, 3.4, -5.2], ["arch", 4.2, 3.4, -8.2], ["hall", 7.7, 3.4, -8.3],
-	["round the stairwell", 7.7, 3.4, -4.3], ["second flight", 6.55, 3.4, -4.05], ["top floor", 6.55, 6.3, -8.3], ["kitchen", 4.0, 6.3, -8.2], ["hearth", 3.45, 6.3, -9.3], ["past the table", 3.45, 6.3, -10.4], ["sink", 2.5, 6.3, -11.4], ["prayer room", 6.6, 6.3, -11.0], ["kitchen again", 3.7, 6.3, -11.0], ["terrace door", 3.45, 6.3, -7.6], ["terrace", 3.45, 6.3, -4.0],
+	["round the stairwell", 7.7, 3.4, -4.3], ["second flight", 6.55, 3.4, -4.05], ["top floor", 6.55, 6.3, -8.3], ["kitchen", 4.0, 6.3, -8.2], ["hearth", 3.45, 6.3, -9.3], ["past the table", 3.45, 6.3, -10.4], ["sink", 2.5, 6.3, -11.4], ["prayer room", 6.6, 6.3, -11.0], ["shrine", 8.6, 6.3, -10.9], ["kitchen again", 3.7, 6.3, -11.0], ["terrace door", 3.45, 6.3, -7.6], ["terrace", 3.45, 6.3, -4.0],
 	["star seat", 1.3, 6.3, -4.6], ["round the glass garden", 6.3, 6.3, -1.0], ["stair door", 7.95, 6.3, -3.8], ["inside", 7.95, 6.3, -5.2], ["landing", 7.7, 6.3, -8.3], ["down", 6.55, 6.3, -8.3], ["first floor", 6.55, 3.4, -4.05], ["round", 7.8, 3.4, -4.2], ["landing", 7.7, 3.4, -8.3], ["down", 6.55, 3.4, -8.3], ["ground floor", 6.55, 0.5, -4.05], ["back door", 9.6, 0.5, -6.3], ["behind the house", 13.0, 0.0, -6.3]]
+const WAKES := {"library": "wake_library", "bath": "wake_bathroom", "easel": "wake_art", "guest room": "wake_guest", "reading nook": "wake_nook", "along the balcony": "wake_balcony", "shrine": "wake_prayer", "terrace": "wake_terrace"}        # what you can use from where you naturally stand
 
 @onready var house: Node3D = $House
 @onready var body: CharacterBody3D = $Player
@@ -22,11 +23,29 @@ func _ready() -> void:
 		if thing is Moves and thing.prompt == "Open" and not thing.name.begins_with("Drawer"): thing.use()
 	await _wait(90)
 	var problem := await _walk(PATH)
-	if problem == "": print("walked to all %d places" % PATH.size()); problem = await _hang_the_door()
+	if problem == "": print("walked to all %d places" % PATH.size()); problem = _wake_all()
+	if problem == "": problem = await _hang_the_door()
 	_end(problem)
 
 func _wait(frames: int) -> void:
 	for i in frames: await get_tree().physics_frame
+
+## Is this thing in front of your eyes and near enough, as player.gd sees it?
+func _in_reach(thing: Interactable) -> bool:
+	var eye := body.global_position + Vector3.UP * 1.6
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + eye.direction_to(thing.get_node("Shape").global_position) * Player.REACH, 1 | 2 | 4, [body.get_rid()])
+	ray.collide_with_areas = true
+	return body.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == thing
+
+## A room that is awake has nothing left to wake: the thing must not stand in the way of others.
+func _wake_all() -> String:
+	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
+		Game.set_flag(thing.get_parent().flag)
+		if thing.id != "wake_" + thing.get_parent().flag.trim_prefix("room_"): return "%s wakes the wrong room" % thing.id
+	Game.loaded.emit()
+	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
+		if thing.collision_layer != 0 or not thing.get_node("../Awake").visible: return "%s is still there" % thing.id
+	return ""
 
 ## door_fell stays set all the time: door_hung comes on top of it.
 func _hang_the_door() -> String:
@@ -75,6 +94,10 @@ func _walk(path: Array) -> String:
 			body.velocity = Vector3(0, -3.0, 0)
 			body.move_and_slide()
 		if absf(body.global_position.y - goal.y) > 0.12: return "%s: feet at %.2f, floor at %.2f" % [spot[0], body.global_position.y, goal.y]
+		if spot[0] in WAKES:
+			var thing: Interactable
+			for other: Interactable in house.find_children("Wake", "Interactable", true, false): if other.id == WAKES[spot[0]]: thing = other
+			if thing == null or not _in_reach(thing): return "%s: %s is not in reach" % [spot[0], WAKES[spot[0]]]
 		last = spot[0]
 	return ""
 

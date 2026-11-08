@@ -331,14 +331,14 @@ def inside():
             for y in np.arange(b + .1, d, .55): box(n, "wood", (a, y, .37), (c, y + .09, .46), one(OLD))
             for i_, y in enumerate(np.arange(b, d - .1, .19)): box(n, "floor", (c - (.12, .55, .2, .0, .75, .3, .1, .45, .05, .3)[i_ % 10], y + .005, .465), (c + .02, y + .183, .502), one(HONEY * .8, .15))
             for y0_, x_ in ((5.75, 1.0), (6.7, .85)): box(n, "floor", (.5, y0_, .465), (x_, y0_ + .18, .502), one(HONEY * .7, .15))
-    p = part("room_hall0", "Arches")                                                                # through the thick wall and the thin ones
+    P = [part("room_hall%d" % i, "Arches") for i in range(3)]                                                                # through the thick wall and the thin ones
     for a in ARCH + [ART, PRAY]:
-        reveal(p, "w", a, 5., 6., tint(CREAM * .9, .2)); sill(p, "w", a, 5., 6.); y0, z0, y1, z1 = a
+        p = P[F.index(a[1])]; reveal(p, "w", a, 5., 6., tint(CREAM * .9, .2)); sill(p, "w", a, 5., 6.); y0, z0, y1, z1 = a
         for x in (4.96, 5.98): [box(p, "wood", (x, yy, z0), (x + .06, yy + .12, z1), one(WOOD * 1.7), .012) for yy in (y0 - .1, y1 - .02)]; box(p, "wood", (x, y0 - .22, z1 - .02), (x + .06, y1 + .22, z1 + .16), one(WOOD * 1.7), .012)
     for h, d0, d1 in ((P_LIB, 8.85, 9.), (P_ART, 8.85, 9.), (P_PRAY, 8.85, 9.), (P_BATH, 3.5, 3.65), (P_GUEST, 3.5, 3.65), (P_BED, 4.4, 4.6)):
-        reveal(p, "s", h, d0, d1, WOOD * 1.8, "wood"); a, z0, b, z1 = h
+        p = P[F.index(h[1])]; reveal(p, "s", h, d0, d1, WOOD * 1.8, "wood"); a, z0, b, z1 = h
         for lo, hi in (((a - .1, d0 - .02, z0), (a, d1 + .02, z1 + .1)), ((b, d0 - .02, z0), (b + .1, d1 + .02, z1 + .1)), ((a, d0 - .02, z1), (b, d1 + .02, z1 + .1))): box(p, "wood", lo, hi, one(WOOD * 1.8), .01)
-    stairs(p)
+    stairs(part("room_hall0", "Stairs"))
 def spans(ab, holes):
     a, b = ab; out = []
     for h in sorted(holes): out.append((a, h[0])); a = h[2]
