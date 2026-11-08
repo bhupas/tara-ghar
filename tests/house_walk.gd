@@ -42,7 +42,9 @@ func _wake_all() -> String:
 	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
 		Game.set_flag(thing.get_parent().flag)
 		if thing.id != "wake_" + thing.get_parent().flag.trim_prefix("room_"): return "%s wakes the wrong room" % thing.id
-	Game.loaded.emit()
+	Game.loaded.emit()                    # before the rooms are done waking
+	for thing: Node3D in house.find_children("*Sheet", "Node3D", true, false):
+		if thing.scale != Vector3.ONE: return "%s stays squashed for the next story" % thing.name
 	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
 		if thing.collision_layer != 0 or not thing.get_node("../Awake").visible: return "%s is still there" % thing.id
 	return ""

@@ -13,6 +13,7 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var box := AABB()              ## the space behind those doors
 
 var _dust: ShaderMaterial
+var _waking: Tween
 
 var _things: Array[GeometryInstance3D] = []
 var _walls: Array[GeometryInstance3D] = []
@@ -52,7 +53,10 @@ func draw(eye: Vector3, indoors: bool) -> void:
 func _draw(thing: GeometryInstance3D, on: bool) -> void:
 	RenderingServer.instance_set_visible(thing.get_instance(), on and thing.is_visible_in_tree())
 
+## How the room is now, without the show. Also when another story is loaded while it wakes.
 func _at_once() -> void:
+	if _waking: _waking.kill()
+	for thing: Node3D in $Asleep.get_children() + $Awake.get_children(): thing.scale = Vector3.ONE
 	var awake := Game.has_flag(flag)
 	_cover(not awake)
 	$Asleep.visible = not awake
@@ -66,14 +70,14 @@ func _cover(on: bool) -> void:
 
 func wake() -> void:
 	$Awake.visible = true
-	var tween := create_tween().set_parallel()
-	tween.tween_method(func(r: float) -> void: _dust.set_shader_parameter("cleared", r), 0.0, 16.0, 4.5)
+	_waking = create_tween().set_parallel()
+	_waking.tween_method(func(r: float) -> void: _dust.set_shader_parameter("cleared", r), 0.0, 16.0, 4.5)
 	for thing: Node3D in $Asleep.get_children():
-		tween.tween_property(thing, "scale", Vector3(1.0, 0.01, 1.0), 1.4).set_delay(_far(thing)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_waking.tween_property(thing, "scale", Vector3(1.0, 0.01, 1.0), 1.4).set_delay(_far(thing)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	for thing: Node3D in $Awake.get_children():
 		thing.scale = Vector3.ONE * 0.01
-		tween.tween_property(thing, "scale", Vector3.ONE, 0.9).set_delay(_far(thing) + 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_callback(_at_once)
+		_waking.tween_property(thing, "scale", Vector3.ONE, 0.9).set_delay(_far(thing) + 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_waking.chain().tween_callback(_at_once)
 
 func _far(thing: Node3D) -> float:
 	return minf(thing.position.distance_to(heart) * 0.25, 3.0)

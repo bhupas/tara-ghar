@@ -205,21 +205,24 @@
 [ext_resource type="PackedScene" path="res://art/models/house/things/LibraryRugAwake.glb" id="e203"]
 [ext_resource type="PackedScene" path="res://art/models/house/things/LibraryBooksAwake.glb" id="e204"]
 [ext_resource type="PackedScene" path="res://art/models/house/things/LibraryAwake.glb" id="e205"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBlanketAwake.glb" id="e206"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestAwake.glb" id="e207"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestRugAwake.glb" id="e208"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CanvasAwake.glb" id="e209"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PaintsAwake.glb" id="e210"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrintsAwake.glb" id="e211"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LoomAwake.glb" id="e212"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/DhakaAwake.glb" id="e213"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BathAwake.glb" id="e214"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TowelsAwake.glb" id="e215"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerAwake.glb" id="e216"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLeaves.glb" id="e217"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyAwake.glb" id="e218"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LeafHeap.glb" id="e219"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceMatAwake.glb" id="e220"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/MapAwake.glb" id="e206"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBlanketAwake.glb" id="e207"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestAwake.glb" id="e208"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestPictureAwake.glb" id="e209"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestRugAwake.glb" id="e210"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CanvasAwake.glb" id="e211"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PaintsAwake.glb" id="e212"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrintsAwake.glb" id="e213"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LoomAwake.glb" id="e214"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SkeinsAwake.glb" id="e215"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/DhakaAwake.glb" id="e216"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BathAwake.glb" id="e217"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TowelsAwake.glb" id="e218"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerAwake.glb" id="e219"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLeaves.glb" id="e220"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyAwake.glb" id="e221"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LeafHeap.glb" id="e222"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceMatAwake.glb" id="e223"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(5.3, 2.65, 12.8)
@@ -2531,49 +2534,58 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.5, -12.2)
 [node name="LibraryAwake" parent="Library/Awake" instance=ExtResource("e205")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.5, -10.8)
 
-[node name="GuestBlanketAwake" parent="GuestRoom/Awake" instance=ExtResource("e206")]
+[node name="MapAwake" parent="Library/Awake" instance=ExtResource("e206")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.05, -10.6)
+
+[node name="GuestBlanketAwake" parent="GuestRoom/Awake" instance=ExtResource("e207")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.9, -1.1)
 
-[node name="GuestAwake" parent="GuestRoom/Awake" instance=ExtResource("e207")]
+[node name="GuestAwake" parent="GuestRoom/Awake" instance=ExtResource("e208")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 3.4, -1.2)
 
-[node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e208")]
+[node name="GuestPictureAwake" parent="GuestRoom/Awake" instance=ExtResource("e209")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.03, 4.9, -2.4)
+
+[node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e210")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.4, -2.4)
 
-[node name="CanvasAwake" parent="ArtRoom/Awake" instance=ExtResource("e209")]
+[node name="CanvasAwake" parent="ArtRoom/Awake" instance=ExtResource("e211")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.2, -11.1)
 
-[node name="PaintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e210")]
+[node name="PaintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e212")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 3.4, -12.1)
 
-[node name="PrintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e211")]
+[node name="PrintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e213")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.4, -9.06)
 
-[node name="LoomAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e212")]
+[node name="LoomAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e214")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -10.8)
 
-[node name="DhakaAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e213")]
+[node name="SkeinsAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e215")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.46, 5.1, -10.65)
+
+[node name="DhakaAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e216")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 5.3, -12.45)
 
-[node name="BathAwake" parent="Bathroom/Awake" instance=ExtResource("e214")]
+[node name="BathAwake" parent="Bathroom/Awake" instance=ExtResource("e217")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.5, -1.3)
 
-[node name="TowelsAwake" parent="Bathroom/Awake" instance=ExtResource("e215")]
+[node name="TowelsAwake" parent="Bathroom/Awake" instance=ExtResource("e218")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 1.7, -2.7)
 
-[node name="PrayerAwake" parent="PrayerRoom/Awake" instance=ExtResource("e216") groups=["no_dust"]]
+[node name="PrayerAwake" parent="PrayerRoom/Awake" instance=ExtResource("e219") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.87, -10.75)
 
-[node name="BalconyLeaves" parent="Balcony/Asleep" instance=ExtResource("e217")]
+[node name="BalconyLeaves" parent="Balcony/Asleep" instance=ExtResource("e220")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.4, 0.6)
 
-[node name="BalconyAwake" parent="Balcony/Awake" instance=ExtResource("e218")]
+[node name="BalconyAwake" parent="Balcony/Awake" instance=ExtResource("e221")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 3.4, 0.3)
 
-[node name="LeafHeap" parent="Terrace/Asleep" instance=ExtResource("e219")]
+[node name="LeafHeap" parent="Terrace/Asleep" instance=ExtResource("e222")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 6.3, -2.6)
 
-[node name="TerraceMatAwake" parent="Terrace/Awake" instance=ExtResource("e220")]
+[node name="TerraceMatAwake" parent="Terrace/Awake" instance=ExtResource("e223")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.3, -2.6)
 
 [editable path="LivingRoom/Lamp1"]
