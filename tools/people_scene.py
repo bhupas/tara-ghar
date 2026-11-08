@@ -26,24 +26,32 @@ put('chautari_board', -117.5, 47., -90, 59.34); put('path_wall', -117., 48.7, (-
 smithy = lambda x, z: (-109.5 + .2092 * x + .9779 * z, 67.3 - .9779 * x + .2092 * z)             # where the village put it; its stone floor is at 57.9
 put('anvil', *smithy(.555, 1.354), smithy(.55, .55), 57.9); put('forge_rest', *smithy(-1.5, 2.1), smithy(-1.2, 5.), 57.9); put('forge_watch', *smithy(-.6, 3.6), smithy(.55, .55))
 mx, my, mz = W['places']['market']
-def stall(n, x, z, yaw, lx, lz, front):
-    s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); put(n, mx + x + lx * c + lz * s, mz + z - lx * s + lz * c, yaw + (0 if front else 180))
-stall('stall_sell', -5., -5.4, 32, .1, -.55, False); stall('stall_greens', 0, -7., 6, .1, -.7, False); stall('greens_front', 0, -7., 6, -.1, 1.7, True)
-put('market_kid', mx + 5.6, mz + 3.4, (mx + 7.6, mz + 4.2)); put('market_kid_2', mx + 5.4, mz + 5., (mx + 7.6, mz + 4.2))
-for n, side in (('school_1', -1.2), ('school_2', .8)): x, z, h = home('school', 5.4, side); put(n, x, z, math.degrees(h['yaw']) + 180 + side * 30)
+STALLS = dict(sell=(-4.4, -4.3, 40), seeds=(-5.6, 3.5, 109), animals=(-1.4, 6.9, 166), greens=(0, -5.8, 3), cloth=(4.5, -4.6, -43), pots=(6.6, -.4, -89), fruit=(3.3, 6.7, -160), snacks=(6.7, 3.9, -117))     # as in tools/village_scene.gd
+def by(stall, lx, lz): x, z, yaw = STALLS[stall]; s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); return mx + x + lx * c + lz * s, mz + z - lx * s + lz * c      # buyers stand at +lz
+for n, at in dict(sell=(.1, -.55), seeds=(-.3, -.95), animals=(.6, 1.5), greens=(.1, -.9), cloth=(0, -.35), pots=(0, -1.2), fruit=(0, -.65), snacks=(0, -.3)).items(): put('stall_' + n, *by(n, *at), STALLS[n][2] + 180)
+for n, stall, *at in (('greens_front', 'greens', -.6, 1.9), ('greens_front_2', 'greens', .6, 1.9), ('cloth_front', 'cloth', -.5, 1.7), ('pots_front', 'pots', .3, 1.7), ('fruit_front', 'fruit', .5, 1.7), ('snacks_front', 'snacks', 1.1, 1.7), ('snacks_bench', 'snacks', -.3, 1.75)): put(n, *by(stall, *at), STALLS[stall][2])
+put('market_kid', *by('snacks', -1.3, .6), by('snacks', 0, .5)); put('market_kid_2', *by('snacks', -1.9, 1.6), by('snacks', 0, .5)); put('market_tree', mx + .6, mz + 2.2, (mx - 1.2, mz + 6.)); put('market_pen', mx - 2.7, mz + 5.6, (mx - 1.5, mz + 7.5))
+def at_home(id, x, z): a, b, h = home(id, z, x); a, b = (a - 3., b + 1.3) if id == 'school' else (a, b); return a, b, math.degrees(h['yaw']), h['y'] + (.4 if z < 3.9 else 0)      # x to the right, z out of the front door; the porch is .4 high
+def yard(n, id, x, z, turn): a, b, yaw, y = at_home(id, x, z); put(n, a, b, yaw + turn, y)
+yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('hari_porch', 'hari', -1.9, 3.2, 180); yard('loom', 'dolma', -2.2, 4.75, 180); yard('dolma_porch', 'dolma', 2.4, 3.2, 180)
+yard('school_board', 'school', -2.5, 6.7, 150); yard('school_1', 'school', -4.8, 8.45, 0); yard('school_2', 'school', -3.2, 8.45, 0); yard('school_porch', 'school', 1.6, 3.2, 90); yard('school_porch_1', 'school', -.2, 3.1, -80); yard('school_porch_2', 'school', -.2, 3.7, -100)
+for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
+put('garden_wall', 304.22, 139.35, 90, 81.66)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z))
 x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)                 # he sits on top of the stone (rock_2, placed by tools/village_scene.gd)
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
-      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema')]
-BEASTS = [('Cow', 'cow', -126.5, 40.5, 70), ('Goat1', 'goat', -147.2, -48.9, 40), ('Goat2', 'goat', -148.6, -50.6, 200), ('Hen1', 'hen', -117.2, 26.6, 0), ('Hen2', 'hen', -115.9, 28.2, 100), ('Hen3', 'hen', -118.2, 29.3, 200), ('Hen4', 'hen', -147.8, 30.3, 60), ('Hen5', 'hen', -146.4, 34.6, 160),
+      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita')]
+LIKE = dict(seedman=('farmer', 1.2), herder=('buyer', 1.6), clothier=('waterwoman', 2.6), potwoman=('grandmother', 2.), fruiterer=('carrier', 1.9), cook=('waterwoman', 3.6), shopper=('carrier', .6), trader=('farmer', 2.9), idler=('buyer', -2.4), porter=('carrier', -.5))      # who: somebody else's body, how far the clothes are dyed
+WHO += [(who.capitalize(), body, None) for who, (body, _) in LIKE.items()]
+BEASTS = [('Cow', 'cow', -126.5, 40.5, 70), ('Goat1', 'goat', -147.2, -48.9, 40), ('Goat2', 'goat', -148.6, -50.6, 200), ('Goat3', 'goat', mx - 1.8, mz + 7.5, 200), ('Hen6', 'hen', mx - .9, mz + 7.8, 30), ('Hen1', 'hen', -117.2, 26.6, 0), ('Hen2', 'hen', -115.9, 28.2, 100), ('Hen3', 'hen', -118.2, 29.3, 200), ('Hen4', 'hen', -147.8, 30.3, 60), ('Hen5', 'hen', -146.4, 34.6, 160),
     ('Duck1', 'duck', px - 2, pz, 60), ('Duck2', 'duck', px + 1.6, pz + 1.2, 90), ('Bought_hen1', 'hen', 320, 128, 0), ('Bought_hen2', 'hen', 322, 129.5, 120), ('Bought_hen3', 'hen', 318.6, 130, 240), ('Bought_goat1', 'goat', 340, 117, 80), ('Bought_goat2', 'goat', 343, 121, 190),
     ('Crow1', 'crow', 333, 132, 30), ('Crow2', 'crow', -120.6, 51.2, 200)] + [(f'Sparrow{i + 1}', 'sparrow', x, z, i * 70) for i, (x, z) in enumerate(((318.6, 121), (319.4, 122.3), (320.2, 120.6), (318.2, 123.4), (-63.4, 126.2), (-64.8, 126.9), (-62.6, 127.4)))]
-TINT = dict(Goat2='Color(0.62, 0.5, 0.42, 1)', Hen2='Color(1, 1, 1, 1)', Hen3='Color(0.42, 0.34, 0.34, 1)', Hen5='Color(1, 1, 1, 1)', Bought_hen2='Color(1, 1, 1, 1)', Bought_hen3='Color(0.42, 0.34, 0.34, 1)', Bought_goat2='Color(0.62, 0.5, 0.42, 1)')
+TINT = dict(Goat2='Color(0.62, 0.5, 0.42, 1)', Goat3='Color(0.8, 0.72, 0.66, 1)', Hen2='Color(1, 1, 1, 1)', Hen3='Color(0.42, 0.34, 0.34, 1)', Hen5='Color(1, 1, 1, 1)', Bought_hen2='Color(1, 1, 1, 1)', Bought_hen3='Color(0.42, 0.34, 0.34, 1)', Bought_goat2='Color(0.62, 0.5, 0.42, 1)')
 bx, by, bz, ba, _ = S['roadside_board']; c, s = math.cos(math.radians(ba)), math.sin(math.radians(ba)); put('dog_first', bx - 1.5 * c - .3 * s, bz + 1.5 * s - .3 * c, (a[0], a[2])); put('dog_village', -114.4, 49.4, (-117., 47.))
 WHO += [('Dog', 'dog', 'dog_first')] + [(n, f, (x, py if f == 'duck' else ground(x, z), z, turn)) for n, f, x, z, turn in BEASTS]
-files = sorted({f for _, f, _ in WHO}); out = ['[gd_scene format=3]', '[ext_resource type="Script" path="res://scripts/people/people.gd" id="s"]']
+files = sorted({f for _, f, _ in WHO} | {'wheel', 'loom'}); out = ['[gd_scene format=3]', '[ext_resource type="Script" path="res://scripts/people/people.gd" id="s"]']
 out += [f'[ext_resource type="PackedScene" path="res://scenes/people/{f}.tscn" id="{f}"]' for f in files]
 out += ['[node name="People" type="Node3D"]', 'script = ExtResource("s")', '[node name="Places" type="Node3D" parent="."]']
 for n, (x, y, z, a, doors) in S.items():
@@ -52,5 +60,6 @@ for n, (x, y, z, a, doors) in S.items():
     for i, (dx, dy, dz) in enumerate(doors): u, v = dx - x, dz - z; out += [f'[node name="Door{i + 1}" type="Marker3D" parent="Places/{n}"]', 'position = Vector3(%.3f, %.3f, %.3f)' % (u * c - v * s, dy - y, u * s + v * c)]
 for i, (name, f, at) in enumerate(WHO):
     x, y, z, a = (S[at][:4] if isinstance(at, str) else at) if at else (W['places']['market'][0] + i * 1.5, ground(W['places']['market'][0] + i * 1.5, W['places']['market'][2] + 6), W['places']['market'][2] + 6, 0)
-    out += [f'[node name="{name}" parent="." instance=ExtResource("{f}")]', 'transform = ' + T(x, y, z, a)] + ([f'tint = {TINT[name]}'] if name in TINT else []) + ([f'owned = "{f}"', f'nth = {name[-1]}'] if name.startswith('Bought') else [])
+    out += [f'[node name="{name}" parent="." instance=ExtResource("{f}")]', 'transform = ' + T(x, y, z, a)] + ([f'tint = {TINT[name]}'] if name in TINT else []) + ([f'who = "{name.lower()}"', f'dye = {LIKE[name.lower()][1]}'] if name.lower() in LIKE else []) + (['roams = 0.7'] if name in ('Goat3', 'Hen6') else []) + ([f'owned = "{f}"', f'nth = {name[-1]}'] if name.startswith('Bought') else [])
+for n, f, at in (('Wheel', 'wheel', 'potters_wheel'), ('Loom', 'loom', 'loom')): out += [f'[node name="{n}" parent="." instance=ExtResource("{f}")]', 'transform = ' + T(*S[at][:4])]
 open('scenes/people.tscn', 'w', encoding='utf8', newline='\n').write('\n'.join(out) + '\n'); print(len(S), 'places,', len(WHO), 'living things')

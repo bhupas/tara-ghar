@@ -103,6 +103,7 @@ func _process(passed: float) -> void:
 	var here := _sun_here(way)
 	_here = here if _here < 0.0 or Engine.is_editor_hint() else lerpf(_here, here, 1.0 - exp(-delta * 1.2))
 	sun.light_energy = maxf(light * _here, 0.0001)
+	sun.directional_shadow_max_distance = 75.0 if sun.light_energy > 0.02 else 1.0      # a shadow nobody can see is not drawn; it stays on, so no shader has to be built anew
 	sun.light_color = (row[5] as Color).linear_to_srgb()
 	sun.look_at_from_position(Vector3.ZERO, -way, Vector3.UP)
 	env.ambient_light_color = (row[7] as Color).linear_to_srgb()

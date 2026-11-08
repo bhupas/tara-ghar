@@ -1,0 +1,20 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://art/models/people/loom.glb" id="1"]
+[ext_resource type="Material" path="res://art/models/people/living.tres" id="2"]
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(1.35, 1.5, 1.0)
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(1.14, 0.42, 0.34)
+[node name="Loom" type="StaticBody3D"]
+collision_mask = 0
+[node name="Model" parent="." instance=ExtResource("1")]
+[node name="Shape" parent="Model/Skeleton3D" index="0"]
+material_override = ExtResource("2")
+visibility_range_end = 130.0
+[node name="Solid1" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, -0.84)
+shape = SubResource("b0")
+[node name="Solid2" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.21, 0.08)
+shape = SubResource("b1")
+[editable path="Model"]

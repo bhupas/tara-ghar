@@ -6,6 +6,7 @@ const DECK := 1.6           ## half the width of a bridge
 static var decks: PackedVector3Array = _decks()          ## both ends of every bridge
 static var rises: Array = Ground.world.rise.values()     ## how far the middle of each deck arches up, or hangs down
 static var net: AStar3D = _build()
+static var gate := net.get_closest_point(Vector3(-160.7, 74.85, 116.4))      ## in the wall between Hari and Dolma: shut until wall_open
 
 static func _decks() -> PackedVector3Array:
 	var ends := PackedVector3Array()
@@ -39,12 +40,32 @@ static func _build() -> AStar3D:
 			var d := star.get_point_position(id).distance_to(star.get_point_position(tip))
 			if d < best.get(way_of[id], [JOIN])[0]: best[way_of[id]] = [d, id]
 		for join: Array in best.values(): star.connect_points(tip, join[1])
+	var of_home := {}                                                          # home id: the ends of paths there, each at the nearest home only
+	for tip: int in tips:
+		var there := star.get_point_position(tip)
+		var from := func(h: Dictionary) -> float: return Vector2(there.x - h.x, there.z - h.z).length()
+		var nearest: Dictionary = world.homes.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if from.call(a) < from.call(b) else b)
+		if from.call(nearest) < 15.0: of_home.get_or_add(nearest.id, []).append(tip)
+	for home: Dictionary in world.homes:                                       # paths end at a home and go on behind it: people walk round the corners, not through the wall
+		var turned := Basis(Vector3.UP, home.yaw)
+		var ends: Array = of_home.get(home.id, [star.get_closest_point(Vector3(home.x, home.y, home.z))])      # no path to this door: over the grass
+		var first := star.get_point_count()
+		for corner: Vector3 in [Vector3(-8, 0, 5.4), Vector3(8, 0, 5.4), Vector3(8, 0, -5.4), Vector3(-8, 0, -5.4)]:
+			var at := Vector3(home.x, 0, home.z) + turned * corner
+			star.add_point(star.get_point_count(), Vector3(at.x, height(at.x, at.z), at.z))
+		for i in 4: star.connect_points(first + i, first + (i + 1) % 4)
+		for tip: int in ends:
+			var there := star.get_point_position(tip)
+			var near := first
+			for i in 4: if star.get_point_position(first + i).distance_to(there) < star.get_point_position(near).distance_to(there): near = first + i
+			star.connect_points(tip, near)
 	return star
 
 ## From door to door: straight to the nearest way, along it, and straight to the place.
 static func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var straight := PackedVector3Array([to])
 	if from.distance_to(to) < 12.0: return straight
+	net.set_point_disabled(gate, not Game.has_flag("wall_open"))
 	var way := net.get_point_path(net.get_closest_point(from), net.get_closest_point(to))
 	if way.is_empty(): return straight
 	way.append(to)

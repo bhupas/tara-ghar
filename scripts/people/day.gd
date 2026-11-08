@@ -3,6 +3,7 @@ class_name Day
 ## world.json; "road" means: wherever the village road needs somebody (people.gd). The pose "home" means: indoors.
 
 static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
+static var stalls: Dictionary = (load("res://scripts/village/shown.gd") as Script).get_script_constant_map().get("STALLS", {})      ## stall: how many lamps it waits for
 
 ## [place, pose, what is carried on the way]. The story comes first, then rain, then the hour.
 static func plan(who: String) -> Array:
@@ -13,9 +14,13 @@ static func plan(who: String) -> Array:
 	var now: Array = rows[-1]                          # before the first row it is still last night
 	for row: Array in rows:
 		if Game.hour >= row[0]: now = row
-	if Game.weather == "rain" and them.has("rain") and (now[-1] is Array or now[-1] != "home"): return them.rain
-	if now[1] is Array: return now[1][int(Game.hour * 4.0) % now[1].size()]      # several things in turn, a new one every quarter
-	return now.slice(1)
+	if Game.weather == "rain" and them.has("rain") and (now[-1] is Array or now[-1] != "home") and stands(them.rain[0]): return them.rain
+	var turns: Array = (now[1] if now[1] is Array else [now.slice(1)]).filter(func(part: Array) -> bool: return stands(part[0]))
+	return turns[int(Game.hour * 4.0) % turns.size()] if turns else ["road", "walk"]      # several things in turn, a new one every quarter
+
+## Three stalls come to the market later, with the lamps. Until then nobody sells or buys there.
+static func stands(place: String) -> bool:
+	return Game.lamps.size() >= stalls.get(place.trim_prefix("stall_").trim_suffix("_front"), 0)
 
 ## Everything this one is ever seen doing.
 static func poses(who: String) -> PackedStringArray:

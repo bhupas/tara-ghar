@@ -21,18 +21,18 @@
 	},
 	"asha": {
 		"story": [{"when": ["guests"], "be": ["fire_asha", "floor"]}],
-		"day": [[0, "hajurba", "home"], [6.6, "pond_side", "draw"], [11, "chautari_dust", "draw"], [13.5, "market_kid", "stand"], [15, "forge_watch", "draw"], [17, "chautari_dust", "draw"], [19.8, "hajurba", "home"]],
+		"day": [[0, "hajurba", "home"], [6.6, "pond_side", "draw"], [11, "chautari_dust", "draw"], [13.5, "market_kid_2", "stand"], [15, "forge_watch", "draw"], [17, "chautari_dust", "draw"], [19.8, "hajurba", "home"]],
 		"rain": ["rain_2", "draw"]
 	},
 	"suntali": {
-		"day": [[0, "n1", "home"], [5.9, "road", "sweep"], [6.8, "stall_sell", "bargain"], [11.2, "road", "chat"], [14.8, "stall_sell", "bargain"], [18.1, "road", "sweep"], [20.1, "n1", "home"]]
+		"day": [[0, "n1", "home"], [5.7, [["stall_sell", "bargain"], ["stall_sell", "serve"]]], [18.1, "road", "sweep"], [20.1, "n1", "home"]]
 	},
 	"farmer": {
 		"day": [[0, "n9", "home"], [5.8, "road", "hoe"], [11.5, "road", "floor"], [12.6, "road", "hoe"], [15.8, "tea_bench_1", "sit"], [17, "road", "hoe"], [20.1, "n9", "home"]],
 		"rain": ["rain_3", "stand"]
 	},
 	"carrier": {
-		"day": [[0, "n8", "home"], [5.8, "road", "doko"], [7.2, "stall_greens", "stall", "doko"], [11, "road", "doko"], [15, "stall_greens", "stall", "doko"], [18, "road", "doko"], [20.2, "n8", "home"]]
+		"day": [[0, "n8", "home"], [5.7, "stall_greens", "stall", "doko"], [18.1, "road", "doko"], [20.2, "n8", "home"]]
 	},
 	"waterwoman": {
 		"day": [[0, "n5", "home"], [5.7, "water_spout", "stand"], [6, "road", "pot"], [15.2, "water_spout", "stand"], [15.4, "road", "pot"], [20.1, "n5", "home"]]
@@ -46,11 +46,62 @@
 		"rain": ["greens_front", "bargain"]
 	},
 	"nima": {
-		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.4, "school_1", "stand"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
-		"rain": ["school_1", "stand"]
+		"day": [[0, "gopal", "home"], [6.4, "road", "walk"], [9.2, "school_1", "sit"], [15.6, "road", "walk"], [19.2, "gopal", "home"]],
+		"rain": ["school_porch_1", "stand"]
 	},
 	"pema": {
-		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.4, "school_2", "stand"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
-		"rain": ["school_2", "stand"]
+		"day": [[0, "dolma", "home"], [6.6, "road", "walk"], [9.2, "school_2", "sit"], [15.7, "market_kid_2", "stand"], [16.2, "road", "walk"], [19, "dolma", "home"]],
+		"rain": ["school_porch_2", "stand"]
+	},
+	"sanu": {
+		"day": [[0, "n1", "home"], [6.2, [["market_tree", "draw"], ["market_tree", "draw"], ["market_pen", "stand"], ["market_kid", "stand"]]], [19, "n1", "home"]],
+		"rain": ["market_tree", "draw"]
+	},
+	"seedman": {
+		"day": [[0, "n9", "home"], [5.6, [["stall_seeds", "serve"], ["stall_seeds", "chat"]]], [18.2, "n9", "home"]]
+	},
+	"herder": {
+		"day": [[0, "gopal", "home"], [5.8, [["stall_animals", "bargain"], ["stall_animals", "stand"], ["stall_animals", "chat"]]], [18.3, "gopal", "home"]]
+	},
+	"clothier": {
+		"day": [[0, "n1", "home"], [5.7, [["stall_cloth", "serve"], ["stall_cloth", "bargain"]]], [18.1, "n1", "home"]]
+	},
+	"potwoman": {
+		"day": [[0, "dolma", "home"], [5.7, "stall_pots", "beads"], [18, "dolma", "home"]]
+	},
+	"fruiterer": {
+		"day": [[0, "gopal", "home"], [5.8, [["stall_fruit", "bargain"], ["stall_fruit", "serve"], ["stall_fruit", "serve"]]], [18.2, "gopal", "home"]]
+	},
+	"cook": {
+		"day": [[0, "mill", "home"], [5.8, "stall_snacks", "serve"], [18.4, "mill", "home"]]
+	},
+	"shopper": {
+		"day": [[0, "n1", "home"], [5.9, [["cloth_front", "bargain"], ["cloth_front", "chat"], ["pots_front", "bargain"], ["fruit_front", "bargain"], ["fruit_front", "chat"], ["snacks_front", "stand"]]], [18.1, "road", "walk"], [20, "n1", "home"]],
+		"rain": ["greens_front_2", "bargain"]
+	},
+	"trader": {
+		"day": [[0, "n9", "home"], [5.8, [["snacks_bench", "sit"], ["snacks_bench", "sit"], ["greens_front_2", "bargain"], ["pots_front", "chat"]]], [18, "road", "walk"], [20.2, "n9", "home"]],
+		"rain": ["snacks_front", "bargain"]
+	},
+	"idler": {
+		"day": [[0, "tea", "home"], [6.2, "road", "chat"], [7.5, "tea_bench_2", "sit"], [11.5, "road", "chat"], [13, "tea_bench_2", "sit"], [15.6, "road", "chat"], [20.2, "tea", "home"]],
+		"rain": ["tea_bench_2", "sit"]
+	},
+	"porter": {
+		"day": [[0, "hajurba", "home"], [5.8, "road", "doko"], [20, "hajurba", "home"]]
+	},
+	"hari": {
+		"story": [{"when": ["wall_open", "hour>=17", "!hour>=20"], "be": ["shared_bench", "sit"]}],
+		"day": [[0, "hari", "home"], [6.2, "potters_wheel", "throw"], [12.3, "hari_porch", "floor"], [13.4, "potters_wheel", "throw"], [18.2, "hari_porch", "floor"], [20.2, "hari", "home"]],
+		"rain": ["hari_porch", "floor"]
+	},
+	"dolma": {
+		"story": [{"when": ["wall_open", "hour>=17", "!hour>=20"], "be": ["shared_bench_2", "sit"]}],
+		"day": [[0, "dolma", "home"], [6.5, "loom", "weave"], [12, "dolma_porch", "floor"], [13, "loom", "weave"], [18, "dolma_porch", "floor"], [20.5, "dolma", "home"]],
+		"rain": ["dolma_porch", "floor"]
+	},
+	"sarita": {
+		"day": [[0, "sarita", "home"], [6.6, "road", "walk"], [8.6, "school_board", "teach"], [15.5, "road", "walk"], [16.4, "tea_bench_3", "sit"], [18.2, "road", "chat"], [20, "sarita", "home"]],
+		"rain": ["school_porch", "teach"]
 	}
 }

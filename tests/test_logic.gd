@@ -157,6 +157,12 @@ func test_sixteen_dinners() -> void:
 	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
 	Story.moment.disconnect(hear)
 
+func test_four_rooms_wake_with_what_the_farm_gives() -> void:
+	Game.set_flag("forge_lit"); Game.lamps = []
+	for room: Array in [["bathroom", "log", 2, 24], ["prayer", "seed_mustard", 2, 10], ["balcony", "chilli", 3, 9], ["terrace", "seed_radish", 3, 11]]:
+		_do("wake_" + room[0]); check(not Game.has_flag("room_" + room[0]), "%s needs %s" % [room[0], room[1]])
+		Game.give(room[1], room[2]); _do("wake_" + room[0]); check(Game.has_flag("room_" + room[0]) and room[3] in Game.lamps and Game.count(room[1]) == 0, "%s wakes with lamp %d" % [room[0], room[3]])
+
 func test_story_words_all_exist() -> void:
 	var rules := []
 	for id: String in Story.things: rules += Story.things[id]

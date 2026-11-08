@@ -30,7 +30,11 @@ var _pace := WALK
 var _then := ""
 var _leaving := false
 var _leaving_for := 0.0
+var _low := false                ## he leaves over the ground, not over a roof
 var _size := 1.0
+var _on_wall := false            ## he visits Tara Ghar
+var _seen_for := 0.0             ## seconds you have had him in the picture there
+var _gone_on := -1               ## the day he left again
 
 func _poses() -> Dictionary:
 	return POSES.merged({"groom": SAT.merged({"spine": Vector3(2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_r": Vector3(-0.022, 0.172, -0.105), "turn_r": Vector3(-60, 0, 0), "head": Vector3(-30, -8, 0), "eyes": Vector3(6, 14, 6)}, true)})
@@ -41,6 +45,9 @@ func _ready() -> void:
 	always = true
 	super()
 	if get_tree().current_scene != self and not at_home: visible = false
+	Game.loaded.connect(func() -> void:
+		if _on_wall: _on_wall = false; visible = false
+		_gone_on = -1)
 
 ## He is there: on a wall, a roof, a cushion. facing is a point he looks towards, pose one of POSES.
 func appear(place: Vector3, facing: Vector3, how := "sit") -> void:
@@ -61,6 +68,7 @@ func leave() -> void:
 	var on_roof := global_position.y > Ground.height(global_position.x, global_position.z) + 1.5
 	var to := global_position + away.normalized() * (6.0 if on_roof else 40.0)
 	to.y = global_position.y - 4.0 if on_roof else Ground.height(to.x, to.z)   # over the ridge and down the other side
+	_low = not on_roof
 	walk([to], WALK if on_roof else TROT, "stand")
 
 func walk(places: Array, pace := WALK, then := "sit") -> void:
@@ -84,7 +92,33 @@ func jump_to(place: Vector3, then := "sit") -> void:
 
 func slow_blink() -> void: _slow_blink = 0.0
 
+## One evening he sits on your garden wall. He appears only where nobody looks, stays while you keep 5 m away, and goes a
+## little after you have seen him: core hears of it as the moment "cat_wall". If you scare him, he is back the next evening.
+func _visit(delta: float) -> void:
+	var place := get_parent().get_node_or_null("Places/garden_wall") as Node3D
+	var player := _player()
+	if place == null or player == null: return
+	var evening := Game.hour >= 17.0 and Game.hour < 23.0
+	if not _on_wall:
+		if visible or not evening or _gone_on == Game.day or not Story.holds("cat_on_wall") or Story.holds("saw_cat_wall"): return
+		if player.global_position.distance_to(place.global_position) < 8.0 or seen(place.global_position - Vector3.UP * 0.7): return
+		appear(place.global_position, place.global_position - place.global_basis.z)
+		_on_wall = true; _seen_for = 0.0
+		return
+	if seen(global_position - Vector3.UP * 0.7, 25.0):          # his chest, not the air above him
+		var before := _seen_for
+		_seen_for += delta
+		if before < 3.0 and _seen_for >= 3.0: Story.moment.emit("cat_wall")
+	elif _seen_for >= 3.0: _seen_for += delta
+	if evening and _seen_for < 9.0 and player.global_position.distance_to(global_position) > 5.0: return
+	_on_wall = false; _gone_on = Game.day
+	var down := global_position - place.global_basis.z * 1.0
+	jump_to(Vector3(down.x, Ground.height(down.x, down.z), down.z), "stand")
+	await get_tree().create_timer(1.2).timeout
+	leave()
+
 func _think(delta: float) -> void:
+	_visit(delta)
 	if not visible: return
 	if at_home and _path.is_empty() and clock > _until and _mood == 0: _live()
 	if _path.is_empty(): speed = move_toward(speed, 0.0, delta * 3.0)
@@ -99,6 +133,7 @@ func _think(delta: float) -> void:
 			rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), delta * 4.0)
 			if absf(angle_difference(rotation.y, atan2(-way.x, -way.z))) < 0.8:
 				global_position += way * minf(1.0, speed * delta / flat)
+				if _leaving and _low: global_position.y = Ground.height(global_position.x, global_position.z)
 	walking = move_toward(walking, 1.0 if speed > 0.1 else 0.0, delta * 4.0)
 	stride += speed * delta / lerpf(0.24, 0.42, clampf((speed - WALK) / (TROT - WALK), 0.0, 1.0))
 	var eye := get_viewport().get_camera_3d()

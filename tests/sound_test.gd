@@ -120,6 +120,11 @@ func test_play() -> void:
 	await get_tree().create_timer(1.5).timeout
 	check(sound.get_child_count() == before, "finished sounds are gone")
 
+func test_every_sound_of_the_story_exists() -> void:
+	var before := log_count.warnings; var found := RegEx.create_from_string("sound:([a-z_]+)").search_all(FileAccess.get_file_as_string("res://data/story.json"))
+	for one in found: sound.play(one.get_string(1))
+	check(found.size() > 20 and log_count.warnings == before, "%d sounds, %d of them missing" % [found.size(), log_count.warnings - before])
+
 func test_unknown_name_warns_once() -> void:
 	var before := log_count.warnings
 	for i in 3: sound.play("no_such_sound")

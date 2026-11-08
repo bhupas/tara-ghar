@@ -2,6 +2,7 @@
 [ext_resource type="Script" path="res://scripts/people/person.gd" id="1"]
 [ext_resource type="PackedScene" path="res://art/models/people/pema.glb" id="2"]
 [ext_resource type="Material" path="res://art/models/people/living.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="c"]
 radius = 0.24
@@ -17,6 +18,13 @@ stoop = 0.0
 [node name="Shape" parent="Model/Skeleton3D" index="0"]
 material_override = ExtResource("3")
 [node name="Body" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.625, 0)
+shape = SubResource("c")
+[node name="Use" type="Area3D" parent="."]
+script = ExtResource("4")
+id = "talk_pema"
+prompt = "Talk"
+[node name="Shape" type="CollisionShape3D" parent="Use"]
 position = Vector3(0, 0.625, 0)
 shape = SubResource("c")
 [editable path="Model"]

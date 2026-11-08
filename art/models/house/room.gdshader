@@ -6,6 +6,8 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform vec3 mean = vec3(0.5);
 uniform float repeats = 0.5;
 uniform float grain : hint_range(0, 1) = 0.8;
+global uniform float night;
+instance uniform float indoors = 1.0;        // room.gd: the moonlight below is only for rooms
 void vertex() {
 	vec3 a = abs(NORMAL);
 	UV = (a.y > a.x && a.y > a.z ? VERTEX.xz : a.x > a.z ? vec2(VERTEX.z, -VERTEX.y) : vec2(VERTEX.x, -VERTEX.y)) * repeats;
@@ -13,6 +15,7 @@ void vertex() {
 void fragment() {
 	vec3 t = min(texture(albedo_tex, UV).rgb / mean, vec3(2.2));
 	ALBEDO = COLOR.rgb * mix(vec3(1.0), t, grain * 0.3) * mix(vec3(0.50, 0.52, 0.72), vec3(1.0), COLOR.a);
+	EMISSION = vec3(0.35, 0.68, 1.0) * sqrt(dot(ALBEDO, vec3(0.3, 0.6, 0.1))) * 0.06 * night * indoors;        // a little moonlight: in the dark the eye sees no colours, only light and dark
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.2;
 }
