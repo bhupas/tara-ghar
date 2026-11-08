@@ -253,8 +253,10 @@ func test_the_village_wakes_with_its_lamps() -> void:
 		for home: Array in [["hari", 26], ["dolma", 28], ["gopal", 44], ["anju", 50]]:
 			var place := "Homes/Home_%s/" % home[0]
 			check(there(village, place + "Cared_for_" + home[0]) == (lit >= home[1]) and there(village, place + "Unswept") == (lit < home[1]), "%s at %d lamps" % [home[0], lit])
-		check(not there(market, "Evening_fire") and there(market, "Goods_in_the_middle"), "no fire at noon, goods instead")
-		Game.hour = 19.0; Game.loaded.emit(); check(there(market, "Evening_fire") == (lit >= 12) and not there(market, "Goods_in_the_middle"), "the fire at %d lamps" % lit)
+		var goods := func() -> bool: return there(market, "Goods_in_the_middle") != there(market, "Before_the_fire/Goods_in_the_middle")
+		check(not there(market, "Evening_fire") and goods.call(), "no fire at noon, goods instead")
+		Game.hour = 17.6; Game.loaded.emit(); check(there(market, "Evening_fire") != goods.call(), "at 17.6 h goods or a fire in the middle, never both or nothing, at %d lamps" % lit)
+		Game.hour = 19.0; Game.loaded.emit(); check(there(market, "Evening_fire") == (lit >= 12) and not goods.call(), "the fire at %d lamps" % lit)
 		for stall: String in ["sell", "fruit"]: check(there(market, "Stall_%s/Night_cover_%s" % [stall, stall]) == (stall == "sell" or lit >= 7), "%s is covered in the evening" % stall)
 	Game.hour = 5.9; Game.loaded.emit(); check(there(market, "Stall_sell/Night_cover_sell"), "still covered before six"); Game.hour = 6.1; Game.loaded.emit(); check(not there(market, "Stall_sell/Night_cover_sell"), "then it opens")
 	for i in range(1, 9):

@@ -360,7 +360,9 @@ func market() -> void:
 	model("woodpile", "Firewood_to_sell", Vector3(-7.4, 0, 6.8), 2.2, place)
 	model("flag_line_10m", "Flags", Vector3(-2.4, 3.7, -6.6), 0.25, place)
 	lantern(72, "post", Vector3(-9.6, 0, 0.6), 1.2, place)
-	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, place), {"hours": Vector2(6.2, 17.3)})
+	var early := shown(group("Before_the_fire", Vector3.ZERO, 0.0, place), {"from_lamps": Shown.FIRE, "until": true})        # until there is a fire the goods lie there till dusk
+	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, early), {"hours": Vector2(6.2, 18.5)})
+	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, place), {"hours": Vector2(6.2, 17.5), "from_lamps": Shown.FIRE})
 	model("market_edge", "Behind_the_stalls", Vector3.ZERO, 0.0, place)
 	# the evening fire takes the place of the goods
 	var hearth := Vector3(-1.5, 0, 0.2); var fire := shown(group("Evening_fire", hearth, 0.0, place), {"from_lamps": Shown.FIRE, "hours": Vector2(17.5, 20.5)})
