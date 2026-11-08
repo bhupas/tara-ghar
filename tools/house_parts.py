@@ -155,7 +155,8 @@ def sheet(n, tops, floor, c=SHEET, cell=.09, seed=3, mat="cloth"):
     z = H.copy()
     for _ in range(60):
         q = np.pad(z, 1, mode="edge"); z = np.maximum(H, (q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2]) / 4 - .012)
-    s = np.hypot(*np.gradient(z, cell)); f = np.clip(s, 0, 2) * .03 * np.sin((x * 1.1 + y * 1.4) * 17 + 5 * noise(P * 3, seed)); z = np.maximum(H, z + f + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    far = np.min([np.hypot(np.clip(np.maximum(a - x, x - d), 0, None), np.clip(np.maximum(b - y, y - e), 0, None)) for a, b, d, e, h in T], 0); z = np.maximum(H, floor + .012 + (z - floor - .012) * (1 - step(far, .04, .21 + .06 * np.sin((x + y) * 13 + 5 * noise(P * 2, seed)))))        # beyond the edge it falls in folds
+    z = np.maximum(H, z + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
     P = np.stack([x, y, z], -1); live = np.maximum.reduce([z[:-1, :-1], z[1:, :-1], z[1:, 1:], z[:-1, 1:]]) > floor + .035; q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2)[live]
     n.quads(mat, q(P), tint(c, .25, 3., seed)(q(P).reshape(-1, 3)).reshape(-1, 4, 3), q(m))
 

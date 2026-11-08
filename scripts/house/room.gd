@@ -13,6 +13,7 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var box := AABB()              ## the space behind those doors
 
 var _dust: ShaderMaterial
+var _waking: Tween
 
 var _things: Array[GeometryInstance3D] = []
 var _walls: Array[GeometryInstance3D] = []
@@ -24,8 +25,10 @@ func _ready() -> void:
 	set_quality(Settings.values.quality)
 	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		(_walls if seen.get_parent().name == "Walls" else _things).append(seen)
-		if seen.layers != 1: continue
-		seen.layers = layer
+		if seen.name.contains("Door") or seen.name == "Arches": seen.layers = 1 << 14 + int(heart.y / 2.9)        # lit by the lamps of its own floor, from both sides
+		if seen.layers == 1: seen.layers = layer
+		elif seen.layers != 1 << 19: continue
+		if seen.layers == 1 << 19: seen.set_instance_shader_parameter("indoors", 0.0)
 		if layer < 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
 			seen.visibility_range_end = 14.0
 			seen.visibility_range_end_margin = 2.5
@@ -45,16 +48,20 @@ func draw(eye: Vector3, indoors: bool) -> void:
 	var open := not indoors or doors.is_empty() or box.has_point(eye) or doors.any(func(door: Moves) -> bool: return not door.shut)
 	var near := not indoors or (eye.y - heart.y > -1.5 and eye.y - heart.y < 2.6)
 	for wall in _walls: _draw(wall, open)
-	for thing in _things: _draw(thing, near and (open or thing.layers == 1 << 17))        # the door itself is layer 18
+	for thing in _things: _draw(thing, near and (open or thing.name.contains("Door")))
 
 func _draw(thing: GeometryInstance3D, on: bool) -> void:
 	RenderingServer.instance_set_visible(thing.get_instance(), on and thing.is_visible_in_tree())
 
+## How the room is now, without the show. Also when another story is loaded while it wakes.
 func _at_once() -> void:
+	if _waking: _waking.kill()
+	for thing: Node3D in $Asleep.get_children() + $Awake.get_children(): thing.scale = Vector3.ONE
 	var awake := Game.has_flag(flag)
 	_cover(not awake)
 	$Asleep.visible = not awake
 	$Awake.visible = awake
+	if has_node("Wake"): $Wake.collision_layer = 0 if awake else 4        # or it would stand in the way of the things beneath it
 
 func _cover(on: bool) -> void:
 	_dust.set_shader_parameter("cleared", 0.0)
@@ -63,14 +70,14 @@ func _cover(on: bool) -> void:
 
 func wake() -> void:
 	$Awake.visible = true
-	var tween := create_tween().set_parallel()
-	tween.tween_method(func(r: float) -> void: _dust.set_shader_parameter("cleared", r), 0.0, 16.0, 4.5)
+	_waking = create_tween().set_parallel()
+	_waking.tween_method(func(r: float) -> void: _dust.set_shader_parameter("cleared", r), 0.0, 16.0, 4.5)
 	for thing: Node3D in $Asleep.get_children():
-		tween.tween_property(thing, "scale", Vector3(1.0, 0.01, 1.0), 1.4).set_delay(_far(thing)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_waking.tween_property(thing, "scale", Vector3(1.0, 0.01, 1.0), 1.4).set_delay(_far(thing)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	for thing: Node3D in $Awake.get_children():
 		thing.scale = Vector3.ONE * 0.01
-		tween.tween_property(thing, "scale", Vector3.ONE, 0.9).set_delay(_far(thing) + 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_callback(_at_once)
+		_waking.tween_property(thing, "scale", Vector3.ONE, 0.9).set_delay(_far(thing) + 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_waking.chain().tween_callback(_at_once)
 
 func _far(thing: Node3D) -> float:
 	return minf(thing.position.distance_to(heart) * 0.25, 3.0)

@@ -86,6 +86,8 @@ func _sixteen_dinners() -> void:
 	for who: String in ["hari", "dolma", "hari", "dolma"]: await _use("talk_" + who)
 	await _step("gate"); await _use("wall_gate"); await _step("rooms", 58)
 	await _use("wake_guest"); await _use("wake_art"); await _step("visit", 56)
+	for gift: Array in [["log", 2, "bathroom", 24], ["seed_mustard", 2, "prayer", 10], ["chilli", 3, "balcony", 9], ["seed_radish", 3, "terrace", 11]]:
+		Game.give(gift[0], gift[1]); await _use("wake_" + gift[2]); await _listen(); _lamp(gift[3])
 	player.put(_v(Ground.world.house) + Vector3(0, 0.6, 14.0), 0.0); await _at(18.5); var cat: Kitler = main.get_node("People/Kitler")
 	await _until(func() -> bool: return cat.visible, 5.0, "Kitler sits on the garden wall")
 	player.put(_floor(cat.global_position + (player.global_position - cat.global_position).normalized() * 9.0), 0.0)
@@ -93,7 +95,7 @@ func _sixteen_dinners() -> void:
 		var to := player.camera.global_position.direction_to(cat.global_position); player.yaw = atan2(-to.x, -to.z); player.pitch = asin(to.y)
 		await get_tree().process_frame
 		if main.ui.mode == "talk": break
-	await _check("saw_cat_wall"); await _use("doorstep"); await _step("live"); _true(Game.lamps.size() == 18, "18 lamps: %s" % [Game.lamps])
+	await _check("saw_cat_wall"); await _use("doorstep"); await _step("live"); _true(Game.lamps.size() == 22, "22 lamps: %s" % [Game.lamps])
 
 ## The clock at once, as after sleeping.
 func _at(hour: float) -> void: await _listen(); Game.hour = hour; Game.loaded.emit(); await _wait(1.0)

@@ -115,6 +115,14 @@
 "dolma_again": {"lines": [["dolma", "Do not step on the wool. Everybody steps on the wool."]], "do": ["flag:met_dolma"]},
 "sarita_again": {"lines": [["sarita", "Good morning. If you are new here you may sit anywhere. There is room."]], "do": ["flag:met_sarita"]},
 "nima_again": {"lines": [["nima", "Is it true you came here by bicycle? Down THAT road? Without brakes?"]], "do": ["flag:met_nima"]},
-"pema_again": {"lines": [["pema", "I saw your light. From my bed. It is a good one."]], "do": ["flag:met_pema"]}
+"pema_again": {"lines": [["pema", "I saw your light. From my bed. It is a good one."]], "do": ["flag:met_pema"]},
+"bathroom_bare": {"lines": [["note", "The water is cold enough to have opinions. Two logs would warm it."]]},
+"bathroom_done": {"lines": [["kanchha", "Hot water! I have not been steamed up since the lamps went out."], ["kanchha", "There is a very small towel. It is not mine."]]},
+"prayer_bare": {"lines": [["note", "A small brass lamp, dry. Two spoons of mustard seed make oil enough."]]},
+"prayer_done": {"lines": [["note", "One small flame in a brass cup. It is enough for the whole room."], ["note", "Beside it lies a folded paper with names, for everybody who is far away tonight."]]},
+"balcony_bare": {"lines": [["note", "A long string with nothing on it. It used to be red with chillies. Three handfuls, perhaps."]]},
+"balcony_done": {"lines": [["kanchha", "Chillies in a row! From the road it looks as if a family lives here."], ["kanchha", "From inside it looks like one person and a robot. That is also a family. I looked it up."]]},
+"terrace_bare": {"lines": [["note", "Old pots, dry earth, a very good view. Three radish seeds would be a start."]]},
+"terrace_done": {"lines": [["kanchha", "Radishes on the roof. He will sit in the third pot. He always sat in the third pot."], ["kanchha", "I have left the third pot empty."]]}
 }
 }

@@ -5,6 +5,7 @@ uniform vec3 colour : source_color = vec3(0.60, 0.58, 0.66);
 uniform vec3 heart;
 uniform vec4 clean;
 uniform float cleared = 0.0;
+global uniform float night;
 varying vec3 w;
 varying float up;
 void vertex() {
@@ -18,7 +19,7 @@ void fragment() {
 	float edge = distance(w, heart) - cleared;
 	a *= smoothstep(-0.6, 0.1, edge);
 	ALBEDO = colour * mix(vec3(0.50, 0.52, 0.72), vec3(1.0), COLOR.a);
-	EMISSION = vec3(1.0, 0.55, 0.18) * 0.8 * smoothstep(0.7, 0.0, abs(edge)) * step(0.01, cleared);
+	EMISSION = vec3(1.0, 0.55, 0.18) * 0.8 * smoothstep(0.7, 0.0, abs(edge)) * step(0.01, cleared) + vec3(0.35, 0.68, 1.0) * 0.035 * night;        // moonlight, as in room.gdshader
 	ALPHA = clamp(a + 0.5 * smoothstep(0.5, 0.0, abs(edge)) * step(0.01, cleared), 0.0, 1.0);
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = 0.2;
