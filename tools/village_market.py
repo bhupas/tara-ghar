@@ -107,7 +107,7 @@ def cover():
 def middle():
     """what lies in the middle of the square by day, in metres from its centre: one piece, so that it stays cheap. The ways to the stalls stay free (tests/bed_test.gd)"""
     m, d = start(83); solids = []; put = lambda x, z, w, dp, h: solids.append(((x - w, 0, z - dp), (x + w, h, z + dp))); goods = lambda kind, p, r, n: heap(d, p, r, n, crop_one(kind)[0])
-    a = G.random(320) * 6.28; r = 5.6 * G.random(320) ** .6; d.litter(np.stack([np.cos(a) * r * 1.15 - .4, 0 * a + .012, np.sin(a) * r + .3], 1), .10, STRAW)                                # trodden straw
+    a = G.random(320) * 6.28; r = 5.6 * G.random(320) ** .6; d.litter(np.stack([np.cos(a) * r * 1.15 - .4, 0 * a + .012, np.sin(a) * r + .3], 1), .055, np.array(STRAW) * 1.35)                                # trodden straw
     for x, z, yaw, w, dp, c in ((-2.2, -.7, .25, 1.7, 1.2, (.42, .31, .14)), (-.55, -1.0, -.2, 1.35, 1.1, (.36, .14, .08)), (-1.9, 1.05, -.1, 1.7, 1.2, (.40, .30, .14))):
         with m.pen(x, 0, z, yaw), d.pen(x, 0, z, yaw):
             ground_mat(m, w, dp, 0, c); [m.box('cloth', (-w / 2 + q, .03, -dp / 2), (-w / 2 + q + .05, .034, dp / 2), np.array(c) * .6, skip='DBF') for q in (.12, w - .17)]
@@ -143,8 +143,8 @@ def edge():
         m.boxes('wood', [[-.62 + i * .21, .62, -.85] for i in range(6)], [[-.43 + i * .21, .67, .85] for i in range(6)], vary(W * 2.4, 6, .1)); [m.beam('wood', (x, .6, -.9), (x, .74, 1.95), .07, W * 2, sides=5) for x in (-.55, .55)]; m.beam('wood', (-.55, .74, 1.95), (.55, .74, 1.95), .06, W * 2, sides=5); m.beam('wood', (0, .6, .8), (0, 0, .85), .06, W * 2, sides=5)
         for x in (-.74, .74): t = np.arange(13) * math.pi / 6; [m.beam('wood', (x, .45 + .43 * math.sin(p), .43 * math.cos(p) - .1), (x, .45 + .43 * math.sin(q), .43 * math.cos(q) - .1), .07, W * 1.7, sides=4, caps=False) for p, q in zip(t[:-1], t[1:])]; [m.beam('wood', (x, .45 - .4 * math.sin(p), -.1 - .4 * math.cos(p)), (x, .45 + .4 * math.sin(p), -.1 + .4 * math.cos(p)), .035, W * 2, sides=4) for p in t[:6]]
         [d.beam('cloth', (-.5 + i * .33, .75 + .15 * (i % 2), -.7), (-.45 + i * .33, .76 + .15 * (i % 2), .55), .28, ((.46, .10, .07), (.10, .22, .30), (.60, .40, .10), (.12, .26, .09))[i], sides=8, smooth=True) for i in range(4)]
-    put(9.9, .6, .7, .9); a = G.random(420) * 6.28; r = 11.2 * G.random(420) ** .5; d.litter(np.stack([np.cos(a) * r, 0 * a + .012, np.sin(a) * r], 1), .085, STRAW)
-    k = np.repeat(np.stack([np.cos(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5), np.sin(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5)], 1), 34, 0) + G.normal(0, .55, (476, 2)); d.blades(np.stack([k[:, 0], 0 * k[:, 0], k[:, 1]], 1), .07, STRAW, .014, bend=2.6)          # trodden straw in patches
+    put(9.9, .6, .7, .9); a = G.random(420) * 6.28; r = 11.2 * G.random(420) ** .5; d.litter(np.stack([np.cos(a) * r, 0 * a + .012, np.sin(a) * r], 1), .05, np.array(STRAW) * 1.35)
+    k = np.repeat(np.stack([np.cos(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5), np.sin(np.arange(14) * 2.4) * (3 + 6.5 * (np.arange(14) / 14) ** .5)], 1), 70, 0) + G.normal(0, .6, (980, 2)); d.blades(np.stack([k[:, 0], 0 * k[:, 0] + .012, k[:, 1]], 1), .055, np.array(STRAW) * 1.4, .013, bend=4.)          # trodden straw in patches
     write('market_edge', [m, d, solid('Edge', solids)], reach=1.5, cell=.08)
 def fire():
     """the evening fire: a ring of stones that stays, and what is put out for the evening: burning logs, eight low seats, a kettle"""

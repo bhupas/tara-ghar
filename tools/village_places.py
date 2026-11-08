@@ -129,12 +129,12 @@ def paws():
     import village_kit as kit; mud = (.075, .045, .03); m = M('Paw_to50_noshadow')
     def pad(x, z, rx, rz, n): a = np.arange(n + 1) * 2 * math.pi / n; p = np.stack([x + np.sin(a) * rx, 0 * a, z + np.cos(a) * rz], 1); m.tris('paint', np.stack([np.broadcast_to([x, .004, z], (n, 3)), p[:-1], p[1:]], 1), mud)
     pad(0, -.012, .036, .030, 7); [pad(x, z, .015, .020, 5) for x, z in ((-.042, .022), (-.016, .043), (.016, .043), (.042, .022))]; write('paw_print', [m], ao=False)
-    for name, seed, top, rocks, tufts in (('paw_stone', 71, .17, ((0, 0, .72, .30, .56), (.62, .42, .30, .16, .24)), 5), ('warm_stone', 72, .34, ((0, 0, 1.75, .52, 1.35), (1.55, 1.0, .55, .30, .42), (-1.6, -.75, .5, .34, .5), (-1.3, 1.1, .3, .16, .26)), 9)):
+    for name, seed, top, rocks, tufts in (('paw_stone', 71, .22, ((0, 0, .72, .30, .56), (.62, .42, .30, .16, .24)), 5), ('warm_stone', 72, .34, ((0, 0, 1.75, .52, 1.35), (1.55, 1.0, .55, .30, .42), (-1.6, -.75, .5, .34, .5), (-1.3, 1.1, .3, .16, .26)), 9)):
         kit.G = G = np.random.default_rng(seed); m = M('Stone_to140')
-        for i, (x, z, rx, ry, rz) in enumerate(rocks): m.rock('stone', (x, 0, z), (rx, ry, rz), vary((.33, .29, .25) if seed == 71 else (.46, .36, .26), 1, .08)[0], .0 if i == 0 else .3, 10, 6)
+        for i, (x, z, rx, ry, rz) in enumerate(rocks): m.rock('stone', (x, 0, z), (rx, ry, rz), vary((.33, .29, .25) if seed == 71 else (.46, .36, .26), 1, .08)[0], 0, 10, 6)
         for part in m.parts.values():                                       # worn flat where a cat lies
             for v, *_ in part: v[..., 1] = np.minimum(v[..., 1], top + .012 * np.sin(v[..., 0] * 5) * np.cos(v[..., 2] * 6))
         x, _, rx, _, rz = rocks[0]; [m.tuft((math.sin(q) * rx * 1.02, -.02, math.cos(q) * rz * 1.02), G.uniform(.16, .34)) for q in np.linspace(.3, 6.3, tufts) + G.normal(0, .2, tufts)]
-        write(name, [m, solid('Stone', [((-rx * .75, -.3, -rz * .75), (rx * .75, top, rz * .75))])], reach=1., cell=.06)
+        write(name, [m, solid('Stone', [((-rx * .85, -.3, -rz * .85), (rx * .85, top, rz * .85))])], reach=1., cell=.06)
 
 PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones, paws=paws)

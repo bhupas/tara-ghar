@@ -31,17 +31,17 @@ func _on() -> bool:
 
 func change() -> void:
 	if _busy or _on() == visible: return
-	if unseen:
-		if _looked_at(): get_tree().create_timer(0.5).timeout.connect(change)
-		else: _put(_on())
-		return
-	_busy = true
+	if unseen and not _looked_at(): return _put(_on())
+	_busy = true        # one wait or one movement at a time
+	if unseen: get_tree().create_timer(0.5).timeout.connect(_ask_again); return
 	var small := _size * 0.01; var turn := create_tween()
 	if visible: turn.tween_property(self, "scale", small, 0.5)
 	else:
 		_put(true)
 		turn.tween_property(self, "scale", _size, 0.5).from(small).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	turn.tween_callback(func() -> void: _busy = false; _put(_on()))
+
+func _ask_again() -> void: _busy = false; change()
 
 ## what is not there cannot be bumped into either
 func _put(on: bool) -> void:

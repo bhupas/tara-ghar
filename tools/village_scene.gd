@@ -235,7 +235,7 @@ func paws() -> void:
 		var here := Ground.on(stops[i].x, stops[i].y); var warm := i == 4; var on_to: Vector2 = stops[mini(i + 1, 4)] - stops[mini(i, 3)]; var yaw := atan2(on_to.x, on_to.y)
 		model("warm_stone" if warm else "paw_stone", "Stone_%d" % (i + 1), here, PI / 2 if warm else yaw + 0.4 * i, place)
 		var paw := thing("paw_%d" % (i + 1), "", here, Vector3(3.2, 1.0, 3.2) if warm else Vector3(1.7, 1.0, 1.7), place, "res://scripts/village/take.gd"); paw.only_while = "paw_trail"; paw.get_node("Shape").position.y = 0.45
-		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.36 if warm else 0.19
+		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.36 if warm else 0.24
 		for k in 4: prints.append(Transform3D(turn, Vector3(0, top_, 0) + turn * Vector3(0.05 * (1 if k % 2 else -1), 0, -0.24 + 0.16 * k)))
 		if i < 4:
 			var line: Array = [stops[i]] + ways_between[i] + [stops[i + 1]]; var left := 1.1; var foot := 1.0        # one print every 0.4 m, left and right of the line

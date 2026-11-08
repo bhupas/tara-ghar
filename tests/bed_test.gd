@@ -269,6 +269,17 @@ func test_what_changes_waits_for_its_lamp() -> void:
 	camera.look_at_from_position(cloth.global_position + Vector3(5, 2, 5), cloth.global_position); Game.light(8); Game.light(9); check(not there(market, "Stall_cloth"), "not before your eyes")
 	camera.rotate_y(PI); await get_tree().create_timer(0.7).timeout; check(there(market, "Stall_cloth"), "but behind your back")
 
+class Watched extends "res://scripts/village/shown.gd":
+	var asked := 0; var seen := true
+	func _looked_at() -> bool: asked += 1; return seen
+
+func test_only_one_wait_at_a_time() -> void:
+	var stall := Watched.new(); stall.from_lamps = 1; stall.unseen = true; add_child(stall); var changes := [0]; stall.visibility_changed.connect(func() -> void: changes[0] += 1)
+	Game.lamps = [1]
+	for i in 20: stall.change()
+	await get_tree().create_timer(1.2).timeout; check(stall.asked <= 4 and not stall.visible, "asks twice a second, not %d times in 1.2 s" % stall.asked)
+	stall.seen = false; await get_tree().create_timer(0.7).timeout; check(stall.visible and changes[0] == 1, "and changes once when nobody looks, not %d times" % changes[0])
+
 func test_there_are_doors_to_knock_on() -> void:
 	var village := scene_of("village")
 	for who: String in ["maya", "bir", "hajurba", "hari", "dolma", "sarita", "gopal"]:
