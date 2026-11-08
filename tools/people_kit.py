@@ -206,7 +206,7 @@ class Body:
         world = lambda q: np.min([f(q) for f in s.fields], 0); ao = np.ones(len(v), np.float32); at0 = np.concatenate([p['v0'] for p in P])
         for h, a in ((reach * .25, .35), (reach * .6, .35), (reach, .3)): ao -= a * np.clip(1 - np.maximum(world(at0 + n * h), 0) / h, 0, 1)
         rgba = np.clip(np.column_stack([np.concatenate([p['c'] for p in P]), ao]) * 255 + .5, 0, 255).astype(np.uint8)
-        four = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, four, 1); ww = (ww / ww.sum(1, keepdims=True)).astype(np.float32)
+        w = np.pad(w, ((0, 0), (0, max(0, 4 - w.shape[1])))); four = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, four, 1); four = four * (ww > 0); ww = (ww / ww.sum(1, keepdims=True)).astype(np.float32)
         k = np.concatenate([p['k'] for p in P]); e = np.concatenate([p['e'] for p in P]); blob = bytearray(); views, acc = [], []
         def put(a, typ, comp, target=None, **more):
             a = np.ascontiguousarray(a); views.append(dict(buffer=0, byteOffset=len(blob), byteLength=a.nbytes, **(dict(target=target) if target else {}))); blob.extend(a.tobytes()); blob.extend(b'\0' * (-len(blob) % 4))

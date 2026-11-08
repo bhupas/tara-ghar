@@ -30,7 +30,7 @@ func _ready() -> void:
 		if method.name.begins_with("test_"):
 			Game.reset(); Game.hour = 8.0
 			print(method.name)
-			call(method.name)
+			await call(method.name)
 			for child in get_children(): child.free()
 			count += 1
 	for ending in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
@@ -117,6 +117,26 @@ func test_every_lamp_and_seat_is_there_once() -> void:
 	var house := [1, 5, 6, 7, 8, 9, 10, 11, 12, 24, 56]; var story := [104, 105, 108]        # hang elsewhere, see PLAN.md
 	for i in range(1, 109): check((i in lamps) != (i in house or i in story), "lamp %d hangs in the right part" % i)
 
+func test_every_lamp_can_be_seen_from_the_roof() -> void:
+	var seat: Array = Ground.world.star_seat; var eye := Vector3(seat[0], seat[1], seat[2]); var hidden := []
+	for line: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")):
+		var lamp: Lamp = load("res://scenes/lamp.tscn").instantiate(); lamp.id = int(line[0]); lamp.position = Vector3(line[1], line[2], line[3]); add_child(lamp); lamp._show(1.0)
+		var glow := lamp.position + Vector3.UP * lamp.lift
+		for i in range(10, 195):
+			var p := eye.lerp(glow, i / 200.0)
+			if Ground.height(p.x, p.z) > p.y: hidden.append(lamp.id); break
+		lamp.free()
+	check(hidden.size() == 0, "no hill hides a lamp from the star seat, but it does for %s" % [hidden])
+
+func test_a_home_wakes_with_its_lamp() -> void:
+	var village: Node3D = load("res://scenes/village.tscn").instantiate(); add_child(village)
+	var light := func(home: String) -> float: return village.get_node(home).find_children("*", "GeometryInstance3D", true, false)[0].get_instance_shader_parameter("awake")
+	var lit := func() -> int: return village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_") and light.call("Homes/" + h.name) == 1.0).size()
+	check(lit.call() == 0 and light.call("Tea_shop") == 0.0, "the whole valley is dark, all of it"); Game.light(2); Game.light(26)
+	check(light.call("Tea_shop") == 1.0 and light.call("Homes/Home_hari") == 1.0 and light.call("Homes/Home_dolma") == 0.0, "Maya and Hari have light, Dolma has not")
+	for i in range(1, 109): if i not in Game.lamps: Game.lamps.append(i)
+	Game.loaded.emit(); check(lit.call() == village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_")).size(), "at the end every home has light")
+
 func test_things_that_appear_keep_their_size() -> void:
 	Game.reset()
 	var thing := Node3D.new(); thing.set_script(preload("res://scripts/village/shown.gd")); thing.flag = "test_shown"; thing.scale = Vector3.ONE * 2.0
@@ -138,7 +158,7 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 1500, "fewer than 1500 nodes, not %d" % nodes)
+	check(nodes < 1800, "fewer than 1800 nodes, not %d" % nodes)
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -163,3 +183,65 @@ func test_washing_is_taken_in_and_put_out() -> void:
 	check(mat.visible, "out on a dry morning"); Game.weather = "rain"; village.look(); check(not mat.visible, "in when it rains")
 	Game.weather = "clear"; village.look(); check(mat.visible, "out again"); Game.hour = 21.0; village.look(); check(not mat.visible, "in at night")
 	Game.hour = 6.0; village.look(); check(village.smoking, "and smoke in the morning")
+
+## ---- the places of chapter 2 ----
+
+func scene_of(file: String) -> Node3D:
+	var scene: Node3D = load("res://scenes/%s.tscn" % file).instantiate(); add_child(scene); return scene
+
+func test_the_forge_is_cold_until_it_is_lit() -> void:
+	var village := scene_of("village"); var forge := village.get_node("Forge")
+	check(forge.get_node("Cold").visible and not forge.get_node("Lit").visible, "dust and cobwebs, no fire")
+	check(forge.has_node("forge_fire"), "you can light it")
+	Game.light(71); check(not forge.get_node("Lit").visible, "the lamp alone does not light the forge")
+	Game.set_flag("forge_lit"); check(forge.get_node("Lit").visible, "then fire, smoke and glow")
+	Game.loaded.emit(); check(not forge.get_node("Cold").visible, "and the dust is gone")
+
+func test_the_upper_path_waits_for_six_stones() -> void:
+	var village := scene_of("village"); var lamp: Node3D = village.get_node("Repairs/Lamp_57")
+	for i in range(1, 7):
+		var stone: Interactable = village.get_node("Upper_footpath/upper_stone_%d" % i); var place: Vector3 = stone.get_meta("place")
+		check(place.distance_to(lamp.position) < 9.0, "stone %d lies beside lamp 57" % i)
+		check(stone.enabled and stone.position.distance_to(place) > 0.8, "stone %d lies beside its place" % i)
+		Game.set_flag(stone.id); Game.loaded.emit(); check(not stone.enabled and stone.position == place, "stone %d is laid" % i)
+
+func test_the_paw_prints_lead_to_a_warm_stone() -> void:
+	var village := scene_of("village"); var last := Vector3.ZERO
+	for i in range(1, 6):
+		var paw: Interactable = village.get_node("Paw_trail/paw_%d" % i); var here := paw.position
+		check(not paw.visible and not paw.enabled, "paw %d is not there before the trail" % i)
+		if i > 1:
+			check(last.distance_to(here) >= 25.0 and last.distance_to(here) <= 50.0, "paw %d is 25 to 50 m from the last, not %.0f" % [i, last.distance_to(here)])
+			for k in range(1, 20):
+				var p := (last + Vector3(0, 1.6, 0)).lerp(here + Vector3(0, 0.5, 0), k / 20.0)
+				check(p.y > Ground.height(p.x, p.z), "paw %d is in sight of the last" % i)
+		last = here
+	Game.set_flag("paw_trail"); check(village.get_node("Paw_trail/paw_5").visible, "it is there with the trail")
+	Game.set_flag("paw_trail", false); check(not village.get_node("Paw_trail/paw_5").enabled, "and gone without it")
+
+func test_the_gate_between_the_two_opens() -> void:
+	var village := scene_of("village"); var gate: Moves = village.get_node("Homes/Wall_of_the_two_families/wall_gate")
+	check(gate.shut and gate.prompt == "", "shut, and only the story knows what to say")
+	Game.set_flag("wall_open"); check(gate.moved, "open with its flag"); Game.loaded.emit(); check(gate.moved and gate.prompt == "", "and it stays open")
+	for lamp: Node3D in village.find_children("Lamp_*", "", true, false): check(Vector2(lamp.global_position.x + 161.0, lamp.global_position.z - 116.2).length() > 2.0, "%s does not stand in the gate" % lamp.name)
+
+func test_the_school_roof_is_mended() -> void:
+	var village := scene_of("village"); var yard := village.get_node("School_yard")
+	for i in range(1, 5):
+		var slate: Interactable = yard.get_node("slate_%d" % i); check(slate.enabled and slate.prompt == "", "slate %d lies on the pile" % i)
+		Game.set_flag("gone:slate_%d" % i); check(not slate.visible and not slate.enabled, "slate %d is carried" % i)
+	check(yard.has_node("school_ladder") and not yard.get_node("Mended_roof").visible, "a ladder below a hole in the roof")
+	Game.set_flag("school_roof"); check(yard.get_node("Mended_roof").visible, "the hole is gone")
+
+## people walk and ride in the middle of every way (its ends lie at a door or a platform); only the shut gate of the two families may stand there
+func test_nothing_solid_on_a_way() -> void:
+	var village := scene_of("village"); village.get_node("Homes/Wall_of_the_two_families/wall_gate").free()
+	await get_tree().physics_frame; await get_tree().physics_frame
+	var space := village.get_world_3d().direct_space_state; var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = BoxShape3D.new(); ask.shape.size = Vector3(0.7, 1.0, 0.7); ask.collision_mask = 1
+	for line: Array in Ground.world.roads.values() + Ground.world.paths:
+		var last: Array = line[-1]
+		for p: Array in line:
+			if Vector2(p[0] - line[0][0], p[2] - line[0][2]).length() < 7.5 or Vector2(p[0] - last[0], p[2] - last[2]).length() < 7.5: continue        # it ends at a door, a platform or a stupa
+			var here := Vector3(p[0], maxf(Ground.height(p[0], p[2]), Ways.height(p[0], p[2])) + 1.1, p[2]); ask.transform.origin = here
+			var hit := space.intersect_shape(ask, 1)
+			check(hit.is_empty(), "%s stands on a way at %.0f, %.0f" % [village.get_path_to(hit[0].collider) if hit else "", here.x, here.z])

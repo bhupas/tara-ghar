@@ -367,7 +367,7 @@ size = Vector3(0.6, 0.35, 0.5)
 size = Vector3(0.76, 1.15, 0.76)
 
 [sub_resource type="BoxShape3D" id="s45"]
-size = Vector3(0.88, 1.6, 0.76)
+size = Vector3(0.6, 2, 0.7)
 
 [sub_resource type="BoxShape3D" id="s46"]
 size = Vector3(0.88, 0.65, 2.2)
@@ -1467,7 +1467,7 @@ shape = SubResource("s44")
 transform = Transform3D(0.7604, 0, -0.6494, 0, 1, 0, 0.6494, 0, 0.7604, 0.02, 1.16, -0.02)
 
 [node name="StarSeat_" type="Area3D" parent="Terrace" groups=["seats"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.36, 6.3, -5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 6.3, -4.9)
 script = ExtResource("e50")
 collision_layer = 4
 collision_mask = 0
@@ -1476,11 +1476,11 @@ id = "star_seat"
 prompt = "Sit"
 
 [node name="Shape" type="CollisionShape3D" parent="Terrace/StarSeat_"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("s45")
 
 [node name="Eyes" type="Marker3D" parent="Terrace/StarSeat_"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.18, 1.22, -0.02)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.3, 6.45, -4.6)
 
 [node name="BaySeat_" type="Area3D" parent="ReadingNook" groups=["seats"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 3.95, -6.5)
@@ -2379,7 +2379,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 6.3, -10.75)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.6, -10.75)
 
 [node name="StarSeat" parent="Terrace" instance=ExtResource("e154")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 6.3, -5.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 11.47, -9.5)
 
 [node name="TerraceLamp" parent="Terrace" instance=ExtResource("e155")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 6.3, -4.75)
@@ -2544,7 +2544,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.9, -1.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 3.4, -1.2)
 
 [node name="GuestPictureAwake" parent="GuestRoom/Awake" instance=ExtResource("e209")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.03, 4.9, -2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.055, 4.9, -2.4)
 
 [node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e210")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.4, -2.4)

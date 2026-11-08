@@ -159,6 +159,7 @@ func _look_after_road() -> void:
 	var you := all[0]._player()
 	if you == null: return
 	var here := you.global_position
+	if here.distance_to(_was) > UNSEEN: return _fill_road(true)      # you were taken somewhere else
 	if here.distance_to(_was) > 5.0:
 		_way = (here - _was).normalized() if here.distance_to(_was) < 20.0 else Vector3.ZERO
 		_was = here

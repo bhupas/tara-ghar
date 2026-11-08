@@ -9,7 +9,7 @@ const VIEWS := {                          # eye, what it looks at (height as met
 	"arrival": [Vector3(819.5, 1.7, 374.2), Vector3(792.3, 1.2, 387.6), 17.4],
 	"yard": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 17.4],
 	"living": [HOUSE + Vector3(1.0, 2.1, -11.5), HOUSE + Vector3(4.6, 1.3, -5.5), 19.0],
-	"roof": [HOUSE + Vector3(1.6, 7.9, -5.6), Vector3(-60, 1, 60), 18.6],
+	"roof": [HOUSE + Vector3(0.95, 12.75, -9.5), Vector3(-60, 1, 60), 20.0],
 	"lane": [Vector3(-112, 1.7, 62), Vector3(-123, 3, 18), 9.0],
 	"market": [Vector3(-84, 1.7, 134), Vector3(-62, 1.5, 118), 10.0],
 	"village": [Vector3(-150, 14, 70), Vector3(-60, 5, 20), 8.0],

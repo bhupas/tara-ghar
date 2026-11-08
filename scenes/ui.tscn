@@ -71,6 +71,7 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="LabelSettings" id="ink"]
+line_spacing = -11.0
 font = ExtResource("8")
 font_size = 36
 font_color = Color(0.24, 0.14, 0.09, 1)
@@ -81,6 +82,7 @@ font_size = 40
 font_color = Color(0.24, 0.14, 0.09, 1)
 
 [sub_resource type="LabelSettings" id="inksmall"]
+line_spacing = -9.0
 font = ExtResource("8")
 font_size = 29
 font_color = Color(0.42, 0.27, 0.18, 1)
@@ -318,6 +320,20 @@ offset_top = -190
 offset_right = 630
 offset_bottom = -60
 label_settings = SubResource("inksmall")
+autowrap_mode = 3
+
+[node name="Names" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -830
+offset_top = -108
+offset_right = -70
+offset_bottom = -24
+label_settings = SubResource("inksmall")
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Map" type="TextureRect" parent="Book/Page"]

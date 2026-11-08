@@ -1,5 +1,5 @@
 extends Interactable
-## A stone of the lower footpath. It lies beside its place until its flag is set, then it is lifted in.
+## A stone of a footpath. It lies beside its place until its flag is set, then it is lifted in.
 
 @export var aside := Vector3(1.0, 0.1, 0.5)     ## where it lies, seen from its place
 @export var tilt := Vector3(0.3, 1.1, 0.25)

@@ -11,8 +11,15 @@ var waiting: Array[Node]        ## mats and washing still to be taken in or put 
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 	var clock := Timer.new(); clock.wait_time = 0.5; clock.autostart = true; clock.timeout.connect(look); add_child(clock)
-	Game.loaded.connect(look)
-	look()
+	Game.loaded.connect(look); Game.loaded.connect(wake); Game.lamp_lit.connect(func(_id: int) -> void: wake())
+	look(); wake()
+
+## A home has light in its windows once one of its own lamps burns. Homes without a lamp follow one by one, as the whole valley wakes.
+func wake() -> void:
+	for home: Node in find_children("Home_*", "", true, false) + find_children("Tea_shop", "", false, false):
+		var own := home.find_children("*", "Lamp", true, false).map(func(lamp: Lamp) -> int: return lamp.id)
+		var awake := own.any(func(id: int) -> bool: return id in Game.lamps) if own else hash(String(home.name)) % 108 < Game.lamps.size()
+		for part: GeometryInstance3D in home.find_children("*", "GeometryInstance3D", true, false): part.set_instance_shader_parameter("awake", float(awake))
 
 ## twice a second, and only what has changed
 func look() -> void:
