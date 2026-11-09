@@ -81,7 +81,11 @@ def tea():
     marigold(d, -1.75, by, 1.75, 1.1); marigold(d, 1.75, by, 1.75, 1.); pot(d, -4.1, by, 1.5, .24); pot(d, -3.75, by, 1.65, .18, (.36, .15, .08), 'plaster')
     c = solid('Shop', [((x0 - .3, -2, zb - .3), (x1 + .3, by, 2.1)), ((-1.6, -.3, 2.1), (1.6, .14, 2.5)), ((x0, by, zb), (x1, by + h1 + h2, zb + t)), ((x0, by, zb), (x0 + t, by + h1, 0)), ((x1 - t, by, zb), (x1, by + h1, 0)), ((x0, Y, zb), (x1, Y + h2 + .8, 0)), ((-3.85, by, -1.6), (-1.65, by + .97, -.85)), ((-3.15, by, -3.75), (-2.05, by + .6, -3.05)), ((-3.6, by, -4.7), (-1.5, by + .6, -3.95)), ((.2, by, -2.45), (1.8, by + .67, -1.65)), ((x1 - .9, by, .1), (x1 - .2, by + 1, 1.4))]
               + [((x - .1, by, -.1), (x + .1, by + 2.4, .1)) for x in (-1.45, 1.45)] + [((x - .06, by, 1.94), (x + .06, by + 2, 2.06)) for x in (x0 - .1, -1.7, 1.7, x1 + .1)] + [((x - a / 2, by, z - b / 2), (x + a / 2, by + .44, z + b / 2)) for x, z, a, b in ((1.0, -1.2, 1.7, .34), (1.0, -2.9, 1.7, .34), (3.3, -2.0, .34, 1.7), (2.75, 1.15, 2.2, .34), (-3., 1.15, 1.9, .34))])
+    from village_homes import door, garland; care = M('Care_to60')           # Maya's own door is round the corner; the flowers hang once her lamp burns
+    with m.pen(x1, by, 0, math.pi / 2), d.pen(x1, by, 0, math.pi / 2), care.pen(x1, by, 0, math.pi / 2): door(m, d, 1.9, 1., 1.85, (.03, .20, .22), False); m.box('stone', (1.7, -.45, 0), (3.1, -.13, .7), (.33, .30, .27), skip='D'); garland(care, 1.9, 1., 1.85); marigold(care, 1.35, -.3, .5, 1.1)
+    with care.pen(0, by, 1.72): [garland(care, x - 1.05, 2.1, 1.62) for x in (-3.05, 0, 3.05)]
     write('tea_shop', [m, d, f, c], cell=.09, crooked=33)
+    write('care_tea', [care], ground=None, reach=1., crooked=33)
     s = M('Wood_to60'); firewood(s, -.55, 0, 1.1, .82, .5); write('tea_wood', [s], reach=1., cell=.05)
     s = M('Fire_to60_noshadow'); [s.beam('glow', (G.uniform(-.09, .09), .02, G.uniform(-.1, .02)), (G.uniform(-.05, .05), G.uniform(.1, .2), -.05), .05, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04))]; write('stove_fire', [s], ao=False)
 
@@ -125,7 +129,12 @@ def paws():
     import village_kit as kit; mud = (.075, .045, .03); m = M('Paw_to50_noshadow')
     def pad(x, z, rx, rz, n): a = np.arange(n + 1) * 2 * math.pi / n; p = np.stack([x + np.sin(a) * rx, 0 * a, z + np.cos(a) * rz], 1); m.tris('paint', np.stack([np.broadcast_to([x, .004, z], (n, 3)), p[:-1], p[1:]], 1), mud)
     pad(0, -.012, .036, .030, 7); [pad(x, z, .015, .020, 5) for x, z in ((-.042, .022), (-.016, .043), (.016, .043), (.042, .022))]; write('paw_print', [m], ao=False)
-    kit.G = np.random.default_rng(71); m = M('Stone_to140'); m.slab('paint', (0, .44, 0), .74, .60, .75, (.50, .46, .39), .2, 9, .10); m.slab('paint', (-.62, .16, .5), .42, .34, .4, (.42, .39, .34), .9, 7); m.foot((-.8, 0, .75), (.8, 0, .8), 4, flowers=False); m.foot((.85, 0, -.6), (-.8, 0, -.7), 3); write('paw_stone', [m, solid('Stone', [((-.55, -.3, -.45), (.55, .44, .45))])], reach=1., cell=.06)
-    kit.G = np.random.default_rng(72); m = M('Stone_to160'); m.slab('paint', (0, .5, 0), 1.75, 1.35, .95, (.58, .45, .31), .15, 11, .08); m.slab('paint', (1.5, .22, 1.05), .7, .5, .5, (.46, .38, .29), .5, 8); m.slab('paint', (-1.55, .3, -.7), .55, .6, .6, (.44, .37, .29), 1.2, 8); m.foot((-1.7, 0, 1.3), (1.0, 0, 1.6), 7); m.foot((1.9, 0, -1.), (-1.4, 0, -1.6), 6); write('warm_stone', [m, solid('Stone', [((-1.4, -.4, -1.), (1.4, .5, 1.))])], reach=1.5, cell=.08)
+    for name, seed, top, rocks, tufts in (('paw_stone', 71, .22, ((0, 0, .72, .30, .56), (.62, .42, .30, .16, .24)), 5), ('warm_stone', 72, .34, ((0, 0, 1.75, .52, 1.35), (1.55, 1.0, .55, .30, .42), (-1.6, -.75, .5, .34, .5), (-1.3, 1.1, .3, .16, .26)), 9)):
+        kit.G = G = np.random.default_rng(seed); m = M('Stone_to140')
+        for i, (x, z, rx, ry, rz) in enumerate(rocks): m.rock('stone', (x, 0, z), (rx, ry, rz), vary((.33, .29, .25) if seed == 71 else (.46, .36, .26), 1, .08)[0], 0, 10, 6)
+        for part in m.parts.values():                                       # worn flat where a cat lies
+            for v, *_ in part: v[..., 1] = np.minimum(v[..., 1], top + .012 * np.sin(v[..., 0] * 5) * np.cos(v[..., 2] * 6))
+        x, _, rx, _, rz = rocks[0]; [m.tuft((math.sin(q) * rx * 1.02, -.02, math.cos(q) * rz * 1.02), G.uniform(.16, .34)) for q in np.linspace(.3, 6.3, tufts) + G.normal(0, .2, tufts)]
+        write(name, [m, solid('Stone', [((-rx * .85, -.3, -rz * .85), (rx * .85, top, rz * .85))])], reach=1., cell=.06)
 
 PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones, paws=paws)
