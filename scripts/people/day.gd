@@ -3,8 +3,8 @@ class_name Day
 ## Places in people.tscn, a home, or a place of world.json; "road" means: wherever the village road needs somebody (people.gd).
 ## The pose "home" means: indoors.
 
+const Shown := preload("res://scripts/village/shown.gd")
 static var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
-static var stalls: Dictionary = (load("res://scripts/village/shown.gd") as Script).get_script_constant_map().get("STALLS", {})      ## stall: how many lamps it waits for
 
 ## [place, pose, what is carried on the way]. The story comes first, then rain, then what they want themselves.
 static func plan(who: String) -> Array:
@@ -18,7 +18,10 @@ static func story(who: String) -> Dictionary:
 
 ## Three stalls come to the market later, with the lamps. Until then nobody sells or buys there.
 static func stands(place: String) -> bool:
-	return Game.lamps.size() >= stalls.get(place.trim_prefix("stall_").trim_suffix("_front"), 0)
+	return Game.lamps.size() >= Shown.STALLS.get(place.trim_prefix("stall_").trim_suffix("_front"), 0)
+
+## Three houses stand empty until the valley has so many lamps that a family comes back.
+static func lives_here(who: String) -> bool: return Game.lamps.size() >= Shown.FAMILIES.get(people[who].get("home", ""), 0)
 
 ## Everything this one is ever seen doing.
 static func poses(who: String) -> PackedStringArray:
@@ -26,8 +29,8 @@ static func poses(who: String) -> PackedStringArray:
 	var found := {"stand": true}
 	for beat: Dictionary in them.get("story", []): found[beat.be[1]] = true
 	if them.has("home"):
-		for part: Array in them.job.at: found[part[1]] = true
-		for pose: String in (["draw", "floor", "eat"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "nap", "lie"]): found[pose] = true
+		for part: Array in them.job.at + [them.job.get("before", them.job.at[0])]: found[part[1]] = true
+		for pose: String in (["draw", "sit", "floor", "eat", "eat_sit", "eat_stand", "warm"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "nap", "lie", "warm"]): found[pose] = true
 	return found.keys()
 
 static func spot(place: String, all: Node) -> Transform3D:

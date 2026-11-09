@@ -376,13 +376,14 @@ func _whole_day(who: String, day: int) -> Array:
 func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game.hour = fmod(hour, 24.0)
 
 func test_everybody_lives_a_whole_life() -> void:
-	for lit: int in [0, 12]:
+	for lit: int in [0, 12, 60]:
 		Game.lamps = range(1, lit + 1)
 		var before := {}
 		for day in range(5, 10):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
 			var changed := 0
 			for who: String in Mind.all:
+				if not Day.lives_here(who): continue
 				var life := _whole_day(who, day); var child: bool = Mind.all[who].child
 				var name := "%s on day %d with %d lamps" % [who, day, lit]
 				var sleep := life.filter(func(q: Array) -> bool: return q[0] == "sleep" and q[3]).size() * 0.25
@@ -401,9 +402,7 @@ func test_everybody_lives_a_whole_life() -> void:
 	Game.lamps = []
 
 func test_one_seat_one_person_and_a_full_market() -> void:
-	var before := Day.stalls
-	Day.stalls = {"fruit": 7, "cloth": 9, "pots": 12}; Mind._lamps = -1
-	for lit: int in [0, 7, 12]:
+	for lit: int in [0, 7, 12, 60]:
 		Game.lamps = range(1, lit + 1)
 		for weather: String in ["clear", "rain"]:
 			Game.weather = weather
@@ -422,7 +421,63 @@ func test_one_seat_one_person_and_a_full_market() -> void:
 					if Market.open():
 						for stall: String in ["sell", "seeds", "animals", "greens", "snacks"]: check(taken.has("stall_" + stall), "nobody sells %s on day %d at %.2f in %s" % [stall, day, Game.hour, weather])
 					if quarter == 44: check(market >= 8 or weather == "rain", "%d people at the market at 11 h on day %d with %d lamps" % [market, day, lit])
-	Game.weather = "clear"; Game.lamps = []; Day.stalls = before
+	Game.weather = "clear"; Game.lamps = []
+
+func test_the_evening_fire_draws_them() -> void:
+	var seats: Array = range(1, 9).map(func(i: int) -> String: return "evening_fire_%d" % i)
+	for lit: int in [11, 12]:
+		Game.lamps = range(1, lit + 1)
+		var most := []
+		for day in range(5, 12):
+			var here := {}
+			for quarter in range(16, 112):
+				_at(day, quarter * 0.25)
+				var there: Array = Mind.all.keys().filter(func(who: String) -> bool: return Mind.where(who) in seats)
+				if there: here[quarter] = there.size()
+				check(there.is_empty() or (lit == 12 and quarter >= 69 and quarter < 82), "%s at a fire that does not burn: %d lamps, %.2f h" % [there, lit, quarter * 0.25])
+			most.append(here.values().max() if here else 0)
+		print("  %d lamps: at most %s round the fire" % [lit, most])
+		if lit == 12: check(most.min() >= 3 and most.max() <= 7, "a fire for more than two, and your seat stays free")
+	Game.lamps = []
+
+func test_families_come_back() -> void:
+	Game.lamps = range(1, 20)
+	for one: Person in people.villagers: one._be_there()
+	for quarter in range(16, 96):
+		_at(6, quarter * 0.25)
+		check(Mind.doing("homecomer") == "sleep" and not Mind.at_home("aunt") and not Mind.up("empty1"), "nobody lives there yet at %.2f" % Game.hour)
+	_at(6, 12.0)
+	var others: Array = Mind.all.keys().filter(func(who: String) -> bool: return Day.lives_here(who))
+	var were := others.map(func(who: String) -> Array: return Day.plan(who))
+	Game.lamps = range(1, 21)                                               # the 20th lamp burns
+	check(others.map(func(who: String) -> Array: return Day.plan(who)) == were, "nobody else jumps up")
+	_at(6, 12.25)
+	check(Mind.up("empty1") and not Mind.up("empty2"), "a quarter of an hour later the first house is awake")
+	var aunt: Person = people.get_node("Aunt")
+	check(not aunt.visible, "she is not there yet")
+	for i in 40: aunt._think(0.5)
+	check(aunt.visible, "she comes out of the door")
+	Game.lamps = range(1, 20); check(not Mind.up("empty1"), "an older story: nobody")
+	Game.lamps = []
+
+func test_home_is_behind_a_door() -> void:
+	for who: String in Mind.all: check(people.has_node("Places/" + Mind.all[who].home), "%s has a door" % who)
+	Game.day = 6
+	for i in 1000:                                                         # Hari goes home to bed, and you watch
+		Game.hour = 17.0 + i * 0.01
+		if Mind.doing("hari") == "sleep": break
+	var hari: Person = people.get_node("Hari"); var home := Day.spot("hari", people)
+	hari._be_there(); hari.show(); hari.place = "porch_hari_1"; hari._put(Day.spot("porch_hari_1", people))
+	var you := _you(home.origin - home.basis.z * -6.0, home.origin)
+	for i in 400:
+		hari._think(0.05)
+		if hari.steps.is_empty() and hari.place == "hari": break
+	check(hari.global_position.distance_to(home.origin) < 0.5, "he goes to his door")
+	check(hari.visible, "you see him go in")
+	hari._waits = -1.0
+	for i in 12: hari._think(0.1); await get_tree().create_timer(0.1).timeout
+	check(not hari.visible, "and then he is inside")
+	you.free()
 
 func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
 	var first := {}
@@ -440,6 +495,14 @@ func test_a_whole_night_is_quick() -> void:
 		var t := Time.get_ticks_usec(); Mind.doing("maya"); all.append(Time.get_ticks_usec() - t)
 	all.sort()
 	print("  a whole day at once: %.1f ms, at worst %.1f" % [all[10] / 1000.0, all[-1] / 1000.0])
+	var quarters := []; var again := []
+	for quarter in range(16, 96):
+		_at(26, quarter * 0.25)
+		var t := Time.get_ticks_usec(); Mind.doing("maya"); quarters.append(Time.get_ticks_usec() - t)
+		t = Time.get_ticks_usec(); for i in 100: Mind.doing("maya")
+		again.append((Time.get_ticks_usec() - t) / 100.0)
+	quarters.sort(); again.sort()
+	print("  a quarter of an hour: %.2f ms, at worst %.2f; asked again: %.4f ms" % [quarters[40] / 1000.0, quarters[-1] / 1000.0, again[40] / 1000.0])
 	check(all[10] < 30000, "a whole day takes %.1f ms" % (all[10] / 1000.0))      # the middle one: this computer does other things too
 
 func test_what_others_ask_the_mind() -> void:
@@ -468,7 +531,7 @@ func _you(at: Vector3, to: Vector3) -> Node3D:
 
 func test_friends_take_turns_and_look_at_each_other() -> void:
 	var pair := []
-	for quarter in range(40, 80):                                          # the first two who sit or stand together today
+	for quarter in range(40, 460):                                         # the first two who sit or stand together
 		_at(6, quarter * 0.25)
 		for who: String in Mind.all:
 			if Mind.doing(who) == "company" and Mind.at_home(who) == false:

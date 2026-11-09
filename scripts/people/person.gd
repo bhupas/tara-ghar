@@ -35,6 +35,7 @@ const POSES := {
 	"eat_stand": {"chest": Vector3(-5, 0, 0), "head": Vector3(-18, 0, 0), "hand_l": Vector3(-0.07, 1.08, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.23, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
 	"sip": {"like": "sit", "hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, -4)},
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
+	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
@@ -75,10 +76,10 @@ var _seat := 0.0                   ## the turn of their seat
 var on_road := false              ## people.gd gave them a place beside the road
 var _work_pose := "stand"
 var _planned := randf() * 0.5
-var _grown := 1.0
+var _growing: Tween
 var _aside := randf_range(0.25, 0.6)
 
-func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie"]
+func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie", "warm"]
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
 
@@ -160,6 +161,8 @@ func _be_there() -> void:
 	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""; friend = null; _called = 0.0; _waits = -1.0
 	if _gesture > 0.0: _gesture = 0.0; _nod = -1.0
 	visible = plan[1] != "home" and place != "road"
+	if _growing: _growing.kill()
+	$Model.scale = Vector3.ONE
 	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
 	_put(Day.spot(place, get_parent()))
 	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
@@ -173,7 +176,7 @@ func _put(spot: Transform3D) -> void:
 func work_at(spot: Transform3D) -> void:
 	on_road = true; steps = []; speed = 0.0
 	_put(spot)
-	visible = true; _grown = 0.0
+	_grow(true)
 	snap(_work_pose if poses.has(_work_pose) else "stand", clock)
 
 ## A lamp was lit near here: go and look at it for a quarter of an hour. side: 0, 1, -1, 2: they do not stand in a heap.
@@ -185,6 +188,14 @@ func come_and_look(lamp: Vector3, side: int) -> void:
 	visible = true
 	_walk_to(spot, "stand")
 	_face = atan2(spot.x - lamp.x, spot.z - lamp.z)
+
+## Comes into the picture, or goes out of it.
+func _grow(up: bool) -> void:
+	if _growing: _growing.kill()
+	if not visible: $Model.scale = Vector3.ONE * 0.01; show()
+	_growing = create_tween()
+	_growing.tween_property($Model, "scale", Vector3.ONE * (1.0 if up else 0.01), 0.7).set_trans(Tween.TRANS_SINE)
+	if not up: _growing.tween_callback(hide)
 
 func _stroll() -> void:
 	var all: Array = get_parent().spots
@@ -222,7 +233,7 @@ func _follow_the_day() -> void:
 			return
 		if not seen(global_position) and not seen(Day.spot(plan[0], get_parent()).origin) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
 			return _be_there()                                 # the story does not wait for tired legs
-		if not visible: visible = true; _grown = 0.0
+		if not visible or _growing and _growing.is_running(): _grow(true)
 		_walk_to(plan[0], plan[1])
 		carrying = plan[2] if plan.size() > 2 else ""
 		return
@@ -232,7 +243,7 @@ func _follow_the_day() -> void:
 			if _work_pose in ["doko", "pot", "walk"]: _stroll()
 			elif on_road: pose = _work_pose
 		elif plan[1] == "home":
-			if visible and not seen(global_position): visible = false
+			if visible and not (_growing and _growing.is_running()): _grow(false)      # in at the door
 		else: pose = plan[1]
 
 func _think(delta: float) -> void:
@@ -242,9 +253,6 @@ func _think(delta: float) -> void:
 		if _called > 0.0: _called -= 0.5 if steps.is_empty() else 0.0
 		elif _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
 	if not visible: return
-	if _grown < 1.0:
-		_grown = minf(1.0, _grown + delta * 1.4)
-		$Model.scale = Vector3.ONE * maxf(smoothstep(0.0, 1.0, _grown), 0.01)
 	var player := _player()
 	var away := player.global_position.distance_to(global_position) if player else 0.0
 	if not steps.is_empty(): _walk(delta, player, away)
@@ -304,7 +312,7 @@ func _notice(delta: float, player: Node3D, away: float) -> void:
 	if _seek < 0.0: _seek = 2.0; _find_friend()
 	if watching or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
 		look_at_point = player.global_position + Vector3(0, 1.55, 0)
-		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "stall", "beads"]:
+		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "stall", "beads", "warm"]:
 			var way := player.global_position - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-delta * 3.7))
 	elif _called > 19.0 and steps.is_empty(): look_at_point = _lamp
@@ -383,7 +391,7 @@ func _motion(delta: float) -> void:
 	if says:
 		var say := sin(clock * 2.1) * sin(clock * 0.83 + 1.0)
 		add[HEAD] += Vector3(sin(clock * 3.1) * 2.0, say * 4.0, sin(clock * 1.7) * 2.0)
-		if pose in ["stand", "chat", "sit", "floor"]:
+		if pose in ["stand", "chat", "sit", "floor", "warm"]:
 			var lift := smoothstep(0.1, 0.7, say)
 			add[HAND_R] += Vector3(-0.06, 0.22, -0.2) * lift * _size
 			add[TURN_R] += Vector3(0, -60, -60) * lift

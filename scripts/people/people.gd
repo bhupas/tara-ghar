@@ -46,7 +46,7 @@ func _ready() -> void:
 	set_quality(Settings.values.quality)
 	_find_spots()
 	var places := {}
-	for marker: Node3D in $Places.get_children() + get_parent().find_children("evening_fire_*", "Node3D", true, false): places[str(marker.name)] = marker.global_position
+	for marker: Node3D in $Places.get_children(): places[str(marker.name)] = marker.global_position
 	Mind.know(places, road)
 	for one in villagers: one._be_there()
 	Story.talk_changed.connect(_talk)

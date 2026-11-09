@@ -5,20 +5,21 @@ class_name Mind
 ## hash(who, day, quarter): the same day always gives the same people in the same places, so nothing is saved.
 
 ## Where people meet, and how they stand or sit there. Children have places of their own.
+const FIRE := [["evening_fire_1", "warm"], ["evening_fire_2", "warm"], ["evening_fire_4", "warm"], ["evening_fire_5", "warm"], ["evening_fire_7", "warm"], ["evening_fire_8", "warm"], ["evening_fire_3", "warm"]]      ## the sixth seat is yours
 const SEATS := {
 	"tea": [["tea_bench_1", "sit"], ["tea_bench_4", "sit"], ["tea_stand_1", "chat"], ["tea_bench_3", "sit"], ["tea_stand_2", "chat"], ["tea_bench_2", "sit"]],
 	"chautari": [["chautari_1", "sit"], ["chautari_2", "sit"], ["chautari_3", "sit"], ["chautari_4", "sit"]],
 	"spout": [["water_spout_2", "chat"], ["water_spout", "chat"]],
 	"tree": [["market_tree_2", "chat"], ["market_tree_3", "chat"]],
-	"fire": [["evening_fire_1", "sit"], ["evening_fire_2", "sit"], ["evening_fire_3", "sit"], ["evening_fire_4", "sit"], ["evening_fire_5", "sit"], ["evening_fire_6", "sit"], ["evening_fire_7", "sit"], ["evening_fire_8", "sit"]],
+	"fire": FIRE,
 	"forge": [["forge_watch", "chat"], ["forge_rest", "floor"]],
 	"sell": [["sell_side", "chat"]], "seeds": [["seeds_side", "chat"]], "animals": [["animals_side", "chat"]],
 	"greens": [["greens_front", "chat"], ["greens_front_2", "chat"]], "snacks": [["snacks_front", "chat"], ["snacks_bench", "sit"]],
 	"road": [["road", "walk"], ["road", "chat"], ["road", "walk"]],
 	"cloth": [["cloth_front", "chat"]], "pots": [["pots_front", "chat"]], "fruit": [["fruit_front", "chat"]]}
 const CHILDREN := {"chautari": [["chautari_dust", "draw"], ["chautari_dust_2", "draw"]], "tree": [["market_tree", "draw"], ["market_tree_2", "stand"]], "animals": [["market_pen", "stand"]],
-	"snacks": [["market_kid", "stand"], ["market_kid_2", "stand"]], "road": [["road", "walk"]]}
-const BESIDE := {"tea_shop": "tea", "tea_counter": "tea", "tea_front": "tea", "chautari_board": "chautari", "anvil": "forge", "potters_wheel": "home_hari", "loom": "home_dolma", "school_board": "school", "school_1": "school", "school_2": "school"}      ## who works here is met there
+	"snacks": [["market_kid", "stand"], ["market_kid_2", "stand"]], "road": [["road", "walk"]], "fire": FIRE}
+const BESIDE := {"tea_shop": "tea", "tea_counter": "tea", "tea_front": "tea", "chautari_board": "chautari", "anvil": "forge", "potters_wheel": "home_hari", "loom": "home_dolma", "school_board": "school", "school_1": "school", "school_2": "school", "school_3": "school", "school_4": "school"}      ## who works here is met there
 const SHELTER := [["rain_1", "floor"], ["rain_2", "stand"], ["rain_3", "stand"], ["school_porch_1", "stand"], ["school_porch_2", "stand"]]      ## besides tea benches, forge, stalls and porches
 const NAPS := [["chautari_nap", "lie"], ["chautari_3", "nap"], ["chautari_4", "nap"], ["snacks_bench", "nap"]]
 const BENCHES := [["tea_bench_1", "sip"], ["tea_bench_4", "sip"], ["tea_bench_3", "sip"], ["tea_bench_2", "sip"]]
@@ -26,8 +27,8 @@ const SNACKS := [["snacks_bench", "eat_sit"], ["snacks_front", "eat_stand"]]
 const SWEETS := [["market_kid", "eat_stand"], ["market_kid_2", "eat_stand"]]
 const PACE := 22.0           ## metres as the crow flies in a quarter of an hour, on winding paths
 const TIRING := 0.0035       ## what a metre of the way costs, compared with a need of 1
-const WALKERS := 5           ## with fewer than these on the road it calls louder: somebody has to fetch the water
-const FIRE := 12             ## lamps, before a fire burns at the market tree in the evening
+const WALKERS := 6           ## with fewer than these on the road it calls louder: somebody has to fetch the water
+const EMBERS := 82          ## the quarter in which the evening fire at the market goes out
 const NIGHT := 999
 
 class One:
@@ -136,7 +137,7 @@ static func where(who: String) -> String: return Day.plan(who)[0]
 
 ## At their own door or behind it, also asleep.
 static func at_home(who: String) -> bool:
-	if Day.story(who): return false
+	if Day.story(who) or not Day.lives_here(who): return false
 	var one := _now(who)
 	return _quarter >= one.there and (_circles.get(_dry[who][0]) if _dry.has(who) else one.beside) == one.circle
 
@@ -152,10 +153,10 @@ static func up(home: String) -> bool:
 	var usual := absi(hash([home, Game.day])) % 100 / 100.0
 	return not known and Game.hour > 5.0 + usual and Game.hour < 20.2 + usual * 1.5
 
-## The friends who are with them now.
+## The friends who are with them now. Round the evening fire everybody is a friend.
 static func company(who: String) -> Array:
 	var one := _now(who)
-	return one.friends.filter(func(friend: String) -> bool: return _together(one, all[friend])) if not Day.story(who) and not _dry.has(who) else []
+	return (all.keys() if one.beside == "fire" else one.friends).filter(func(friend: String) -> bool: return friend != who and _together(one, all[friend])) if not Day.story(who) and not _dry.has(who) else []
 
 ## [place, pose, what is carried on the way]
 static func plan(who: String) -> Array:
@@ -178,8 +179,13 @@ static func _catch_up() -> void:
 	var day := Game.day; var quarter := int(Game.hour * 4.0)
 	if quarter < 16: day -= 1; quarter += 96                          # after midnight it is still the same evening
 	if _lamps != Game.lamps.size():
+		if _lamps > Game.lamps.size(): _day = -99                     # an older story was loaded
 		_lamps = Game.lamps.size(); _missing = {}
 		for place: String in at: if not Day.stands(place): _missing[place] = true
+		for one: One in all.values():                                    # until their stall stands they do something else
+			var job: Dictionary = Day.people[one.who].job
+			one.work = [job.before] if job.has("before") and _missing.has(job.at[0][0]) else job.at
+		for one: One in all.values(): if one.until == NIGHT and _quarter + 4 < one.sleeps and Day.lives_here(one.who): one.until = maxi(one.wakes, _quarter + 1)      # a family has come back
 	if day != _day or quarter < _quarter: _begin(day)
 	while _quarter < quarter: _quarter += 1; _step(_quarter)
 	if Game.weather != "rain":
@@ -193,7 +199,7 @@ static func _begin(day: int) -> void:
 		var chance := absi(hash([one.who, day]))
 		one.wakes = roundi((one.up + (chance % 5 - 2) * 0.125) * 4.0); one.sleeps = roundi((one.bed + (chance / 7 % 5 - 2) * 0.125) * 4.0)
 		one.food = 0.45 + chance / 50 % 20 * 0.01; one.company = 0.1 + chance / 1000 % 40 * 0.01; one.rest = 0.0; one.duty = 0.4
-		one.doing = "sleep"; one.spot = [one.home, "home"]; one.at = one.door; one.beside = one.circle; one.there = 0; one.until = one.wakes; one.alone = 0
+		one.doing = "sleep"; one.spot = [one.home, "home"]; one.at = one.door; one.beside = one.circle; one.there = 0; one.until = one.wakes if Day.lives_here(one.who) else NIGHT; one.alone = 0
 
 static func _together(one: One, friend: One) -> bool:
 	return one.beside == friend.beside and _quarter >= one.there and _quarter >= friend.there and one.doing != "sleep" and friend.doing != "sleep" and one.beside != ""
@@ -208,8 +214,9 @@ static func _step(quarter: int) -> void:
 				"rest": one.rest = maxf(one.rest - 0.2, 0.0)
 				"work": one.duty = maxf(one.duty - 0.1, 0.0)
 			if one.company > 0.1:
-				for friend: String in one.friends: if _together(one, all[friend]): one.company = maxf(one.company - 0.2, 0.0); break
-		if quarter >= one.until or (one.doing != "sleep" and quarter + 24 > one.sleeps and quarter + _far(one.at, one.door) >= one.sleeps): _decide(one, quarter)
+				if one.beside == "fire": one.company = maxf(one.company - 0.2, 0.0)
+				else: for friend: String in one.friends: if _together(one, all[friend]): one.company = maxf(one.company - 0.2, 0.0); break
+		if quarter >= one.until or (quarter == EMBERS and one.beside == "fire") or (one.doing != "sleep" and quarter + 24 > one.sleeps and quarter + _far(one.at, one.door) >= one.sleeps): _decide(one, quarter)
 
 static func _far(from: Vector3, to: Vector3) -> int: return int(Vector2(from.x - to.x, from.z - to.z).length() / PACE + 0.4)
 
@@ -248,12 +255,14 @@ static func _decide(one: One, quarter: int) -> void:
 		for name: String in one.friends:
 			var friend: One = all[name]
 			if friend.doing == "sleep": continue
-			if friend.beside == friend.circle: _try_seats(one, one.company * 1.15, "company", friend.porch, 4, chance >> 5)
+			var before := _best
+			if friend.beside == friend.circle: _try_seats(one, one.company * 1.15 + (0.25 if one.home == friend.home else 0.0), "company", friend.porch, 4, chance >> 5)
 			elif table.has(friend.beside) and friend.beside != "road": _try_seats(one, one.company * 1.15 + (0.12 if friend.beside == one.beside else 0.0), "company", table[friend.beside], 4, chance >> 5)
+			if _best > before: _offer.append(friend)
 			waits = waits or (friend.company > 0.25 and not (friend.stays and quarter < friend.to) and quarter + 6 < friend.sleeps)
 		if waits and quarter >= one.alone:                               # somebody will come
 			for circle: String in one.likes: if table.has(circle) and circle != "road": _try_seats(one, one.company * 0.8 + evening + (chance >> 7) % 10 * 0.01, "company", table[circle], 3, chance >> 6)
-			if quarter >= 70 and quarter < 80 and Game.lamps.size() >= FIRE: _try_seats(one, one.company + 0.2, "company", SEATS.fire, 5, chance >> 6)
+	if quarter >= 69 and quarter < EMBERS - 4 and Game.lamps.size() >= Day.Shown.FIRE: _try_seats(one, 0.7 + one.company * 0.5, "company", FIRE, 5, chance >> 6)
 	for i in one.likes.size(): if table.has(one.likes[i]): _try_seats(one, 0.24 + evening + (chance >> (8 + i * 4)) % 12 * 0.02, "play" if one.child else "rest", table[one.likes[i]], 3, chance >> 9)
 	_try_seats(one, 0.3, "play" if one.child else "rest", one.porch, 3, chance >> 10)
 	_take(one, quarter)
@@ -272,6 +281,7 @@ static func _try(one: One, value: float, what: String, spot: Array, stay: int) -
 	if one.stays and _quarter < one.from and what != "work":           # nobody keeps the class or the customers waiting
 		var to: Vector3 = one.lane if spot[0] == "road" else at[spot[0]]
 		if _quarter + _far(one.at, to) + stay + _far(to, at[one.work[0][0]]) > one.from: return
+	if what == "company" and _quarter + _far(one.at, at[spot[0]]) + _far(at[spot[0]], one.door) + 2 > one.sleeps: return      # too late for a visit
 	if spot[0] != "road": value -= TIRING * Vector2(one.at.x - at[spot[0]].x, one.at.z - at[spot[0]].z).length()
 	elif _walkers - int(one.spot[0] == "road") < WALKERS: value += 0.4
 	if value > _best: _best = value; _offer = [what, spot, stay]
@@ -282,6 +292,7 @@ static func _take(one: One, quarter: int) -> void:
 	var place: String = _offer[1][0]
 	if _offer[0] == "company" and one.doing == "company" and not one.friends.any(func(friend: String) -> bool: return _together(one, all[friend])): one.alone = quarter + 6      # nobody came
 	_go(one, _offer[0], _offer[1], one.lane if place == "road" else at[place], quarter, -_offer[2])
+	if _offer.size() > 3: _offer[3].until = maxi(_offer[3].until, one.there + 2)      # whoever gets a visitor does not walk away
 
 ## until below 0: that many quarters after they arrive
 static func _go(one: One, what: String, spot: Array, to: Vector3, quarter: int, until: int) -> void:
