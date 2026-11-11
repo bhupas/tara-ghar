@@ -14,11 +14,11 @@ func _ready() -> void:
 	var scene := load(o.scene) as PackedScene
 	if scene == null: return get_tree().quit(1)
 	add_child(scene.instantiate())
-	for flag: String in o.flags.split(",", false): Game.set_flag(flag)          # after the scene: a new story starts with none
-	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
-	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # and with its own hour
 	var screens := find_children("UI", "CanvasLayer", true, false)
 	if screens: while screens[0].mode != "letter": await get_tree().process_frame          # the start is over
+	for flag: String in o.flags.split(",", false): Game.set_flag(flag)          # only now: a new story starts with none
+	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
+	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # and with its own hour
 	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
 		screens[0].get_node("Fade").color.a = 0.0
 		screens[0].mode = o.mode
