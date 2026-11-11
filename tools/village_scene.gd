@@ -286,7 +286,7 @@ func tea_shop() -> void:
 	seat("tea_bench_2", Vector3(-3.0, 0.72, 1.15), PI, shop, Vector3(1.9, 0.4, 0.45))
 	model("lantern_hanging", "Lantern", Vector3(-0.3, 2.62, -1.6), 0.0, shop)
 	lamp(2, Vector3(-0.3, 2.28, -1.6), shop, 9.0, 2.2)
-	var fire := model("stove_fire", "Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop); shown(fire, {"lamps": [2]})
+	var fire := shown(group("Fire", Vector3(-2.6, 0.34, -3.05), 0.0, shop), {"lamps": [2]}); flames(Vector3.ZERO, 0.24, fire)
 	smoke(Vector3(-2.6, 5.9, -3.6), shop)
 	indoors(Vector3(0, 1.6, -2.5), Vector3(8.4, 2.6, 5.0), shop)
 	lantern(25, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
@@ -366,8 +366,8 @@ func market() -> void:
 	model("market_edge", "Behind_the_stalls", Vector3.ZERO, 0.0, place)
 	# the evening fire takes the place of the goods
 	var hearth := Vector3(-1.5, 0, 0.2); var fire := shown(group("Evening_fire", hearth, 0.0, place), {"from_lamps": Shown.FIRE, "hours": Vector2(17.5, 20.5)})
-	for file: String in ["fire_ring", "fire_seats", "fire_flames"]: model(file, file.capitalize().replace(" ", "_"), Vector3.ZERO, 0.0, fire)
-	lamp(0, Vector3(0, 0.9, 0), fire, 11.0, 2.6); steady_smoke(Vector3(0, 1.0, 0), fire)
+	for file: String in ["fire_ring", "fire_seats"]: model(file, file.capitalize().replace(" ", "_"), Vector3.ZERO, 0.0, fire)
+	flames(Vector3(0, 0.08, 0), 0.85, fire); lamp(0, Vector3(0, 0.9, 0), fire, 12.0, 4.0); steady_smoke(Vector3(0, 1.0, 0), fire)
 	var round_it := group("Places_at_the_fire", hearth, 0.0, place)
 	for n in 8:
 		var q := n * PI / 4 + 0.39; var spot: Marker3D = add(Marker3D.new(), "evening_fire_%d" % (n + 1), round_it); spot.position = Vector3(sin(q), 0, cos(q)) * 2.0; spot.rotation.y = q
@@ -388,6 +388,13 @@ func lane() -> void:
 	for i in tops.size() - 1:
 		var along := (tops[i + 1] - tops[i]) / 12.0; var across := along.cross(Vector3.UP).normalized()
 		var string := model("lane_string", "String_%d" % (i + 1), Vector3.ZERO, 0.0, place); string.transform = Transform3D(along, across.cross(along).normalized(), across, (tops[i] + tops[i + 1]) / 2.0); shown(string, {"from_lamps": Shown.LANE})
+
+## three of the painted flames of the stove at home make a fire
+func flames(at: Vector3, size: float, parent: Node) -> void:
+	var card := QuadMesh.new(); card.size = Vector2(1, 1.3); card.center_offset.y = 0.65; card.material = load("res://art/models/house/flame.tres")
+	for part: Array in [["Flame_1", Vector3.ZERO, 1.0], ["Flame_2", Vector3(-0.26, -0.03, 0.12), 0.7], ["Flame_3", Vector3(0.24, -0.03, -0.1), 0.6]]:
+		var node: MeshInstance3D = add(MeshInstance3D.new(), part[0], parent); node.mesh = card; node.position = at + part[1] * size; node.scale = Vector3.ONE * part[2] * size
+		node.custom_aabb = AABB(-Vector3.ONE, Vector3.ONE * 2.0); node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; node.visibility_range_end = 90.0; node.visibility_range_end_margin = 5.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 ## smoke all day long, not only when the kitchens cook
 func steady_smoke(at: Vector3, parent: Node) -> void:
@@ -413,7 +420,7 @@ func forge() -> void:
 	var hearth := Vector3(-1.2, 0.9, -1.42)
 	shown(model("forge_cold", "Cold", hearth, 0.0, place), {"flag": "!forge_lit"})
 	var lit := group("Lit", hearth, 0.0, place); shown(lit, {"flag": "forge_lit"})
-	model("forge_fire", "Fire", -hearth, 0.0, lit); steady_smoke(Vector3(0, 4.6, -0.4), lit); lamp(0, Vector3(0, 0.5, 0.2), lit, 7.0, 1.8)
+	flames(Vector3(0, 0.02, 0), 0.62, lit); steady_smoke(Vector3(0, 4.6, -0.4), lit); lamp(0, Vector3(0, 0.5, 0.2), lit, 7.0, 1.8)
 	thing("forge_fire", "", Vector3(-1.2, 1.15, -1.0), Vector3(1.8, 0.9, 1.1), place)
 	hanging(71, Vector3(0.3, 2.5, 0.9), place, 9.0)
 

@@ -38,7 +38,6 @@ def forge():
     for i in range(4): hang(d, -1.9 + i * 1.25, 2.55, dp / 2 + .1)            # finished lamps hang at the front
     firewood(m, -2.7, 1.2, 1.1, .7, .5); [m.foot(a, b, 5) for a, b in (((-3.4, 0, 2.4), (-1, 0, 2.9)), ((3.2, 0, 1.4), (3.2, 0, -1.4)))]
     write('forge', [m, d, f, solid('Forge', [((x - .2, 0, z - .2), (x + .2, 2.7, z + .2)) for x in (-w / 2, w / 2) for z in (-dp / 2, dp / 2)] + [((-2.8, 0, -2.5), (2.8, 1.5, -2.1)), ((-2.1, 0, -2.1), (1.05, .95, -.85)), ((.2, 0, .2), (.95, .95, .9)), ((-1.1, 0, .35), (-.4, .55, 1.05)), ((1.5, 0, -2.), (2.6, .85, -.15)), ((-2.75, 0, .9), (-1.5, .8, 1.5))], [[[-3.2, .1, 2.6], [3.2, .1, 2.6], [3.2, .1, -2.6], [-3.2, .1, -2.6]]])], cell=.09, crooked=302)
-    e = M('Embers_to60_noshadow'); [e.beam('glow', (-1.2 + G.normal(0, .2), .9, -1.42 + G.normal(0, .1)), (-1.2 + G.normal(0, .12), G.uniform(1.02, 1.42), -1.42 + G.normal(0, .05)), .13, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04), (1, .42, .08), (1, .26, .03), (1, .5, .12), (.95, .3, .05))]; write('forge_fire', [e], ao=False)
     # years without a fire: grey ash, dust on everything, cobwebs, leaves blown in. Seen from the middle of the hearth
     start(303); m = M('Dust_to45_noshadow'); dust = (.27, .24, .21)
     with m.pen(1.2, -.9, 1.42):
