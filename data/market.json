@@ -2,5 +2,13 @@
 "sell": {"radish": {"one": "radish", "many": "radishes", "price": 15}, "potato": {"one": "potato", "many": "potatoes", "price": 12}, "mustard": {"one": "bunch of mustard greens", "many": "bunches of mustard greens", "price": 14}, "chilli": {"one": "handful of chillies", "many": "handfuls of chillies", "price": 20}, "maize": {"one": "maize cob", "many": "maize cobs", "price": 18}, "pumpkin": {"one": "pumpkin", "many": "pumpkins", "price": 45}, "egg": {"one": "egg", "many": "eggs", "price": 10}, "milk": {"one": "jug of milk", "many": "jugs of milk", "price": 25}},
 "buy": {"rice": {"name": "a bag of rice", "price": 25}, "lentils": {"name": "a bag of lentils", "price": 20}, "seed_radish": {"name": "4 radish seeds", "price": 8, "amount": 4}, "seed_potato": {"name": "4 seed potatoes", "price": 10, "amount": 4}, "seed_mustard": {"name": "4 mustard seeds", "price": 8, "amount": 4}, "seed_chilli": {"name": "4 chilli seeds", "price": 14, "amount": 4}, "seed_maize": {"name": "4 maize seeds", "price": 12, "amount": 4}, "seed_pumpkin": {"name": "2 pumpkin seeds", "price": 16, "amount": 2}},
 "animals": {"hen": {"name": "a hen who has opinions", "price": 120}, "goat": {"name": "a goat, slightly used", "price": 380}},
-"wishes": ["Hari is making pickle", "A guest is coming to Sarita's house", "The school cooks soup today", "Somebody dreamed about it", "Dolma says it is good for the knees"]
+"wishes": ["Hari is making pickle", "A guest is coming to Sarita's house", "The school cooks soup today", "Somebody dreamed about it", "Dolma says it is good for the knees"],
+"news": {"0": "An old note, half washed away: the market will soon be full again. Somebody has written under it: when?",
+ "7": "The fruit stall is back. Please do not squeeze.",
+ "9": "The cloth stall is back. There is red again.",
+ "12": "The pots are back, and every evening there is a fire beside the big tree. Bring something to eat, or somebody.",
+ "16": "The lights hang over the lane again. Whoever dries socks on them: we know who you are.",
+ "20": "A family has come home to the empty house up the hill. If you have a spare broom, they have a lot of floor.",
+ "40": "There is smoke over the second empty house. That leaves one.",
+ "60": "There is no empty house in the village any more. Somebody has crossed the word out twice, to be sure."}
 }
