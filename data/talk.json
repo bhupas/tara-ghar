@@ -13,6 +13,8 @@
  "nima": {"work": "Is it nearly three o'clock? It has been nearly three o'clock for an hour.", "eat": "If I eat quickly there is time for one more goal.", "company": "I am telling them about a save I made. It gets better every time.", "rest": "I am not tired. The ball is tired.", "shelter": "We could play in the rain. We are not allowed to. We asked twice.", "play": "You go in goal! Nobody else wants to. Not since HE left."},
  "pema": {"work": "I can read the whole page now. The hard words I read quietly.", "eat": "I always leave a little rice. You know. In case.", "company": "We are telling stories, but not the dark ones.", "rest": "It is nice to shut your eyes when it is light outside.", "shelter": "Thunder is only the sky moving its furniture. Aama said so.", "play": "I am the fastest! When it is not dark I am the fastest of all."}
 },
+"knock": {"sleep": "Somebody is snoring. Slowly, and with great confidence.", "": "Nobody answers. A hen looks at you as if you should know why.",
+ "work": "Nobody answers. %s is at work.", "eat": "Nobody answers. %s is having a bite somewhere.", "company": "Nobody answers. %s is out with friends.", "rest": "Nobody answers. %s is resting somewhere in the shade.", "play": "Nobody answers. %s is out playing.", "shelter": "Nobody answers. %s is waiting somewhere for the rain to stop."},
 "talks": {
 "hajurba_meet": {"lines": [["hajurba", "Watch him closely. He moves the tigers when I blink."], ["hajurba", "Who? Him. Me. The other side of the board."], ["hajurba", "Forty years I have played this man, and I have never once caught him."]],
   "choose": [{"text": "Who is winning?", "go": "hajurba_winning"}, {"text": "Is this the road to Tara Ghar?", "go": "hajurba_road"}]},
