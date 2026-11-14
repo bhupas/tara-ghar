@@ -138,7 +138,7 @@ def edge():
         for i, c in enumerate(((.45, .37, .24), (.40, .33, .22), (.5, .42, .28))[:n]): sack(m, x + u * (.85 + i * .5), z + v * (.85 + i * .5) + G.normal(0, .08), .25, .55 + .06 * i, c, ((.60, .44, .14), (.62, .56, .40), (.42, .12, .05))[i])
         basket(m, (x - u * .8, 0, z - v * .8), .36, .3); heap(d, (x - u * .8, .22, z - v * .8), .26, 12, crop_one(('orange', 'potato', 'cauliflower', 'onion', 'pumpkin', 'tomato')[int(abs(x * 7)) % 6])[0]); basket(m, (x - u * 1.5, 0, z - v * 1.4), .3, .26); basket(m, (x - u * 1.5, .12, z - v * 1.4), .29, .26)
     for x, z, yaw in ((-9.6, 4.6, .4), (4.2, 9.9, 1.2)):                     # bamboo and rolled mats for sale, tied in bundles
-        with m.pen(x, 0, z, yaw): [m.beam('wood', (-1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), (1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), .1, vary(BAMBOO, 1, .12)[0], sides=5, ends=True) for i in range(10)]; [m.beam('cloth', (-.9 + i * .34, 0, .95), (-.9 + i * .34 + .1, 1.15, .75), .2, vary((.45, .35, .16), 1, .1)[0], sides=7, ends=True) for i in range(4)]
+        with m.pen(x, 0, z, yaw): [m.beam('wood', (-1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), (1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), .1, vary(BAMBOO, 1, .12)[0], sides=5) for i in range(10)]; [m.beam('cloth', (-.9 + i * .34, 0, .95), (-.9 + i * .34 + .1, 1.15, .75), .2, vary((.45, .35, .16), 1, .1)[0], sides=7) for i in range(4)]
     with m.pen(9.9, 0, .6, 1.2), d.pen(9.9, 0, .6, 1.2):                                       # the handcart
         m.boxes('wood', [[-.62 + i * .21, .62, -.85] for i in range(6)], [[-.43 + i * .21, .67, .85] for i in range(6)], vary(W * 2.4, 6, .1)); [m.beam('wood', (x, .6, -.9), (x, .74, 1.95), .07, W * 2, sides=5) for x in (-.55, .55)]; m.beam('wood', (-.55, .74, 1.95), (.55, .74, 1.95), .06, W * 2, sides=5); m.beam('wood', (0, .6, .8), (0, 0, .85), .06, W * 2, sides=5)
         for x in (-.74, .74): t = np.arange(13) * math.pi / 6; [m.beam('wood', (x, .45 + .43 * math.sin(p), .43 * math.cos(p) - .1), (x, .45 + .43 * math.sin(q), .43 * math.cos(q) - .1), .07, W * 1.7, sides=4, caps=False) for p, q in zip(t[:-1], t[1:])]; [m.beam('wood', (x, .45 - .4 * math.sin(p), -.1 - .4 * math.cos(p)), (x, .45 + .4 * math.sin(p), -.1 + .4 * math.cos(p)), .035, W * 2, sides=4) for p in t[:6]]
@@ -153,10 +153,8 @@ def fire():
     for i in range(8):
         q = i * math.pi / 4 + .39
         with m.pen(math.sin(q) * 2.0, 0, math.cos(q) * 2.0, q):
-            if i % 3 == 0: m.beam('wood', (-.42, .18, 0), (.42, .18, 0), .36, W * 2.2, sides=8, ends=True)
+            if i % 3 == 0: m.beam('wood', (-.42, .18, 0), (.42, .18, 0), .36, W * 2.2, sides=8)
             else: r = .24; m.lathe('cloth', [(r * .95, 0), (r, .05), (r * .72, .17), (r * .98, .32), (r, .34), (r * .9, .36), (0, .35)], ((.44, .34, .15), (.46, .12, .07), (.12, .24, .28))[i % 3], 10, False)
     for i in range(6): q = i * 1.05; d.beam('wood', (math.sin(q) * .44, .05, math.cos(q) * .44), (math.sin(q) * .06, .38, math.cos(q) * .06), .11, W * (1.1 + .3 * (i % 2)), sides=6)
-    write('fire_seats', [m, d], reach=1., cell=.06); e = M('Fire_to90_noshadow')
-    for i in range(13): q = i * 2.4; r = .22 * (i / 13) ** .5; e.beam('glow', (math.sin(q) * r, .08, math.cos(q) * r), (math.sin(q + .5) * r * .5, .95 - r * 1.6 + G.uniform(-.1, .12), math.cos(q + .5) * r * .5), .2, ((.95, .24, .03), (1, .36, .05), (.85, .15, .02), (1, .46, .08))[i % 4], sides=5, w2=.08)
-    write('fire_flames', [e], ao=False)
+    write('fire_seats', [m, d], reach=1., cell=.06)
 MARKET = dict(stall_sell=sell, stall_seeds=seeds, stall_animals=animals, stall_greens=greens, stall_cloth=cloths, stall_pots=potters, stall_fruit=fruit, stall_snacks=snacks, market_extras=extras, stall_frame=frame, stall_cover=cover, market_middle=middle, market_edge=edge, fire_ring=fire)

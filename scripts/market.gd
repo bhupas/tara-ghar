@@ -45,7 +45,8 @@ static func talk(stall: String) -> Dictionary:
 			for item: String in shelf:
 				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
 		"board":
-			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]]]}
+			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],
+				["note", goods.news[goods.news.keys().filter(func(lamps: String) -> bool: return Game.lamps.size() >= int(lamps)).back()]]]}        # the last thing that changed, see scripts/village/shown.gd
 	var line := "You have %d rupees." % Game.count("rupees")
 	if stall == "sell" and answers.is_empty():
 		return {"lines": [["market", "Nothing to sell? Then sit. Sitting is free."]]}

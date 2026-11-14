@@ -179,6 +179,13 @@ func test_story_words_all_exist() -> void:
 		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure"], "known action " + action)
 		if words[0] == "say": check(words[1] in Story.talks, "a talk called " + words[1])
 
+func test_the_board_tells_the_news() -> void:
+	var shown := preload("res://scripts/village/shown.gd"); var told := {}
+	for lamps: int in [0] + shown.STALLS.values() + shown.FAMILIES.values() + [shown.FIRE, shown.LANE]:
+		Game.lamps = range(1, lamps + 1); var news: String = Market.talk("board").lines[1][1]
+		check(not news in told or told[news] == lamps, "%d lamps are news" % lamps); told[news] = lamps
+	Game.lamps = range(1, 20); check(Market.talk("board").lines[1][1] == Market.goods.news["16"], "until something new happens the last note stays")
+
 func test_market_is_fair() -> void:
 	Game.give("potato", 3)
 	check(Market.price("potato") == Market.price("potato"), "one price all day")

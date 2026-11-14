@@ -87,7 +87,6 @@ def tea():
     write('tea_shop', [m, d, f, c], cell=.09, crooked=33)
     write('care_tea', [care], ground=None, reach=1., crooked=33)
     s = M('Wood_to60'); firewood(s, -.55, 0, 1.1, .82, .5); write('tea_wood', [s], reach=1., cell=.05)
-    s = M('Fire_to60_noshadow'); [s.beam('glow', (G.uniform(-.09, .09), .02, G.uniform(-.1, .02)), (G.uniform(-.05, .05), G.uniform(.1, .2), -.05), .05, c, sides=5, w2=.1) for c in ((1, .35, .05), (1, .5, .1), (.9, .22, .03), (1, .6, .2), (1, .3, .04))]; write('stove_fire', [s], ao=False)
 
 def platform(m, r0, r1, h0, h1, n=26):
     """a round stone seat in two steps around a tree"""
