@@ -371,6 +371,7 @@ func market() -> void:
 	var round_it := group("Places_at_the_fire", hearth, 0.0, place)
 	for n in 8:
 		var q := n * PI / 4 + 0.39; var spot: Marker3D = add(Marker3D.new(), "evening_fire_%d" % (n + 1), round_it); spot.position = Vector3(sin(q), 0, cos(q)) * 2.0; spot.rotation.y = q
+		if n == 5: seat("fire_seat", spot.position + Vector3.UP * 0.3, q, fire, Vector3(0.6, 0.6, 0.6))        # nobody else sits on the sixth: it is kept free for you
 
 ## bamboo poles from the tea shop to the market, left and right of the lane in turn, and from 16 lamps on flags and small lights from one to the next
 func lane() -> void:

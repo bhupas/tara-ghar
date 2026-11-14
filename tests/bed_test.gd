@@ -261,6 +261,7 @@ func test_the_village_wakes_with_its_lamps() -> void:
 	Game.hour = 5.9; Game.loaded.emit(); check(there(market, "Stall_sell/Night_cover_sell"), "still covered before six"); Game.hour = 6.1; Game.loaded.emit(); check(not there(market, "Stall_sell/Night_cover_sell"), "then it opens")
 	for i in range(1, 9):
 		var spot: Marker3D = market.get_node("Places_at_the_fire/evening_fire_%d" % i)
+		if i == 6: check(spot.position.distance_to(market.get_node("Evening_fire/fire_seat").position) < 0.4, "the sixth place is yours")
 		check((-spot.basis.z).dot(-spot.position.normalized()) > 0.99, "place %d looks at the fire" % i)
 
 func test_what_changes_waits_for_its_lamp() -> void:
