@@ -165,7 +165,7 @@ def facets(h):
     return face, sx, sz, (ya + yb + yc) / 3, rng.random(len(ya)), P[D.simplices].mean(1)
 def maps():
     h, k, r, world = load(); x, z = np.meshgrid(np.arange(N) - H + 0., np.arange(N) - H + 0.); gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
-    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.clip(np.minimum(np.minimum(path, np.hypot(x - m[0], z - m[2]) - 13 + wob * .3), from_boxes(x, z, world) + .6), 0, 6); g = r[..., 0]; field = k[..., 0]
+    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.clip(np.minimum(np.minimum(path, np.minimum(np.hypot(x - m[0], z - m[2]) - 13, np.hypot(x + 247.5, z - 64.5) - 5.5) + wob * .3), from_boxes(x, z, world) + .6), 0, 6); g = r[..., 0]; field = k[..., 0]
     # plants keep .95 m from a path (carpet.gdshader), so .35 m from the walls and floors in from_boxes
     # light falls on flat faces; roads, fields and the river bed stay smooth
     cut = np.clip(fade((steep - .12) / .22), .25, 1) * (1 - fade((5.5 - road) / 3)) * (1 - fade((2.5 - path) / 1.5)) * (1 - field) * (1 - g); far = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; cut = np.maximum(cut, fade((far - .80) / .05))
