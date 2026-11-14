@@ -438,6 +438,9 @@ func test_the_evening_fire_draws_them() -> void:
 			most.append(here.values().max() if here else 0)
 		print("  %d lamps: at most %s round the fire" % [lit, most])
 		if lit == 12: check(most.min() >= 3 and most.max() <= 7, "a fire for more than two, and your seat stays free")
+	Game.lamps = []; _at(6, 19.0); Mind.doing("maya")
+	Game.lamps = range(1, 13)                                               # another story is loaded, at the same hour
+	check(Mind.all.keys().any(func(who: String) -> bool: return Mind.where(who) in seats), "they sit there at once after loading")
 	Game.lamps = []
 
 func test_families_come_back() -> void:

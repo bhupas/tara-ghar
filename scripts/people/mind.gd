@@ -179,7 +179,7 @@ static func _catch_up() -> void:
 	var day := Game.day; var quarter := int(Game.hour * 4.0)
 	if quarter < 16: day -= 1; quarter += 96                          # after midnight it is still the same evening
 	if _lamps != Game.lamps.size():
-		if _lamps > Game.lamps.size(): _day = -99                     # an older story was loaded
+		if absi(Game.lamps.size() - _lamps) > 1 or _lamps > Game.lamps.size(): _day = -99      # not a lamp you lit: another story was loaded
 		_lamps = Game.lamps.size(); _missing = {}
 		for place: String in at: if not Day.stands(place): _missing[place] = true
 		for one: One in all.values():                                    # until their stall stands they do something else
