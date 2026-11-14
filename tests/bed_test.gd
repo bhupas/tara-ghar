@@ -135,7 +135,9 @@ func test_a_home_wakes_with_its_lamp() -> void:
 	check(lit.call() == 0 and light.call("Tea_shop") == 0.0, "the whole valley is dark, all of it"); Game.light(2); Game.light(26)
 	check(light.call("Tea_shop") == 1.0 and light.call("Homes/Home_hari") == 1.0 and light.call("Homes/Home_dolma") == 0.0, "Maya and Hari have light, Dolma has not")
 	for i in range(1, 109): if i not in Game.lamps: Game.lamps.append(i)
-	Game.loaded.emit(); check(lit.call() == village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_")).size(), "at the end every home has light")
+	Game.hour += 0.3; Game.loaded.emit(); check(lit.call() == village.get_node("Homes").get_children().filter(func(h: Node) -> bool: return h.name.begins_with("Home_")).size(), "at the end every home has light")
+	Game.hour = 23.9; Game.loaded.emit()
+	check(village.homes.all(func(home: Dictionary) -> bool: return home.light == float(Mind.up(home.id))) and lit.call() == 0, "at midnight everybody sleeps, and every window is dark")
 
 func test_things_that_appear_keep_their_size() -> void:
 	Game.reset()

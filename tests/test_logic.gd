@@ -176,8 +176,8 @@ func test_story_words_all_exist() -> void:
 		for answer: Dictionary in talk.get("choose", []): check(answer.go in Story.talks, "%s leads to %s" % [id, answer.go])
 	for action: String in actions:
 		var words := action.split(":")
-		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure"], "known action " + action)
-		if words[0] == "say": check(words[1] in Story.talks, "a talk called " + words[1])
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock"], "known action " + action)
+		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_board_tells_the_news() -> void:
 	var shown := preload("res://scripts/village/shown.gd"); var told := {}
@@ -185,6 +185,15 @@ func test_the_board_tells_the_news() -> void:
 		Game.lamps = range(1, lamps + 1); var news: String = Market.talk("board").lines[1][1]
 		check(not news in told or told[news] == lamps, "%d lamps are news" % lamps); told[news] = lamps
 	Game.lamps = range(1, 20); check(Market.talk("board").lines[1][1] == Market.goods.news["16"], "until something new happens the last note stays")
+
+func test_everybody_can_tell_about_their_day() -> void:
+	var people: Node = load("res://scenes/people.tscn").instantiate(); add_child(people)
+	for who: String in Story.life:
+		for hour in 24:
+			Game.hour = hour + 0.5; Game.flags.erase("said_" + who)
+			var said: Dictionary = Story._life(who, who + "_again"); var heard: Dictionary = Story._knock(who)
+			check(Mind.doing(who) == "sleep" or said.lines[0][1] in Story.life[who].values(), "%s knows what to say at %d h (%s)" % [who, hour, Mind.doing(who)])
+			check(heard.lines[0][1] != "" and not "%s" in heard.lines[0][1], "somebody or nobody answers at the door of %s at %d h" % [who, hour])
 
 func test_market_is_fair() -> void:
 	Game.give("potato", 3)

@@ -280,7 +280,7 @@ static func _try_seats(one: One, value: float, what: String, seats: Array, stay:
 static func _try(one: One, value: float, what: String, spot: Array, stay: int) -> void:
 	if one.stays and _quarter < one.from and what != "work":           # nobody keeps the class or the customers waiting
 		var to: Vector3 = one.lane if spot[0] == "road" else at[spot[0]]
-		if _quarter + _far(one.at, to) + stay + _far(to, at[one.work[0][0]]) > one.from: return
+		if _quarter + _far(one.at, to) + stay + _far(to, at.get(one.work[0][0], one.door)) > one.from: return
 	if what == "company" and _quarter + _far(one.at, at[spot[0]]) + _far(at[spot[0]], one.door) + 2 > one.sleeps: return      # too late for a visit
 	if spot[0] != "road": value -= TIRING * Vector2(one.at.x - at[spot[0]].x, one.at.z - at[spot[0]].z).length()
 	elif _walkers - int(one.spot[0] == "road") < WALKERS: value += 0.4
@@ -291,7 +291,7 @@ static func _take(one: One, quarter: int) -> void:
 	if _offer.is_empty(): _go(one, "rest", [one.home, "home"], one.door, quarter, quarter + 3); return      # every seat is taken: indoors
 	var place: String = _offer[1][0]
 	if _offer[0] == "company" and one.doing == "company" and not one.friends.any(func(friend: String) -> bool: return _together(one, all[friend])): one.alone = quarter + 6      # nobody came
-	_go(one, _offer[0], _offer[1], one.lane if place == "road" else at[place], quarter, -_offer[2])
+	_go(one, _offer[0], _offer[1], one.lane if place == "road" else at.get(place, one.door), quarter, -_offer[2])
 	if _offer.size() > 3: _offer[3].until = maxi(_offer[3].until, one.there + 2)      # whoever gets a visitor does not walk away
 
 ## until below 0: that many quarters after they arrive

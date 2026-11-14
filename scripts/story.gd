@@ -1,7 +1,8 @@
 extends Node
 ## Runs the story in data/story.json and data/talk.json. It knows what comes next; it does not know how it looks.
 ## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open"; "!" in front turns one around.
-## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone.
+## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone,
+## life:x (what they are doing just now; asked again, the talk x), knock (at the door of somebody who may be out or asleep).
 
 signal step_changed(step: Dictionary)
 signal talk_changed(talk: Dictionary)       ## somebody starts speaking; {} when they are done
@@ -14,6 +15,8 @@ var things: Dictionary = _read("story").things
 var talks: Dictionary = _read("talk").talks
 var names: Dictionary = _read("talk").names
 var called: Dictionary = _read("talk").called
+var life: Dictionary = _read("talk").life              ## what they say about what they are doing
+var knock: Dictionary = _read("talk").knock
 var kitler: Dictionary = _read("talk").kitler          ## who calls him what
 var step: Dictionary = steps[0]
 var talk := {}
@@ -106,6 +109,20 @@ func run(actions: Array) -> void:
 				else: toast.emit("Not enough rupees yet")
 			"gone": Game.set_flag("gone:" + _used.id)
 			"save": Game.save()
+			"life": _open_talk(_life(_used.id.trim_prefix("talk_"), words[1]))
+			"knock": _open_talk(_knock(_used.id.trim_prefix("door_")))
+
+func _life(who: String, again: String) -> Dictionary:
+	var doing := Mind.doing(who); var now := "%d %s" % [Game.day, doing]
+	if Game.flags.get("said_" + who, "") == now or doing not in life[who]: return talks[again]
+	Game.set_flag("said_" + who, now); Game.set_flag("met_" + who)
+	return {"lines": [[who, life[who][doing]]]}
+
+func _knock(who: String) -> Dictionary:
+	if who not in life: return {"lines": [["note", knock[""]]]}
+	var doing := Mind.doing(who)
+	if Mind.at_home(who) and doing in life[who]: return {"lines": [[who, life[who][doing]]]}
+	return {"lines": [["note", knock[doing] % names[who] if "%s" in knock[doing] else knock[doing]]]}
 
 func say(id: String) -> void:
 	if talk.is_empty():
