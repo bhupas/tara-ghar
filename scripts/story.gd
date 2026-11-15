@@ -121,7 +121,8 @@ func _life(who: String, again: String) -> Dictionary:
 func _knock(who: String) -> Dictionary:
 	if who not in life: return {"lines": [["note", knock[""]]]}
 	var doing := Mind.doing(who)
-	if Mind.at_home(who) and doing in life[who]: return {"lines": [[who, life[who][doing]]]}
+	for one: String in [who] + life.keys():          # whoever of the family is there and awake
+		if Day.people[one].home == Day.people[who].home and Mind.at_home(one) and Mind.doing(one) in life[one]: return {"lines": [[one, life[one][Mind.doing(one)]]]}
 	return {"lines": [["note", knock[doing] % names[who] if "%s" in knock[doing] else knock[doing]]]}
 
 func say(id: String) -> void:

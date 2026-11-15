@@ -188,6 +188,7 @@ func yard(home: Dictionary, homes: Node3D) -> void:
 	var yard_of: Node3D = into[0]; var cared := shown(group("Cared_for_" + home.id, Vector3.ZERO, 0.0, yard_of), awake)
 	model("care_" + home.id + ("_back" if home.id in Shown.FAMILIES else ""), "Flowers", Vector3.ZERO, 0.0, cared)
 	if not home.id in Shown.FAMILIES and home.id != "school": shown(model("yard_unswept", "Unswept", ground(place, 0.4, 7.0), 0.0, place), awake.merged({"until": true}))
+	if home.id in Shown.FAMILIES: thing("door_" + {"empty1": "aunt", "empty2": "basketwoman", "empty3": "terracer"}[home.id], "", Vector3(0, 1.35, 2.7), Vector3(1.2, 1.9, 0.5), yard_of)
 	if home.owner in DOORS: thing("door_" + home.owner, "", DOORS[home.owner], Vector3(1.2, 1.9, 0.5), place)
 	put.call("tulsi", -2.6 * s, 7.4)
 	put.call("woodpile", -5.7 * s, 0.4, PI / 2 * -s)
