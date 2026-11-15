@@ -202,6 +202,13 @@ func test_the_families_that_come_back_can_talk() -> void:
 		_do("talk_" + who); check(Game.has_flag("met_" + who), "you have met %s" % who)
 		for answer: Dictionary in Story.talks[who + "_meet"].get("choose", []): check("flag:met_" + who in Story.talks[answer.go].do, "whatever you ask %s" % who)
 
+func test_whoever_is_at_home_opens() -> void:
+	var people: Node = load("res://scenes/people.tscn").instantiate(); add_child(people); var others := 0
+	for hour in range(24, 88):
+		Game.hour = hour / 4.0; var heard: Array = Story._knock("hajurba").lines[0]
+		if heard[0] == "asha": others += 1; check(Mind.at_home("asha") and not (Mind.at_home("hajurba") and Mind.doing("hajurba") != "sleep"), "Asha only answers when Hajurba cannot")
+	check(others > 0, "the child of the house opens when the old man is out")
+
 func test_market_is_fair() -> void:
 	Game.give("potato", 3)
 	check(Market.price("potato") == Market.price("potato"), "one price all day")

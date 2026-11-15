@@ -287,8 +287,9 @@ func test_only_one_wait_at_a_time() -> void:
 
 func test_there_are_doors_to_knock_on() -> void:
 	var village := scene_of("village")
-	for who: String in ["maya", "bir", "hajurba", "hari", "dolma", "sarita", "gopal"]:
+	for who: String in ["maya", "bir", "hajurba", "hari", "dolma", "sarita", "gopal", "aunt", "basketwoman", "terracer"]:
 		var doors := village.find_children("door_" + who, "Interactable", true, false); check(doors.size() == 1 and doors[0].prompt == "", "one door of %s, and the story says what to do there" % who)
+		check(not Story.things["door_" + who].is_empty(), "and it does, for %s" % who)
 
 ## from both footpaths a clear way, 2.5 m wide, leads to where people stand to buy
 func test_the_market_has_room_to_walk() -> void:
