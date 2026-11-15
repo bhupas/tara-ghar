@@ -30,7 +30,7 @@ func _long(way: PackedVector3Array) -> float:
 
 func test_core_finds_who_it_calls() -> void:
 	var ids := people.find_children("*", "Interactable", true, false).map(func(a: Interactable) -> String: return a.id)
-	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "kitler"]: check(id in ids, id + " is there")
+	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "talk_homecomer", "talk_aunt", "talk_basketwoman", "talk_boy", "talk_terracer", "talk_girl", "kitler"]: check(id in ids, id + " is there")
 
 func test_maya_can_walk_to_the_forge() -> void:
 	var from := Day.spot("maya", people).origin
@@ -376,10 +376,10 @@ func _whole_day(who: String, day: int) -> Array:
 func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game.hour = fmod(hour, 24.0)
 
 func test_everybody_lives_a_whole_life() -> void:
-	for lit: int in [0, 12, 60]:
+	for lit: int in [0, 5, 12, 24, 60, 108]:
 		Game.lamps = range(1, lit + 1)
 		var before := {}
-		for day in range(5, 10):
+		for day in range(5, 12):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
 			var changed := 0
 			for who: String in Mind.all:
@@ -393,6 +393,7 @@ func test_everybody_lives_a_whole_life() -> void:
 				for i in range(1, life.size()): meals += int(life[i][0] == "eat" and life[i - 1][0] != "eat")
 				check(sleep >= 7.0 and sleep <= 10.0, "%s sleeps %.2f h at home" % [name, sleep])
 				check(meals >= 2, "%s eats %d times" % [name, meals])
+				check(life.slice(46).any(func(q: Array) -> bool: return q[0] == "eat"), "%s goes to bed without supper" % name)
 				check(work >= 4.0, "%s works %.2f h" % [name, work])
 				check(friend > 0, "%s is with no friend" % name)
 				least = {"sleep": minf(least.sleep, sleep), "work": minf(least.work, work), "eat": mini(least.eat, meals), "friend": mini(least.friend, friend)}
@@ -482,6 +483,19 @@ func test_home_is_behind_a_door() -> void:
 	check(not hari.visible, "and then he is inside")
 	you.free()
 
+func test_nobody_stands_unseen_in_the_door() -> void:
+	var bir: Person = people.get_node("Bir")
+	var ask := PhysicsRayQueryParameters3D.new(); ask.collide_with_areas = true; ask.collision_mask = 2 | 4
+	var hit := func(hour: float) -> bool:
+		_at(6, hour); bir._be_there()
+		for i in 3: await get_tree().physics_frame
+		ask.from = bir.global_position + Vector3(2, 1, 0); ask.to = bir.global_position + Vector3(0, 1, 0)
+		var found := people.get_world_3d().direct_space_state.intersect_ray(ask)
+		return not found.is_empty() and (found.collider == bir or bir.is_ancestor_of(found.collider))
+	check(await hit.call(9.0), "at work you can talk to him")
+	check(not await hit.call(23.5) and not bir.visible, "asleep he does not block his own door")
+	check(await hit.call(9.0), "and in the morning you can again")
+
 func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
 	var first := {}
 	for who: String in Mind.all: first[who] = _whole_day(who, 6)
@@ -537,8 +551,10 @@ func test_friends_take_turns_and_look_at_each_other() -> void:
 	for quarter in range(40, 460):                                         # the first two who sit or stand together
 		_at(6, quarter * 0.25)
 		for who: String in Mind.all:
-			if Mind.doing(who) == "company" and Mind.at_home(who) == false:
-				for friend: String in Mind.company(who): if Mind.doing(friend) in ["company", "rest", "play"] and Mind.at[Mind.where(who)].distance_to(Mind.at[Mind.where(friend)]) < 3.0: pair = [who, friend]; break
+			if Mind.doing(who) != "company" or Mind.at_home(who): continue
+			var near: Array = Mind.all.keys().filter(func(one: String) -> bool: return Mind.where(one) != "road" and Mind.at[Mind.where(one)].distance_to(Mind.at[Mind.where(who)]) < 3.5)
+			near.erase(who)
+			if near.size() == 1 and near[0] in Mind.company(who) and Mind.doing(near[0]) in ["company", "rest", "play"] and not Day.plan(near[0])[1] in ["nap", "lie"]: pair = [who, near[0]]
 			if pair: break
 		if pair: break
 	check(pair.size() == 2, "two friends meet")

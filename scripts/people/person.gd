@@ -48,6 +48,7 @@ const RUN := 2.7
 
 @export var who := "hajurba"        ## the row in data/people.json
 @export var stoop := 0.0            ## degrees: how bent the back is
+@export var tall := 1.0             ## a smaller child with the same body
 @export var dye := 0.0              ## radians round the colour wheel: the same body in other clothes
 
 var steps: PackedVector3Array = []  ## places still to walk to
@@ -162,7 +163,7 @@ func _be_there() -> void:
 	if _gesture > 0.0: _gesture = 0.0; _nod = -1.0
 	visible = plan[1] != "home" and place != "road"
 	if _growing: _growing.kill()
-	$Model.scale = Vector3.ONE
+	$Model.scale = Vector3.ONE * tall
 	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
 	_put(Day.spot(place, get_parent()))
 	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
@@ -194,7 +195,7 @@ func _grow(up: bool) -> void:
 	if _growing: _growing.kill()
 	if not visible: $Model.scale = Vector3.ONE * 0.01; show()
 	_growing = create_tween()
-	_growing.tween_property($Model, "scale", Vector3.ONE * (1.0 if up else 0.01), 0.7).set_trans(Tween.TRANS_SINE)
+	_growing.tween_property($Model, "scale", Vector3.ONE * (tall if up else 0.01), 0.7).set_trans(Tween.TRANS_SINE)
 	if not up: _growing.tween_callback(hide)
 
 func _stroll() -> void:
@@ -333,7 +334,7 @@ func _find_friend() -> void:
 	if pose != "chat" and pose != "stand": turn = clampf(turn, -0.4, 0.4)
 	if absf(angle_difference(rotation.y, _seat + turn)) > 0.1: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _seat + turn), 0.8)
 
-func eye_height() -> float: return 1.5 * _size + poses[_posed][HIP_AT].y
+func eye_height() -> float: return 1.5 * _size * tall + poses[_posed][HIP_AT].y
 ## Theirs is every other turn.
 func _says() -> bool:
 	if friend == null or _gesture > 0.0 or pose.begins_with("eat"): return false

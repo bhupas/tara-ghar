@@ -95,6 +95,8 @@ class Limb:
 func _ready() -> void:
 	sync_to_physics = false
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF   # we move in _process
+	var body := func() -> void: process_mode = PROCESS_MODE_INHERIT if visible else PROCESS_MODE_DISABLED      # whoever is not there cannot be bumped into or talked to
+	visibility_changed.connect(body); body.call()
 	bones = find_children("*", "Skeleton3D", true, false)[0]
 	_shape = bones.get_node("Shape")
 	_shape.lod_bias = detail

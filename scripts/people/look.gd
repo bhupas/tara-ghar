@@ -1,15 +1,17 @@
 extends Node3D
 ## A small stage to look at people. Used only for pictures:
 ##   bash tools/shot.sh scene=res://scenes/people/look.tscn who=kitler poses=sit,loaf,walk:0.25 gap=0.7 turn=30 cam=... look=...
+## dye=0,1.2,...: how far the clothes are dyed.
 ## poses: name, name:t (t = how far through the step, or the clock). view=here lets it all run instead of holding still.
 
 func _ready() -> void:
-	var o := {"who": "kitler", "poses": "sit", "gap": "0.7", "turn": "0", "live": "0", "at": "0,0,0"}
+	var o := {"who": "kitler", "poses": "sit", "gap": "0.7", "turn": "0", "live": "0", "at": "0,0,0", "dye": "0"}
 	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	$Sun.rotation_degrees.x = -lerpf(8.0, 60.0, clampf(sin((Game.hour - 6.0) / 12.0 * PI), 0.0, 1.0))
 	var names: PackedStringArray = o.poses.split(",")
 	for i in names.size():
 		var one: Node3D = load("res://scenes/people/%s.tscn" % o.who.split(",")[i % o.who.split(",").size()]).instantiate()
+		if one is Person: one.dye = float(o.dye.split(",")[i % o.dye.split(",").size()])
 		add_child(one)
 		one.visible = true
 		one.position = Vector3((i - (names.size() - 1) * 0.5) * float(o.gap), 0, 0)

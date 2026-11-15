@@ -90,10 +90,11 @@ static func _everybody() -> Dictionary:
 		var one := One.new()
 		one.who = who; one.home = row.home; one.circle = "home_" + row.home; one.friends = row.friends; one.likes = row.likes; one.up = row.up; one.bed = row.bed
 		one.from = roundi(row.job.from * 4.0); one.to = roundi(row.job.to * 4.0); one.work = row.job.at
+		var tea: bool = one.home == "tea"                                    # there the benches are the porch
 		for i in 4:
-			one.porch.append(["porch_%s_%d" % [one.home, i + 1], "sit" if i < 2 else "floor"])
-			one.table.append([one.porch[i][0], "eat_sit" if i < 2 else "eat"])
-		one.bench = [["porch_%s_4" % one.home, "lie"]]
+			one.porch.append(["tea_bench_%d" % (i + 1) if tea else "porch_%s_%d" % [one.home, i + 1], "sit" if tea or i < 2 else "floor"])
+			one.table.append([one.porch[i][0], "eat_sit" if tea or i < 2 else "eat"])
+		one.bench = [[one.porch[3][0], "nap" if tea else "lie"]]
 		one.pace = 1 if one.work.any(func(part: Array) -> bool: return part[0] != one.work[0][0]) else 2
 		one.late = absi(hash(who)) % 7
 		one.stays = row.get("stays", false); one.child = row.get("child", false)
@@ -216,13 +217,13 @@ static func _step(quarter: int) -> void:
 			if one.company > 0.1:
 				if one.beside == "fire": one.company = maxf(one.company - 0.2, 0.0)
 				else: for friend: String in one.friends: if _together(one, all[friend]): one.company = maxf(one.company - 0.2, 0.0); break
-		if quarter >= one.until or (quarter == EMBERS and one.beside == "fire") or (one.doing != "sleep" and quarter + 24 > one.sleeps and quarter + _far(one.at, one.door) >= one.sleeps): _decide(one, quarter)
+		if quarter >= one.until or (quarter == EMBERS and one.beside == "fire") or (one.doing != "sleep" and quarter + 24 > one.sleeps and quarter + _far(one.at, one.door) + (2 if one.food > 0.3 and one.doing != "eat" else 0) >= one.sleeps): _decide(one, quarter)      # home in time for bed, and before it for supper
 
 static func _far(from: Vector3, to: Vector3) -> int: return int(Vector2(from.x - to.x, from.z - to.z).length() / PACE + 0.4)
 
 static func _decide(one: One, quarter: int) -> void:
 	var home := quarter + _far(one.at, one.door)
-	if home + 3 >= one.sleeps and home < one.sleeps and one.food > 0.4 and one.doing != "eat":      # one more meal before bed
+	if home + 3 >= one.sleeps and home < one.sleeps and one.food > 0.3 and one.doing != "eat":      # one more meal before bed
 		for seat in one.table: if _free(seat[0], one): return _go(one, "eat", seat, at[seat[0]], quarter, one.sleeps)
 	if home >= one.sleeps:
 		_go(one, "sleep", [one.home, "home"], one.door, quarter, NIGHT)
@@ -242,7 +243,7 @@ static func _decide(one: One, quarter: int) -> void:
 	var meal := 1.5 if pots >= 36 and pots < 41 or pots >= 72 and pots < 80 else 0.85      # dal bhat at home twice a day, else tea or a snack
 	if one.food > 0.35:
 		_try_seats(one, one.food * meal, "eat", one.table, 2, chance)
-		if one.work[0][0] == "road": _try(one, one.food * 0.9, "eat", ["road", "eat"], 2)
+		if one.work[0][0] == "road" and quarter < 68: _try(one, one.food * 0.9, "eat", ["road", "eat"], 2)      # out in the field; supper is at home
 		if "tea" in one.likes and quarter >= 26 and quarter < 80: _try_seats(one, one.food * 1.1, "eat", BENCHES, 3, chance >> 3)
 		if quarter >= 26 and quarter < 72: _try_seats(one, one.food, "eat", SWEETS if one.child else SNACKS, 2, 0)
 	if one.rest > 0.4 and quarter >= 49 and quarter < 61 and not one.child:
@@ -278,11 +279,11 @@ static func _try_seats(one: One, value: float, what: String, seats: Array, stay:
 		if _free(seat[0], one): return _try(one, value, what, seat, stay)
 
 static func _try(one: One, value: float, what: String, spot: Array, stay: int) -> void:
+	var to: Vector3 = one.lane if spot[0] == "road" else at[spot[0]]
 	if one.stays and _quarter < one.from and what != "work":           # nobody keeps the class or the customers waiting
-		var to: Vector3 = one.lane if spot[0] == "road" else at[spot[0]]
 		if _quarter + _far(one.at, to) + stay + _far(to, at.get(one.work[0][0], one.door)) > one.from: return
-	if what == "company" and _quarter + _far(one.at, at[spot[0]]) + _far(at[spot[0]], one.door) + 2 > one.sleeps: return      # too late for a visit
-	if spot[0] != "road": value -= TIRING * Vector2(one.at.x - at[spot[0]].x, one.at.z - at[spot[0]].z).length()
+	if what in ["company", "rest", "play"] and _quarter + _far(one.at, to) + _far(to, one.door) + 2 > one.sleeps: return      # too late to go there
+	if spot[0] != "road": value -= TIRING * Vector2(one.at.x - to.x, one.at.z - to.z).length()
 	elif _walkers - int(one.spot[0] == "road") < WALKERS: value += 0.4
 	if value > _best: _best = value; _offer = [what, spot, stay]
 
@@ -292,7 +293,7 @@ static func _take(one: One, quarter: int) -> void:
 	var place: String = _offer[1][0]
 	if _offer[0] == "company" and one.doing == "company" and not one.friends.any(func(friend: String) -> bool: return _together(one, all[friend])): one.alone = quarter + 6      # nobody came
 	_go(one, _offer[0], _offer[1], one.lane if place == "road" else at.get(place, one.door), quarter, -_offer[2])
-	if _offer.size() > 3: _offer[3].until = maxi(_offer[3].until, one.there + 2)      # whoever gets a visitor does not walk away
+	if _offer.size() > 3 and not _offer[3].stays: _offer[3].until = maxi(_offer[3].until, one.there + 2)      # whoever gets a visitor does not walk away
 
 ## until below 0: that many quarters after they arrive
 static func _go(one: One, what: String, spot: Array, to: Vector3, quarter: int, until: int) -> void:

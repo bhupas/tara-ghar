@@ -27,6 +27,10 @@
 [ext_resource type="PackedScene" path="res://scenes/people/suntali.tscn" id="suntali"]
 [ext_resource type="PackedScene" path="res://scenes/people/waterwoman.tscn" id="waterwoman"]
 [ext_resource type="PackedScene" path="res://scenes/people/wheel.tscn" id="wheel"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="use"]
+[sub_resource type="CapsuleShape3D" id="use"]
+radius = 0.3
+height = 1.65
 [node name="People" type="Node3D"]
 script = ExtResource("s")
 [node name="Places" type="Node3D" parent="."]
@@ -435,7 +439,7 @@ dye = -0.5
 [node name="Homecomer" parent="." instance=ExtResource("farmer")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -24.000, 39.760, 128.000)
 who = "homecomer"
-dye = 4.4
+dye = 2.1
 [node name="Aunt" parent="." instance=ExtResource("grandmother")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -22.500, 39.371, 128.000)
 who = "aunt"
@@ -447,15 +451,17 @@ dye = 3.2
 [node name="Boy" parent="." instance=ExtResource("nima")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -19.500, 38.652, 128.000)
 who = "boy"
-dye = 2.0
+dye = 0
+tall = 0.9
 [node name="Terracer" parent="." instance=ExtResource("farmer")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -18.000, 38.327, 128.000)
 who = "terracer"
-dye = -1.1
+dye = -0.55
 [node name="Girl" parent="." instance=ExtResource("pema")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -16.500, 38.029, 128.000)
 who = "girl"
-dye = 2.2
+dye = 0
+tall = 0.9
 [node name="Dog" parent="." instance=ExtResource("dog")]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="Cow" parent="." instance=ExtResource("cow")]
@@ -530,6 +536,42 @@ transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -63.
 transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -64.800, 46.974, 126.900)
 [node name="Sparrow7" parent="." instance=ExtResource("sparrow")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -62.600, 46.974, 127.400)
+[node name="Use" type="Area3D" parent="Homecomer"]
+script = ExtResource("use")
+id = "talk_homecomer"
+[node name="Shape" type="CollisionShape3D" parent="Homecomer/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Aunt"]
+script = ExtResource("use")
+id = "talk_aunt"
+[node name="Shape" type="CollisionShape3D" parent="Aunt/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Basketwoman"]
+script = ExtResource("use")
+id = "talk_basketwoman"
+[node name="Shape" type="CollisionShape3D" parent="Basketwoman/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Boy"]
+script = ExtResource("use")
+id = "talk_boy"
+[node name="Shape" type="CollisionShape3D" parent="Boy/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Terracer"]
+script = ExtResource("use")
+id = "talk_terracer"
+[node name="Shape" type="CollisionShape3D" parent="Terracer/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Girl"]
+script = ExtResource("use")
+id = "talk_girl"
+[node name="Shape" type="CollisionShape3D" parent="Girl/Use"]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("use")
 [node name="Wheel" parent="." instance=ExtResource("wheel")]
 transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -145.725, 69.770, 124.830)
 [node name="Loom" parent="." instance=ExtResource("loom")]

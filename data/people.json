@@ -12,12 +12,12 @@
 	"bir": {"home": "forge", "up": 5.5, "bed": 21, "friends": ["hari", "hajurba", "maya"], "likes": ["tea", "chautari"],
 		"story": [{"when": ["guests"], "be": ["fire_bir", "floor"], "doing": "company"}, {"when": ["path_open", "!path_done"], "be": ["path_work", "mend"], "doing": "work"}],
 		"job": {"from": 6.8, "to": 18, "at": [["anvil", "hammer"]]}},
-	"asha": {"home": "hajurba", "up": 5.9, "bed": 20.2, "friends": ["nima", "pema", "hajurba"], "likes": ["chautari", "animals"], "child": true,
+	"asha": {"home": "hajurba", "up": 5.7, "bed": 20.2, "friends": ["nima", "pema", "hajurba"], "likes": ["chautari", "animals"], "child": true,
 		"story": [{"when": ["guests"], "be": ["fire_asha", "floor"], "doing": "company"}],
 		"job": {"from": 7, "to": 17.5, "at": [["chautari_dust", "draw"], ["chautari_dust", "draw"], ["forge_watch", "draw"]]}},
 	"suntali": {"home": "n1", "up": 4.6, "bed": 21.4, "friends": ["clothier", "carrier", "shopper"], "likes": ["tree"], "stays": true,
 		"job": {"from": 6.2, "to": 18.1, "at": [["stall_sell", "bargain"], ["stall_sell", "serve"]]}},
-	"farmer": {"home": "forge", "up": 4.8, "bed": 20.5, "friends": ["grandmother", "seedman", "porter"], "likes": ["chautari", "road"],
+	"farmer": {"home": "forge", "up": 4.8, "bed": 20.5, "friends": ["grandmother", "seedman", "porter", "bir"], "likes": ["chautari", "road"],
 		"job": {"from": 6, "to": 17.5, "at": [["road", "hoe"]]}},
 	"carrier": {"home": "mill", "up": 5.2, "bed": 21.2, "friends": ["cook", "suntali", "buyer"], "likes": ["tree"], "stays": true,
 		"job": {"from": 6.2, "to": 18.1, "at": [["stall_greens", "stall", "doko"]]}},
@@ -71,6 +71,6 @@
 		"job": {"from": 9, "to": 15.4, "at": [["school_3", "sit"]]}},
 	"terracer": {"home": "empty3", "up": 5, "bed": 20.7, "friends": ["girl", "basketwoman", "clothier"], "likes": ["tea", "chautari"],
 		"job": {"from": 6.3, "to": 17.6, "at": [["road", "hoe"]]}},
-	"girl": {"home": "empty3", "up": 5.7, "bed": 20.1, "friends": ["boy", "pema", "terracer"], "likes": ["chautari"], "child": true, "stays": true,
+	"girl": {"home": "empty3", "up": 5.7, "bed": 20.1, "friends": ["terracer", "boy"], "likes": [], "child": true, "stays": true,
 		"job": {"from": 9, "to": 15.4, "at": [["school_4", "sit"]]}}
 }
