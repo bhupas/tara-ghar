@@ -2,7 +2,7 @@
 from village_kit import *
 from village_homes import W, firewood, pot, maize
 from village_props import basket, heap, crop_one
-from village_places import stove, jar, cup
+from village_places import stove, jar, cup, kettle
 RED, BLUE, YELLOW, CREAM, TEAL = (.50, .05, .045), (.06, .13, .33), (.66, .40, .05), (.62, .56, .44), (.05, .24, .24)
 def posts(m, w, dp, hf, hb):
     for x in (-w / 2, w / 2):
@@ -157,4 +157,14 @@ def fire():
             else: r = .24; m.lathe('cloth', [(r * .95, 0), (r, .05), (r * .72, .17), (r * .98, .32), (r, .34), (r * .9, .36), (0, .35)], ((.44, .34, .15), (.46, .12, .07), (.12, .24, .28))[i % 3], 10, False)
     for i in range(6): q = i * 1.05; d.beam('wood', (math.sin(q) * .44, .05, math.cos(q) * .44), (math.sin(q) * .06, .38, math.cos(q) * .06), .11, W * (1.1 + .3 * (i % 2)), sides=6)
     write('fire_seats', [m, d], reach=1., cell=.06)
-MARKET = dict(stall_sell=sell, stall_seeds=seeds, stall_animals=animals, stall_greens=greens, stall_cloth=cloths, stall_pots=potters, stall_fruit=fruit, stall_snacks=snacks, market_extras=extras, stall_frame=frame, stall_cover=cover, market_middle=middle, market_edge=edge, fire_ring=fire)
+def tea_awning():
+    """the tables outside the tea shop: a striped cloth over a long table and two benches, three woven stools in the sun. The lane is at +z"""
+    m, d = start(85); w, dp = 4.4, 2.8; posts(m, w, dp, 2.6, 2.2); awning(m, w, dp, 2.6, 2.2, [RED, CREAM], sag=.18); ground_mat(d, 3.5, 2.3, .05, (.36, .27, .13))
+    table(m, 3.0, .6, .64, .05); table(m, 3.0, .3, .42, .9); table(m, 3.0, .3, .42, -.8); [m.beam('wood', (-1.35, .2, z), (1.35, .2, z), .05, W * 2, sides=5) for z in (.9, -.8)]
+    kettle(d, .15, .64, .0, 1.25); [cup(d, x, .64, z) for x, z in ((-1.2, .22), (-.75, -.12), (-.35, .2), (.55, .22), (.95, -.1), (1.25, .2))]
+    with d.pen(-.05, .64, .2): d.lathe('brass', [(0, 0), (.15, .004), (.17, .03), (.155, .03), (.14, .012), (0, .012)], BRASS, 12, False); [d.beam('paint', (math.sin(q) * .07, .02, math.cos(q) * .07), (math.sin(q) * .07, .05, math.cos(q) * .07), .075, vary((.55, .30, .08), 1, .1)[0], sides=6) for q in (0, 1.6, 3.1, 4.7)]        # sel and biscuits
+    for x, z, k in ((3.0, .75, 1), (3.35, -.35, 2), (-3.0, .3, 1)):
+        with m.pen(x, 0, z): r = .23; m.lathe('cloth', [(r * .95, 0), (r, .05), (r * .72, .17), (r * .98, .32), (r, .34), (r * .9, .36), (0, .35)], ((.44, .34, .15), (.46, .12, .07), (.12, .24, .28))[k], 10, False)
+    d.litter(np.stack([G.normal(0, 1.9, 130), 0 * G.random(130) + .012, G.normal(.1, 1.2, 130)], 1), .045, np.array(STRAW) * 1.3)
+    done('tea_awning', m, d, P4(w, dp) + [((-3.4, -.5, -1.6), (3.6, 0, 1.6)), ((-1.5, 0, -.25), (1.5, .64, .35)), ((-1.5, 0, .75), (1.5, .42, 1.05)), ((-1.5, 0, -.95), (1.5, .42, -.65))])
+MARKET = dict(stall_sell=sell, stall_seeds=seeds, stall_animals=animals, stall_greens=greens, stall_cloth=cloths, stall_pots=potters, stall_fruit=fruit, stall_snacks=snacks, market_extras=extras, stall_frame=frame, stall_cover=cover, market_middle=middle, market_edge=edge, fire_ring=fire, tea_awning=tea_awning)

@@ -291,6 +291,11 @@ func tea_shop() -> void:
 	smoke(Vector3(-2.6, 5.9, -3.6), shop)
 	indoors(Vector3(0, 1.6, -2.5), Vector3(8.4, 2.6, 5.0), shop)
 	lantern(25, "post", Vector3(-4.9, 0.0, 1.2), 0.3, shop)
+	# the tables outside, beside the lane where you see who drinks tea; the lane is at its +z
+	var out := group("Tables_outside", Ground.on(-119.0, 32.5), 1.855)
+	model("tea_awning", "Cloth_and_tables", Vector3.ZERO, 0.0, out); model("marigolds", "Marigolds", Vector3(-2.75, 0, 1.35), 0.4, out)
+	seat("tables_seat", Vector3(-1.0, 0.5, -0.8), PI, out, Vector3(0.9, 0.3, 0.45)); seat("tables_seat_2", Vector3(1.0, 0.5, 0.9), 0.0, out, Vector3(0.9, 0.3, 0.45))
+	var glow := shown(group("Light", Vector3(0.0, 2.02, 0.05), 0.0, out), {"lamps": [2]}); hanging(0, Vector3.ZERO, glow, 7.0, 1.0)
 	shown(model("care_tea", "Flowers", Vector3.ZERO, 0.0, shop), {"lamps": [2, 25]}); thing("door_maya", "", Vector3(4.6, 1.25, -2.4), Vector3(0.5, 1.9, 1.2), shop)
 
 func chautari() -> void:
