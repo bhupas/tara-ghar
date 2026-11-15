@@ -195,6 +195,13 @@ func test_everybody_can_tell_about_their_day() -> void:
 			check(Mind.doing(who) == "sleep" or said.lines[0][1] in Story.life[who].values(), "%s knows what to say at %d h (%s)" % [who, hour, Mind.doing(who)])
 			check(heard.lines[0][1] != "" and not "%s" in heard.lines[0][1], "somebody or nobody answers at the door of %s at %d h" % [who, hour])
 
+func test_the_families_that_come_back_can_talk() -> void:
+	for who: String in Day.people:
+		if Day.people[who].get("home", "") not in Day.Shown.FAMILIES: continue
+		check(who in Story.life and Story.names.get(who, "") != "", "%s has a name and a day to tell about" % who)
+		_do("talk_" + who); check(Game.has_flag("met_" + who), "you have met %s" % who)
+		for answer: Dictionary in Story.talks[who + "_meet"].get("choose", []): check("flag:met_" + who in Story.talks[answer.go].do, "whatever you ask %s" % who)
+
 func test_market_is_fair() -> void:
 	Game.give("potato", 3)
 	check(Market.price("potato") == Market.price("potato"), "one price all day")

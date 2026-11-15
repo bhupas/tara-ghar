@@ -105,6 +105,12 @@
  "door_dolma": [{"when": [], "prompt": "Knock", "do": ["sound:knock", "knock"]}],
  "door_sarita": [{"when": [], "prompt": "Knock", "do": ["sound:knock", "knock"]}],
  "door_gopal": [{"when": [], "prompt": "Knock", "do": ["sound:knock", "knock"]}],
+ "talk_homecomer": [{"when": ["!met_homecomer"], "prompt": "Talk", "do": ["say:homecomer_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:homecomer_again"]}],
+ "talk_aunt": [{"when": ["!met_aunt"], "prompt": "Talk", "do": ["say:aunt_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:aunt_again"]}],
+ "talk_basketwoman": [{"when": ["!met_basketwoman"], "prompt": "Talk", "do": ["say:basketwoman_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:basketwoman_again"]}],
+ "talk_boy": [{"when": ["!met_boy"], "prompt": "Talk", "do": ["say:boy_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:boy_again"]}],
+ "talk_terracer": [{"when": ["!met_terracer"], "prompt": "Talk", "do": ["say:terracer_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:terracer_again"]}],
+ "talk_girl": [{"when": ["!met_girl"], "prompt": "Talk", "do": ["say:girl_meet"]}, {"when": [], "prompt": "Talk", "do": ["life:girl_again"]}],
  "kitler": [{"when": [], "prompt": "", "do": []}]
 }
 }

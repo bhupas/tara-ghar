@@ -72,7 +72,7 @@ func _call_out() -> void:
 
 func _is_near(who: String, metres: float) -> bool:
 	for person: Node3D in get_tree().get_nodes_in_group("villagers"):
-		if person.name.to_lower() == who and person.global_position.distance_to(player.global_position) < metres: return true
+		if person.visible and person.name.to_lower() == who and person.global_position.distance_to(player.global_position) < metres: return true
 	return false
 
 ## Remembers where you and the bicycle are, and writes everything down.
