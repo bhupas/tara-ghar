@@ -71,8 +71,16 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
   people want today). Money is the item `rupees`. Prices and wishes live in `data/market.json` (core).
 - What you sell shows: the stall fills with it, and that evening somebody is seen cooking it.
 - **Living** means: smoke from kitchens at 6 and 18 h, people in the fields in the morning, water carried from the spout,
-  children walking to school, the forge ringing, tea at four, lights out one by one at night. At any time of day somebody is
-  doing something visible within 40 m of any point on the village road.
+  children walking to school, the forge ringing, lights out one by one at night.
+- **Minds** (`scripts/people/mind.gd`): every quarter of an hour everybody weighs food, rest, company and duty and takes the
+  best offer. `data/people.json` says who they are (home, job, friends, likes, hours). Nothing is saved: the same day always
+  gives the same people in the same places. Ask with `Mind.doing(who)` (work, eat, company, rest, sleep, shelter, play),
+  `Mind.at_home(who)` and `Mind.up(home id)`. The story comes first: a `"story"` row in people.json overrules the mind.
+- **Their talks**: the action `life:x` says what they are doing (`"life"` in talk.json) and, asked again, the talk `x`.
+  `knock` answers at `door_<who>`. Windows of a home are lit while its lamp burns and `Mind.up` is true.
+- **The village changes** with the number of lamps lit: numbers only in `scripts/village/shown.gd` (7 fruit, 9 cloth, 12 pots
+  and the evening fire, 16 lights over the lane, 20, 40 and 60 a family comes home). The notice board tells each as news
+  (`"news"` in `data/market.json`); a new number needs a new line there, a test checks it.
 
 ## Budgets (1080p, AMD Radeon integrated chip, whole frame 16 ms)
 
