@@ -9,6 +9,7 @@ const MOVES := 60.0                      ## metres: farther away no bone moves
 const REPLAYS := 6                       ## bodies that show their next picture in one frame
 const SHADOW := 40.0                     ## metres: farther away nobody throws a shadow
 const APART := 24.0                      ## metres between two places to work along the road
+const LANE := 140.0                      ## metres from you: nearer than this the lane past the tea shop has its own people
 const UNSEEN := 95.0                     ## farther than this somebody may change places
 
 var road: PackedVector3Array = []        ## the village road: the valley road wherever homes are near
@@ -199,6 +200,11 @@ func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
 		if room > 5.0 and room - pull > best_score and (at_once or far > 62.0 or not one.seen(spot)): best_score = room - pull; best = i
 	if best >= 0 and (at_once or not one.on_road or away > here.distance_to(spots[best].origin) + 12.0): one.work_at(spots[best])
 	return true
+
+## Then whoever walks the lane past the tea shop walks the road where you are.
+func lane_is_far() -> bool:
+	var you := all[0]._player()
+	return you != null and you.global_position.distance_to(Mind.at.lane) > LANE
 
 ## Whoever speaks in this talk turns to you.
 func _talk(talk: Dictionary) -> void:

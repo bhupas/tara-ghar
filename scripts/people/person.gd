@@ -34,15 +34,17 @@ const POSES := {
 	"eat_sit": {"like": "sit", "chest": Vector3(-7, 0, 0), "head": Vector3(-20, 0, 0), "hand_l": Vector3(-0.07, 1.04, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.19, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
 	"eat_stand": {"chest": Vector3(-5, 0, 0), "head": Vector3(-18, 0, 0), "hand_l": Vector3(-0.07, 1.08, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.23, -0.27), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
 	"sip": {"like": "sit", "hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, -4)},
+	"sip_stand": {"hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "eyes": Vector3(50, 0, -4)},
+	"sip_squat": {"hip_at": Vector3(0, -0.63, 0.13), "hips": Vector3(-16, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(4, 0, 0), "hand_r": Vector3(0.13, 1.27, -0.4), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.17, 1.04, -0.4), "turn_l": Vector3(20, 0, 20), "feet": Vector3(0.05, 0, -0.1), "toes": Vector3(0, 0, 0.35), "eyes": Vector3(50, 0, -4)},
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
 	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
 const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0}      ## seconds from one stroke to the next
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -155,16 +157,24 @@ func free_again() -> void:
 
 # ---- the day
 
+func _plan() -> Array:
+	var plan := Day.plan(who)
+	return ["road", plan[1]] if plan[0] == "lane" and get_parent().lane_is_far() else plan
+
 ## Where the plan says, at once. For the start, after sleeping and after loading.
 func _be_there() -> void:
 	if borrowed: return
-	var plan := Day.plan(who)
+	var plan := _plan()
 	place = plan[0]; steps = []; speed = 0.0; walking = 0.0; on_road = false; carrying = ""; friend = null; _called = 0.0; _waits = -1.0
 	if _gesture > 0.0: _gesture = 0.0; _nod = -1.0
 	visible = plan[1] != "home" and place != "road"
 	if _growing: _growing.kill()
 	$Model.scale = Vector3.ONE * tall
 	if place == "road": _work_pose = plan[1]; return           # people.gd finds the spot
+	if place == "lane":
+		var way := _lane()
+		_put(Transform3D(Basis(), way[absi(hash(who)) % way.size()]))
+		return _walk_the_lane(plan[1])
 	_put(Day.spot(place, get_parent()))
 	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
 
@@ -206,6 +216,16 @@ func _stroll() -> void:
 	steps = Ways.route(global_position, near.pick_random().origin)
 	_then = "stand"; _face = null; carrying = _work_pose if _work_pose in ["doko", "pot"] else ""
 
+## The way along the lane past the tea shop, to whichever end is farther.
+func _lane() -> PackedVector3Array:
+	var ends := [Day.spot("lane_1", get_parent()).origin, Day.spot("lane_2", get_parent()).origin]
+	if global_position.distance_to(ends[0]) < global_position.distance_to(ends[1]): ends.reverse()
+	return Ways.route(ends[1], ends[0])
+
+func _walk_the_lane(what: String) -> void:
+	_walk_to(_lane()[-1], "stand")
+	place = "lane"; carrying = what if what in ["doko", "pot"] else ""
+
 func _walk_to(where: Variant, then: String) -> void:
 	var here := get_parent()
 	var spot := Transform3D(Basis(), where) if where is Vector3 else Day.spot(where, here)
@@ -221,7 +241,7 @@ func _walk_to(where: Variant, then: String) -> void:
 	if into.size(): steps.append_array(into.slice(1)); steps.append(spot.origin)
 
 func _follow_the_day() -> void:
-	var plan := Day.plan(who)
+	var plan := _plan()
 	if plan[0] == place: _waits = -1.0
 	else:
 		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * 9.0
@@ -235,6 +255,9 @@ func _follow_the_day() -> void:
 		if not seen(global_position) and not seen(Day.spot(plan[0], get_parent()).origin) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
 			return _be_there()                                 # the story does not wait for tired legs
 		if not visible or _growing and _growing.is_running(): _grow(true)
+		if plan[0] == "lane":
+			if visible and not seen(global_position) and not seen(Mind.at.lane): return _be_there()
+			return _walk_the_lane(plan[1])
 		_walk_to(plan[0], plan[1])
 		carrying = plan[2] if plan.size() > 2 else ""
 		return
@@ -243,6 +266,8 @@ func _follow_the_day() -> void:
 			_work_pose = plan[1]
 			if _work_pose in ["doko", "pot", "walk"]: _stroll()
 			elif on_road: pose = _work_pose
+		elif place == "lane":
+			if randf() < 0.4: _walk_the_lane(plan[1])          # a moment's rest at the end, and back again
 		elif plan[1] == "home":
 			if visible and not (_growing and _growing.is_running()): _grow(false)      # in at the door
 		else: pose = plan[1]
@@ -313,7 +338,7 @@ func _notice(delta: float, player: Node3D, away: float) -> void:
 	if _seek < 0.0: _seek = 2.0; _find_friend()
 	if watching or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
 		look_at_point = player.global_position + Vector3(0, 1.55, 0)
-		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "stall", "beads", "warm"]:
+		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "sip_squat", "stall", "beads", "warm"]:
 			var way := player.global_position - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-delta * 3.7))
 	elif _called > 19.0 and steps.is_empty(): look_at_point = _lamp
@@ -331,7 +356,7 @@ func _find_friend() -> void:
 	if friend == null: return
 	var way := friend.global_position - global_position
 	var turn := angle_difference(_seat, atan2(-way.x, -way.z))
-	if pose != "chat" and pose != "stand": turn = clampf(turn, -0.4, 0.4)
+	if not pose in ["chat", "stand", "sip_stand", "eat_stand"]: turn = clampf(turn, -0.4, 0.4)
 	if absf(angle_difference(rotation.y, _seat + turn)) > 0.1: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _seat + turn), 0.8)
 
 func eye_height() -> float: return 1.5 * _size * tall + poses[_posed][HIP_AT].y
@@ -491,7 +516,7 @@ func _work(_delta: float) -> void:
 			add[HAND_R] += (Vector3(-0.03, 0.15, 0.03) * up + Vector3(sin(t * TAU * 5.0), 0, cos(t * TAU * 5.0)) * 0.018 * mix) * s
 			add[TURN_R] += Vector3(110.0, 0, 0) * up
 			add[HEAD].x += 10.0 * up
-		"sip":
+		"sip", "sip_stand", "sip_squat":
 			var up := smoothstep(0.3, 0.45, t) - smoothstep(0.6, 0.78, t)
 			add[HAND_R] += Vector3(-0.07, 0.27, 0.07) * up * s
 			add[TURN_R].x += 22.0 * up; add[HEAD].x += 8.0 * up

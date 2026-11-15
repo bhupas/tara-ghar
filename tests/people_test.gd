@@ -10,6 +10,7 @@ func check(ok: bool, what: String) -> void:
 		printerr("  FAILED: ", what)
 
 func _ready() -> void:
+	seed(1)                                                                # strolls are chance: the same ones every time
 	people = load("res://scenes/people.tscn").instantiate()
 	add_child(people)
 	people.set_process(false)
@@ -65,7 +66,7 @@ func test_every_home_and_plan_can_be_reached() -> void:
 		for pose: String in Day.poses(who):
 			check(able.poses.has(pose) or pose in ["home", "walk"], "%s can do %s" % [who, pose])
 		for work: Array in Day.people[who].get("job", {}).get("at", []) + Day.people[who].get("story", []).map(func(b: Dictionary) -> Array: return b.be):
-			for thing: String in able.IN_HAND.get(work[1], []): check(able.part.has(thing), "%s has a %s for %s" % [who, thing, work[1]])
+			for thing: String in able.IN_HAND.get(work[1], []): check(able.part.has(thing) or able.LAID.has(thing), "%s has a %s for %s" % [who, thing, work[1]])
 		for friend: String in Day.people[who].get("friends", []): check(Mind.all.has(friend), "%s's friend %s exists" % [who, friend])
 	for place: String in Mind.at:
 		var spot := Day.spot(place, people)
@@ -413,12 +414,13 @@ func test_one_seat_one_person_and_a_full_market() -> void:
 					var taken := {}; var market := 0
 					for who: String in Mind.all:
 						var plan := Day.plan(who)
-						if plan[0] == "road" or plan[1] == "home": continue
+						if plan[0] in ["road", "lane"] or plan[1] == "home": continue
 						check(not taken.has(plan[0]), "%s and %s both have %s on day %d at %.2f in %s" % [who, taken.get(plan[0]), plan[0], day, Game.hour, weather])
 						taken[plan[0]] = who
 						market += int(Mind.at[plan[0]].distance_to(Day.spot("market", people).origin) < 14.0)
 						check(Day.stands(plan[0]), "%s goes to %s, which is not there with %d lamps" % [who, plan[0], lit])
 						if weather == "rain": check(not plan[1] in ["nap", "lie"] or Mind.roofed(plan[0]), "%s naps in the rain at %s" % [who, plan[0]])
+						if weather == "rain": check(not plan[0].begins_with("tables_stool"), "%s sits outside the cloth in the rain" % who)
 					if Market.open():
 						for stall: String in ["sell", "seeds", "animals", "greens", "snacks"]: check(taken.has("stall_" + stall), "nobody sells %s on day %d at %.2f in %s" % [stall, day, Game.hour, weather])
 					if quarter == 44: check(market >= 8 or weather == "rain", "%d people at the market at 11 h on day %d with %d lamps" % [market, day, lit])
@@ -443,6 +445,61 @@ func test_the_evening_fire_draws_them() -> void:
 	Game.lamps = range(1, 13)                                               # another story is loaded, at the same hour
 	check(Mind.all.keys().any(func(who: String) -> bool: return Mind.where(who) in seats), "they sit there at once after loading")
 	Game.lamps = []
+
+## Seen from the lane: people outdoors, not in the dark of the porch, and somebody who walks by.
+func test_the_lane_is_alive() -> void:
+	Game.lamps = range(1, 25)
+	var middle := Vector2(-118, 26); var least := {}
+	for day in range(5, 12):
+		for quarter in range(26, 77):
+			_at(day, quarter * 0.25)
+			var outside := 0; var walk := 0
+			for who: String in Mind.all:
+				var plan := Day.plan(who); var where: String = plan[0]
+				if plan[1] == "home" or where == "road" or Mind._quarter < Mind.all[who].there - 1: continue      # in the last quarter of an hour of the way they are in sight as well
+				walk += int(where == "lane" and Mind._quarter >= Mind.all[who].there)
+				if where.begins_with("porch_") or where in ["tea_shop", "tea_counter", "tea_counter_1"] or where.begins_with("tea_bench"): continue
+				outside += int(Vector2(Mind.all[who].at.x, Mind.all[who].at.z).distance_to(middle) < 35.0)
+			var tea := quarter >= 62 and quarter < 68
+			var hour := quarter / 4; var before: Array = least.get(hour, [99, 99])
+			least[hour] = [mini(before[0], outside), mini(before[1], walk)]
+			check(outside >= (7 if tea else 4), "only %d people outdoors on day %d at %.2f h" % [outside, day, quarter * 0.25])
+			check(walk >= 2, "only %d walk along the lane on day %d at %.2f h" % [walk, day, quarter * 0.25])
+	print("  each hour, at least so many outdoors and walking: ", least)
+	_at(6, 10.0)                                                          # and they really walk, on the road itself
+	for one: Person in people.villagers: one._be_there()
+	var line: Array = Ground.world.roads.valley; var two := 0
+	for i in 240:
+		var walk := 0
+		for one: Person in people.villagers:
+			if one.place != "lane": continue
+			one._think(0.25)
+			var off := 1e9
+			for p: Array in line: off = minf(off, Vector2(p[0], p[2]).distance_to(Vector2(one.global_position.x, one.global_position.z)))
+			check(off < 2.2, "%s is %.1f m beside the road" % [one.who, off])
+			walk += int(one.speed > 0.5)
+		two += int(walk >= 2)
+	print("  at 10 h two or more walk at the same time in %d of 240 moments" % two)
+	check(two > 200, "they walk")
+	Game.lamps = []
+
+func test_nobody_walks_through_the_tables() -> void:
+	var a: Vector3 = Day.spot("tables_2", people).origin; var along: Vector3 = (Day.spot("tables_1", people).origin - a).normalized()
+	var across := along.cross(Vector3.UP); var middle := Vector3.ZERO
+	for i in 4: middle += Day.spot("tables_%d" % (i + 1), people).origin * 0.25
+	for place: String in Mind.at:
+		if not place.begins_with("tables_"): continue
+		var seat := Day.spot(place, people).origin
+		for from: String in ["tea_shop", "chautari", "market"]:
+			var into := Day.doors(place, people); var start := Day.spot(from, people).origin
+			var way := PackedVector3Array([start]) + Ways.route(start, into[0] if into.size() else seat) + into.slice(1) + PackedVector3Array([seat])
+			for i in range(1, way.size()):
+				for part in 41:
+					var p := way[i - 1].lerp(way[i], part / 40.0); var off := p - middle
+					var beside := absf(off.dot(across)); var length := absf(off.dot(along))
+					check(beside > 0.5 or length > 1.6, "from %s to %s right through the table" % [from, place])
+					check(beside < 0.8 or beside > 1.2 or length > 1.6 or Vector2(p.x - seat.x, p.z - seat.z).length() < 0.6, "from %s to %s through a bench" % [from, place])
+					for other: String in Mind.at: check(not other.begins_with("tables_") or other == place or Vector2(p.x - Mind.at[other].x, p.z - Mind.at[other].z).length() > 0.45, "from %s to %s over %s" % [from, place, other])
 
 func test_families_come_back() -> void:
 	Game.lamps = range(1, 20)

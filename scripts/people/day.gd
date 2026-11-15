@@ -30,7 +30,7 @@ static func poses(who: String) -> PackedStringArray:
 	for beat: Dictionary in them.get("story", []): found[beat.be[1]] = true
 	if them.has("home"):
 		for part: Array in them.job.at + [them.job.get("before", them.job.at[0])]: found[part[1]] = true
-		for pose: String in (["draw", "sit", "floor", "eat", "eat_sit", "eat_stand", "warm"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "nap", "lie", "warm"]): found[pose] = true
+		for pose: String in (["draw", "sit", "floor", "eat", "eat_sit", "eat_stand", "warm"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "sip_stand", "sip_squat", "nap", "lie", "warm"]): found[pose] = true
 	return found.keys()
 
 static func spot(place: String, all: Node) -> Transform3D:
