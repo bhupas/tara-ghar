@@ -202,6 +202,7 @@ def head_shawl(b, color, color2=None, kind=CLOTH):
     b.add(cut(cape, cone((0, 1.33, -.02), (0, 1.6, -.02), .05), k=.01), color, int(900 * b.fine), kind, cell=.012, soft=.04, folds=lambda p: .004 * np.sin(p[:, 0] * 45 + p[:, 1] * 25), color2=color2 or color)
 def beads(b):
     tool(b, 'p_beads', 'paw_r', lambda c: path([c + A(.045 * np.sin(t), -.085 - .085 * np.cos(t), -.01) for t in np.linspace(0, 2 * np.pi, 13)], [.0075] * 13), '#7a3b22', 150, LEATHER, .0055)
+    b.bone('p_mudha', None, (0, 0, .06)); b.add(lathe((0, 0, .06), [(0, .2), (.05, .2), (.2, .145), (.36, .2), (.42, .2), (.43, .1)]), '#d8b070', 160, WICKER, 'p_mudha', cell=.014, shadow=False)          # a mudha, the bamboo stool
 def broom(b): tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, .1, .02), c + A(0, -.1, -.03), .013, .016), '#b8402f', 50, grip=(34, 20, -20)); tool(b, 'p_broom', 'paw_r', lambda c: cone(c + A(0, -.09, -.03), c + A(0, -.46, -.13), .016, .075, (1, 1, .4)), '#d0ae62', 150, HAIR, .013, grip=(34, 20, -20))
 def hoe(b): tool(b, 'p_hoe', 'paw_r', lambda c: cone(c + A(.05, .1, .34), c + A(-.12, -.2, -.6), .0135, .0125), '#a5774a', 60, cell=.009); tool(b, 'p_hoe', 'paw_r', lambda c: box(c + A(-.12, -.29, -.57), (.065, .115, .009), .006, (-24, 0, 0)), '#5b6472', 60, BRASS, .009)
 def sack(b):
@@ -225,7 +226,7 @@ def suntali(): b = woman('suntali', '#ad7650', '#4a4442', '#2f7a5c', '#8a2f4a', 
 def farmer(): b = man('farmer', '#935f3e', '#241c18', '#d8a24a', '#5a5f4a', None, '#a07a62', size=1.02); hoe(b); sack(b); b.done()
 def carrier(): b = woman('carrier', '#b07a54', '#1a1412', '#c65a2e', '#3c6b4a', '#7a2f5c', '#f2dc9a', size=.98); doko(b); broom(b); b.done()
 def waterwoman(): b = woman('waterwoman', '#b88560', '#17110f', '#4a5fa8', '#c04a52', '#e8d9b0', '#f6d8a8', size=.99); pot(b); sack(b); b.done()
-def grandmother(): b = woman('grandmother', '#a06c4a', '#cfc9bd', '#6a2f3f', '#4a3f5c', '#a88a5c', '#c9a8b8', bun=False, size=.93, build=1.04); head_shawl(b, '#e6b8a8', '#b8503f', CHECK); beads(b); b.bone('p_mudha', None, (0, 0, .06)); b.add(lathe((0, 0, .06), [(0, .2), (.05, .2), (.2, .145), (.36, .2), (.42, .2), (.43, .1)]), '#d8b070', 160, WICKER, 'p_mudha', cell=.014, shadow=False); b.done()          # a mudha, the bamboo stool
+def grandmother(): b = woman('grandmother', '#a06c4a', '#cfc9bd', '#6a2f3f', '#4a3f5c', '#a88a5c', '#c9a8b8', bun=False, size=.93, build=1.04); head_shawl(b, '#e6b8a8', '#b8503f', CHECK); beads(b); b.done()
 def buyer(): b = man('buyer', '#a87450', '#8a8580', '#b9c6c0', '#4a4a5c', '#7a4a3a', '#8a6a7a', belly=1, build=1.12); b.add(blend(.004, *[path([P(q, .003, 1.4735, -.0975), P(q, .019, 1.4685, -.0905), P(q, .032, 1.458, -.0755)], [.006, .006, .003]) for q in (-1, 1)]), '#8a8580', 120, HAIR, 'head', cell=.0034, shadow=False); sack(b); b.done()
 def nima(): b = pupil('nima', False, '#a56f4b', .8, head=1.55, fine=.5); b.cap(side=.006); b.done()
 def pema():
@@ -240,6 +241,12 @@ def sanu():
     for q in (-1, 1): b.add(cone(P(q, .08, 1.575, .05), P(q, .125, 1.545, .07), .02, .012), b.hair, 90, HAIR, 'head', cell=.006); b.add(ball(P(q, .088, 1.572, .053), (.012, .018, .018)), '#3f9a6a', 50, CLOTH, 'head', cell=.006)
     tool(b, 'p_stick', 'paw_r', lambda c: cone(c + A(0, .12, .03), c + A(0, -.3, -.05), .01, .007), '#8a6238', 40, grip=(34, 50, -6)); b.done()
 
+def beard(b):
+    """Short and white, with a moustache."""
+    jaw = lambda p: np.maximum(np.maximum(p[:, 1] - np.interp(np.abs(p[:, 0]), [0, .02, .034, .055, .075], [1.4415, 1.445, 1.468, 1.492, 1.512]), p[:, 2] - .008), 1.405 - p[:, 1])
+    b.add(both(blend(.012, grow(b.face, .006), ball((0, 1.424, -.062), (.03, .026, .022))), jaw, k=.006), b.hair, 420, HAIR, 'head', cell=.0042, shadow=False)
+    b.add(blend(.004, *[path([P(q, .002, 1.4735, -.0985), P(q, .019, 1.469, -.0905), P(q, .035, 1.4555, -.0735)], [.0066, .0072, .0036]) for q in (-1, 1)]), b.hair, 200, HAIR, 'head', cell=.003, shadow=False)
+
 # ---- three neighbours who stand between the main people and the quiet ones
 def hari():
     """The potter: thin, a white beard, trousers rolled up, an apron the colour of clay."""
@@ -249,9 +256,7 @@ def hari():
     b.add(both(front, lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - .15, p[:, 2] + .045), np.maximum(.64 - p[:, 1], p[:, 1] - .985)), k=.008), '#b9653c', 420, CLOTH, only=('hips', 'spine', 'thigh_l', 'thigh_r'), soft=.03, cell=.009, edge=lambda p: .69 + .02 * np.sin(p[:, 0] * 40) - p[:, 1], color2='#d8b48c')
     b.patuka('#b9653c', .965, .995, r=.026)
     b.hairline = .082; b.cap(); b.add(topi((0, 1.566, .008), .0925, .108, lean=6), '#a8553e', 420, DHAKA, 'head', cell=.005)
-    jaw = lambda p: np.maximum(np.maximum(p[:, 1] - np.interp(np.abs(p[:, 0]), [0, .02, .034, .055, .075], [1.4415, 1.445, 1.468, 1.492, 1.512]), p[:, 2] - .008), 1.405 - p[:, 1])
-    b.add(both(blend(.012, grow(b.face, .006), ball((0, 1.424, -.062), (.03, .026, .022))), jaw, k=.006), b.hair, 420, HAIR, 'head', cell=.0042, shadow=False)
-    b.add(blend(.004, *[path([P(q, .002, 1.4735, -.0985), P(q, .019, 1.469, -.0905), P(q, .035, 1.4555, -.0735)], [.0066, .0072, .0036]) for q in (-1, 1)]), b.hair, 200, HAIR, 'head', cell=.003, shadow=False)
+    beard(b)
     b.bone('p_clay', None, (0, 0, -.58)); b.add(lathe((0, .2, -.58), [(0, .07), (.05, .115), (.12, .135), (.19, .105), (.235, .07), (.26, .078), (.275, .088)]), '#a9714f', 420, LEATHER, 'p_clay', cell=.008, shadow=False, edge=lambda p: np.where(p[:, 1] > .465, .068 - np.hypot(p[:, 0], p[:, 2] + .58), -1), color2='#3a2015')
     sack(b); b.done()
 
@@ -280,6 +285,17 @@ def sarita():
     b.add(blend(.001, glass(-1), glass(1), path([(-.0085, 1.518, -.0925), (0, 1.5205, -.0955), (.0085, 1.518, -.0925)], [.0022] * 3), *[path([P(q, .061, 1.518, -.079), P(q, .078, 1.52, -.03), P(q, .0815, 1.517, .008)], [.0022] * 3) for q in (-1, 1)]), '#5a3a24', 620, LEATHER, 'head', cell=.0022, shadow=False)
     for i, (c, y) in enumerate((('#8a2f3a', 0), ('#f2ead8', .011))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: blend(.001, *[box(c_ + A(q * .056, .034 + y, -.035), (.056 - .004 * i, .006, .078 - .005 * i), .002, (-32, 0, q * 9)) for q in (-1, 1)]), c, 110, CLOTH, .006, grip=(0, -79, -110))
     sack(b); b.done()
+
+def ram():
+    """The old priest of the temple: thin, all in white cotton, a plain shawl, a small red tika."""
+    b = Folk('ram', '#a06a45', '#ece7dc', build=.86, fine=.75, thin=True, brow=.0066, smile=1.2, jaw=.92, nose=1.14, lips='#8c5641'); white = '#f1ece0'
+    b.shirt(white, hem=.9, end=.89, cuff=.042); b.collar(white, .024); b.flare(white, 1., .2, .122, .175, pleats=8, deep=.012, tris=700); b.feet(None, '#5a4432')
+    b.hairline = .087; b.cap(side=.012); beard(b)
+    fold = lambda p: np.abs(p[:, 0] * .8 + p[:, 1] - 1.2 + .035 * np.sign(p[:, 2])) - .052                                   # the shawl: round the shoulders, one end thrown across
+    cape = both(grow(blend(.05, b.trunk(.018), b.sleeve(-1, .06, 1.13, .066), b.sleeve(1, .06, 1.13, .066)), .004), lambda p: 1.15 - .1 * np.clip(-p[:, 2], 0, .2) + .2 * np.abs(p[:, 0]) - p[:, 1], k=.012)
+    b.add(blend(.012, cut(cape, cone((0, 1.33, -.02), (0, 1.6, -.02), .058), k=.01), both(both(b.trunk(.03), fold, k=.01), lambda p: .95 - p[:, 1], k=.01)), '#c99a5b', 760, CLOTH, cell=.0105, soft=.04, only=('chest', 'spine', 'hips', 'arm_l', 'arm_r'), folds=lambda p: .004 * np.sin(p[:, 0] * 45 + p[:, 1] * 30))
+    b.add(both(ball((0, 1.566, -.085), (.0048, .0095, .012)), grow(b.face, .0016), k=.001), '#c8281e', 60, SKIN, 'head', cell=.0014, shadow=False)
+    beads(b); broom(b); sack(b); b.done()
 
 # ---- what they work with. It stays where it is when they go home
 def planks(b, color, *boxes, kind=CLOTH, edge=None, color2='#000000'):
@@ -323,7 +339,7 @@ def glass():
     b.add(lathe((0, 0, 0), [(-.055, .03), (.045, .038)]), '#b9733a', 90, LEATHER, 'root', cell=.006); b.add(lathe((0, 0, 0), [(.043, .039), (.062, .041)]), '#efe9da', 60, LEATHER, 'root', cell=.004, shadow=False)
     b.save(.2)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, wheel, loom, plate, glass]
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, wheel, loom, plate, glass]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

@@ -34,6 +34,10 @@ for i, turn in enumerate((80, -80, 105, -105)): c, d = math.cos(math.radians(tur
 put('chautari_nap', -117.3, 51.6, -27, 59.21)                                   # on the stone bench beside it
 smithy = lambda x, z: (-109.5 + .2092 * x + .9779 * z, 67.3 - .9779 * x + .2092 * z)             # where the village put it; its stone floor is at 57.9
 put('anvil', *smithy(.555, 1.354), smithy(.55, .55), 57.9); put('forge_rest', *smithy(-1.5, 2.1), smithy(-1.2, 5.), 57.9); put('forge_watch', *smithy(-.6, 3.6), smithy(.55, .55))
+temple = lambda x, z: (-371.5 + .31532 * x + .94898 * z, 34 - .94898 * x + .31532 * z)            # the pagoda looks east: x along its front, z out of the door
+up = [(*temple(0, z), 143.43 + y) for z, y in ((5.6, 0), (4.7, .48), (3.9, .96), (3.1, 1.44), (2.45, 1.44))]; up = [(x, y, z) for x, z, y in up]      # its steps
+put('temple_sweep', *temple(1.1, 7.), temple(.2, 5.2)); put('temple_beads', *temple(1.18, 2.45), temple(1.18, 9.), 144.87, up)
+bell = temple(-3.2, 9.); put('bell_side', *temple(-6.6, 7.), (-365.2, 40.4), doors=[(bell[0], ground(*bell), bell[1])])      # he looks at whoever stands before the great bell
 mx, my, mz = W['places']['market']
 STALLS = dict(sell=(-4.4, -4.3, 40), seeds=(-5.6, 3.5, 109), animals=(-1.4, 6.9, 166), greens=(-1.1, -5.9, 3), cloth=(5.7, -4.1, -43), pots=(7.3, 0, -89), fruit=(3.3, 6.7, -160), snacks=(7.4, 4.6, -117))     # as in tools/village_scene.gd
 def by(stall, lx, lz): x, z, yaw = STALLS[stall]; s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); return mx + x + lx * c + lz * s, mz + z - lx * s + lz * c      # buyers stand at +lz
@@ -46,7 +50,7 @@ def at_home(id, x, z): a, b, h = home(id, z, x); dx, dz = dict(school=(-3., 1.3)
 def yard(n, id, x, z, turn): a, b, yaw, y = at_home(id, x, z); put(n, a, b, yaw + turn, y)
 yard('potters_wheel', 'hari', 2.4, 4.75, 180); yard('loom', 'dolma', -2.2, 4.75, 180)
 yard('school_board', 'school', -2.5, 6.7, 150); yard('school_1', 'school', -4.8, 8.45, 0); yard('school_2', 'school', -3.2, 8.45, 0); yard('school_3', 'school', -4.8, 9.8, 0); yard('school_4', 'school', -3.2, 9.8, 0); yard('school_porch', 'school', 1.6, 3.2, 90); yard('school_porch_1', 'school', -.2, 3.1, -80); yard('school_porch_2', 'school', -.2, 3.7, -100)
-for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n9', 'mill', 'empty1', 'empty2', 'empty3'):      # every home with one of ours in it: two seats on the bench, the floor beside the door, and before the firewood room to lie down
+for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n9', 'mill', 'ram', 'empty1', 'empty2', 'empty3'):      # every home with one of ours in it: two seats on the bench, the floor beside the door, and before the firewood room to lie down
     w, d = HOMES[id].get('w', 8.4), HOMES[id].get('d', 5.2) / 2; yard(id, id, 0, d + .4, 0)      # and their door
     for i, (side, out) in enumerate(((-w * .27 + .35, .57), (-w * .27 + 1.05, .57), (1.35, .7), (w * .28 + .55, 1.))): yard(f'porch_{id}_{i + 1}', id, side, d + out, 180)
 for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
@@ -56,7 +60,7 @@ x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)             
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
-      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita')]
+      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita', 'ram')]
 LIKE = dict(seedman=('farmer', 1.2), herder=('buyer', 1.6), clothier=('waterwoman', 2.6), potwoman=('grandmother', 2.), fruiterer=('carrier', 1.9), cook=('waterwoman', 3.6), shopper=('carrier', .6), trader=('farmer', 2.9), idler=('buyer', -2.4), porter=('carrier', -.5), homecomer=('farmer', 2.1), aunt=('grandmother', 3.6), basketwoman=('carrier', 3.2), boy=('nima', 0), terracer=('farmer', -.55), girl=('pema', 0))      # who: somebody else's body, how far the clothes are dyed
 WHO += [(who.capitalize(), body, None) for who, (body, _) in LIKE.items()]
 BEASTS = [('Cow', 'cow', -126.5, 40.5, 70), ('Goat1', 'goat', -147.2, -48.9, 40), ('Goat2', 'goat', -148.6, -50.6, 200), ('Goat3', 'goat', mx - 1.8, mz + 7.5, 200), ('Hen6', 'hen', mx - .9, mz + 7.8, 30), ('Hen1', 'hen', -117.2, 26.6, 0), ('Hen2', 'hen', -115.9, 28.2, 100), ('Hen3', 'hen', -118.2, 29.3, 200), ('Hen4', 'hen', -147.8, 30.3, 60), ('Hen5', 'hen', -146.4, 34.6, 160),
