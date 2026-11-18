@@ -465,6 +465,8 @@ func temple() -> void:
 	var at: Array = world.places.temple
 	var place := group("Temple", Vector3(at[0] - 3.5, at[1], at[2]), 1.25)
 	model("temple", "Pagoda", Vector3.ZERO, 0.0, place)
+	var bell := group("Great_bell", Vector3(-4.6, 2.25, 6.2), 0.3, place)        # its tongue hangs there once you have brought it
+	shown(model("bell_tongue", "Tongue", Vector3.ZERO, 0.0, bell), {"flag": "bell_rung"}); thing("great_bell", "", Vector3(0, -0.75, 0), Vector3(1.1, 1.3, 1.6), bell)
 	lantern(73, "stone", Vector3(-2.7, 0, 7.4), 0.0, place)
 
 ## ---- the far places ----

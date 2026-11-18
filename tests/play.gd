@@ -95,7 +95,27 @@ func _sixteen_dinners() -> void:
 		var to := player.camera.global_position.direction_to(cat.global_position); player.yaw = atan2(-to.x, -to.z); player.pitch = asin(to.y)
 		await get_tree().process_frame
 		if main.ui.mode == "talk": break
-	await _check("saw_cat_wall"); await _use("doorstep"); await _step("live"); _true(Game.lamps.size() == 22, "22 lamps: %s" % [Game.lamps])
+	await _check("saw_cat_wall"); await _use("doorstep"); await _step("bell"); _true(Game.lamps.size() == 22, "22 lamps: %s" % [Game.lamps])
+	await _at(9.0); await _use("talk_ram"); await _check("name_ram"); await _use("talk_ram"); await _use("great_bell"); await _step("tiger", 73); _lamp(46)
+	await _tigers_and_goats(); await _step("live", 48); _true(Game.lamps.size() == 25, "25 lamps: %s" % [Game.lamps])
+
+## A game with the real keys and the mouse. It is cut short after six goats: how games end is in test_logic.gd.
+func _tigers_and_goats() -> void:
+	await _use("talk_hajurba"); await _pick("I take the goats")
+	var board: BoardGame = main.get_node("Baghchal")
+	await _until(func() -> bool: return board._turn, 12.0, "the board is out")
+	for i in 2: await _press("pause")
+	_true(main.ui.mode == "game" and not get_tree().paused, "back from the menu to the board")
+	var was := board._here; var mouse := InputEventMouseMotion.new(); mouse.relative = Vector2(400, 0); Input.parse_input_event(mouse)
+	await _wait(0.1); _true(board._here % 5 > was % 5, "the mouse moves the ring")
+	was = board._here; await _press("left"); _true(board._here % 5 == was % 5 - 1, "and so do the keys")
+	for i in 6:
+		await _until(func() -> bool: return board._turn, 12.0, "goat %d" % (i + 1))
+		var spot := board.game.think(2).y; board._pointer = Vector2(spot % 5, spot / 5); board._look()
+		if i == 5: board.game.taken = BaghChal.ENOUGH
+		await _press()
+	await _until(func() -> bool: return main.ui.mode == "talk", 20.0, "he has something to say")
+	await _check("bagh_played"); _true(Game.flags.get("bagh_lost", 0) == 1 and Game.clock_runs and not player.seat, "one game lost, and up again")
 
 ## The clock at once, as after sleeping.
 func _at(hour: float) -> void: await _listen(); Game.hour = hour; Game.loaded.emit(); await _wait(1.0)
@@ -117,9 +137,9 @@ func _until(done: Callable, seconds: float, what: String) -> void:
 		await get_tree().process_frame
 	_true(done.call(), what)
 
-func _press() -> void:
+func _press(what := "use") -> void:
 	for down: bool in [true, false]:
-		var e := InputEventAction.new(); e.action = "use"; e.pressed = down
+		var e := InputEventAction.new(); e.action = what; e.pressed = down
 		Input.parse_input_event(e)
 		for i in 3: await get_tree().process_frame
 
@@ -138,6 +158,7 @@ func _pick(words: String) -> void:
 		await _wait(0.2)
 		if main.ui.line.visible_ratio < 1.0: continue
 		heard = main.ui.answers.get_children().map(func(answer: Label) -> String: return answer.get_meta("text"))
+		if heard.is_empty(): await _press(); continue          # more to say before the question
 		for n in heard.size():
 			if words in heard[n]:
 				main.ui._choose(n)

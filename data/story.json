@@ -30,7 +30,9 @@
  {"id": "rooms", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Dolma's blanket is for the guest room, Hari's paints are for the art room", "wonder": "How do two people stay angry for ten years and nine months?", "at": "tara_ghar", "until": ["room_guest", "room_art"], "then": ["say:rooms_done", "save"]},
  {"id": "visit", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Be at home when the sun goes down. Walk softly", "wonder": "Kanchha has put out a second bowl and will not discuss it", "at": "tara_ghar", "start": ["flag:cat_on_wall"], "until": ["saw_cat_wall"], "then": ["flag:gift_2", "save"]},
  {"id": "clapper", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Look on the front step", "wonder": "He looked at every lamp. Was he counting?", "at": "tara_ghar", "until": ["saw_clapper"], "then": ["save"]},
- {"id": "live", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Live here a while: farm, market, ride the ring road", "wonder": "A bell without a voice, up at the temple", "at": "temple", "until": ["never"], "then": []}
+ {"id": "bell", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Hang the bronze tongue in the great bell at the temple, up the hill", "wonder": "How does a small cat carry something that heavy?", "at": "temple", "until": ["bell_rung"], "then": ["lamp:73", "lamp:46", "say:bell_done", "save"]},
+ {"id": "tiger", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Play a game of tigers and goats with Hajurba at the resting place, by day", "wonder": "Where does a brass tiger go at night?", "at": "chautari", "until": ["bagh_played"], "then": ["lamp:48", "say:tiger_done", "save"]},
+ {"id": "live", "chapter": "Chapter 2: Sixteen dinners", "big": "Light the valley so Kitler finds his way home", "today": "Live here a while: farm, market, ride the ring road", "wonder": "The bell rings at dusk. Somebody up in the wood stops to listen", "at": "tara_ghar", "until": ["never"], "then": []}
 ],
 "things": {
  "front_door": [{"when": ["!door_fell"], "prompt": "Knock", "do": ["sound:knock", "say:kanchha_door"]}],
@@ -54,6 +56,8 @@
  "path_stone_6": [{"when": ["path_open", "!path_stone_6"], "prompt": "Set the stone", "do": ["flag:path_stone_6", "sound:stone_set", "moment:path_stone"]}],
  "seed_sack": [{"when": ["maya_has_wood", "!has_seeds"], "prompt": "Take seeds", "do": ["flag:has_seeds", "give:seed_radish:4", "give:seed_mustard:4", "give:seed_potato:4", "sound:paper"]}],
  "kitchen_hearth": [{"when": ["rice>=1", "lentils>=1", "!cooked"], "prompt": "Cook dal bhat", "do": ["take:rice", "take:lentils", "moment:cook"]}, {"when": ["cooked"], "prompt": "Stir", "do": ["sound:stir"]}, {"when": ["met_maya"], "prompt": "Look in the pots", "do": ["say:kitchen_empty"]}],
+ "talk_ram": [{"when": ["saw_gift", "!name_ram"], "prompt": "Talk", "do": ["say:ram_name"]}, {"when": ["saw_clapper", "!bell_rung"], "prompt": "Talk", "do": ["say:ram_bell"]}, {"when": [], "prompt": "Talk", "do": ["life:ram_again"]}],
+ "great_bell": [{"when": ["saw_clapper", "!bell_rung"], "prompt": "Hang the tongue and ring", "do": ["flag:bell_rung", "sound:temple_bell", "moment:bell"]}, {"when": ["bell_rung"], "prompt": "Ring", "do": ["sound:temple_bell", "moment:bell"]}, {"when": [], "prompt": "Look inside", "do": ["say:bell_dumb"]}],
  "doorstep": [{"when": ["gift_2", "!saw_clapper"], "prompt": "Look", "do": ["flag:saw_clapper", "say:clapper"]}, {"when": ["gift_1", "!saw_gift"], "prompt": "Look", "do": ["flag:saw_gift", "say:gift"]}],
  "market_sell": [{"when": [], "prompt": "Sell", "do": ["market:sell"]}],
  "market_seeds": [{"when": [], "prompt": "Buy", "do": ["market:buy"]}],

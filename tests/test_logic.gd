@@ -193,8 +193,9 @@ func test_sixteen_dinners() -> void:
 	_do("school_ladder"); at.call("library", [66]); _do("wake_library"); at.call("wall", [12]); _do("wall_gate"); at.call("wall", [])
 	for who: String in ["hari", "hari", "dolma", "dolma", "hari", "dolma"]: _do("talk_" + who)          # asking twice only makes them impatient
 	at.call("gate", []); _do("wall_gate"); at.call("rooms", [26, 28, 58]); _do("wake_guest"); _do("wake_art"); at.call("visit", [7, 56])
-	Story.say("cat_wall"); _listen(); at.call("clapper", []); _do("doorstep"); at.call("live", [])
-	check(Game.lamps.size() == 18, "18 lamps, not %d" % Game.lamps.size())
+	Story.say("cat_wall"); _listen(); at.call("clapper", []); _do("doorstep"); at.call("bell", [])
+	_do("great_bell"); at.call("tiger", [73, 46]); Story.say("bagh_first"); _listen(); at.call("live", [48])
+	check(Game.lamps.size() == 21, "21 lamps, not %d" % Game.lamps.size())
 	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
 	Story.moment.disconnect(hear)
 

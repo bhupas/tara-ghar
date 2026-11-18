@@ -257,7 +257,7 @@ func _life(ear: Vector3) -> void:
 	for h in _homes:
 		if h.distance_squared_to(ear) < home.distance_squared_to(ear): home = h
 	if _is(4.5, 7.5): _maybe("rooster", 14, _homes.pick_random(), ear)
-	if _is(5.4, 6.2) or _is(17.8, 18.6): _maybe("temple_bell", 20, _place("temple"), ear)
+	if Game.has_flag("bell_rung") and (_is(5.4, 6.2) or _is(17.8, 18.6)): _maybe("temple_bell", 20, _place("temple"), ear)
 	if _is(8.0, 11.5) or _is(13.0, 17.0): _maybe("forge", 7, _forge, ear)
 	_maybe("dog_bark", 35, _homes.pick_random(), ear)
 	if not dry: _maybe("thunder_far", 75, away, ear)

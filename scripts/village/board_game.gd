@@ -91,7 +91,7 @@ func _remember(end: String) -> void:
 	if end == "": return Story.say("bagh_left")
 	if end == yours: Game.set_flag("bagh_won", Game.flags.get("bagh_won", 0) + 1)
 	elif end != "nobody": Game.set_flag("bagh_lost", Game.flags.get("bagh_lost", 0) + 1)
-	var first := not Game.has_flag("bagh_played"); Game.set_flag("bagh_played")
+	var first := not Game.has_flag("bagh_played")
 	if first: Story.say("bagh_first")
 	if not Game.has_flag("bagh_honest") and (end == yours or Game.flags.get("bagh_lost", 0) >= 3): Story.say("bagh_honest_won" if end == yours else "bagh_honest_lost")
 	elif not first: Story.say("bagh_again")

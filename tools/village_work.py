@@ -105,9 +105,13 @@ def school():
     m = M('Board_to60'); [m.beam('wood', (x, -.3, 0), (x, 1.9, -.12), .1, W * 2.) for x in (-.95, .95)]; m.box('wood', (-1.05, .75, -.08), (1.05, 1.85, -.02), W * 2.6); m.box('paint', (-.96, .83, -.02), (.96, 1.77, -.01), (.03, .07, .055)); c = (.70, .70, .64)
     for i, x in enumerate((-.7, -.35, 0, .35)): a = .11; [m.beam('paint', (x + p[0] * a, 1.5 + p[1] * a, -.005), (x + q[0] * a, 1.5 + q[1] * a, -.005), .018, c, sides=3) for p, q in (((-1, 1), (1, 1)), ((.2, 1), (.2, -1)), ((-.8, .2 * i - .3), (.2, 0)))]
     m.tris('paint', [[[.3, .95, -.006], [.75, .95, -.006], [.52, 1.25, -.006]]], (.62, .60, .40)); m.quads('paint', [[[-.75, 1.02 + .0, -.006], [-.05, 1.02, -.006], [-.05, 1.05, -.006], [-.75, 1.05, -.006]], [[-.75, 1.14, -.006], [-.2, 1.14, -.006], [-.2, 1.17, -.006], [-.75, 1.17, -.006]]], c); write('school_board', [m, solid('Board', [((-1, 0, -.15), (1, 1.9, 0))])], reach=1., cell=.05)
-def bell(m, x, y, z, k=1.):                                               # small ones hang in rows under eaves, so they are plain
-    with m.pen(x, y, z, k=k): m.beam('metal', (0, .05, 0), (0, -.12, 0), .05, IRON, sides=5 if k > .5 else 3, caps=False); m.lathe('brass', [(.36, -.82), (.38, -.80), (.31, -.62), (.26, -.35), (.2, -.2), (.1, -.13), (0, -.12)] if k > .5 else [(.38, -.82), (.24, -.3), (0, -.12)], BRASS, 12 if k > .5 else 6); m.lathe('paint', [(0, -.5), (.30, -.79)], DARK, 12 if k > .5 else 6); k > .5 and m.beam('metal', (0, -.4, 0), (0, -.9, 0), .07, IRON, sides=6)
+def bell(m, x, y, z, k=1., tongue=True):                                               # small ones hang in rows under eaves, so they are plain
+    with m.pen(x, y, z, k=k): m.beam('metal', (0, .05, 0), (0, -.12, 0), .05, IRON, sides=5 if k > .5 else 3, caps=False); m.lathe('brass', [(.36, -.82), (.38, -.80), (.31, -.62), (.26, -.35), (.2, -.2), (.1, -.13), (0, -.12)] if k > .5 else [(.38, -.82), (.24, -.3), (0, -.12)], BRASS, 12 if k > .5 else 6); m.lathe('paint', [(0, -.5), (.30, -.79)], DARK, 12 if k > .5 else 6); k > .5 and tongue and m.beam('metal', (0, -.4, 0), (0, -.9, 0), .07, IRON, sides=6)
 
+def tongue():
+    """the voice of the great bell, hung on its strap; it swings from its top"""
+    start(342); m = M('Tongue_to90'); m.beam('cloth', (0, .02, 0), (0, -.36, 0), .035, (.16, .08, .04), sides=5); m.lathe('brass', [(0, -.86), (.05, -.85), (.085, -.80), (.092, -.74), (.07, -.67), (.04, -.60), (.034, -.42), (.05, -.38), (.03, -.34), (0, -.33)], np.array(BRASS) * .8, 10)
+    write('bell_tongue', [m], reach=.5, cell=.03)
 def spout():
     """three carved stone spouts (dhunge dhara) in a sunken court of old stone"""
     start(331); m, d, w = M('Court_to150'), M('Pots_to50_noshadow'), M('Water_to90_noshadow'); s = (.32, .30, .27); L = 7.4
@@ -162,10 +166,10 @@ def temple():
     for s_ in (-1, 1):                                                        # two stone lions beside the steps
         with m.pen(s_ * 1.7, 0, 5.75): block(m, (-.5, -.6, -.6), (.5, .55, .6), s, .4); c = (.44, .41, .36); m.rock('stone', (0, 1.0, -.12), (.3, .42, .36), c, 0, 9, 6); m.rock('stone', (0, 1.55, .16), (.3, .29, .28), c, 0, 9, 6); m.rock('stone', (0, 1.47, .4), (.17, .14, .14), c, 0, 7, 4); [m.beam('stone', (q, .55, .3), (q, 1.15, .22), .17, c, sides=6) for q in (-.17, .17)]; [m.ball('stone', (q, 1.63, .4), .045, DARK, 5, 4) for q in (-.1, .1)]; [m.rock('stone', (q, 1.82, .05), (.08, .1, .06), c, 0, 5, 3) for q in (-.2, .2)]
     with m.pen(-4.6, 0, 6.2, .3):                                             # the great bell, lamp 73 hangs beside it
-        block(m, (-1.2, -.6, -.7), (1.2, .4, .7), s, .5); [m.beam('stone', (x, .4, 0), (x, 2.7, 0), .34, (.36, .33, .29)) for x in (-.85, .85)]; m.box('stone', (-1.2, 2.7, -.28), (1.2, 2.98, .28), (.38, .35, .3)); bell(m, 0, 2.7, 0, 1.45)
+        block(m, (-1.2, -.6, -.7), (1.2, .4, .7), s, .5); [m.beam('stone', (x, .4, 0), (x, 2.7, 0), .34, (.36, .33, .29)) for x in (-.85, .85)]; m.box('stone', (-1.2, 2.7, -.28), (1.2, 2.98, .28), (.38, .35, .3)); bell(m, 0, 2.7, 0, 1.45, False)       # its tongue is Kitler's gift: bell_tongue
     with m.pen(4.2, 0, 6.0): m.box('metal', (-.9, .8, -.2), (.9, .86, .2), IRON); [m.beam('metal', (x, -.2, 0), (x, .8, 0), .06, IRON) for x in (-.8, .8)]; [m.ball('brass', (x, .9, 0), (.06, .04, .06), BRASS, 7, 4) for x in np.linspace(-.75, .75, 9)]
     m.foot((-4.9, 0, 5.05), (-1.3, 0, 5.05), 4); m.foot((1.3, 0, 5.05), (4.9, 0, 5.05), 4); m.foot((5.05, 0, 4.9), (5.05, 0, -4.9), 9); m.foot((-5.05, 0, -4.9), (-5.05, 0, 4.9), 9); m.foot((4.9, 0, -5.05), (-4.9, 0, -5.05), 9)
     a = G.random(60) * 6.28; q = G.uniform(5.3, 7, 60); d.litter(np.stack([np.cos(a) * q, 0 * a + .03, np.sin(a) * q], 1), .06, (.72, .2, .05))
     walk = [[[-.95, 0, 5.8], [.95, 0, 5.8], [.95, Y, 3.4], [-.95, Y, 3.4]]]
     write('temple', [m, d, f, solid('Temple', [((-q_, -.8 if i == 0 else 0, -q_), (q_, (i + 1) * H, q_)) for i, q_ in enumerate((4.95, 4.15, 3.35))] + [((-r, Y, -r), (r, Y + 6, r)), ((-5.8, 0, 5.5), (-3.4, 2.9, 6.9)), ((3.3, 0, 5.8), (5.1, .9, 6.2))] + [((s_ * 1.7 - .5, 0, 5.15), (s_ * 1.7 + .5, 1.8, 6.35)) for s_ in (-1, 1)], walk)], cell=.13, reach=4., crooked=0)
-WORK = dict(forge=forge, mill_wheel=mill, school_yard=school, water_spout=spout, temple=temple)
+WORK = dict(bell_tongue=tongue, forge=forge, mill_wheel=mill, school_yard=school, water_spout=spout, temple=temple)

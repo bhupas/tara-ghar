@@ -140,6 +140,9 @@ func _moment(id: String) -> void:
 			Game.hour = maxf(Game.hour, 18.3)
 			ui.fade(0.0, 1.5)
 		"path_stone": Story.count_stones()
+		"bell":
+			var tongue: Node3D = $Village/Temple/Great_bell/Tongue; var swing := create_tween()
+			for i in 9: swing.tween_property(tongue, "rotation:x", (0.42 if i % 2 else -0.42) * (1.0 - i / 8.0), 0.55).set_trans(Tween.TRANS_SINE)
 		"bagh_goats", "bagh_tigers": $Baghchal.play(id.trim_prefix("bagh_"), get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == "hajurba")[0], player, ui)
 		"cook":
 			Game.set_flag("cooking")
