@@ -9,7 +9,8 @@ const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "le
 @onready var line: Label = $Talk/Line
 @onready var answers: VBoxContainer = $Talk/Answers
 
-var mode := "dark": set = _set_mode ## play, talk, book, letter, menu, dark
+var mode := "dark": set = _set_mode ## play, talk, game (at the board), book, letter, menu, dark
+var _before := "play"               ## where the menu goes back to
 var _lines: Array = []
 var _chosen := 0
 var _since := 0.0
@@ -28,7 +29,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(func(_id: int) -> void: toast("Lamp %d of 108" % Game.lamps.size()))
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = "%s   %s" % [_key("use"), prompt] if prompt else "")
-	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = "talk" if Story.talk else "play")
+	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(func() -> void: get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST))
 	_apply()
@@ -52,8 +53,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_echo(): return
 	if event.is_action_pressed("pause"):
 		match mode:
-			"play", "talk": mode = "menu"
-			"menu": mode = "talk" if Story.talk else "play"
+			"play", "talk", "game": _before = mode; mode = "menu"
+			"menu": mode = _before
 			"book": mode = "play"
 	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
 		mode = "play" if mode == "book" else "book"
@@ -92,7 +93,7 @@ func _on_talk(talk: Dictionary) -> void:
 
 ## Somebody calls out as you pass. You do not have to stop.
 func call_out(who: String, words: String) -> void:
-	if mode != "play": return
+	if mode not in ["play", "game"]: return
 	_lines = []
 	$Talk.visible = true
 	_write([who, words])
@@ -221,7 +222,7 @@ func show_letter() -> void:
 ## The key or button that does this, for the last thing the player touched.
 func _key(action: String) -> String:
 	var pad := Input.get_connected_joypads().size() > 0
-	return {"use": "Ⓐ" if pad else "E"}.get(action, "")
+	return {"use": "Ⓐ" if pad else "E", "jump": "Ⓧ" if pad else "Space"}.get(action, "")
 
 func _apply() -> void:
 	$Hud/Minimap.visible = Settings.values.minimap

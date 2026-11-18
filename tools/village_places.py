@@ -136,4 +136,38 @@ def paws():
         x, _, rx, _, rz = rocks[0]; [m.tuft((math.sin(q) * rx * 1.02, -.02, math.cos(q) * rz * 1.02), G.uniform(.16, .34)) for q in np.linspace(.3, 6.3, tufts) + G.normal(0, .2, tufts)]
         write(name, [m, solid('Stone', [((-rx * .85, -.3, -rz * .85), (rx * .85, top, rz * .85))])], reach=1., cell=.06)
 
-PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones, paws=paws)
+def bagh():
+    """Hajurba's good board and its pieces, seen from very near: scenes/baghchal.tscn. The points are .095 apart; row 0 is his side (-z)"""
+    s, y = .095, .058; m = M('Board_to40'); dark, inlay = np.array((.20, .085, .035)), (.62, .46, .22)
+    for i in range(6): m.box('wood', (-.25 + i * .0835, .008, -.25), (-.25 + (i + 1) * .0835 - .0012, y - .002, .25), vary(dark * 1.25, 1, .13)[0], .1)
+    for a, b in (((-.262, -.262), (.262, -.246)), ((-.262, .246), (.262, .262)), ((-.262, -.262), (-.246, .262)), ((.246, -.262), (.262, .262))): m.box('wood', (a[0], 0, a[1]), (b[0], y + .006, b[1]), dark * .8, .1)
+    for i, x in enumerate((-.262, .262)):
+        for z in (-.262, .262): m.box('brass', (x - .022 if i else x - .002, -.001, z - (.022 if z > 0 else .002)), (x + .002 if i else x + .022, y + .0075, z + (.002 if z > 0 else .022)), BRASS)
+    L = lambda a, b, w=.0036: (lambda p, q: (lambda n: m.quads('paint', [[p - n, q - n, q + n, p + n]] if np.cross(q - p, n)[1] > 0 else [[p + n, q + n, q - n, p - n]], inlay))(np.cross([0, 1, 0], (q - p) / np.linalg.norm(q - p)) * w / 2))(np.array([a[0] * s, y, a[1] * s]), np.array([b[0] * s, y, b[1] * s]))
+    for i in range(-2, 3): L((i, -2), (i, 2)); L((-2, i), (2, i))
+    for a, b in (((-2, -2), (2, 2)), ((-2, 2), (2, -2)), ((-2, 0), (0, -2)), ((0, -2), (2, 0)), ((2, 0), (0, 2)), ((0, 2), (-2, 0))): L(a, b)
+    for x in range(-2, 3):
+        for z in range(-2, 3): m.beam('paint', (x * s, y - .002, z * s), (x * s, y + .0006, z * s), .017, inlay, sides=10)
+    write('bagh_board', [m], reach=.3, cell=.012)
+    m = M('Tiger_to40'); T = m.pen(k=1.42); T.__enter__(); gold = np.array((.80, .40, .055)); st = (.07, .03, .012)      # sitting, polished brass, looking at +z
+    m.lathe('paint', [(0, 0), (.021, 0), (.0215, .004), (.017, .007)], gold * .7, 12); m.ball('paint', (0, .019, -.003), (.0145, .015, .0165), gold, 10, 6); m.ball('paint', (0, .031, .004), (.0112, .014, .0105), gold, 10, 6)
+    m.ball('paint', (0, .0475, .0085), (.0125, .0112, .0115), gold * 1.05, 10, 6); m.ball('paint', (0, .044, .0185), (.0066, .005, .005), gold * 1.25, 8, 4); m.ball('paint', (0, .0467, .0226), (.0024, .0018, .0016), st, 6, 3)
+    for x in (-1, 1):
+        m.ball('paint', (x * .0092, .0575, .006), (.0042, .0046, .0025), gold, 7, 4); m.ball('paint', (x * .0046, .0502, .0186), (.0017, .0021, .0012), st, 6, 3); m.beam('paint', (x * .0068, .024, .0125), (x * .0072, .004, .0165), .0075, gold, sides=7, w2=.9); m.ball('paint', (x * .0072, .0065, .0185), (.005, .0032, .0062), gold * 1.1, 7, 4); m.ball('paint', (x * .013, .011, .001), (.006, .0085, .0115), gold, 7, 4)
+        for z, w in ((-.013, .011), (-.004, .012), (.004, .0112)): m.beam('paint', (x * .0142 * (1 if z > -.01 else .82), .014, z), (x * .006, .0335, z + .002), .0026, st, sides=4)
+        m.beam('paint', (x * .0052, .0578, .0125), (x * .0015, .0545, .0175), .0018, st, sides=4)
+    t = [(0, .010, -.018), (.010, .010, -.025), (.020, .013, -.020), (.0225, .020, -.012)]; [m.beam('paint', a, b, .0052, gold if i < 2 else st, sides=6) for i, (a, b) in enumerate(zip(t[:-1], t[1:]))]
+    T.__exit__(None, None, None); write('bagh_tiger', [m], reach=.06, cell=.005)
+    m = M('Goat_to40'); w = np.array((.80, .74, .62)); h = (.16, .10, .06)
+    with m.pen(k=1.5):                                                        # standing, white clay, horns laid back, a beard, a red collar
+        m.ball('paint', (0, .0175, -.003), (.0088, .0092, .0145), w, 10, 6); m.beam('paint', (0, .0205, .0075), (0, .0305, .0125), .0098, w, sides=8, w2=.72); m.beam('paint', (0, .0240, .0088), (0, .0262, .0101), .0112, (.55, .04, .03), sides=8)
+        m.beam('paint', (0, .0335, .0110), (0, .0290, .0245), .0092, w * 1.04, sides=8, w2=.58); m.ball('paint', (0, .0288, .0245), (.0027, .0024, .0018), h, 6, 3); m.beam('paint', (0, .0270, .0205), (0, .0195, .0195), .0036, w * .72, sides=5, w2=.25)
+        for x in (-1, 1):
+            m.beam('paint', (x * .0028, .0365, .0125), (x * .0042, .0440, .0070), .0034, h, sides=6, w2=.7); m.beam('paint', (x * .0042, .0440, .0070), (x * .0062, .0445, -.0010), .0024, h, sides=6, w2=.35)
+            m.beam('paint', (x * .0036, .0340, .0118), (x * .0125, .0300, .0100), .0042, w * .82, sides=5, w2=.45); m.ball('paint', (x * .0040, .0332, .0158), (.0012, .0015, .0015), (.02, .012, .012), 6, 3)
+            for z in (-.0125, .0055): m.beam('paint', (x * .0052, .0150, z), (x * .0058, .0030, z + .0006), .0046, w * .86, sides=6, w2=.8); m.beam('paint', (x * .0058, .0032, z + .0006), (x * .0058, 0, z + .001), .0042, h, sides=6)
+        m.beam('paint', (0, .0220, -.0160), (0, .0285, -.0195), .0042, w, sides=5, w2=.5)
+    write('bagh_goat', [m], reach=.05, cell=.005)
+    m = M('Walnut_to40'); n = (.33, .19, .085); m.ball('paint', (0, .0205, 0), (.0185, .0205, .0172), n, 11, 8); a = np.linspace(-1.55, 1.55, 13)      # stands in for the fourth tiger
+    [m.beam('paint', (0, .0205 + .0212 * math.sin(p), k * .0180 * math.cos(p)), (0, .0205 + .0212 * math.sin(q), k * .0180 * math.cos(q)), .0034, np.array(n) * .7, sides=4) for k in (-1, 1) for p, q in zip(a[:-1], a[1:])]; write('bagh_walnut', [m], reach=.04, cell=.004)
+PLACES = dict(tea_shop=tea, chautari=chautari, baghchal=roadside, path_stones=stones, paws=paws, bagh_board=bagh)
