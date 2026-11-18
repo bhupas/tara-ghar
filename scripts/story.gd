@@ -1,6 +1,6 @@
 extends Node
 ## Runs the story in data/story.json and data/talk.json. It knows what comes next; it does not know how it looks.
-## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open"; "!" in front turns one around.
+## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open", "board_out"; "!" in front turns one around.
 ## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone,
 ## life:x (what they are doing just now; asked again, the talk x), knock (at the door of somebody who may be out or asleep).
 
@@ -17,6 +17,7 @@ var names: Dictionary = _read("talk").names
 var called: Dictionary = _read("talk").called
 var life: Dictionary = _read("talk").life              ## what they say about what they are doing
 var knock: Dictionary = _read("talk").knock
+var bagh: Dictionary = _read("talk").bagh              ## what is said over the board, scripts/village/board_game.gd
 var kitler: Dictionary = _read("talk").kitler          ## who calls him what
 var step: Dictionary = steps[0]
 var talk := {}
@@ -52,6 +53,8 @@ func holds(condition: String) -> bool:
 		return int(condition.get_slice(":", 1)) in Game.lamps
 	if condition == "market_open":
 		return Market.open()
+	if condition == "board_out":          # Hajurba sits at his board
+		return Mind.where("hajurba") == "chautari_board"
 	return Game.has_flag(condition)
 
 ## what the cat is called by everybody who has told you

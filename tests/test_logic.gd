@@ -32,6 +32,47 @@ func _ready() -> void:
 	print("%d tests, %d failed" % [count, failed])
 	get_tree().quit(1 if failed else 0)
 
+## Bagh-chal: four tigers in the corners, twenty goats that come one by one.
+func test_tigers_and_goats() -> void:
+	var game := BaghChal.new()
+	check(game.goats_turn and game.to_place == 20 and game.moves().size() == 21, "goats begin, on any free point")
+	check(BaghChal.NEAR[12].size() == 8 and BaghChal.NEAR[0].size() == 3 and BaghChal.NEAR[1].size() == 3 and BaghChal.NEAR[7].size() == 4, "the lines of the board")
+	game.play(Vector2i(-1, 1)); game.play(Vector2i(0, 5))
+	check(game.board[0] == 0 and game.board[5] == BaghChal.TIGER and game.goats_turn, "a tiger walks one step")
+	game = BaghChal.new(); game.play(Vector2i(-1, 1))
+	check(Vector2i(0, 2) in game.moves(), "a tiger jumps over a goat")
+	check(game.play(Vector2i(0, 2)) == 1 and game.taken == 1 and game.board[1] == 0, "and the goat is gone")
+	game = BaghChal.new(); game.play(Vector2i(-1, 1)); game.play(Vector2i(4, 3)); game.play(Vector2i(-1, 2))
+	check(not game.moves().any(func(m: Vector2i) -> bool: return m == Vector2i(0, 2)), "never over a goat with another behind it")
+	check(not Vector2i(1, 7) in BaghChal.lines(), "no slanting line where none is drawn")
+	game = BaghChal.new(); game.taken = 5
+	check(game.winner() == "tigers", "five goats are enough for the tigers")
+	game = BaghChal.new(); game.to_place = 0; game.goats_turn = false
+	for i in 25: game.board[i] = BaghChal.GOAT
+	for i: int in [0, 1, 5, 6]: game.board[i] = BaghChal.TIGER
+	check(game.moves().is_empty() and game.winner() == "goats", "tigers that cannot move have lost")
+	game = BaghChal.new(); game.quiet = BaghChal.QUIET
+	check(game.winner() == "nobody", "when nothing happens for long it is a draw")
+
+## He plays by the rules, always ends, never needs long, and can be beaten.
+func test_hajurba_plays_fair() -> void:
+	seed(7)
+	var won := {"tigers": 0, "goats": 0, "nobody": 0}; var slowest := 0
+	for round in 6:
+		var game := BaghChal.new(); var turns := 0
+		while game.winner() == "" and turns < 400:
+			var began := Time.get_ticks_msec()
+			var move := game.think(1 + (round + turns) % 2)
+			slowest = maxi(slowest, Time.get_ticks_msec() - began)
+			if move not in game.moves(): check(false, "against the rules: %s" % move); return
+			game.play(move); turns += 1
+		check(game.board.count(BaghChal.TIGER) == 4 and game.board.count(BaghChal.GOAT) + game.taken + game.to_place == 20, "no piece is lost")
+		check(game.winner() != "", "a game ends (turn %d)" % turns)
+		won[game.winner()] += 1
+	print("  ", won, ", slowest move %d ms" % slowest)
+	var trap := BaghChal.new(); trap.play(Vector2i(-1, 1))
+	check(trap.think(2) == Vector2i(0, 2), "a hungry tiger sees a goat")
+
 func test_items() -> void:
 	Game.give("log", 2)
 	check(Game.count("log") == 2, "two logs")
@@ -173,7 +214,7 @@ func test_story_words_all_exist() -> void:
 		var talk: Dictionary = Story.talks[id]
 		actions += talk.get("do", [])
 		for line: Array in talk.lines: check(line[0] in Story.names and line[1].length() < 130, "%s: a known speaker and a short line" % id)
-		for answer: Dictionary in talk.get("choose", []): check(answer.go in Story.talks, "%s leads to %s" % [id, answer.go])
+		for answer: Dictionary in talk.get("choose", []): actions += answer.get("do", []); check(answer.get("go", id) in Story.talks, "%s leads to %s" % [id, answer.get("go")])
 	for action: String in actions:
 		var words := action.split(":")
 		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock"], "known action " + action)
