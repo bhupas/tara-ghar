@@ -1,6 +1,6 @@
 # Status
 
-**Now:** the first day and chapter 2, part one (22 lamps) can be played. The village lives: minds, evening fire, a village that changes with the lamps (`docs/superpowers/plans/2026-11-02-living-village.md`). Update your row when you start and when you finish.
+**Now:** the first day and chapter 2 as far as the bell and the board (26 lamps) can be played. The village lives: minds, evening fire, a village that changes with the lamps (`docs/superpowers/plans/2026-11-02-living-village.md`). Update your row when you start and when you finish.
 
 | Phase | Branch | State | Notes |
 |---|---|---|---|
@@ -16,4 +16,5 @@
 - `smooth_speed` on the built-in chip may show one frame of about 30 ms a minute. It is this laptop, not the game: an empty scene beside it skips in the same second, and the NVIDIA chip has none. Fails count when they come more often or twice at the same spot.
 
 ## Left for later
+- Mini-games: bagh-chal is there; fishing, kites, momo, pottery and weaving are not. Neighbours who do not exist yet: Gopal, Rajan, Anju, Kamala, Lal, Tashi. Lamp 47 (Ram).
 - Lamps 104, 105 and 108; the rest of chapter 2 and chapters 3 to 5 in PLAN.md.

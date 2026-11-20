@@ -32,6 +32,14 @@ func _ready() -> void:
 	print("%d tests, %d failed" % [count, failed])
 	get_tree().quit(1 if failed else 0)
 
+## Who had come to the end before there was more to tell gets the new steps, not the end.
+func test_an_old_save_goes_on() -> void:
+	Game.set_flag("saw_clapper"); Game.set_flag("step", "live"); Story.start()
+	check(Story.step.id == "bell", "the first new step, not " + Story.step.id)
+	Game.set_flag("bell_rung"); _listen(); check(Story.step.id == "tiger", "then the next, not " + Story.step.id)
+	Game.set_flag("bagh_played"); _listen(); Game.set_flag("step", "live"); Story.start()
+	check(Story.step.id == "live", "and the end when all is done, not " + Story.step.id)
+
 ## Bagh-chal: four tigers in the corners, twenty goats that come one by one.
 func test_tigers_and_goats() -> void:
 	var game := BaghChal.new()
