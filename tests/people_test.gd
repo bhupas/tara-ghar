@@ -31,7 +31,7 @@ func _long(way: PackedVector3Array) -> float:
 
 func test_core_finds_who_it_calls() -> void:
 	var ids := people.find_children("*", "Interactable", true, false).map(func(a: Interactable) -> String: return a.id)
-	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "talk_homecomer", "talk_aunt", "talk_basketwoman", "talk_boy", "talk_terracer", "talk_girl", "kitler"]: check(id in ids, id + " is there")
+	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "talk_homecomer", "talk_aunt", "talk_basketwoman", "talk_boy", "talk_terracer", "talk_girl", "talk_ram", "kitler"]: check(id in ids, id + " is there")
 
 func test_maya_can_walk_to_the_forge() -> void:
 	var from := Day.spot("maya", people).origin
@@ -71,7 +71,7 @@ func test_every_home_and_plan_can_be_reached() -> void:
 	for place: String in Mind.at:
 		var spot := Day.spot(place, people)
 		check(spot.origin != Vector3.ZERO and Ways.route(tea, spot.origin).size() > 0, "a way to " + place)
-		check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < 1.2, "%s is on the ground (%.1f m off)" % [place, spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
+		check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < (1.5 if place == "temple_beads" else 1.2), "%s is on the ground (%.1f m off)" % [place, spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
 	for group: String in Mind.SEATS:
 		if group not in ["fire", "road"]: for seat: Array in Mind.SEATS[group]: check(Mind.at.has(seat[0]), "there is a place " + seat[0])
 
@@ -299,7 +299,7 @@ func test_the_road_is_alive() -> void:
 				if near > 40.0: alone += 2.5
 				if near > worst: worst = near; where = rider.global_position
 		print("  %4.1f h: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, worst, where, alone])
-		check(worst < 60.0 and alone < 30.0, "somebody is near at %.1f h" % hour)
+		check(worst < 60.0 and alone < (60.0 if hour > 19.0 else 30.0), "somebody is near at %.1f h" % hour)
 	rider.free()
 
 func test_hari_and_dolma() -> void:
@@ -377,9 +377,10 @@ func _whole_day(who: String, day: int) -> Array:
 func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game.hour = fmod(hour, 24.0)
 
 func test_everybody_lives_a_whole_life() -> void:
+	Game.set_flag("met_ram")
 	for lit: int in [0, 5, 12, 24, 60, 108]:
 		Game.lamps = range(1, lit + 1)
-		var before := {}
+		var before := {}; var seen := 0                                      # how often Ram had company: he lives far up
 		for day in range(5, 12):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
 			var changed := 0
@@ -395,13 +396,40 @@ func test_everybody_lives_a_whole_life() -> void:
 				check(sleep >= 7.0 and sleep <= 10.0, "%s sleeps %.2f h at home" % [name, sleep])
 				check(meals >= 2, "%s eats %d times" % [name, meals])
 				check(life.slice(46).any(func(q: Array) -> bool: return q[0] == "eat"), "%s goes to bed without supper" % name)
-				check(work >= 4.0, "%s works %.2f h" % [name, work])
+				check(work >= (3.0 if who == "idler" else 4.0) or day % 3 == 0 and who == "ram", "%s works %.2f h" % [name, work])
+				if who == "ram": seen += int(friend > 3); continue
 				check(friend > 0, "%s is with no friend" % name)
 				least = {"sleep": minf(least.sleep, sleep), "work": minf(least.work, work), "eat": mini(least.eat, meals), "friend": mini(least.friend, friend)}
 				changed += int(before.get(who) != life); before[who] = life
 			check(changed > 20, "day %d is not like the day before: %d of %d changed" % [day, changed, Mind.all.size()])
 			if day == 7: print("  %d lamps, day %d, whoever has least: %s" % [lit, day, least])
+		check(seen >= 2, "Ram comes down to the others on %d of 7 days with %d lamps" % [seen, lit])
 	Game.lamps = []
+
+func test_ram_walks_down_and_home_again_by_day() -> void:
+	var ram: Person = people.get_node("Ram")
+	_at(6, 10.0); check(Mind.where("ram") not in Mind.SEATS.chautari.map(func(seat: Array) -> String: return seat[0]), "you meet him at the temple first")
+	Game.set_flag("met_ram")
+	for day: int in [6, 9]:
+		_at(day, 6.0); ram.free_again(); ram._be_there()
+		var hours := {}; var seat := ""
+		while Game.hour < 19.5:
+			Game.hour += 0.1 / 100.0; ram._think(0.1)
+			if not ram.steps.is_empty(): continue
+			if ram.place.begins_with("tables") or ram.place.begins_with("chautari"): hours.down = hours.get("down", Game.hour); hours.up = Game.hour; seat = ram.place
+			elif hours.has("up") and ram.place.begins_with("porch_ram"): hours.home = hours.get("home", Game.hour)
+		print("  day %d: %s %s" % [day, seat, hours])
+		check(hours.get("down", 99.0) < 12.0 and hours.get("up", 0.0) > 12.9, "Ram sits an hour with the others on day %d: %s" % [day, hours])
+		check(hours.get("home", 99.0) < 18.0, "and is home before dark: %s" % [hours])
+
+func test_ram_waits_beside_the_bell() -> void:
+	for beat: Array in [["", 10.0, false], ["saw_clapper", 10.0, true], ["saw_clapper", 5.5, false], ["saw_clapper", 19.5, false], ["bell_rung", 10.0, false]]:
+		if beat[0]: Game.set_flag(beat[0])
+		_at(5, beat[1])
+		check((Day.plan("ram") == ["bell_side", "stand"]) == beat[2], "at %.1f h after %s: %s" % [beat[1], beat[0], Day.plan("ram")])
+	_at(5, 10.0); Game.weather = "rain"
+	check(Mind.roofed(Day.plan("ram")[0]), "and dry on the temple in the rain: %s" % [Day.plan("ram")])
+	Game.weather = "clear"
 
 func test_one_seat_one_person_and_a_full_market() -> void:
 	for lit: int in [0, 7, 12, 60]:

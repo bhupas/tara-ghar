@@ -21,7 +21,7 @@ const SEATS := {
 const CHILDREN := {"tables": [["tea_kid_1", "eat_stand"], ["tea_kid_2", "eat_stand"]], "chautari": [["chautari_dust", "draw"], ["chautari_dust_2", "draw"]], "tree": [["market_tree", "draw"], ["market_tree_2", "stand"]], "animals": [["market_pen", "stand"]],
 	"snacks": [["market_kid", "stand"], ["market_kid_2", "stand"]], "road": [["road", "walk"]], "fire": FIRE}
 const BESIDE := {"tea_shop": "tea", "tea_counter": "tea", "tea_front": "tea", "chautari_board": "chautari", "anvil": "forge", "potters_wheel": "home_hari", "loom": "home_dolma", "school_board": "school", "school_1": "school", "school_2": "school", "school_3": "school", "school_4": "school"}      ## who works here is met there
-const SHELTER := [["rain_1", "floor"], ["rain_2", "stand"], ["rain_3", "stand"], ["school_porch_1", "stand"], ["school_porch_2", "stand"]]      ## besides tea benches, forge, stalls and porches
+const SHELTER := [["rain_1", "floor"], ["rain_2", "stand"], ["rain_3", "stand"], ["school_porch_1", "stand"], ["school_porch_2", "stand"], ["temple_beads", "stand"]]      ## besides tea benches, forge, stalls and porches
 const TEA := ["tables", "tea"]
 const OPEN := ["fire", "tables", "tea", "lane"]       ## here everybody is a friend
 const NAPS := [["chautari_nap", "lie"], ["chautari_3", "nap"], ["chautari_4", "nap"], ["snacks_bench", "nap"]]
@@ -33,6 +33,7 @@ const WALKERS := 7           ## with fewer than these on the road it calls loude
 const LANE := 4             ## about so many walk to and fro on the lane past the tea shop, from before six until eight in the evening
 const EMBERS := 82          ## the quarter in which the evening fire at the market goes out
 const NIGHT := 999
+const WINDS := 5             ## quarters more than the crow needs from the temple down to the village
 
 class One:
 	var who := ""
@@ -44,6 +45,7 @@ class One:
 	var work: Array = []
 	var pace := 1                      ## quarters before they look up from it: 1 if they go from place to place
 	var stays := false                 ## the shop is never left alone
+	var down := 0                      ## every so many days a long walk down to the others
 	var child := false
 	var friends: Array = []
 	var likes: Array = []
@@ -99,11 +101,11 @@ static func _everybody() -> Dictionary:
 			one.porch.append(["tea_bench_%d" % (i + 1) if tea else "porch_%s_%d" % [one.home, i + 1], "sit" if tea or i < 2 else "floor"])
 			one.table.append([one.porch[i][0], "eat_sit" if tea or i < 2 else "eat"])
 		one.bench = [[one.porch[3][0], "nap" if tea else "lie"]]
-		one.pace = 1 if one.work.any(func(part: Array) -> bool: return part[0] != one.work[0][0]) else 2
+		one.pace = row.get("pace", 1 if one.work.any(func(part: Array) -> bool: return part[0] != one.work[0][0]) else 2)
 		one.late = absi(hash(who)) % 7
 		if "road" in one.likes or one.work[0][0] == "road": one.carries = "walk"
 		for part: Array in one.work: if part[1] in ["doko", "pot"]: one.carries = part[1]
-		one.stays = row.get("stays", false); one.child = row.get("child", false)
+		one.stays = row.get("stays", false); one.down = row.get("down", 0); one.child = row.get("child", false)
 		for home: Dictionary in Ground.world.homes: if home.id == one.home: one.door = Vector3(home.x, home.y, home.z)
 		them[who] = one
 	return them
@@ -235,6 +237,7 @@ static func _decide(one: One, quarter: int) -> void:
 		_go(one, "sleep", [one.home, "home"], one.door, quarter, NIGHT)
 		return
 	var chance := absi(hash([one.who, _day, quarter]))
+	if one.down and _day % one.down == 0 and Game.has_flag("met_" + one.who) and _goes_down(one, quarter): return
 	if _tea_time(one, quarter, chance): return
 	var works := quarter < one.to and quarter + _far(one.at, one.door if one.work[0][0] == "road" else at.get(one.work[0][0], one.door)) >= one.from
 	_best = -1.0; _offer = []
@@ -279,6 +282,18 @@ static func _decide(one: One, quarter: int) -> void:
 	for i in one.likes.size(): if table.has(one.likes[i]): _try_seats(one, 0.24 + evening + (chance >> (8 + i * 4)) % 12 * 0.02, "play" if one.child else "rest", table[one.likes[i]], 3, chance >> 9)
 	_try_seats(one, 0.3, "play" if one.child else "rest", one.porch, 3, chance >> 10)
 	_take(one, quarter)
+
+## The temple is far up: whoever lives there goes down in the morning, sits with the others until one, and is home before dark.
+## Not before you have met him: what he calls to you belongs to the steps of the temple.
+static func _goes_down(one: One, quarter: int) -> bool:
+	var back := one.doing == "company"
+	if not back and (quarter < 27 or quarter >= 31): return false
+	for seat: Array in one.table if back else SEATS.tables.slice(0, 7) + SEATS.chautari if _day % 2 else SEATS.chautari:
+		if not _free(seat[0], one): continue
+		_go(one, "eat" if back else "company", seat, at[seat[0]], quarter, NIGHT)
+		one.there += WINDS; one.until = one.there + 2 if back else 52
+		return true
+	return false
 
 ## At half past three everybody who can puts the work down and has a glass of tea, and half of them before the work as well.
 ## Stalls and the class keep their people, and nobody comes from the far end of the valley.
