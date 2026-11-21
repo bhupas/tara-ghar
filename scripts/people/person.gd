@@ -82,7 +82,7 @@ var _planned := randf() * 0.5
 var _growing: Tween
 var _aside := randf_range(0.25, 0.6)
 
-func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie", "warm"]
+func _still() -> bool: return super() and _reaching == 0.0 and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie", "warm"]
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
 
@@ -144,6 +144,20 @@ func act(gesture: String, seconds := 2.2) -> void:
 	_gesture = seconds
 var _nod := -1.0
 var _shake := false
+
+## The fingertips of the right hand go to this point of the world; null: they let go. Call it each frame to carry something.
+func reach(at: Variant) -> void:
+	_reaches = at != null
+	if not _reaches: return
+	if _reaching > 0.0 and _reach_at.distance_to(at) > 0.09: _slip = _slip * smoothstep(0.0, 1.0, _slipping) + _reach_at - at; _slipping = 1.0      # another thing: over to it, not at once
+	_reach_at = at; look_at_point = at
+const REACH := 0.35                 ## seconds to get there, and back
+const TIP := Vector3(0.051, -0.165, -0.013)      ## the fingertips, from the wrist of the unposed right hand
+var _reaches := false
+var _reaching := 0.0
+var _reach_at := Vector3.ZERO
+var _slip := Vector3.ZERO           ## from there to where the hand still is
+var _slipping := 0.0
 
 ## Hold this pose until told otherwise.
 func hold(title: String) -> void:
@@ -330,6 +344,7 @@ func _arrive() -> void:
 
 ## People look up when you come near, greet you if they know you, and then go on with what they do: a talk with a friend, a new lamp.
 func _notice(delta: float, player: Node3D, away: float) -> void:
+	if _reaches: look_at_point = _reach_at; return
 	if player == null or pose in ["nap", "lie"]: look_at_point = null; friend = null; return
 	if _has_day and away < 5.0 and _greeted != Game.day and steps.is_empty() and not talking and not borrowed and _gesture <= 0.0 and Game.has_flag("met_" + who):
 		_greeted = Game.day
@@ -368,7 +383,7 @@ func _says() -> bool:
 # ---- small movements
 
 func _loop_name() -> String:
-	if far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
+	if _reaches or _reaching > 0.0 or far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
 	if walking == 0.0: return pose
 	return STEP.get(pose, "") if walking == 1.0 and absf(speed - _pace()) < 0.3 else ""
 const STEP := {"stand": "stand step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
@@ -422,8 +437,40 @@ func _motion(delta: float) -> void:
 			add[HAND_R] += Vector3(-0.06, 0.22, -0.2) * lift * _size
 			add[TURN_R] += Vector3(0, -60, -60) * lift
 	if walking > 0.0: _step()
+	if _reaches or _reaching > 0.0: _reach_out(delta)
 	_mouth()
 	_props(delta)
+
+## On top of any pose: the back leans until the arm is long enough. The other hand stays where it is.
+func _reach_out(delta: float) -> void:
+	_reaching = move_toward(_reaching, 1.0 if _reaches else 0.0, delta / REACH); _slipping = move_toward(_slipping, 0.0, delta / REACH)
+	var k := smoothstep(0.0, 1.0, _reaching); var arm := arms[1]
+	var to := bones.global_transform.affine_inverse() * (_reach_at + _slip * smoothstep(0.0, 1.0, _slipping))
+	var ahead := (to - _hips_at - now[HIP_AT]) * Vector3(1, 0, 1); var steep := remap(clampf(ahead.length() / _unit(), 0.85, 1.0), 0.85, 1.0, 1.2, 0.2); ahead = ahead.normalized()      # far away the hand lies flat, and is longer
+	var fingers := (ahead + Vector3.DOWN * steep).normalized(); var palm := fingers.cross(ahead.cross(Vector3.UP)).normalized()
+	var turn := _frame(fingers, palm) * _frame(TIP.normalized(), Vector3(TIP.y, -TIP.x, 0).normalized()).transposed()
+	to -= turn * TIP * _unit()
+	var aside := rad_to_deg(atan2(-ahead.x, -ahead.z)) / 40.0 + 0.2      # turned to where it leans, the right shoulder first
+	var left := _hand(0); var hips := add[HIPS]; var spine := add[SPINE]; var chest := add[CHEST]
+	var lean := func(degrees: float) -> void: add[HIPS] = hips + Vector3(-0.75, aside, 0) * degrees; add[SPINE] = spine - Vector3(0.2, -0.15, 0) * degrees; add[CHEST] = chest - Vector3(0.05, -0.25, 0) * degrees
+	var least := 0.0; var most := 60.0
+	for i in 8:
+		var half := (least + most) / 2.0; lean.call(half)
+		var body := _upper(); if (body * arm.from).distance_to(to) > (arm.a + arm.b) * 0.97: least = half
+		else: most = half
+	lean.call(most * k)
+	_place_hand(0, left)
+	var right := _hand(1)
+	_place_hand(1, Transform3D(Basis(right.basis.get_rotation_quaternion().slerp(turn.get_rotation_quaternion(), k)), right.origin.lerp(to, k)))
+
+## The chest as _animate will place it.
+func _upper() -> Transform3D:
+	return Transform3D(_spin(now[HIPS] + add[HIPS]), _hips_at + now[HIP_AT] + add[HIP_AT]) * Transform3D(_spin(now[SPINE] + add[SPINE]), _to_spine) * Transform3D(_spin(now[CHEST] + add[CHEST]), _to_chest)
+func _hand(right: int) -> Transform3D:
+	return _upper() * Transform3D(_spin(now[TURN_L + right] + add[TURN_L + right]), arms[right].rest + now[HAND_L + right] + add[HAND_L + right] - _chest_at)
+func _place_hand(right: int, where: Transform3D) -> void:
+	var held := _upper().affine_inverse() * where
+	add[HAND_L + right] = held.origin + _chest_at - arms[right].rest - now[HAND_L + right]; add[TURN_L + right] = held.basis.get_euler() * (180.0 / PI) - now[TURN_L + right]
 
 func _step() -> void:
 	var run := _running()
