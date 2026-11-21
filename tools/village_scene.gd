@@ -586,7 +586,8 @@ func south_places() -> void:
 	var beach := far_place("fishing_beach", "Fishing_beach", 11, -5); bench(beach, -7.6, 1.3, -PI / 2); on(beach, "stone_bench", "Bench_of_Gopal", -8.2, -1.1, -PI / 2)        # he sits there himself: no seat for you
 	on(beach, "doko", "Basket", -7.7, 0.2); on(beach, "log", "Log", -5.2, 0.6, 0.5, 1.8); lantern(78, "stone", ground(beach, -4.9, -2.4), 0.0, beach)
 	var top_ := ground(beach, -3.5, 2.5) + Vector3(0, 0.25, 0); on(beach, "flat_stone", "Flat_stone", -3.5, 2.5, 0.7)
-	var passenger := thing("passenger_stone", "", top_, Vector3(1.0, 0.5, 1.0), beach); shown(group("Fish", Vector3.ZERO, 0.7, passenger), {"flag": "fish_on_stone"})        # the model lies in it
+	var passenger := thing("passenger_stone", "", top_, Vector3(1.0, 0.5, 1.0), beach); var laid := group("Fish", Vector3.ZERO, 0.7, passenger); shown(laid, {"flag": "fish_on_stone"})
+	model("fish_asala", "Asala", Vector3.ZERO, 0.0, laid).transform = Transform3D(Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT).scaled(Vector3.ONE * 0.32), Vector3(0, 0.018, 0.16))
 	var otters := far_place("otter_beach", "Otter_beach", 14, 8); bench(otters, 0.0, 0.0, -PI / 2); lantern(79, "stone", ground(otters, 0.4, -2.2), 0.0, otters)
 	var walnut := far_place("walnut_tree", "Walnut_tree"); model("tree_walnut", "Walnut", Vector3.ZERO, 0.0, walnut); bench(walnut, 0.6, 3.4, 0.0)
 	var herbs := far_place("herb_meadow", "Herb_meadow"); on(herbs, "mat_grain", "Drying_herbs", -2.0, 1.0, 0.4).add_to_group("out_by_day", true); on(herbs, "doko", "Doko", 0.0, 1.8); on(herbs, "marigolds", "Marigolds", 3.4, -2.0); bench(herbs, 2.0, -3.0, 0.2)
