@@ -209,6 +209,42 @@ func test_loops_look_like_the_real_thing() -> void:
 		check(worst < 15.0, "%s differs by %.1f degrees at %s" % [title, worst, where])
 		one.walking = 0.0; one.speed = 0.0; one.snap("stand")
 
+## The farthest points of the right hand, where they are now.
+func _fingertip(one: Person) -> Vector3:
+	var hand := one.bones.get_bone_global_pose(one.part.paw_r) * one.bones.get_bone_global_rest(one.part.paw_r).affine_inverse()
+	if not one.has_meta("tip"):
+		var paw := range(one._shape.skin.get_bind_count()).filter(func(i: int) -> bool: return one._shape.skin.get_bind_name(i) == "paw_r" or one._shape.skin.get_bind_bone(i) == one.part.paw_r)[0] as int
+		var all := one._shape.mesh.surface_get_arrays(0); var points: PackedVector3Array = all[Mesh.ARRAY_VERTEX]; var wrist: Vector3 = one.rest.paw_r; var far: Array[Vector3] = []
+		for i in points.size(): if all[Mesh.ARRAY_BONES][i * 4] == paw and all[Mesh.ARRAY_WEIGHTS][i * 4] > 0.9: far.append(points[i])
+		far.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(wrist) > b.distance_to(wrist))
+		one.set_meta("tip", far.slice(0, 8).reduce(func(sum: Vector3, p: Vector3) -> Vector3: return sum + p) / 8.0)
+	return one.bones.global_transform * (hand * (one.get_meta("tip") as Vector3))
+
+func test_his_own_hand_moves_the_pieces() -> void:
+	var him: Person = people.get_node("Hajurba")
+	him.borrowed = true; him.show(); him._put(Day.spot("chautari_board", people)); him.snap("play", 1.0)
+	var board := him.global_transform.translated_local(Vector3(0, 0.0587, -0.74)); var worst := 0.0; var home := _fingertip(him)
+	var points := range(25).map(func(i: int) -> Vector3: return Vector3((i % 5 - 2) * 0.095, 0, (i / 5 - 2) * 0.095)) + [Vector3(0.345, -0.05, -0.2), Vector3(-0.345, -0.05, -0.2), Vector3(0.345, -0.05, 0.2), Vector3(-0.345, -0.05, 0.2)]      # and the goats beside it
+	for i in points.size():
+		var point: Vector3 = board * points[i]
+		him.reach(point)
+		var before := _fingertip(him); him._animate(0.016)
+		check(_fingertip(him).distance_to(before) < 0.06, "the hand does not jump to point %d" % i)
+		for step in 24: him._animate(0.016)
+		worst = maxf(worst, _fingertip(him).distance_to(point))
+	check(worst < 0.04, "the fingertips are on every point of the board: %.3f m off at worst" % worst)
+	for step in 19:                                                        # carries it from corner to corner
+		var point := board * Vector3(0.19, 0.06, 0.19).lerp(Vector3(-0.19, 0, -0.19), step / 18.0)
+		if step == 0: him.reach(point); for wait in 30: him._animate(0.016)
+		him.reach(point); him._animate(0.016)
+		check(_fingertip(him).distance_to(point) < 0.04, "the hand stays with what it carries")
+	him.reach(null)
+	for step in 40: him._animate(0.016)
+	him.snap("play", 1.0)
+	check(_fingertip(him).distance_to(home) < 0.001, "and goes back where it was")
+	print("  at worst %.3f m from the point" % worst)
+	him.borrowed = false
+
 func test_bought_animals_arrive() -> void:
 	var hen: Beast = people.get_node("Bought_hen1")
 	hen._think(0.1)
