@@ -128,6 +128,7 @@ def paws():
     import village_kit as kit; mud = (.075, .045, .03); m = M('Paw_to50_noshadow')
     def pad(x, z, rx, rz, n): a = np.arange(n + 1) * 2 * math.pi / n; p = np.stack([x + np.sin(a) * rx, 0 * a, z + np.cos(a) * rz], 1); m.tris('paint', np.stack([np.broadcast_to([x, .004, z], (n, 3)), p[:-1], p[1:]], 1), mud)
     pad(0, -.012, .036, .030, 7); [pad(x, z, .015, .020, 5) for x, z in ((-.042, .022), (-.016, .043), (.016, .043), (.042, .022))]; write('paw_print', [m], ao=False)
+    kit.G = np.random.default_rng(78); m = M('Stone_to90'); m.slab('stone', (0, .23, 0), .42, .36, .4, (.33, .32, .30), .3, 8, .05); write('flat_stone', [m, solid('Stone', [((-.36, -.1, -.3), (.36, .23, .3))])], reach=.8, cell=.05)        # at the river, for a fish
     for name, seed, top, rocks, tufts in (('paw_stone', 71, .22, ((0, 0, .72, .30, .56), (.62, .42, .30, .16, .24)), 5), ('warm_stone', 72, .34, ((0, 0, 1.75, .52, 1.35), (1.55, 1.0, .55, .30, .42), (-1.6, -.75, .5, .34, .5), (-1.3, 1.1, .3, .16, .26)), 9)):
         kit.G = G = np.random.default_rng(seed); m = M('Stone_to140')
         for i, (x, z, rx, ry, rz) in enumerate(rocks): m.rock('stone', (x, 0, z), (rx, ry, rz), vary((.33, .29, .25) if seed == 71 else (.46, .36, .26), 1, .08)[0], 0, 10, 6)
