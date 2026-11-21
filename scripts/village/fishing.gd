@@ -155,7 +155,7 @@ func _at(far: float, side: float) -> Vector3: return _body - Vector3(sin(_headin
 func _land() -> void:
 	landed = true; ui.mode = "game"
 	var from := float_.global_position; var turn := _turn; var kind := line.kind; var alive: bool = kind in ["asala", "katle", "sidra", "sahar"]
-	Sound.play("fish_splash", from, 2.0); _ring(from, 2.4)
+	Sound.play("fish_splash", from, 2.0); _ring(from, 1.5)
 	var one: Node3D = load(MODELS % (kind if not alive else "fish_" + kind)).instantiate(); hook.add_child(one); one.scale = Vector3.ONE * (line.cm / 100.0 if alive else 1.0)
 	var up := create_tween(); up.tween_method(func(t: float) -> void: hook.global_position = from.lerp(_before_you(), t) + Vector3.UP * 0.8 * t * (1.0 - t), 0.0, 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 	var best: bool = alive and line.cm > Game.flags.get("best_" + kind, 0.0)
@@ -175,14 +175,14 @@ func _land() -> void:
 	ui.mode = "play"; _away()
 
 func _before_you() -> Vector3:
-	return player.camera.global_position + Basis(Vector3.UP, player.yaw) * Vector3(0.0, 0.10 + 0.0016 * line.cm, -0.52 - 0.0085 * line.cm)
+	return player.camera.global_position + Basis(Vector3.UP, player.yaw) * Vector3(0.0, 0.0052 * line.cm - 0.045, -0.36 - 0.0098 * line.cm)
 
 func _away() -> void:
 	_turn += 1
 	if line and _in_water and not landed: Sound.play("plop", float_.global_position)
 	if ui.mode == "game" and line: ui.mode = "play"
 	line = null; landed = false; _in_water = false; _dip = 0.0; $Words/Title.text = ""; $Words/Keys.text = ""; hook.rotation = Vector3.ZERO
-	for one in hook.get_children(): one.queue_free()
+	for one in hook.get_children(): if one != $Hook/Light: one.queue_free()
 
 # ---- the first fish is not yours
 
@@ -210,19 +210,20 @@ func _draw(delta: float) -> void:
 	elif out and _in_water: yaw = _heading; pitch = 0.36; bend = 0.12 + _dip * 2.0
 	var ease := 1.0 - exp(-8.0 * delta)
 	_yaw = lerp_angle(_yaw, yaw, ease if $Rod.visible else 1.0); _pitch = lerpf(_pitch, pitch, ease if $Rod.visible else 1.0); _bend = lerpf(_bend, bend, 1.0 - exp(-11.0 * delta))
-	var p := player.camera.global_position + Basis(Vector3.UP, _yaw) * Vector3(0.27, -0.44 - 0.9 * (1.0 - smoothstep(0.0, 1.0, _shown)), -0.22)
+	var p := player.camera.global_position + Basis(Vector3.UP, _yaw) * Vector3(0.36, -0.52 - 0.9 * (1.0 - smoothstep(0.0, 1.0, _shown)), -0.30)
 	var many: MultiMesh = $Rod.multimesh; var each := LONG / PIECES
 	for i in PIECES:
 		var f := (i + 0.5) / PIECES; var way := Basis.from_euler(Vector3(_pitch + _whip - _bend * f * f * 1.6 + (sin(Time.get_ticks_msec() * 0.03) * 0.012 * f if pull else 0.0), _yaw - (_side * 0.25 * f if pull else 0.0), 0.0))
-		var thick := lerpf(0.0135, 0.0032, f); var along := -way.z
+		var thick := lerpf(0.0112, 0.0026, f); var along := -way.z
 		many.set_instance_transform(i, Transform3D(Basis(way.x * thick, along * each, way.y * -thick), p + along * each * 0.5))
 		many.set_instance_transform(PIECES + i, Transform3D(Basis(way.x * thick * 1.22, along * 0.012, way.y * -thick * 1.22), p + along * 0.006))
 		p += along * each
 	$Rod.visible = true
-	var end := hook.global_position + Vector3.UP * 0.005 if landed else float_.global_position + Vector3.UP * 0.07 if out and (_in_water or _whip < 0.0) else p + Vector3.DOWN * 0.7
+	var end := hook.global_position + Vector3.UP * 0.005 if landed else float_.to_global(Vector3.UP * 0.08) if out and (_in_water or _whip < 0.0) else p + Vector3.DOWN * 0.7
 	if not landed and not (out and (_in_water or _whip < 0.0)): float_.global_position = end - Vector3.UP * 0.07
-	float_.visible = not landed and _shown > 0.3
-	if landed: hook.rotation.y += delta * 0.7
+	float_.visible = not landed and _shown > 0.3; float_.scale = Vector3.ONE * clampf(p.distance_to(end) * 0.36, 1.0, 3.2)        # far away a cork would be one dot
+	$Hook/Light.visible = landed
+	if landed: hook.rotation.y = player.yaw + PI / 2.0 + 0.55 * sin(Time.get_ticks_msec() * 0.0013); $Hook/Light.global_position = player.camera.global_position + Basis(Vector3.UP, player.yaw) * Vector3(-0.35, 0.25, 0.1)
 	_thread(p, end, 0.0 if pull or landed else 0.10 if _in_water else 0.0, line.strain if pull else 0.0)
 
 func _thread(from: Vector3, to: Vector3, slack: float, strain: float) -> void:

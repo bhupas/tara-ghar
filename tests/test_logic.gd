@@ -91,6 +91,9 @@ func test_fishing() -> void:
 	_until_heard(line, ["nibble"]); check(line.strike() == "early" and line.state == Angling.WAIT, "too early only frightens it")
 	_until_heard(line, ["bite"]); check(line.strike() == "hooked" and line.state == Angling.PULL, "now it is on the hook")
 	check(_until_heard(line, ["landed", "off"], func() -> bool: return not line.runs).back() == "landed", "pull while it rests, let go while it runs")
+	for what in ["slipper", "ball"]:
+		var odd := Angling.new("river", 12.0, 5); odd.is_a(what); _until_heard(odd, ["bite"]); odd.strike()
+		check(_until_heard(odd, ["landed", "off"], func() -> bool: return not odd.runs).back() == "landed", what + " comes out as well")
 	for one in [["river", "asala"], ["lake", "sahar"], ["pond", "sidra"]]:
 		var rough := Angling.new(one[0], 6.0, 3); rough.kind = one[1]; rough.cm = Angling.FISH[one[1]].cm[1]
 		_until_heard(rough, ["bite"]); rough.strike()

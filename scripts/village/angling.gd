@@ -8,7 +8,7 @@ const FISH := {        ## where it lives and how often, how long it gets, how ha
 	"katle": {"where": {"river": 2.0}, "cm": [18, 52], "pull": 1.25},
 	"sidra": {"where": {"pond": 1.0}, "cm": [6, 13], "pull": 0.3},
 	"sahar": {"where": {"lake": 2.0, "river": 0.25}, "cm": [48, 118], "pull": 1.9, "dusk": true},
-	"slipper": {"where": {}, "cm": [26, 26], "pull": 0.4}, "ball": {"where": {}, "cm": [22, 22], "pull": 0.6},        # the story puts them on the hook
+	"slipper": {"where": {}, "cm": [25, 26], "pull": 0.4}, "ball": {"where": {}, "cm": [21, 22], "pull": 0.6},        # the story puts them on the hook
 }
 const QUICK := 1.5                      ## seconds to answer a bite
 const NEAR := 1.6                       ## metres: then you lift it out
