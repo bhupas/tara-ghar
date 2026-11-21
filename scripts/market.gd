@@ -7,7 +7,8 @@ static func open() -> bool:
 	return Game.hour >= 7.0 and Game.hour < 18.0
 
 static func wanted() -> String:
-	return goods.sell.keys()[hash("wish%d" % Game.day) % goods.sell.size()]
+	var grows: Array = goods.sell.keys().filter(func(crop: String) -> bool: return not goods.sell[crop].has("fish"))        # not everybody has a rod
+	return grows[hash("wish%d" % Game.day) % grows.size()]
 
 static func price(crop: String) -> int:
 	var today: float = goods.sell[crop].price * (0.85 + (hash("%s%d" % [crop, Game.day]) % 40) / 100.0)
