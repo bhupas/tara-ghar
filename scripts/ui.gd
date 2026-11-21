@@ -3,7 +3,7 @@ class_name UI extends CanvasLayer
 
 signal closed                       ## the letter was put away
 
-const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils", "hinge": "hinges", "slate": "slates", "page": "page of sums", "cushion": "cushion", "books": "box of books", "blanket": "blanket", "paints": "box of paints"}
+const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils", "hinge": "hinges", "slate": "slates", "page": "page of sums", "cushion": "cushion", "books": "box of books", "blanket": "blanket", "paints": "box of paints", "slipper": "slipper, left", "ball": "football"}
 
 @export var player: Player
 @onready var line: Label = $Talk/Line

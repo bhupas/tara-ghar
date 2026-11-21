@@ -361,6 +361,13 @@ def shots():
         "stir": (-28, lambda: [mixed((lp(speed(src("forkonplate01.wav", a, b), .8), 3200), 0, 1), (speed(src("bubble_0%d.ogg" % i), .8), .4, .3)) for i, a, b in ((1, 9.0, 10.45), (2, 11.05, 12.7), (3, 16.1, 17.6))]),
         "pots": (-25, lambda: [lp(x, 3800) for x in [src("pot_01.ogg"), src("pot_02.ogg"), src("dishes_02.ogg"), src("dishes_04.ogg")]]),
         "water_pot": (-24, lambda: [mixed((lp(src("pot_0%d.ogg" % i), 3000), 0, 1), (lp(speed(src("splash_0%d.ogg" % (i + 2)), .7), 1800), .12, .45), (speed(src("bubble_0%d.ogg" % i), .7), .5, .3)) for i in (1, 2)]),
+        # fishing
+        "cast": (-28, lambda: [bp(hiss(r(60 + i), .5), 500, 3600) * shape(.5, (0, 0), (.16, .5), (.24, 1), (.33, .25), (.5, 0)) ** 1.6 for i in range(2)]),
+        "plop": (-29, lambda: [mixed((lp(speed(src("bubble_0%d.ogg" % i), .95), 3500), 0, 1), (lp(speed(src("splash_0%d.ogg" % (i + 1)), 1.3), 3000), .01, .3)) for i in (1, 2, 3)]),
+        "nibble": (-33, lambda: [lp(speed(src("bubble_0%d.ogg" % i), 1.5), 5000) for i in (1, 2, 3)]),
+        "bite": (-22, lambda: [mixed((lp(speed(src("bubble_0%d.ogg" % i), .6), 1800), 0, 1), (lp(speed(src("splash_0%d.ogg" % (i + 3)), .8), 3800), .03, .8)) for i in (1, 2)]),
+        "fish_splash": (-23, lambda: [lp(hp(speed(src("splash_%02d.ogg" % i), k), 150), 6500) for i, k in ((3, 1.0), (5, .9), (7, 1.05), (9, .95))]),
+        "rod_creak": (-31, lambda: [creak(r(64 + i), .7, 22, 60) for i in range(3)]),
         # the farm and the paths
         "dig": (-22, lambda: [hp(speed(src("dig_underground_1.mp3", .1, 1.75), k), 60) for k in (.92, 1.04, 1.16)]),
         "hoe": (-22, lambda: [mixed((lp(src("wood_hit_02.ogg"), 900), 0, .6), (drawn(hp(speed(src("dig_underground_1.mp3", .45, .95), k), 80), (0, 1), (.15, .8), (.5 / k, 0)), .01, 1),

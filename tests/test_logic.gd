@@ -99,7 +99,7 @@ func test_fishing() -> void:
 		for i in 60:
 			var some := Angling.new(place, fmod(i, 24.0), i)
 			check(place in Angling.FISH[some.kind].where and some.cm >= Angling.FISH[some.kind].cm[0] and some.cm <= Angling.FISH[some.kind].cm[1], "%s %.0f cm in the %s" % [some.kind, some.cm, place])
-	for kind: String in Angling.FISH: check(kind == "sahar" or kind in Market.goods.sell, "a price and a name for " + kind)
+	for kind: String in Angling.FISH: check(kind == "sahar" or Angling.FISH[kind].where.is_empty() or kind in Market.goods.sell, "a price and a name for " + kind)
 	for day in 40: Game.day = day; check(Market.wanted() not in Angling.FISH, "nobody must learn to fish for the board")
 
 func _until_heard(line: Angling, what: Array, pull := func() -> bool: return false) -> Array:
@@ -247,7 +247,7 @@ func test_story_words_all_exist() -> void:
 	for id: String in Story.things: rules += Story.things[id]
 	var actions := []
 	for rule: Dictionary in rules: actions += rule.do
-	for step: Dictionary in Story.steps: actions += step.then + step.get("start", [])
+	for step: Dictionary in Story.steps + Story.asks: actions += step.then + step.get("start", [])
 	for id: String in Story.talks:
 		var talk: Dictionary = Story.talks[id]
 		actions += talk.get("do", [])
@@ -255,7 +255,7 @@ func test_story_words_all_exist() -> void:
 		for answer: Dictionary in talk.get("choose", []): actions += answer.get("do", []); check(answer.get("go", id) in Story.talks, "%s leads to %s" % [id, answer.get("go")])
 	for action: String in actions:
 		var words := action.split(":")
-		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock"], "known action " + action)
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season"], "known action " + action)
 		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_board_tells_the_news() -> void:

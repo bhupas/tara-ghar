@@ -97,8 +97,7 @@ func _new_story() -> void:
 	Sound.mood("arrival")
 
 func _go_on() -> void:
-	if not Game.load_save():
-		return _new_story()
+	if not Game.load_save(): _new_story(); return
 	var w := Game.where
 	place_bike(w.get("bike", bike.global_position), w.get("bike_yaw", 0.0))
 	player.put(w.get("player", player.global_position), w.get("yaw", 0.0))
@@ -144,6 +143,7 @@ func _moment(id: String) -> void:
 			var tongue: Node3D = $Village/Temple/Great_bell/Tongue; var swing := create_tween()
 			for i in 9: swing.tween_property(tongue, "rotation:x", (0.42 if i % 2 else -0.42) * (1.0 - i / 8.0), 0.55).set_trans(Tween.TRANS_SINE)
 		"bagh_goats", "bagh_tigers": $Baghchal.play(id.trim_prefix("bagh_"), get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == "hajurba")[0], player, ui)
+		"passenger": $Fishing.passenger()
 		"cook":
 			Game.set_flag("cooking")
 			Sound.play("sizzle")
@@ -191,6 +191,7 @@ func _sleep() -> void:
 	if Game.hour > 12.0: Game.day += 1
 	Game.hour = 6.4
 	Game.set_flag("late", false)
+	if Game.flags.get("next_season", ""): Game.set_flag("season", Game.flags.next_season); Game.set_flag("next_season", "")
 	Game.set_flag("cooking", false)
 	var gate: Array = Ground.world.roads.arrival[-4]
 	place_bike(Vector3(gate[0], gate[1] + 0.1, gate[2]), 0.8)

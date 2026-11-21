@@ -36,6 +36,22 @@
  "he_wins": ["And that is that. Sit up straight, it happens to everybody."],
  "nobody": ["Nobody wins. The tea is cold and we are both right."]
 },
+"fish": {
+ "cast": "Cast", "wait": "wait for the float to go under      {use}   pull the line in", "bite": "{use}   Now!", "pull": "hold {use}: pull while it rests      let go while it runs",
+ "keep": "{use}   keep it      {jump}   let it go", "take": "{use}   take it", "goes_back": "{use}   let it go", "best": "The biggest so far",
+ "names": {"asala": "Asala", "katle": "Katle", "sidra": "A little sidra", "sahar": "Sahar, the golden mahseer"},
+ "found": {"slipper": "A slipper. The left one.", "ball": "A football, full of river"},
+ "nibble": ["That was a nibble. A nibble is only a question.", "He is reading the timetable. Wait.", "Not yet. He has not found his seat."],
+ "early": ["Too early. You closed the doors before he got in.", "He only knocked!", "Patience. I wait for passengers since nine years."],
+ "away": ["And there he goes. With the ticket.", "You were looking at the mountains. Everybody does.", "Gone. The next one comes in five minutes. So I always say."],
+ "hooked": ["He is on board! Pull while he rests. Let go while he runs."],
+ "off": ["Too hard. You cannot hold somebody who wants to go. I know this.", "He got off early. It happens on every line."],
+ "landed_asala": ["Asala. Spotted, cold, always in a hurry. A good passenger.", "That one has seen snow this morning."],
+ "landed_katle": ["Katle. He sits at the back and complains.", "A katle! He eats everything. Once he ate my sandwich."],
+ "landed_sahar": ["Sahar. Do not breathe. Look at her, and then she goes back. She was here before the road."],
+ "landed_slipper": ["Do not look at my feet."],
+ "paid": ["There. He has paid. Go and see."]
+},
 "talks": {
 "hajurba_meet": {"lines": [["hajurba", "Watch him closely. He moves the tigers when I blink."], ["hajurba", "Who? Him. Me. The other side of the board."], ["hajurba", "Forty years I have played this man, and I have never once caught him."]],
   "choose": [{"text": "Who is winning?", "go": "hajurba_winning"}, {"text": "Is this the road to Tara Ghar?", "go": "hajurba_road"}]},
@@ -61,6 +77,11 @@
 "kanchha_day": {"lines": [["kanchha", "Two bowls are missing. No, I am not worried. I have counted them eleven times."]]},
 "kanchha_garden": {"lines": [["kanchha", "Straight rows! Kitler always walked in the middle of them. Every single time."], ["kanchha", "I was furious. It was wonderful."], ["kanchha", "Those old radishes you dug up are the size of my leg. Somebody at the market will be proud to have them."], ["kanchha", "But first, Bir and Hajurba are at the lower footpath. I can hear them not agreeing."]], "do": ["flag:path_open"]},
 "kanchha_guests": {"lines": [["kanchha", "Four guests. FOUR. I have only dusted one chair."]]},
+"gopal_rod": {"lines": [["gopal", "Sit. The bus does not leave until somebody gets on. Nobody gets on. So I fish."], ["gopal", "This is my old rod. Cast where the rings are. When the float goes under, lift."], ["gopal", "Pull while he rests. Let go while he runs. It works with fish and with sons."], ["gopal", "One rule. The first fish is not yours. It goes on the flat stone behind us."], ["you", "Whose is it?"], ["gopal", "My passenger's. The only one I have. He always pays."]], "do": ["flag:has_rod", "sound:log_pick"]},
+"gopal_fishing": {"lines": [["gopal", "Look at the water, not at me. I have been looked at. Nothing bites."], ["gopal", "The first asala goes on the flat stone behind us. Then turn round. He does not like an audience."]]},
+"fish_laid": {"lines": [["gopal", "Good. Now look at the river. If you look at the stone, nobody comes."]]},
+"passenger_fed": {"lines": [["note", "The fish is gone. One wet paw print, and under it an old bus ticket."], ["gopal", "That is one of mine. From the winter when everybody left. I sold forty on one day."], ["gopal", "Read what it says at the bottom. Small letters."], ["note", "It says: return."], ["gopal", "Hm."], ["gopal", "The sun is very strong on this side of the river."]], "do": ["flag:passenger_fed"]},
+"gopal_slipper": {"lines": [["gopal", "Where did you... The left one! I have been walking in circles since the monsoon."], ["gopal", "Tell nobody. A driver who loses a shoe to his own river gets no passengers at all."]], "do": ["take:slipper", "flag:slipper_back"]},
 "kanchha_gift": {"lines": [["kanchha", "Please come. There is a fish on the step."], ["kanchha", "I did not put it there. I do not own a fish."]]},
 "kanchha_later": {"lines": [["kanchha", "Five lamps. A hundred and three to go. I am not counting."], ["kanchha", "Do you think he saw them? Do not answer. I do not mind either way."]]},
 
