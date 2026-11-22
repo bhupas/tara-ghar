@@ -191,7 +191,6 @@ func _sleep() -> void:
 	if Game.hour > 12.0: Game.day += 1
 	Game.hour = 6.4
 	Game.set_flag("late", false)
-	if Game.flags.get("next_season", ""): Game.set_flag("season", Game.flags.next_season); Game.set_flag("next_season", "")
 	Game.set_flag("cooking", false)
 	var gate: Array = Ground.world.roads.arrival[-4]
 	place_bike(Vector3(gate[0], gate[1] + 0.1, gate[2]), 0.8)
