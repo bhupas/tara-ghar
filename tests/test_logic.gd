@@ -317,6 +317,7 @@ func test_story_words_all_exist() -> void:
 	for id: String in Story.things: rules += Story.things[id]
 	var actions := []
 	for rule: Dictionary in rules: actions += rule.do
+	for i in Story.steps.size(): check(Story.steps.find_custom(func(step: Dictionary) -> bool: return step.id == Story.steps[i].id) == i, "only one step is called " + Story.steps[i].id)
 	for step: Dictionary in Story.steps + Story.asks: actions += step.then + step.get("start", [])
 	for id: String in Story.talks:
 		var talk: Dictionary = Story.talks[id]
