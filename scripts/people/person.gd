@@ -36,15 +36,16 @@ const POSES := {
 	"sip": {"like": "sit", "hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, -4)},
 	"sip_stand": {"hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "eyes": Vector3(50, 0, -4)},
 	"sip_squat": {"hip_at": Vector3(0, -0.63, 0.13), "hips": Vector3(-16, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(4, 0, 0), "hand_r": Vector3(0.13, 1.27, -0.4), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.17, 1.04, -0.4), "turn_l": Vector3(20, 0, 20), "feet": Vector3(0.05, 0, -0.1), "toes": Vector3(0, 0, 0.35), "eyes": Vector3(50, 0, -4)},
+	"fish": {"like": "sit", "feet": Vector3(0, -0.05, -0.37), "hips": Vector3(-4, 0, 0), "chest": Vector3(-4, 0, 0), "head": Vector3(-11, 0, 0), "hand_l": Vector3(0.003, 1.104, -0.378), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.096, 1.019, -0.186), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(46, 0, -2)},
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
 	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
 const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -529,6 +530,10 @@ func _work(_delta: float) -> void:
 			var doubt := smoothstep(0.82, 0.88, t) - smoothstep(0.97, 1.0, t)
 			add[HEAD] += Vector3(30.0, 0, 7.0) * doubt
 			add[EYES] += Vector3(-14.0, 0, 9.0) * doubt
+		"fish":                                                  # lifts the tip a little, waits, lets it sink
+			var lift := smoothstep(0.55, 0.63, t) - smoothstep(0.7, 0.9, t)
+			add[TURN_R].x += 9.0 * lift; add[TURN_L].x += 9.0 * lift
+			add[HAND_L].y += 0.033 * lift * s
 		"pour":
 			var tip := smoothstep(0.2, 0.35, t) - smoothstep(0.7, 0.85, t)
 			add[TURN_R].x -= 40.0 * tip

@@ -297,6 +297,23 @@ def ram():
     b.add(both(ball((0, 1.566, -.085), (.0048, .0095, .012)), grow(b.face, .0016), k=.001), '#c8281e', 60, SKIN, 'head', cell=.0014, shadow=False)
     beads(b); broom(b); sack(b); b.done()
 
+def gopal():
+    """The bus driver: broad, a moustache going grey, a peaked cap, a quilted vest. On his free mornings he fishes."""
+    b = Folk('gopal', '#9a6643', '#5b5450', build=1.17, size=1.02, fine=.75, jaw=1.12, nose=1.16, brow=.0068, smile=.7, lips='#7f4a38')
+    b.shirt('#c9b48a', hem=.93, end=.9); b.forearm(.97); b.collar('#c9b48a', .026); b.trousers('#4b4f55', .086, .054, .1); b.feet('#3a302a', '#8a7c68')
+    b.vest('#2f6b5e', open=.03, r=.032, hem=.915, tris=1500, folds=lambda p: .008 * np.abs(np.sin(p[:, 1] * np.pi / .052)) * np.clip((1.25 - p[:, 1]) / .05, 0, 1) * (np.abs(p[:, 0]) > .045))
+    b.hairline = .083; b.cap(); cap = '#39435a'
+    b.add(lathe((0, 0, .01), [(1.572, .0925), (1.603, .0945), (1.63, .112), (1.645, .108), (1.655, .06), (1.657, .01)], 1.1), cap, 420, CLOTH, 'head', cell=.0055, edge=lambda p: 1.597 - p[:, 1], color2='#20262f')
+    b.add(both(ball((0, 1.571, -.1), (.076, .011, .062), (-14, 0, 0)), lambda p: p[:, 2] + .062, k=.004), '#17191d', 130, LEATHER, 'head', cell=.0045); b.add(ball((0, 1.592, -.0965), (.011, .011, .006)), '#e0b04a', 40, BRASS, 'head', cell=.003, shadow=False)
+    b.add(blend(.005, *[path([P(q, .003, 1.4735, -.0985), P(q, .021, 1.469, -.0905), P(q, .037, 1.453, -.0735)], [.0078, .0086, .004]) for q in (-1, 1)]), '#4a4340', 260, HAIR, 'head', cell=.003, shadow=False)
+    rod(b); sack(b); b.done()
+
+def rod(b):
+    """A bamboo rod, 2.4 m. It lies in both fists in the pose "fish" in person.gd: along `way`, seen from the chest."""
+    c = b.at('paw_r') + A(.012, -.05, -.012); b.bone('p_rod', 'paw_r', c); M = turn(*GRIP); way = A(-.05, .402, -.914) / b.bighand; at = lambda metres: c + (way * metres) @ M
+    b.spike(at(-.3), at(2.1), .0065 / b.bighand, '#c9a25a', 'p_rod', sides=5)
+    for i in range(1, 7): t = -.3 + .3 * i; r = .0078 / b.bighand * (1.8 - t) / 2.1 + .0008; b.spike(at(t), at(t + .035), r, '#8a6a34', 'p_rod', sides=5)      # its knots
+
 # ---- what they work with. It stays where it is when they go home
 def planks(b, color, *boxes, kind=CLOTH, edge=None, color2='#000000'):
     """Straight boxes, each from one corner to the other."""
@@ -339,7 +356,7 @@ def glass():
     b.add(lathe((0, 0, 0), [(-.055, .03), (.045, .038)]), '#b9733a', 90, LEATHER, 'root', cell=.006); b.add(lathe((0, 0, 0), [(.043, .039), (.062, .041)]), '#efe9da', 60, LEATHER, 'root', cell=.004, shadow=False)
     b.save(.2)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, wheel, loom, plate, glass]
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, wheel, loom, plate, glass]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

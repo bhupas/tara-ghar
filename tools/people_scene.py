@@ -38,6 +38,8 @@ temple = lambda x, z: (-371.5 + .31532 * x + .94898 * z, 34 - .94898 * x + .3153
 up = [(*temple(0, z), 143.43 + y) for z, y in ((5.6, 0), (4.7, .48), (3.9, .96), (3.1, 1.44), (2.45, 1.44))]; up = [(x, y, z) for x, z, y in up]      # its steps
 put('temple_sweep', *temple(1.1, 7.), temple(.2, 5.2)); put('temple_beads', *temple(1.18, 2.45), temple(1.18, 9.), 144.87, up)
 bell = temple(-3.2, 9.); put('bell_side', *temple(-6.6, 7.), (-365.2, 40.4), doors=[(bell[0], ground(*bell), bell[1])])      # he looks at whoever stands before the great bell
+put('river_bench', -31.2, 559.9, (-60., 559.9), ground(-31.2, 559.9) + .04)      # the stone bench under him is in tools/village_scene.gd
+put('bus_wait', -115.6, 14.2, (-113., 28.))      # beside the lane: here a bus would stop
 mx, my, mz = W['places']['market']
 STALLS = dict(sell=(-4.4, -4.3, 40), seeds=(-5.6, 3.5, 109), animals=(-1.4, 6.9, 166), greens=(-1.1, -5.9, 3), cloth=(5.7, -4.1, -43), pots=(7.3, 0, -89), fruit=(3.3, 6.7, -160), snacks=(7.4, 4.6, -117))     # as in tools/village_scene.gd
 def by(stall, lx, lz): x, z, yaw = STALLS[stall]; s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw)); return mx + x + lx * c + lz * s, mz + z - lx * s + lz * c      # buyers stand at +lz
@@ -60,7 +62,7 @@ x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)             
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
-      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita', 'ram')]
+      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita', 'ram', 'gopal')]
 LIKE = dict(seedman=('farmer', 1.2), herder=('buyer', 1.6), clothier=('waterwoman', 2.6), potwoman=('grandmother', 2.), fruiterer=('carrier', 1.9), cook=('waterwoman', 3.6), shopper=('carrier', .6), trader=('farmer', 2.9), idler=('buyer', -2.4), porter=('carrier', -.5), homecomer=('farmer', 2.1), aunt=('grandmother', 3.6), basketwoman=('carrier', 3.2), boy=('nima', 0), terracer=('farmer', -.55), girl=('pema', 0))      # who: somebody else's body, how far the clothes are dyed
 WHO += [(who.capitalize(), body, None) for who, (body, _) in LIKE.items()]
 BEASTS = [('Cow', 'cow', -126.5, 40.5, 70), ('Goat1', 'goat', -147.2, -48.9, 40), ('Goat2', 'goat', -148.6, -50.6, 200), ('Goat3', 'goat', mx - 1.8, mz + 7.5, 200), ('Hen6', 'hen', mx - .9, mz + 7.8, 30), ('Hen1', 'hen', -117.2, 26.6, 0), ('Hen2', 'hen', -115.9, 28.2, 100), ('Hen3', 'hen', -118.2, 29.3, 200), ('Hen4', 'hen', -147.8, 30.3, 60), ('Hen5', 'hen', -146.4, 34.6, 160),
