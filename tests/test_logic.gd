@@ -81,6 +81,35 @@ func test_hajurba_plays_fair() -> void:
 	var trap := BaghChal.new(); trap.play(Vector2i(-1, 1))
 	check(trap.think(2) == Vector2i(0, 2), "a hungry tiger sees a goat")
 
+## Fishing: a nibble is not a bite, a fish that runs must be let run, and nothing is ever lost.
+func test_fishing() -> void:
+	var line := Angling.new("river", 12.0, 7); line.kind = "asala"; line.cm = 30.0
+	check(line.strike() == "in" and line.state == Angling.WAIT, "nobody bites yet: the line may come in")
+	var heard := _until_heard(line, ["bite"])
+	check(line.state == Angling.BITE and heard.count("nibble") >= 1, "it asks before it bites: %s" % [heard])
+	check(_until_heard(line, ["away"]).back() == "away" and line.state == Angling.WAIT, "who sleeps feeds the fish, and it comes again")
+	_until_heard(line, ["nibble"]); check(line.strike() == "early" and line.state == Angling.WAIT, "too early only frightens it")
+	_until_heard(line, ["bite"]); check(line.strike() == "hooked" and line.state == Angling.PULL, "now it is on the hook")
+	check(_until_heard(line, ["landed", "off"], func() -> bool: return not line.runs).back() == "landed", "pull while it rests, let go while it runs")
+	for one in [["river", "asala"], ["lake", "sahar"], ["pond", "sidra"]]:
+		var rough := Angling.new(one[0], 6.0, 3); rough.kind = one[1]; rough.cm = Angling.FISH[one[1]].cm[1]
+		_until_heard(rough, ["bite"]); rough.strike()
+		check(_until_heard(rough, ["landed", "off"], func() -> bool: return true).back() == ("landed" if one[1] == "sidra" else "off"), "always pulling: %s" % one[1])
+	for place: String in ["river", "lake", "pond"]:
+		for i in 60:
+			var some := Angling.new(place, fmod(i, 24.0), i)
+			check(place in Angling.FISH[some.kind].where and some.cm >= Angling.FISH[some.kind].cm[0] and some.cm <= Angling.FISH[some.kind].cm[1], "%s %.0f cm in the %s" % [some.kind, some.cm, place])
+	for kind: String in Angling.FISH: check(kind == "sahar" or kind in Market.goods.sell, "a price and a name for " + kind)
+	for day in 40: Game.day = day; check(Market.wanted() not in Angling.FISH, "nobody must learn to fish for the board")
+
+func _until_heard(line: Angling, what: Array, pull := func() -> bool: return false) -> Array:
+	var heard := []
+	for i in 6000:
+		var one := line.step(1.0 / 60.0, pull.call())
+		if one: heard.append(one)
+		if one in what: return heard
+	return heard + ["nothing"]
+
 func test_items() -> void:
 	Game.give("log", 2)
 	check(Game.count("log") == 2, "two logs")
