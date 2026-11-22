@@ -6,6 +6,7 @@ signal chosen(move: Vector2i)
 
 const STEP := 0.095                     ## between two points, as in tools/village_places.py bagh()
 const TOP := 0.0587
+const GRIP := Vector3(0, 0.036, 0)       ## from the foot of a piece to where fingers hold it
 const UP := Vector2i(-9, -9)            ## you got up
 
 @export var piece_tiger: PackedScene
@@ -52,7 +53,7 @@ func play(side: String, person: Person, player: Player, screen: UI) -> void:
 	if end: await _wait(3.4)
 	await ui.fade(1.0, 0.6)
 	player.camera.fov = wide
-	visible = false; yours = ""; him.borrowed = false
+	visible = false; yours = ""; him.reach(null); him.borrowed = false
 	for piece: Node in $Pieces.get_children(): piece.queue_free()
 	player.stand_up(true); player.put(body, atan2(body.x - him.global_position.x, body.z - him.global_position.z))
 	Game.clock_runs = true; Game.pass_time(0.5 if end else 0.1)
@@ -71,8 +72,8 @@ func _play() -> String:
 			move = game.think(clampi(1 + Game.flags.get("bagh_won", 0) - Game.flags.get("bagh_lost", 0), 1, 3))        # he wakes up when you win
 		if move == UP: return ""
 		var stuck := game.stuck_tigers()
-		var goats := not game.goats_turn; var over := game.play(move)
-		await _move(move, over)
+		var goats := not game.goats_turn; var your_move := goats != (yours == "goats"); var over := game.play(move)
+		await _move(move, over, your_move)
 		if game.winner(): break
 		if over >= 0: _say("eats" if yours == "goats" else "loses_goat")
 		elif game.stuck_tigers() > stuck: _say("shut_in" if yours == "goats" else "shuts_in")
@@ -108,23 +109,32 @@ func _put_piece(what: PackedScene, at: Vector3, yaw: float) -> Node3D:
 	var piece: Node3D = what.instantiate(); $Pieces.add_child(piece); piece.position = at; piece.rotation.y = yaw
 	return piece
 
-func _move(move: Vector2i, over: int) -> void:
+func _move(move: Vector2i, over: int, yours_moves: bool) -> void:
 	var piece: Node3D = _waiting.pop_back() if move.x < 0 else _on[move.x]
 	if move.x >= 0: _on.erase(move.x)
 	_on[move.y] = piece; _from = -1
 	var from := piece.position; var to := place(move.y); var high := 0.13 if over >= 0 else 0.06
 	if move.x >= 0: piece.rotation.y = atan2(to.x - from.x, to.z - from.z)
+	if not yours_moves: him.reach(piece.global_position + GRIP); await _wait(0.4)          # his own hand carries it
 	var tween := create_tween()
-	tween.tween_method(func(t: float) -> void: piece.position = from.lerp(to, t) + Vector3.UP * high * 4.0 * t * (1.0 - t), 0.0, 1.0, 0.45 if over >= 0 else 0.3).set_trans(Tween.TRANS_SINE)
+	tween.tween_method(func(t: float) -> void:
+		piece.position = from.lerp(to, t) + Vector3.UP * high * 4.0 * t * (1.0 - t)
+		if not yours_moves: him.reach(piece.global_position + GRIP), 0.0, 1.0, (0.45 if over >= 0 else 0.3) if yours_moves else 0.75).set_trans(Tween.TRANS_SINE)
 	await tween.finished
 	Sound.play("switch", piece.global_position)
-	if over < 0: return
+	if over < 0:
+		if not yours_moves: await _wait(0.2); him.reach(null)
+		return
 	var goat: Node3D = _on[over]; _on.erase(over)
 	var away := Vector3((-0.305 if yours == "goats" else 0.305), 0.0, -0.15 + 0.06 * game.taken); var was := goat.position
+	if not yours_moves: him.reach(goat.global_position + GRIP); await _wait(0.4)
 	tween = create_tween()
-	tween.tween_method(func(t: float) -> void: goat.position = was.lerp(away, t) + Vector3.UP * 0.1 * 4.0 * t * (1.0 - t), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_method(func(t: float) -> void:
+		goat.position = was.lerp(away, t) + Vector3.UP * 0.1 * 4.0 * t * (1.0 - t)
+		if not yours_moves: him.reach(goat.global_position + GRIP), 0.0, 1.0, 0.5 if yours_moves else 0.7).set_trans(Tween.TRANS_SINE)
 	await tween.finished
 	Sound.play("switch", goat.global_position)
+	if not yours_moves: await _wait(0.2); him.reach(null)
 
 # ---- choosing
 

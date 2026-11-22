@@ -38,7 +38,7 @@ func test_an_old_save_goes_on() -> void:
 	check(Story.step.id == "bell", "the first new step, not " + Story.step.id)
 	Game.set_flag("bell_rung"); _listen(); check(Story.step.id == "tiger", "then the next, not " + Story.step.id)
 	Game.set_flag("bagh_played"); _listen(); Game.set_flag("step", "live"); Story.start()
-	check(Story.step.id == "live", "and the end when all is done, not " + Story.step.id)
+	check(Story.step.id == "rod", "and then fishing with Gopal, not " + Story.step.id)
 
 ## Bagh-chal: four tigers in the corners, twenty goats that come one by one.
 func test_tigers_and_goats() -> void:
@@ -91,6 +91,9 @@ func test_fishing() -> void:
 	_until_heard(line, ["nibble"]); check(line.strike() == "early" and line.state == Angling.WAIT, "too early only frightens it")
 	_until_heard(line, ["bite"]); check(line.strike() == "hooked" and line.state == Angling.PULL, "now it is on the hook")
 	check(_until_heard(line, ["landed", "off"], func() -> bool: return not line.runs).back() == "landed", "pull while it rests, let go while it runs")
+	for what in ["slipper", "ball"]:
+		var odd := Angling.new("river", 12.0, 5); odd.is_a(what); _until_heard(odd, ["bite"]); odd.strike()
+		check(_until_heard(odd, ["landed", "off"], func() -> bool: return not odd.runs).back() == "landed", what + " comes out as well")
 	for one in [["river", "asala"], ["lake", "sahar"], ["pond", "sidra"]]:
 		var rough := Angling.new(one[0], 6.0, 3); rough.kind = one[1]; rough.cm = Angling.FISH[one[1]].cm[1]
 		_until_heard(rough, ["bite"]); rough.strike()
@@ -99,7 +102,7 @@ func test_fishing() -> void:
 		for i in 60:
 			var some := Angling.new(place, fmod(i, 24.0), i)
 			check(place in Angling.FISH[some.kind].where and some.cm >= Angling.FISH[some.kind].cm[0] and some.cm <= Angling.FISH[some.kind].cm[1], "%s %.0f cm in the %s" % [some.kind, some.cm, place])
-	for kind: String in Angling.FISH: check(kind == "sahar" or kind in Market.goods.sell, "a price and a name for " + kind)
+	for kind: String in Angling.FISH: check(kind == "sahar" or Angling.FISH[kind].where.is_empty() or kind in Market.goods.sell, "a price and a name for " + kind)
 	for day in 40: Game.day = day; check(Market.wanted() not in Angling.FISH, "nobody must learn to fish for the board")
 
 func _until_heard(line: Angling, what: Array, pull := func() -> bool: return false) -> Array:
@@ -231,10 +234,77 @@ func test_sixteen_dinners() -> void:
 	for who: String in ["hari", "hari", "dolma", "dolma", "hari", "dolma"]: _do("talk_" + who)          # asking twice only makes them impatient
 	at.call("gate", []); _do("wall_gate"); at.call("rooms", [26, 28, 58]); _do("wake_guest"); _do("wake_art"); at.call("visit", [7, 56])
 	Story.say("cat_wall"); _listen(); at.call("clapper", []); _do("doorstep"); at.call("bell", [])
-	_do("great_bell"); at.call("tiger", [73, 46]); Story.say("bagh_first"); _listen(); at.call("live", [48])
+	_do("great_bell"); at.call("tiger", [73, 46]); Story.say("bagh_first"); _listen(); at.call("rod", [48])
 	check(Game.lamps.size() == 21, "21 lamps, not %d" % Game.lamps.size())
 	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
 	Story.moment.disconnect(hear)
+
+func test_tomorrow() -> void:
+	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
+	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
+	Story.new_day(); check(Game.has_flag("tihar_1") and Story.talk == Story.talks.tihar_1 and Story.holds("season:winter"), "but next morning, and Kanchha says so"); _listen()
+	Game.set_flag("tihar_1", false); Story.new_day(); check(not Game.has_flag("tihar_1"), "only once")
+	Game.set_flag("village_helps"); Story.new_day(); check(Game.lamps.size() == 107 and 108 not in Game.lamps, "the village lights every lamp but the last"); _listen()
+
+## Whoever tries everything again and again, with money and a good farm, lights all 108 lamps by the rules of the story, and sees its end.
+func test_the_whole_story() -> void:
+	var people: Node = load("res://scenes/people.tscn").instantiate(); add_child(people)
+	Story.start(); var picks := [0]; var seen := []
+	var hear := func(moment: String) -> void:
+		match moment:          # what main.gd and the small games do, without the picture
+			"door_falls": Game.set_flag("door_fell"); Story.say("kanchha_welcome")
+			"cat_on_stone": Story.say("cat_seen")
+			"path_stone": Story.count_stones()
+			"cook": Game.set_flag("cooked")
+			"bagh_goats", "bagh_tigers": Story.say("bagh_first")
+			"passenger": Story.say("passenger_fed")
+			"race": Story.say("race_won")
+			"telescope": Story.say("telescope_seen")
+			"echo": Story.say("echo")
+			"star": Story.say("star_warm")
+			"momo": Story.say("momo_done")
+			"pottery": Story.say("pot_done")
+			"weaving": Story.say("weave_done")
+			"last_lamp": Story.say("eve_guests"); Game.light(108)
+			"home": Game.set_flag("he_came"); Story.say("bowl_empty")
+	Story.moment.connect(hear)
+	var ids: Array = Story.things.keys().filter(func(id: String) -> bool: return not id.begins_with("market"))
+	for lamp: String in Story.jobs: for i in Story.jobs[lamp].count: ids.append("job_%s_%d" % [lamp, i + 1])
+	for turn in 900:
+		Game.hour = [6.5, 8.0, 10.0, 12.5, 15.5, 16.5, 17.5, 18.5, 19.2][turn % 9]
+		if turn % 9 == 0: Game.day += 1; Story.new_day()
+		for food: String in ["radish", "maize", "chilli", "seed_mustard", "seed_radish", "log", "rice", "lentils", "plank", "rope", "slate", "sapling", "straw", "asala"]: if Game.count(food) < 9: Game.give(food, 9)
+		for i in 3: Game.set_flag("bed_%d" % (i + 1), {"crop": "radish", "watered": true})
+		if Game.has_flag("has_rod"): Game.set_flag("found_slipper"); if not Game.has_flag("slipper_back") and Game.count("slipper") == 0: Game.give("slipper")
+		if Story.holds("ask:ball") and Game.count("ball") == 0: Game.give("ball")
+		if Story.step.id == "storm" and Game.hour > 18.4: Game.set_flag("storm_on"); Story.say("storm")
+		if Story.step.id == "bus" and Game.hour > 15.0 and Game.hour < 17.0: Story.say("bus_home")
+		if turn > 100 and Game.has_flag("cat_on_wall"): if not Game.has_flag("saw_cat_wall"): Story.say("cat_wall")
+		if turn % 9 == 3: _once_a_day(turn / 9)
+		for id: String in ids:
+			_answer(turn); if Story.rule(id).get("do", []) == []: continue
+			var thing := Interactable.new(); thing.id = id; add_child(thing); Story.use(thing); thing.queue_free(); _answer(turn)
+		Story.advance(); _answer(turn)
+		if Story.step.id not in seen: seen.append(Story.step.id)
+		if Story.step.id == "live": print("  the end on day %d" % Game.day); break
+	var dark := range(1, 109).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)
+	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
+	check(Story.asks.all(func(ask: Dictionary) -> bool: return Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
+	Story.moment.disconnect(hear)
+
+## A lamp a day from the machines, the trails, the kite and the swing, which have tests of their own.
+func _once_a_day(day: int) -> void:
+	for lamp in range(76, 100):
+		if day < 20 + (lamp - 76) * 2 or lamp in Game.lamps or lamp == 78: continue
+		if lamp % 2: Game.set_flag("machine_%d" % lamp)
+		Game.light(lamp)
+	if Story.step.id == "kites": Game.light(102); Game.light(103)
+
+func _answer(turn: int) -> void:
+	for i in 30:
+		if Story.talk.is_empty(): return
+		var answers: Array = Story.talk.get("choose", [])
+		Story.finish_talk(-1 if answers.is_empty() else 0 if turn % 2 else answers.size() - 1)
 
 func test_four_rooms_wake_with_what_the_farm_gives() -> void:
 	Game.set_flag("forge_lit"); Game.lamps = []
@@ -247,7 +317,8 @@ func test_story_words_all_exist() -> void:
 	for id: String in Story.things: rules += Story.things[id]
 	var actions := []
 	for rule: Dictionary in rules: actions += rule.do
-	for step: Dictionary in Story.steps: actions += step.then + step.get("start", [])
+	for i in Story.steps.size(): check(Story.steps.find_custom(func(step: Dictionary) -> bool: return step.id == Story.steps[i].id) == i, "only one step is called " + Story.steps[i].id)
+	for step: Dictionary in Story.steps + Story.asks: actions += step.then + step.get("start", [])
 	for id: String in Story.talks:
 		var talk: Dictionary = Story.talks[id]
 		actions += talk.get("do", [])
@@ -255,7 +326,7 @@ func test_story_words_all_exist() -> void:
 		for answer: Dictionary in talk.get("choose", []): actions += answer.get("do", []); check(answer.get("go", id) in Story.talks, "%s leads to %s" % [id, answer.get("go")])
 	for action: String in actions:
 		var words := action.split(":")
-		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock"], "known action " + action)
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season", "tomorrow"], "known action " + action)
 		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_board_tells_the_news() -> void:

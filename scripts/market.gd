@@ -22,7 +22,7 @@ static func sell(crop: String, amount: int) -> bool:
 	return true
 
 static func buy(item: String) -> bool:
-	var stall: Dictionary = goods.animals if item in goods.animals else goods.buy
+	var stall: Dictionary = [goods.animals, goods.timber, goods.buy].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
 		if item not in ["rice", "lentils"] or Game.count(item) > 0:
@@ -41,10 +41,11 @@ static func talk(stall: String) -> Dictionary:
 				if have:
 					var it: Dictionary = goods.sell[crop]
 					answers.append({"text": "Sell %d %s for %d rupees" % [have, it.one if have == 1 else it.many, have * price(crop)], "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
-		"buy", "animals":
-			var shelf: Dictionary = goods.animals if stall == "animals" else goods.buy
+		"buy", "animals", "timber":
+			var shelf: Dictionary = goods[stall]
 			for item: String in shelf:
 				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
+			if stall == "buy": answers.append({"text": "Planks, rope, slates ...", "go": "market_timber"})
 		"board":
 			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],
 				["note", goods.news[goods.news.keys().filter(func(lamps: String) -> bool: return Game.lamps.size() >= int(lamps)).back()]]]}        # the last thing that changed, see scripts/village/shown.gd

@@ -8,6 +8,7 @@ const FISH := {        ## where it lives and how often, how long it gets, how ha
 	"katle": {"where": {"river": 2.0}, "cm": [18, 52], "pull": 1.25},
 	"sidra": {"where": {"pond": 1.0}, "cm": [6, 13], "pull": 0.3},
 	"sahar": {"where": {"lake": 2.0, "river": 0.25}, "cm": [48, 118], "pull": 1.9, "dusk": true},
+	"slipper": {"where": {}, "cm": [25, 26], "pull": 0.4}, "ball": {"where": {}, "cm": [21, 22], "pull": 0.6},        # the story puts them on the hook
 }
 const QUICK := 1.5                      ## seconds to answer a bite
 const NEAR := 1.6                       ## metres: then you lift it out
@@ -29,8 +30,11 @@ func _init(place: String, hour: float, luck := 0) -> void:
 	var low := hour > 4.5 and hour < 8.0 or hour > 16.5 and hour < 20.0
 	var kinds := FISH.keys().filter(func(k: String) -> bool: return place in FISH[k].where and (low or not FISH[k].has("dusk")))
 	kind = kinds[_luck.rand_weighted(PackedFloat32Array(kinds.map(func(k: String) -> float: return FISH[k].where[place])))]
-	cm = lerpf(FISH[kind].cm[0], FISH[kind].cm[1], pow(_luck.randf(), 1.7))        # most are small
+	is_a(kind)
 	_wait(_luck.randf_range(5.0, 12.0))
+
+func is_a(what: String) -> void:
+	if what: kind = what; cm = lerpf(FISH[kind].cm[0], FISH[kind].cm[1], pow(_luck.randf(), 1.7))        # most are small
 
 func _wait(seconds: float) -> void:
 	state = WAIT; _left = seconds; _asks.clear()
