@@ -153,6 +153,7 @@ func _moment(id: String) -> void:
 			await get_tree().create_timer(1.5).timeout
 			ui.fade(0.0, 1.5)
 			Game.set_flag("cooked")
+		_: $Moments.play(id, Story._used)
 
 ## Dusk becomes night while you sit; then, for a moment, somebody sits on a stone at the edge of the wood.
 func _cat_on_stone() -> void:
