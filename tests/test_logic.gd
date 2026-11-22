@@ -257,7 +257,7 @@ func test_the_whole_story() -> void:
 			"path_stone": Story.count_stones()
 			"cook": Game.set_flag("cooked")
 			"bagh_goats", "bagh_tigers": Story.say("bagh_first")
-			"passenger": Story.say("passenger_fed")
+			"passenger": Game.set_flag("fish_on_stone", false); Game.set_flag("fish_taken")
 			"race": Story.say("race_won")
 			"telescope": Story.say("telescope_seen")
 			"echo": Story.say("echo")
@@ -282,7 +282,7 @@ func test_the_whole_story() -> void:
 		if turn > 100 and Game.has_flag("cat_on_wall"): if not Game.has_flag("saw_cat_wall"): Story.say("cat_wall")
 		if turn % 9 == 3: _once_a_day(turn / 9)
 		for id: String in ids:
-			_answer(turn); if Story.rule(id).get("do", []) == []: continue
+			_answer(turn); if Game.has_flag("gone:" + id) or Story.rule(id).get("do", []) == []: continue
 			var thing := Interactable.new(); thing.id = id; add_child(thing); Story.use(thing); thing.queue_free(); _answer(turn)
 		Story.advance(); _answer(turn)
 		if Story.step.id not in seen: seen.append(Story.step.id)
@@ -295,7 +295,7 @@ func test_the_whole_story() -> void:
 ## A lamp a day from the machines, the trails, the kite and the swing, which have tests of their own.
 func _once_a_day(day: int) -> void:
 	for lamp in range(76, 100):
-		if day < 20 + (lamp - 76) * 2 or lamp in Game.lamps or lamp == 78: continue
+		if day < lamp - 70 or lamp == 78: continue
 		if lamp % 2: Game.set_flag("machine_%d" % lamp)
 		Game.light(lamp)
 	if Story.step.id == "kites": Game.light(102); Game.light(103)
