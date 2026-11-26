@@ -2,7 +2,7 @@ extends Node
 ## Takes one picture of a scene. Use tools/shot.sh; see AGENTS.md for the options.
 
 func _ready() -> void:
-	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "secs": "0", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": "", "mode": "", "say": "", "quality": "1"}
+	var o := {"scene": "res://scenes/main.tscn", "cam": "", "look": "", "hour": "12", "weather": "clear", "fov": "70", "wait": "40", "secs": "0", "out": "shot.png", "flags": "", "lamps": "", "fps": "0", "wet": "", "mode": "", "say": "", "quality": "1", "season": "autumn"}
 	for pair in OS.get_cmdline_user_args():
 		o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
@@ -18,7 +18,7 @@ func _ready() -> void:
 	if screens: while screens[0].mode != "letter": await get_tree().process_frame          # the start is over
 	for flag: String in o.flags.split(",", false): Game.set_flag(flag)          # only now: a new story starts with none
 	for lamp: String in o.lamps.split(",", false): Game.light(int(lamp))
-	Game.hour = float(o.hour); Game.weather = o.weather; Game.loaded.emit()          # and with its own hour
+	Game.set_flag("season", o.season); Game.hour = float(o.hour); Game.weather = o.weather; Game.flags.story_sky = [o.weather, Game.day]; Game.loaded.emit()          # and with its own hour
 	if screens and o.mode != "":            # mode=book, letter, menu or play shows that page of the interface
 		screens[0].get_node("Fade").color.a = 0.0
 		screens[0].mode = o.mode

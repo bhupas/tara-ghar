@@ -14,6 +14,9 @@ extends Node3D
 @export var thickness: PackedFloat32Array = []       ## collision radius of each kind at size 1; 0 lets you walk through
 @export var tall := 6.0                              ## height of the collision shape; 0 makes it a ball
 @export var smallest := 0.0                          ## things smaller than this never block you
+var bare := 0.0:                                     ## share of the leafy trees that stand without leaves (scripts/world/season.gd)
+	set(share):
+		if share != bare: bare = share; _clear()
 var _rows: PackedFloat32Array
 var _groups: Array[Dictionary] = []                  ## per level: Vector2i -> Array of [kind, first, count]
 var _live: Array[Dictionary] = []                    ## per level: Vector2i -> Array of RIDs
@@ -106,8 +109,15 @@ func _work(time: int) -> void:
 	while _todo and Time.get_ticks_usec() < until:
 		var job: Array = _todo.pop_back(); var k: int = job[1]; var rids := []; var by_kind := {}
 		for group: Array in _groups[k][job[2]]:
-			if group[0] not in by_kind: by_kind[group[0]] = PackedFloat32Array()
-			by_kind[group[0]].append_array(_rows.slice(group[1] * 16, (group[1] + group[2]) * 16))
+			var rows := _rows.slice(group[1] * 16, (group[1] + group[2]) * 16)
+			if bare == 0.0 or not kinds[group[0]].begins_with("broad"):
+				if group[0] not in by_kind: by_kind[group[0]] = PackedFloat32Array()
+				by_kind[group[0]].append_array(rows)
+				continue
+			for n in range(0, rows.size(), 16):
+				var kind: int = kinds.find("dead") if fposmod(rows[n + 12] * 7.3, 1.0) < bare else group[0]
+				if kind not in by_kind: by_kind[kind] = PackedFloat32Array()
+				by_kind[kind].append_array(rows.slice(n, n + 16))
 		for kind: int in by_kind:
 			var rows: PackedFloat32Array = by_kind[kind]
 			var many := RenderingServer.multimesh_create()
@@ -149,7 +159,9 @@ func _stand(at: Vector2) -> void:
 		if tall > 0.0: _bodies[i].shape.height = tall
 		_bodies[i].global_position = Vector3(_rows[n + 3], _rows[n + 7] + (tall * 0.5 if tall > 0.0 else 0.0), _rows[n + 11])
 
-func _exit_tree() -> void:
+func _exit_tree() -> void: _clear()
+
+func _clear() -> void:
 	for level in _live:
 		for rids: Array in level.values():
 			for rid: RID in rids: RenderingServer.free_rid(rid)

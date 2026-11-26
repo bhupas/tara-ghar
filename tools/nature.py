@@ -4,7 +4,8 @@ art/nature/stones.*    the same for boulders, crags and path slabs (kinds: STONE
 art/nature/flow.png    river water in river space, z across the page, 0.25 m a pixel: r sideways speed, g speed, b foam, a streaks
 art/nature/colour.png  ground colour (what you see from far, and the tint of grass), alpha = open sky
 art/nature/bumps.png   ground normal x z
-art/nature/way.png     r signed metres from the middle of a road / 12 + .5, g metres from a footpath / 6, b gravel, a crop height
+art/nature/way.png     r signed metres from the middle of a road / 12 + .5, g metres from a footpath / 6, b gravel over .35, snow under .25, a crop height
+art/nature/crops.png   which of five crops grows on a terrace, 0 none: the seasons paint and grow them (data/seasons.json "fields")
 art/nature/horizon.png how high the mountains stand (sine) looking to compass 105, 150, 190 and 215 (the sun's path): the sun hides behind them"""
 import json, os, sys, numpy as np
 from numba import njit, prange
@@ -178,16 +179,16 @@ def maps():
     # a few flat colours with clean borders
     meadow = tone(lin(136, 158, 74), lin(126, 150, 70), lin(146, 164, 80)); dry = tone(lin(182, 172, 92), lin(174, 164, 88)); c = mix(meadow, dry, fade((n1 - .54) * 14)); wood = tone(lin(92, 116, 66), lin(84, 108, 62), lin(100, 118, 66)); c = mix(c, wood, fade((k[..., 2] - .42) * 6))
     step = np.floor(h / 1.7 + .12); cut_ = np.floor((x * .5 + z * .86) / 34 + (n1 - .5) * 3 + step * .37); p = np.sin(step * 127.1 + cut_ * 311.7) * 43758.5453; p -= np.floor(p)
-    crop = np.select([p < .42, p < .62, p < .76, p < .88], [0, 1, 2, 3], 4); C = np.array([lin(140, 172, 76), lin(226, 196, 84), lin(200, 170, 92), lin(108, 150, 78), lin(172, 122, 84)]); tall = np.array([.7, .85, .6, .5, .06])[crop]; bank = fade((steep - .55) / .2); c = mix(c, mix(C[crop], lin(112, 124, 66) * one, bank), fade((field - .45) * 7))
+    crop = np.select([p < .42, p < .62, p < .76, p < .88], [0, 1, 2, 3], 4); C = np.array([lin(140, 172, 76), lin(214, 186, 122), lin(200, 170, 108), lin(108, 150, 78), lin(172, 122, 84)]); tall = np.array([.7, .2, .16, .5, .06])[crop]; bank = fade((steep - .55) / .2); c = mix(c, mix(C[crop], lin(112, 124, 66) * one, bank), fade((field - .45) * 7)); Image.fromarray(((crop + 1) * ((field > .5) & (bank < .5))).astype(np.uint8)).save(OUT + 'crops.png')
     # rock: a warm and a cool stone in broad beds; snow lies on whole faces, more of it the higher you look
     bed = fbm((fy + mid[:, 0] * .2) / 26., m1 * 3, 2, 111); stone = np.where((bed > .5)[:, None], lin(176, 146, 132), lin(148, 128, 136)) * (.92 + .16 * dice[:, None]); high = np.where((fbm(mid[:, 0] / 60, fy / 90, 2, 113) > .52)[:, None], lin(150, 142, 160), lin(128, 124, 150)) * (.92 + .16 * dice[:, None]); up = fade((fy - 380 + (m1 - .5) * 200) / 160)[:, None]; stone = stone * (1 - up) + high * up
-    white = (fs < .75 + np.clip((fy - 430) / 260, -1, 3.2) + (dice - .5) * .9) & (fy > 400 + (m1 - .5) * 160); snow = white[face] * fade((far - .78) / .02); bare = np.maximum(fade((fs[face] - .92) / .06) * (1 - field), fade((far - .84) / .02) * (steep > .7)); c = mix(c, stone[face], bare); c = mix(c, lin(238, 240, 248) * one, np.maximum(snow, fade((k[..., 3] - .5) * 8)))
+    white = (fs < .75 + np.clip((fy - 430) / 260, -1, 3.2) + (dice - .5) * .9) & (fy > 400 + (m1 - .5) * 160); snow = white[face] * fade((far - .78) / .02); bare = np.maximum(fade((fs[face] - .92) / .06) * (1 - field), fade((far - .84) / .02) * (steep > .7)); c = mix(c, stone[face], bare); c = mix(c, lin(238, 240, 248) * one, snow); c = mix(c, lin(210, 218, 234) * one, fade((k[..., 3] - .5) * 8))
     c = mix(c, tone(lin(202, 190, 178), lin(190, 180, 172)), fade((g - .5) * 5)); wetline = gaussian_filter((r[..., 1] > .004).astype(float), 1.1); c = mix(c, lin(132, 128, 122) * one, fade(wetline * 3.4) * fade((g - .4) * 4))
     dirt = mix(lin(214, 158, 108) * one, lin(200, 142, 98), fade((n2 - .5) * 8)); verge = mix(dirt, lin(172, 164, 92), fade((.36 - road) / .16)); c = mix(c, lin(188, 160, 100) * one, fade((4.3 - road + (n2 - .5)) / .5) * .7); c = mix(c, verge, fade((2.9 - road + (n2 - .5) * .7) / .5))
     c = mix(c, lin(206, 184, 150) * one, fade((1.5 - path + (n2 - .5) * .4) / .9) * .75 * (1 - fade(g * 2)));
     rows = np.fromfile(OUT + 'trees.bin', np.float32).reshape(-1, 16); shade = np.zeros((N, N)); np.add.at(shade, (np.clip(rows[:, 11] + H, 0, N - 1).astype(int), np.clip(rows[:, 3] + H, 0, N - 1).astype(int)), rows[:, 13]); shade = np.exp(-gaussian_filter(shade, 2.2) * 14)
-    Image.fromarray((np.dstack([srgb(c), np.clip(sky ** 1.4 * (.45 + .55 * shade), 0, 1)]) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'colour.png')
-    Image.fromarray((np.clip(np.stack([road * side / 12 + .5, path / 6, g, field * tall * (1 - bank)], -1), 0, 1) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'way.png'); print('maps done,', len(fx), 'faces')
+    Image.fromarray((np.dstack([srgb(c), np.clip(sky ** 1.4 * (.45 + .55 * shade), .12, 1)]) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'colour.png')
+    Image.fromarray((np.clip(np.stack([road * side / 12 + .5, path / 6, np.where(g > .35, g, .25 * (k[..., 3] > .5)), field * tall * (1 - bank)], -1), 0, 1) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'way.png'); print('maps done,', len(fx), 'faces')
     s = np.clip(.62 + (-nx * -.2 + nz * .75) * l, .25, 1.3)[..., None]; Image.fromarray((np.clip(srgb(c * s), 0, 1) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save('build/tmp/map.png')
 
 def textures(src):

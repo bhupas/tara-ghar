@@ -54,6 +54,7 @@ planted = ext('Script', 'res://scripts/world/planted.gd')
 node('Trees', 'Node3D', script=planted, file='"trees"', kinds=words(nature.TREES), levels=many(trees), reach=floats(30, 85, 230, 0), squares=ints(1, 2, 4, 8), shadow=ghost, thickness=floats(.3, .32, .26, .62, .4, .34, .3, .9, .36))
 node('Stones', 'Node3D', script=planted, file='"stones"', kinds=words(nature.STONES), levels=many(stones), reach=floats(32, 190), squares=ints(1, 4), thickness=floats(.5, .5, .5, .5, .5, .5, 0, 0, 0), tall=0.0, smallest=0.45)
 node('Plants', 'Node3D')
+node('Season', 'Node', script=ext('Script', 'res://scripts/world/season.gd'))
 for n, (shape, per, far, tile, _) in CARPETS.items(): node(n, 'Node3D', 'Plants', script=ext('Script', 'res://scripts/world/carpet.gd'), plant=f'"{shape}"', material=carpets[n], per_metre=per, reach=far, tile=tile)
 
 text = '[gd_scene format=3]\n\n' + ''.join(f'[ext_resource type="{k}" path="{p}" id="{i + 1}"]\n' for i, (k, p) in enumerate(res)) + '\n' + ''.join(f'[sub_resource type="{k}" id="{n}"]\n' + ''.join(f'{a} = {b}\n' for a, b in p.items()) + '\n' for k, n, p in sub) + '\n\n'.join(nodes) + '\n'
