@@ -71,8 +71,13 @@ func _said() -> void:
 	player.frozen = true
 
 ## The talk that began it has to close first: that sets you free.
-func _begin() -> void: _busy = true; await get_tree().process_frame; player.frozen = true
-func _over() -> void: _busy = false; player.frozen = ui.mode != "play"
+func _begin() -> void:
+	_busy = true; await get_tree().process_frame; player.frozen = true
+	create_tween().tween_property($"../UI/Hud", "modulate:a", 0.0, 0.7)
+
+func _over() -> void:
+	_busy = false; player.frozen = ui.mode != "play"
+	create_tween().tween_property($"../UI/Hud", "modulate:a", 1.0, 1.0)
 
 func _person(who: String) -> Person:
 	return get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == who)[0]
@@ -138,7 +143,7 @@ func _colour(used: Interactable) -> void:
 	var tone: Color = [Color(0.95, 0.2, 0.42), Color(1.0, 0.72, 0.1), Color(0.25, 0.68, 0.3), Color(0.5, 0.28, 0.75), Color(0.98, 0.42, 0.12)].pick_random()
 	puff.color = tone; puff.emitting = true
 	Sound.play("leaves", puff.global_position)
-	if who is Person: who.splash(tone)
+	if who.has_method("splash"): who.splash(tone)
 	await _wait(6.0); puff.queue_free()
 
 func _telescope() -> void:
@@ -219,9 +224,11 @@ func _star() -> void:
 	await ui.fade(0.0, 2.5); await _wait(2.0)
 	Story.say("star_warm"); await _said(); _over()
 
-func _put_star() -> void:
-	star.visible = Game.has_flag("he_came")
-	star.global_position = $Star_home.global_position
+## Its place is over the house, from the evening he brings it back. big: metres its glow is wide at least, so that one sees it from the roof while it is far.
+func _put_star(on := Game.has_flag("he_came"), at: Vector3 = $Star_home.global_position, big := 1.5) -> void:
+	star.visible = on; star.global_position = at
+	var glow: MeshInstance3D = $Star/Glow; glow.mesh.material.set_shader_parameter("size", big)
+	glow.set_instance_shader_parameter("level", 1.0); glow.set_instance_shader_parameter("color", Color(0.72, 0.95, 0.9))
 
 ## Everybody lights the last one; then you see from the roof what it does.
 func _last_lamp() -> void:
@@ -229,13 +236,13 @@ func _last_lamp() -> void:
 	Sound.play("match"); await _wait(0.8); Game.light(108); Sound.play("lamp_on"); await _wait(3.5)
 	await ui.fade(1.0, 1.2); Game.hour = maxf(Game.hour, 19.2)
 	_seat("star_seat", $Pass.global_position); Sound.mood("kitler")
-	star.visible = true; star.global_position = $Pass.global_position + Vector3.UP * 2.0; star.scale = Vector3.ONE * 5.0
+	_put_star(true, $Pass.global_position + Vector3.UP * 3.0, 44.0)
 	await ui.fade(0.0, 2.0)
 	for lamp: Lamp in get_tree().root.find_children("*", "Lamp", true, false):
 		if lamp.id: create_tween().tween_method(lamp._show, 1.0, 1.35, 3.0)
 	create_tween().tween_property(star, "global_position", $Pass.global_position.lerp($Star_home.global_position, 0.3) + Vector3.UP * 60.0, 26.0).set_trans(Tween.TRANS_SINE)
 	await _wait(3.0); Story.advance(); await _said()
-	await _wait(2.0); star.scale = Vector3.ONE; _put_star(); Sound.mood("home"); _over()
+	await _wait(2.0); _put_star(); Sound.mood("home"); _over()
 
 ## He walks up the road, in the exact middle, with the star behind him. There is time.
 func _home() -> void:
@@ -246,7 +253,7 @@ func _home() -> void:
 	var door: Moves = $"../House/LivingRoom/FrontDoor"
 	if not door.moved: door.go(true)          # tonight every door in the valley stands open
 	kitler.far_size = 0.012; kitler.appear(way[0], way[1], "stand"); kitler.walk(way.slice(1) + [$Doorstep.global_position], 1.05, "sit"); _cat_at = "Bowl"
-	star.visible = true; star.scale = Vector3.ONE; star.global_position = way[0] + Vector3(-1.5, 1.6, 2.5)
+	_put_star(true, way[0] + Vector3(-1.5, 1.6, 2.5)); create_tween().tween_property(player.camera, "fov", 44.0, 24.0).set_trans(Tween.TRANS_SINE)
 	await ui.fade(0.0, 2.5); Story.say("he_comes")
 	var eased := kitler.global_position
 	while not kitler._path.is_empty():
@@ -256,6 +263,7 @@ func _home() -> void:
 		eased = eased.lerp(kitler.global_position + Vector3.UP * 0.15, 1.0 - exp(-2.0 * delta))
 		var to := player.camera.global_position.direction_to(eased)
 		player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), 1.0 - exp(-1.5 * delta)); player.pitch = lerpf(player.pitch, asin(clampf(to.y, -1.0, 1.0)), 1.0 - exp(-1.5 * delta))
+		if kitler._path.size() == 2 and player.camera.fov < 45.0: create_tween().tween_property(player.camera, "fov", 70.0, 5.0).set_trans(Tween.TRANS_SINE)
 		Sound.purr(clampf(kitler.global_position.distance_to(player.global_position) * 0.4, 0.5, 12.0))
 	await _said(); await _wait(1.5)
 	kitler.walk([$Inside.global_position, $Bowl.global_position], 0.55, "sit"); create_tween().tween_property(star, "global_position", $Star_home.global_position, 14.0).set_trans(Tween.TRANS_SINE)
@@ -266,8 +274,8 @@ func _home() -> void:
 ## The last picture: the whole valley, every lamp, and the name of the game. Then the day goes on.
 func _end() -> void:
 	await _begin(); await ui.fade(1.0, 1.5); Game.hour = 19.3; Game.weather = "clear"
-	_seat("star_seat", $"../Village/Chautari".global_position); $"../UI/Hud".visible = false
+	_seat("star_seat", $"../Village/Chautari".global_position)
 	await ui.fade(0.0, 3.0); $End.visible = true
 	await create_tween().tween_property($End/Words, "modulate:a", 1.0, 3.0).from(0.0).finished; await _wait(9.0)
 	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished
-	$End.visible = false; $"../UI/Hud".visible = true; _over()
+	$End.visible = false; _over()

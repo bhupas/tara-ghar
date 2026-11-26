@@ -71,9 +71,9 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="LabelSettings" id="ink"]
-line_spacing = -11.0
+line_spacing = -12.0
 font = ExtResource("8")
-font_size = 36
+font_size = 31
 font_color = Color(0.24, 0.14, 0.09, 1)
 
 [sub_resource type="LabelSettings" id="inkbig"]
@@ -284,17 +284,28 @@ offset_right = 640
 offset_bottom = 110
 label_settings = SubResource("inksmall")
 
-[node name="Goals" type="Label" parent="Book/Page"]
+[node name="Left" type="VBoxContainer" parent="Book/Page"]
 layout_mode = 1
 anchor_left = 0
 anchor_top = 0
 anchor_right = 0
 anchor_bottom = 0
 offset_left = 90
-offset_top = 124
-offset_right = 630
-offset_bottom = 640
+offset_top = 118
+offset_right = 636
+offset_bottom = 700
+theme_override_constants/separation = 14
+
+[node name="Goals" type="Label" parent="Book/Page/Left"]
+custom_minimum_size = Vector2(546, 0)
+layout_mode = 2
 label_settings = SubResource("ink")
+autowrap_mode = 3
+
+[node name="Wishes" type="Label" parent="Book/Page/Left"]
+custom_minimum_size = Vector2(546, 0)
+layout_mode = 2
+label_settings = SubResource("inksmall")
 autowrap_mode = 3
 
 [node name="Lamps" type="Label" parent="Book/Page"]
@@ -349,6 +360,13 @@ offset_bottom = 830
 texture = ExtResource("2")
 expand_mode = 1
 material = SubResource("bm")
+
+[node name="Marks" type="Control" parent="Book/Page/Map"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="You" type="TextureRect" parent="Book/Page/Map"]
 layout_mode = 1

@@ -97,7 +97,7 @@ func _sixteen_dinners() -> void:
 		if main.ui.mode == "talk": break
 	await _check("saw_cat_wall"); await _use("doorstep"); await _step("bell"); _true(Game.lamps.size() == 22, "22 lamps: %s" % [Game.lamps])
 	await _at(9.0); await _use("talk_ram"); await _check("name_ram"); await _use("talk_ram"); await _use("great_bell"); await _step("tiger", 73); _lamp(46)
-	await _tigers_and_goats(); await _step("live", 48); _true(Game.lamps.size() == 25, "25 lamps: %s" % [Game.lamps])
+	await _tigers_and_goats(); await _step("rod", 48); _true(Game.lamps.size() == 25, "25 lamps: %s" % [Game.lamps])
 
 ## A game with the real keys and the mouse. It is cut short after six goats: how games end is in test_logic.gd.
 func _tigers_and_goats() -> void:
