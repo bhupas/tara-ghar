@@ -34,6 +34,7 @@ const LANE := 4             ## about so many walk to and fro on the lane past th
 const EMBERS := 82          ## the quarter in which the evening fire at the market goes out
 const NIGHT := 999
 const WINDS := 5             ## quarters more than the crow needs from the temple down to the village
+const UNSEEN := 4            ## quarters for the 2 km to the river: nobody sees more of it than the last 125 m (person.gd jumps the rest)
 
 class One:
 	var who := ""
@@ -45,6 +46,8 @@ class One:
 	var work: Array = []
 	var pace := 1                      ## quarters before they look up from it: 1 if they go from place to place
 	var stays := false                 ## the shop is never left alone
+	var morning: Array = []            ## where they are before noon, far from here
+	var evening := 0                   ## from this quarter on they are at home, with the family
 	var down := 0                      ## every so many days a long walk down to the others
 	var child := false
 	var friends: Array = []
@@ -105,7 +108,7 @@ static func _everybody() -> Dictionary:
 		one.late = absi(hash(who)) % 7
 		if "road" in one.likes or one.work[0][0] == "road": one.carries = "walk"
 		for part: Array in one.work: if part[1] in ["doko", "pot"]: one.carries = part[1]
-		one.stays = row.get("stays", false); one.down = row.get("down", 0); one.child = row.get("child", false)
+		one.stays = row.get("stays", false); one.down = row.get("down", 0); one.morning = row.get("morning", []); one.evening = roundi(row.get("evening", 24) * 4.0); one.child = row.get("child", false)
 		for home: Dictionary in Ground.world.homes: if home.id == one.home: one.door = Vector3(home.x, home.y, home.z)
 		them[who] = one
 	return them
@@ -236,8 +239,12 @@ static func _decide(one: One, quarter: int) -> void:
 	if home >= one.sleeps:
 		_go(one, "sleep", [one.home, "home"], one.door, quarter, NIGHT)
 		return
+	if quarter >= one.evening:
+		var eats := one.food > 0.3 and one.doing != "eat"
+		for seat: Array in one.table if eats else one.porch: if _free(seat[0], one): return _go(one, "eat" if eats else "company", seat, at[seat[0]], quarter, -3)
 	var chance := absi(hash([one.who, _day, quarter]))
 	if one.down and _day % one.down == 0 and Game.has_flag("met_" + one.who) and _goes_down(one, quarter): return
+	if one.morning and at.has(one.morning[0]) and _goes_fishing(one, quarter): return
 	if _tea_time(one, quarter, chance): return
 	var works := quarter < one.to and quarter + _far(one.at, one.door if one.work[0][0] == "road" else at.get(one.work[0][0], one.door)) >= one.from
 	_best = -1.0; _offer = []
@@ -286,12 +293,20 @@ static func _decide(one: One, quarter: int) -> void:
 ## The temple is far up: whoever lives there goes down in the morning, sits with the others until one, and is home before dark.
 ## Not before you have met him: what he calls to you belongs to the steps of the temple.
 static func _goes_down(one: One, quarter: int) -> bool:
-	var back := one.doing == "company"
-	if not back and (quarter < 27 or quarter >= 31): return false
-	for seat: Array in one.table if back else SEATS.tables.slice(0, 7) + SEATS.chautari if _day % 2 else SEATS.chautari:
+	if one.doing == "company": return _long_way(one, "eat", one.table, quarter, _far(one.at, one.door) + WINDS, -2)
+	return quarter >= 27 and quarter < 31 and _long_way(one, "company", SEATS.tables.slice(0, 7) + SEATS.chautari if _day % 2 else SEATS.chautari, quarter, _far(one.at, at.chautari_1) + WINDS, 52)
+
+## The river is far down: breakfast, fishing until noon, and then a glass of tea up in the village before the work there.
+static func _goes_fishing(one: One, quarter: int) -> bool:
+	if one.spot[0] == one.morning[0]: return _long_way(one, "eat", SEATS.tables.slice(0, 7) + SEATS.tea + SEATS.chautari, quarter, UNSEEN, -3)
+	return quarter < 32 and (one.food < 0.35 or quarter > 22) and _long_way(one, "work", [one.morning], quarter, UNSEEN, 48)
+
+## To the first free one of these, in so many quarters. Then until that quarter, or below 0 so many more.
+static func _long_way(one: One, what: String, seats: Array, quarter: int, takes: int, until: int) -> bool:
+	for seat: Array in seats:
 		if not _free(seat[0], one): continue
-		_go(one, "eat" if back else "company", seat, at[seat[0]], quarter, NIGHT)
-		one.there += WINDS; one.until = one.there + 2 if back else 52
+		_go(one, what, seat, at[seat[0]], quarter, NIGHT)
+		one.there = quarter + takes; one.until = one.there - until if until < 0 else until
 		return true
 	return false
 
@@ -371,12 +386,12 @@ static func _go(one: One, what: String, spot: Array, to: Vector3, quarter: int, 
 	one.doing = what; one.spot = spot; one.at = to; one.beside = one.circle if spot[1] == "home" else _circles.get(spot[0], "")
 	one.until = maxi(one.there, quarter) - until if until < 0 else until
 
-## In the rain: whoever has no roof runs to the nearest free one. Those with a load walk on, and so does whoever strolls.
+## In the rain: whoever has no roof runs to the nearest free one. Those with a load walk on, and so does whoever strolls. An angler does not mind.
 static func _find_roofs() -> void:
 	var before := _dry; var used := {}; var wet: Array[One] = []
 	_dry = {}
 	for one: One in all.values():
-		if one.spot[1] == "home" or one.spot[1] in ["pot", "doko", "walk"]: continue
+		if one.spot[1] == "home" or one.spot[1] in ["pot", "doko", "walk", "fish"]: continue
 		if roofed(one.spot[0]): used[one.spot[0]] = true
 		else: wet.append(one)
 	for one in wet:

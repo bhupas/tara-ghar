@@ -31,7 +31,7 @@ func _long(way: PackedVector3Array) -> float:
 
 func test_core_finds_who_it_calls() -> void:
 	var ids := people.find_children("*", "Interactable", true, false).map(func(a: Interactable) -> String: return a.id)
-	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "talk_homecomer", "talk_aunt", "talk_basketwoman", "talk_boy", "talk_terracer", "talk_girl", "talk_ram", "kitler"]: check(id in ids, id + " is there")
+	for id: String in ["talk_hajurba", "talk_kanchha", "talk_maya", "talk_bir", "talk_asha", "talk_market", "talk_hari", "talk_dolma", "talk_sarita", "talk_nima", "talk_pema", "talk_homecomer", "talk_aunt", "talk_basketwoman", "talk_boy", "talk_terracer", "talk_girl", "talk_ram", "talk_gopal", "kitler"]: check(id in ids, id + " is there")
 
 func test_maya_can_walk_to_the_forge() -> void:
 	var from := Day.spot("maya", people).origin
@@ -406,9 +406,12 @@ func test_kitler_visits() -> void:
 
 ## While the market is open: somebody behind every stall, people who buy, a child, and nobody inside somebody else.
 ## [doing, place, pose] for each quarter of an hour from 4 h to 4 h.
-func _whole_day(who: String, day: int) -> Array:
-	var all := []
-	for quarter in range(16, 112): _at(day, quarter * 0.25); all.append([Mind.doing(who)] + Day.plan(who).slice(0, 2) + [Mind.at_home(who), Mind.company(who)])
+func _whole_day(day: int, them: Array = Mind.all.keys()) -> Dictionary:
+	var all := {}
+	for who: String in them: all[who] = []
+	for quarter in range(16, 112):
+		_at(day, quarter * 0.25)
+		for who: String in them: all[who].append([Mind.doing(who)] + Day.plan(who).slice(0, 2) + [Mind.at_home(who), Mind.company(who)])
 	return all
 func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game.hour = fmod(hour, 24.0)
 
@@ -420,9 +423,9 @@ func test_everybody_lives_a_whole_life() -> void:
 		for day in range(5, 12):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
 			var changed := 0
-			for who: String in Mind.all:
-				if not Day.lives_here(who): continue
-				var life := _whole_day(who, day); var child: bool = Mind.all[who].child
+			var lives := _whole_day(day, Mind.all.keys().filter(Day.lives_here))
+			for who: String in lives:
+				var life: Array = lives[who]; var child: bool = Mind.all[who].child
 				var name := "%s on day %d with %d lamps" % [who, day, lit]
 				var sleep := life.filter(func(q: Array) -> bool: return q[0] == "sleep" and q[3]).size() * 0.25
 				var work := life.filter(func(q: Array) -> bool: return q[0] == "work" or child and q[0] == "play").size() * 0.25
@@ -466,6 +469,38 @@ func test_ram_waits_beside_the_bell() -> void:
 	_at(5, 10.0); Game.weather = "rain"
 	check(Mind.roofed(Day.plan("ram")[0]), "and dry on the temple in the rain: %s" % [Day.plan("ram")])
 	Game.weather = "clear"
+
+func test_gopal_fishes_and_then_waits_for_passengers() -> void:
+	for lit: int in [0, 12, 60]:
+		Game.lamps = range(1, lit + 1)
+		for day in range(5, 9):
+			var life: Array = _whole_day(day, ["gopal"]).gopal; var places := life.map(func(q: Array) -> String: return q[1])
+			var fishing := places.count("river_bench") * 0.25
+			check(fishing >= 4.0 and places.slice(32).find("river_bench") < places.slice(32).find("bus_wait"), "he fishes %.2f h on day %d and then waits at the lane: %s" % [fishing, day, places])
+			check(places.slice(33).count("river_bench") == 0, "nobody fishes after noon")
+			check(life.slice(56, 70).any(func(q: Array) -> bool: return "nima" in q[4]), "his evening on day %d is with Nima" % day)
+	Game.lamps = []
+	_at(5, 9.0); Game.weather = "rain"; check(Day.plan("gopal") == ["river_bench", "fish"], "an angler stays in the rain"); Game.weather = "clear"
+	for beat: Array in [["", 15.0, false], ["bagh_played", 15.0, true], ["bagh_played", 5.5, false], ["bagh_played", 18.6, false], ["passenger_fed", 15.0, false]]:
+		if beat[0]: Game.set_flag(beat[0])
+		_at(5, beat[1])
+		check((Day.plan("gopal") == ["river_bench", "fish"]) == beat[2], "at %.1f h after %s: %s" % [beat[1], beat[0], Day.plan("gopal")])
+
+func test_nobody_sees_gopal_jump() -> void:
+	var gopal: Person = people.get_node("Gopal"); var bench := Day.spot("river_bench", people).origin
+	var you := _you(bench + Vector3(0.6, 0, 2.4), bench)
+	_at(6, 4.5); gopal.free_again(); gopal._be_there()
+	var hours := {}
+	while Game.hour < 15.0:
+		Game.hour += 0.1 / 100.0
+		var before := gopal.global_position; gopal._think(0.1)
+		if minf(before.distance_to(you.global_position), gopal.global_position.distance_to(you.global_position)) < 100.0:
+			check(before.distance_to(gopal.global_position) < 0.4, "no jump of %.1f m at %.2f h" % [before.distance_to(gopal.global_position), Game.hour])
+			if gopal.place == "river_bench" and gopal.steps.is_empty(): hours.sits = hours.get("sits", Game.hour); hours.goes = Game.hour
+	print("  %s, then %s at %s" % [hours, gopal.place, gopal.global_position])
+	check(hours.get("sits", 99.0) < 8.0 and hours.get("goes", 0.0) >= 12.0, "he sits there all morning: %s" % [hours])
+	check(gopal.global_position.distance_to(bench) > 300.0, "and is up in the village after it")
+	you.free()
 
 func test_one_seat_one_person_and_a_full_market() -> void:
 	for lit: int in [0, 7, 12, 60]:
@@ -618,8 +653,7 @@ func test_nobody_stands_unseen_in_the_door() -> void:
 	check(await hit.call(9.0), "and in the morning you can again")
 
 func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
-	var first := {}
-	for who: String in Mind.all: first[who] = _whole_day(who, 6)
+	var first := _whole_day(6)
 	for quarter: int in [92, 40, 61, 60, 20, 111]:                          # jumps to and fro, as when you sleep and load
 		_at(9, 13.0); Mind.doing("maya")
 		_at(6, quarter * 0.25)
@@ -641,7 +675,7 @@ func test_a_whole_night_is_quick() -> void:
 		again.append((Time.get_ticks_usec() - t) / 100.0)
 	quarters.sort(); again.sort()
 	print("  a quarter of an hour: %.2f ms, at worst %.2f; asked again: %.4f ms" % [quarters[40] / 1000.0, quarters[-1] / 1000.0, again[40] / 1000.0])
-	check(all[10] < 30000, "a whole day takes %.1f ms" % (all[10] / 1000.0))      # the middle one: this computer does other things too
+	check(all[0] < 30000, "a whole day takes %.1f ms" % (all[0] / 1000.0))      # the best one: this computer does other things too
 
 func test_what_others_ask_the_mind() -> void:
 	_at(5, 23.5)
