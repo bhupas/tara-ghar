@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/world.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/people.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/baghchal.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/fishing.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/moments.tscn" id="12"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 [node name="World" parent="." instance=ExtResource("8")]
@@ -22,3 +25,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.5, 80.91, 116.5)
 [node name="Bike" parent="." instance=ExtResource("3")]
 [node name="UI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("4")]
 player = NodePath("../Player")
+[node name="Fishing" parent="." instance=ExtResource("11")]
+[node name="Moments" parent="." instance=ExtResource("12")]

@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/moments.gd" id="1"]
+[ext_resource type="PackedScene" path="res://art/models/village/star_core.glb" id="2"]
+[ext_resource type="Shader" path="res://shaders/scope.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="4"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="7"]
+[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
+
+[sub_resource type="ShaderMaterial" id="scope"]
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="glow"]
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("glow")
+size = Vector2(2, 2)
+custom_aabb = AABB(-20, -20, -20, 40, 80, 40)
+
+[sub_resource type="Gradient" id="fades"]
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="grows"]
+_data = [Vector2(0, 0.35), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="round"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="cloud"]
+gradient = SubResource("round")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="powder"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("cloud")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="speck"]
+material = SubResource("powder")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="LabelSettings" id="big"]
+font = ExtResource("5")
+font_size = 150
+font_color = Color(1, 0.90, 0.72, 1)
+shadow_size = 26
+shadow_color = Color(0.1, 0.03, 0.1, 0.4)
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="LabelSettings" id="small"]
+font = ExtResource("6")
+font_size = 32
+font_color = Color(1, 0.9, 0.78, 0.95)
+outline_size = 8
+outline_color = Color(0.05, 0.03, 0.05, 0.5)
+
+[node name="Moments" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Look" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[node name="Small_bed" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 328.850, 81.600, 111.550)
+
+[node name="By_the_stove" type="Marker3D" parent="."]
+transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, 328.200, 81.430, 111.000)
+
+[node name="Nook" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 324.600, 85.420, 110.700)
+
+[node name="Garden_wall" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 304.220, 81.660, 139.350)
+
+[node name="Doorstep" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 323.750, 81.420, 109.900)
+
+[node name="Inside" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 325.600, 81.420, 109.500)
+
+[node name="Bowl" type="Marker3D" parent="."]
+transform = Transform3D(0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, 0.82534, 328.100, 81.430, 112.300)
+
+[node name="Yard" type="Marker3D" parent="."]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 319.000, 80.820, 110.600)
+
+[node name="Pass" type="Marker3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -520.000, 472.400, -820.000)
+
+[node name="Star_home" type="Marker3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 330.000, 121.000, 108.000)
+
+[node name="Way" type="Node3D" parent="."]
+
+[node name="P1" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 311.700, 81.000, 163.400)
+
+[node name="P2" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 315.500, 81.000, 152.000)
+
+[node name="P3" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 318.500, 81.000, 142.000)
+
+[node name="P4" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 321.000, 81.000, 134.500)
+
+[node name="P5" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 318.800, 81.000, 129.600)
+
+[node name="P6" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 316.400, 81.000, 124.000)
+
+[node name="P7" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 317.600, 81.000, 118.600)
+
+[node name="P8" type="Marker3D" parent="Way"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 320.400, 81.000, 113.200)
+
+[node name="front_step" type="Area3D" parent="." groups=["seats"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.6, 80.85, 109.0)
+script = ExtResource("7")
+id = "front_step"
+enabled = false
+
+[node name="Eyes" type="Marker3D" parent="front_step"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.85, 1.12, 0)
+
+[node name="Star" type="Node3D" parent="."]
+visible = false
+
+[node name="Core" parent="Star" instance=ExtResource("2")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+
+[node name="Glow" type="MeshInstance3D" parent="Star"]
+cast_shadow = 0
+mesh = SubResource("quad")
+instance_shader_parameters/color = Color(1, 0.86, 0.6, 1)
+instance_shader_parameters/level = 1.0
+instance_shader_parameters/lift = 0.0
+
+[node name="Light" type="OmniLight3D" parent="Star"]
+light_color = Color(1, 0.86, 0.62, 1)
+light_energy = 2.2
+omni_range = 14.0
+omni_attenuation = 1.3
+
+[node name="Bus" type="Node3D" parent="."]
+visible = false
+
+[node name="Puff" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 46
+lifetime = 3.2
+one_shot = true
+explosiveness = 0.94
+mesh = SubResource("speck")
+emission_shape = 1
+emission_sphere_radius = 0.28
+direction = Vector3(0, 1, 0)
+spread = 90.0
+gravity = Vector3(0, -0.35, 0)
+initial_velocity_min = 0.7
+initial_velocity_max = 2.3
+damping_min = 1.0
+damping_max = 1.6
+scale_amount_min = 0.5
+scale_amount_max = 1.5
+scale_amount_curve = SubResource("grows")
+color_ramp = SubResource("fades")
+
+[node name="Scope" type="CanvasLayer" parent="."]
+layer = 0
+visible = false
+
+[node name="View" type="ColorRect" parent="Scope"]
+material = SubResource("scope")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Flash" type="CanvasLayer" parent="."]
+layer = 0
+visible = false
+
+[node name="Light" type="ColorRect" parent="Flash"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.8, 0.86, 1, 0)
+
+[node name="End" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="Words" type="Control" parent="End"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="End/Words"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 130.0
+offset_bottom = 330.0
+horizontal_alignment = 1
+text = "Tara Ghar"
+label_settings = SubResource("big")
+
+[node name="Thanks" type="Label" parent="End/Words"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -190.0
+offset_bottom = -70.0
+horizontal_alignment = 1
+text = "Thank you for every lamp.
+Made with free sounds, pictures and tools from many kind people. Their names are in CREDITS."
+label_settings = SubResource("small")

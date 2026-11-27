@@ -1,7 +1,10 @@
 extends Node
 ## Runs the story in data/story.json and data/talk.json. It knows what comes next; it does not know how it looks.
-## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open", "board_out"; "!" in front turns one around.
-## Actions: flag, !flag, give, take, lamp, weather, hour, sound, say, moment, market, sell, buy, save, gone,
+## Conditions: "flag", "log>=3", "day>=2", "beds>=3", "lamps>=40", "names>=6" (people who told you what they call the cat), "lamp:1", "market_open", "season:spring",
+## "painted_*>=5" (so many flags that begin like this are set),
+## "at:hajurba:chautari_board" (that is where they are now), "ask:ball" (somebody has asked for it and waits); "!" in front turns one around.
+## Actions: flag, !flag, give, take, lamp, weather, season (from the next morning on), hour, sound, say, moment, market, sell, buy, save, gone,
+## tomorrow:x (next morning the flag x is set, and the talk x said if there is one),
 ## life:x (what they are doing just now; asked again, the talk x), knock (at the door of somebody who may be out or asleep).
 
 signal step_changed(step: Dictionary)
@@ -11,13 +14,16 @@ signal toast(text: String)
 signal sound(id: String, at: Variant)
 
 var steps: Array = _read("story").steps
+var asks: Array = _read("story").asks                  ## what people would like beside the story: like a step, but many at once
 var things: Dictionary = _read("story").things
+var jobs: Dictionary = _read("jobs")                   ## repairs in a few pieces: the things job_<lamp>_1, _2 ...; the last piece lights the lamp
 var talks: Dictionary = _read("talk").talks
 var names: Dictionary = _read("talk").names
 var called: Dictionary = _read("talk").called
 var life: Dictionary = _read("talk").life              ## what they say about what they are doing
 var knock: Dictionary = _read("talk").knock
 var bagh: Dictionary = _read("talk").bagh              ## what is said over the board, scripts/village/board_game.gd
+var fish: Dictionary = _read("talk").fish              ## scripts/village/fishing.gd
 var kitler: Dictionary = _read("talk").kitler          ## who calls him what
 var step: Dictionary = steps[0]
 var talk := {}
@@ -49,19 +55,23 @@ func holds(condition: String) -> bool:
 		return not holds(condition.substr(1))
 	if ">=" in condition:
 		var name := condition.get_slice(">=", 0)
-		var have: float = Game.hour if name == "hour" else float(Game.day) if name == "day" else _beds() if name == "beds" else float(cat_names().size()) if name == "names" else float(Game.count(name))
+		var have: float = float(_so_many(name.trim_suffix("*"))) if name.ends_with("*") else Game.hour if name == "hour" else float(Game.day) if name == "day" else _beds() if name == "beds" else float(cat_names().size()) if name == "names" else float(Game.lamps.size()) if name == "lamps" else float(Game.count(name))
 		return have >= float(condition.get_slice(">=", 1))
 	if condition.begins_with("lamp:"):
 		return int(condition.get_slice(":", 1)) in Game.lamps
 	if condition == "market_open":
 		return Market.open()
-	if condition == "board_out":          # Hajurba sits at his board
-		return Mind.where("hajurba") == "chautari_board"
+	if condition.begins_with("season:"): return Game.flags.get("season", "autumn") == condition.get_slice(":", 1)
+	if condition.begins_with("at:"): return Mind.where(condition.get_slice(":", 1)) == condition.get_slice(":", 2)
+	if condition.begins_with("ask:"): return asks.any(func(ask: Dictionary) -> bool: return ask.id == condition.get_slice(":", 1) and is_open(ask))
 	return Game.has_flag(condition)
 
 ## what the cat is called by everybody who has told you
 func cat_names() -> Array:
 	return kitler.keys().filter(func(who: String) -> bool: return Game.has_flag("name_" + who)).map(func(who: String) -> String: return kitler[who])
+
+func _so_many(beginning: String) -> int:
+	return Game.flags.keys().filter(func(flag: String) -> bool: return flag.begins_with(beginning) and Game.has_flag(flag)).size()
 
 func _beds() -> float:
 	var ready := 0.0
@@ -71,8 +81,20 @@ func _beds() -> float:
 			ready += 1.0
 	return ready
 
+func is_open(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id) and ask.when.all(holds)
+
+## One piece of a repair: what you do there, or what is missing for it.
+func _job(id: String) -> Dictionary:
+	var number := id.get_slice("_", 1); var job: Dictionary = jobs[number]
+	if Game.has_flag(id) or not job.when.all(holds): return {}
+	if job.take and Game.count(job.take) < 1: return {"prompt": job.needs, "do": []}
+	return {"prompt": job.prompt, "do": (["take:" + job.take] if job.take else []) + ["sound:" + job.sound, "flag:" + id, "job:" + number]}
+
+func _knows(id: String) -> bool: return id in things or id.begins_with("job_")
+
 ## The rule that applies to this thing now, or {} if the story has nothing to say about it.
 func rule(id: String) -> Dictionary:
+	if id.begins_with("job_"): return _job(id)
 	for r: Dictionary in things.get(id, []):
 		if r.when.all(holds):
 			return r
@@ -81,11 +103,11 @@ func rule(id: String) -> Dictionary:
 func prompt(thing: Interactable) -> String:
 	if not thing.enabled:
 		return ""
-	return rule(thing.id).get("prompt", "") if thing.id in things else thing.prompt
+	return rule(thing.id).get("prompt", "") if _knows(thing.id) else thing.prompt
 
 func use(thing: Interactable) -> void:
 	var r := rule(thing.id)
-	if thing.id in things and r.is_empty():
+	if _knows(thing.id) and r.is_empty():
 		return
 	_used = thing
 	thing.use()
@@ -103,6 +125,9 @@ func run(actions: Array) -> void:
 			"ensure": Game.give(words[1], maxi(0, amount - Game.count(words[1])))
 			"lamp": Game.light(int(words[1])); sound.emit("lamp_on", null)
 			"weather": Game.weather = words[1]
+			"season": Game.set_flag("next_season", words[1])
+			"tomorrow": Game.set_flag("tomorrow:" + words[1])
+			"job": if range(1, int(jobs[words[1]].count) + 1).all(func(i: int) -> bool: return Game.has_flag("job_%s_%d" % [words[1], i])): run(["lamp:" + words[1], "say:" + jobs[words[1]].done])
 			"hour": Game.hour = float(words[1])
 			"sound": sound.emit(words[1], _used.global_position if is_instance_valid(_used) and _used.is_inside_tree() else null)
 			"say": say(words[1])
@@ -168,15 +193,25 @@ func advance() -> void:
 		Game.set_flag("step", step.id)
 		run(step.get("start", []) + finished.then)
 		step_changed.emit(step)
+	for ask: Dictionary in asks:
+		if ask.until.all(holds) and is_open(ask): Game.set_flag("done_" + ask.id); run(ask.then)
 	_busy = false
 
 func count_stones() -> void:
 	for way: String in ["path", "upper"]:
 		if range(1, 7).all(func(i: int) -> bool: return Game.has_flag("%s_stone_%d" % [way, i])): Game.set_flag(way + "_done")
 
-## Called every morning: the wall has logs again, beds are thirsty.
+## Called every morning: the wall has logs again, a new season may begin, and what was to happen tomorrow happens.
 func new_day() -> void:
+	if Game.flags.get("next_season", ""): Game.set_flag("season", Game.flags.next_season); Game.flags.erase("next_season")
 	for flag: String in Game.flags.keys():
 		if flag.begins_with("gone:log"):
 			Game.set_flag(flag, false)
+		elif flag.begins_with("tomorrow:") and Game.has_flag(flag):
+			var what := flag.get_slice(":", 1)
+			Game.flags.erase(flag); Game.set_flag(what)
+			if what in talks: say(what)
+	if Game.has_flag("village_helps") and Game.lamps.size() < 107:          # all night there were small lights on the hills, going up
+		for lamp in range(1, 108): Game.light(lamp)
+		say("village_lit")
 	advance()

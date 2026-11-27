@@ -36,15 +36,16 @@ const POSES := {
 	"sip": {"like": "sit", "hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(50, 0, -4)},
 	"sip_stand": {"hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "eyes": Vector3(50, 0, -4)},
 	"sip_squat": {"hip_at": Vector3(0, -0.63, 0.13), "hips": Vector3(-16, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(4, 0, 0), "hand_r": Vector3(0.13, 1.27, -0.4), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.17, 1.04, -0.4), "turn_l": Vector3(20, 0, 20), "feet": Vector3(0.05, 0, -0.1), "toes": Vector3(0, 0, 0.35), "eyes": Vector3(50, 0, -4)},
+	"fish": {"like": "sit", "feet": Vector3(0, -0.05, -0.37), "hips": Vector3(-4, 0, 0), "chest": Vector3(-4, 0, 0), "head": Vector3(-11, 0, 0), "hand_l": Vector3(0.003, 1.104, -0.378), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.096, 1.019, -0.186), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(46, 0, -2)},
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
 	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
 const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -82,7 +83,7 @@ var _planned := randf() * 0.5
 var _growing: Tween
 var _aside := randf_range(0.25, 0.6)
 
-func _still() -> bool: return super() and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie", "warm"]
+func _still() -> bool: return super() and _reaching == 0.0 and not talking and _gesture <= 0.0 and pose in ["stand", "sit", "floor", "nap", "lie", "warm"]
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y / 0.9      # the tables are written for a grown-up
 
@@ -144,6 +145,20 @@ func act(gesture: String, seconds := 2.2) -> void:
 	_gesture = seconds
 var _nod := -1.0
 var _shake := false
+
+## The fingertips of the right hand go to this point of the world; null: they let go. Call it each frame to carry something.
+func reach(at: Variant) -> void:
+	_reaches = at != null
+	if not _reaches: return
+	if _reaching > 0.0 and _reach_at.distance_to(at) > 0.09: _slip = _slip * smoothstep(0.0, 1.0, _slipping) + _reach_at - at; _slipping = 1.0      # another thing: over to it, not at once
+	_reach_at = at; look_at_point = at
+const REACH := 0.35                 ## seconds to get there, and back
+const TIP := Vector3(0.051, -0.165, -0.013)      ## the fingertips, from the wrist of the unposed right hand
+var _reaches := false
+var _reaching := 0.0
+var _reach_at := Vector3.ZERO
+var _slip := Vector3.ZERO           ## from there to where the hand still is
+var _slipping := 0.0
 
 ## Hold this pose until told otherwise.
 func hold(title: String) -> void:
@@ -330,6 +345,7 @@ func _arrive() -> void:
 
 ## People look up when you come near, greet you if they know you, and then go on with what they do: a talk with a friend, a new lamp.
 func _notice(delta: float, player: Node3D, away: float) -> void:
+	if _reaches: look_at_point = _reach_at; return
 	if player == null or pose in ["nap", "lie"]: look_at_point = null; friend = null; return
 	if _has_day and away < 5.0 and _greeted != Game.day and steps.is_empty() and not talking and not borrowed and _gesture <= 0.0 and Game.has_flag("met_" + who):
 		_greeted = Game.day
@@ -368,7 +384,7 @@ func _says() -> bool:
 # ---- small movements
 
 func _loop_name() -> String:
-	if far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
+	if _reaches or _reaching > 0.0 or far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
 	if walking == 0.0: return pose
 	return STEP.get(pose, "") if walking == 1.0 and absf(speed - _pace()) < 0.3 else ""
 const STEP := {"stand": "stand step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
@@ -422,8 +438,40 @@ func _motion(delta: float) -> void:
 			add[HAND_R] += Vector3(-0.06, 0.22, -0.2) * lift * _size
 			add[TURN_R] += Vector3(0, -60, -60) * lift
 	if walking > 0.0: _step()
+	if _reaches or _reaching > 0.0: _reach_out(delta)
 	_mouth()
 	_props(delta)
+
+## On top of any pose: the back leans until the arm is long enough. The other hand stays where it is.
+func _reach_out(delta: float) -> void:
+	_reaching = move_toward(_reaching, 1.0 if _reaches else 0.0, delta / REACH); _slipping = move_toward(_slipping, 0.0, delta / REACH)
+	var k := smoothstep(0.0, 1.0, _reaching); var arm := arms[1]
+	var to := bones.global_transform.affine_inverse() * (_reach_at + _slip * smoothstep(0.0, 1.0, _slipping))
+	var ahead := (to - _hips_at - now[HIP_AT]) * Vector3(1, 0, 1); var steep := remap(clampf(ahead.length() / _unit(), 0.85, 1.0), 0.85, 1.0, 1.2, 0.2); ahead = ahead.normalized()      # far away the hand lies flat, and is longer
+	var fingers := (ahead + Vector3.DOWN * steep).normalized(); var palm := fingers.cross(ahead.cross(Vector3.UP)).normalized()
+	var turn := _frame(fingers, palm) * _frame(TIP.normalized(), Vector3(TIP.y, -TIP.x, 0).normalized()).transposed()
+	to -= turn * TIP * _unit()
+	var aside := rad_to_deg(atan2(-ahead.x, -ahead.z)) / 40.0 + 0.2      # turned to where it leans, the right shoulder first
+	var left := _hand(0); var hips := add[HIPS]; var spine := add[SPINE]; var chest := add[CHEST]
+	var lean := func(degrees: float) -> void: add[HIPS] = hips + Vector3(-0.75, aside, 0) * degrees; add[SPINE] = spine - Vector3(0.2, -0.15, 0) * degrees; add[CHEST] = chest - Vector3(0.05, -0.25, 0) * degrees
+	var least := 0.0; var most := 60.0
+	for i in 8:
+		var half := (least + most) / 2.0; lean.call(half)
+		var body := _upper(); if (body * arm.from).distance_to(to) > (arm.a + arm.b) * 0.97: least = half
+		else: most = half
+	lean.call(most * k)
+	_place_hand(0, left)
+	var right := _hand(1)
+	_place_hand(1, Transform3D(Basis(right.basis.get_rotation_quaternion().slerp(turn.get_rotation_quaternion(), k)), right.origin.lerp(to, k)))
+
+## The chest as _animate will place it.
+func _upper() -> Transform3D:
+	return Transform3D(_spin(now[HIPS] + add[HIPS]), _hips_at + now[HIP_AT] + add[HIP_AT]) * Transform3D(_spin(now[SPINE] + add[SPINE]), _to_spine) * Transform3D(_spin(now[CHEST] + add[CHEST]), _to_chest)
+func _hand(right: int) -> Transform3D:
+	return _upper() * Transform3D(_spin(now[TURN_L + right] + add[TURN_L + right]), arms[right].rest + now[HAND_L + right] + add[HAND_L + right] - _chest_at)
+func _place_hand(right: int, where: Transform3D) -> void:
+	var held := _upper().affine_inverse() * where
+	add[HAND_L + right] = held.origin + _chest_at - arms[right].rest - now[HAND_L + right]; add[TURN_L + right] = held.basis.get_euler() * (180.0 / PI) - now[TURN_L + right]
 
 func _step() -> void:
 	var run := _running()
@@ -482,6 +530,10 @@ func _work(_delta: float) -> void:
 			var doubt := smoothstep(0.82, 0.88, t) - smoothstep(0.97, 1.0, t)
 			add[HEAD] += Vector3(30.0, 0, 7.0) * doubt
 			add[EYES] += Vector3(-14.0, 0, 9.0) * doubt
+		"fish":                                                  # lifts the tip a little, waits, lets it sink
+			var lift := smoothstep(0.55, 0.63, t) - smoothstep(0.7, 0.9, t)
+			add[TURN_R].x += 9.0 * lift; add[TURN_L].x += 9.0 * lift
+			add[HAND_L].y += 0.033 * lift * s
 		"pour":
 			var tip := smoothstep(0.2, 0.35, t) - smoothstep(0.7, 0.85, t)
 			add[TURN_R].x -= 40.0 * tip

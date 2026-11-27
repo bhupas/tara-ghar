@@ -1,0 +1,273 @@
+class_name Moments extends Node3D
+## The big scenes of the story, from the race to the evening he comes home, and where Kitler is when nobody looks.
+## Main hands every moment here that is not its own.
+
+## [what must hold, one of the markers below this node, how he sits]. The first that holds; he only changes places unseen.
+const CAT := [
+	[["sixth_ready"], "Yard", "sit"],
+	[["he_is_home", "hour>=21"], "Small_bed", "sleep"], [["he_is_home", "!hour>=7"], "Small_bed", "sleep"],
+	[["he_is_home", "hour>=18"], "By_the_stove", "loaf"], [["he_is_home", "hour>=14"], "Nook", "sleep"],
+	[["he_is_home", "hour>=10"], "Garden_wall", "sit"], [["he_is_home"], "Doorstep", "groom"],
+	[["he_came"], "Bowl", "sit"],
+	[["storm_on", "!after_storm"], "Nook", "sleep"],
+	[["tashi_told"], "Pass", "sleep"],
+]
+const BUS_FROM := 170.0          ## metres of road before the stop
+const FINISH := 133              ## the small bridge, in points of the valley road
+const START := 226               ## and where that road leaves the market
+
+@onready var main: Main = get_parent()
+@onready var player: Player = $"../Player"
+@onready var bike: Bike = $"../Bike"
+@onready var ui: UI = $"../UI"
+@onready var kitler: Kitler = $"../People/Kitler"
+@onready var star: Node3D = $Star
+var _cat_at := ""
+var _busy := false
+
+func _ready() -> void:
+	$Look.timeout.connect(_look)
+	Game.loaded.connect(func() -> void: _cat_at = ""; _put_star())
+	_put_star()
+
+func play(id: String, used: Interactable) -> void:
+	match id:
+		"race": _race()
+		"colour": _colour(used)
+		"telescope": _telescope()
+		"star": _star()
+		"echo": _echo()
+		"last_lamp": _last_lamp()
+		"home": _home()
+		"end": _end()
+
+## Twice a second: does something begin by itself? And where should he be?
+func _look() -> void:
+	if _busy or ui.mode != "play": return
+	_cat()
+	var home := player.global_position.distance_to($Doorstep.global_position) < 22.0
+	if Story.step.id == "storm" and Game.hour >= 17.0 and Game.hour < 23.5:
+		if Game.weather == "clear": Game.weather = "overcast"
+		if home and Game.hour >= 18.4 and not Game.has_flag("storm_on"): _storm()
+	if Story.step.id == "bus" and Game.hour >= 15.0 and Game.hour < 17.5 and player.global_position.distance_to(_bus_stop()) < 60.0: _bus()
+
+func _cat() -> void:
+	if not kitler._path.is_empty() or kitler._leaving or kitler._on_wall: return
+	var now := CAT.filter(func(row: Array) -> bool: return row[0].all(Story.holds))
+	var at: String = now[0][1] if now else ""
+	if at == _cat_at: return
+	if _cat_at and kitler.visible and kitler.seen(kitler.global_position - Vector3.UP * 0.8, 60.0): return
+	if at == "":
+		_cat_at = ""; kitler.visible = false; return
+	var spot: Marker3D = get_node(at)
+	if kitler.seen(spot.global_position - Vector3.UP * 0.8, 60.0): return
+	kitler.far_size = 0.008; kitler.appear(spot.global_position, spot.global_position - spot.global_basis.z, now[0][2]); _cat_at = at
+
+func _wait(seconds: float) -> void: await get_tree().create_timer(seconds, false).timeout
+
+## Waits until everything has been said, and keeps you where you are.
+func _said() -> void:
+	while not Story.talk.is_empty(): await Story.talk_changed
+	player.frozen = true
+
+## The talk that began it has to close first: that sets you free.
+func _begin() -> void: _busy = true; await get_tree().process_frame; player.frozen = true
+func _over() -> void: _busy = false; player.frozen = ui.mode != "play"
+
+func _person(who: String) -> Person:
+	return get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == who)[0]
+
+## Puts you on a seat at once, looking at a point. Only while the screen is dark.
+func _seat(id: String, look: Vector3) -> void:
+	var thing: Interactable = get_tree().get_nodes_in_group("seats").filter(func(one: Node) -> bool: return one is Interactable and one.id == id)[0]
+	if player.bike: player.get_off()
+	player.put(thing.global_position, 0.0); player.sit(thing)
+	if player._climbing: player._climbing.kill()
+	var eyes: Node3D = thing.get_node("Eyes"); player._seat_eyes = eyes.global_transform
+	var to := eyes.global_position.direction_to(look)
+	player.yaw = atan2(-to.x, -to.z); player.pitch = asin(to.y)
+	player.rig.global_transform = Transform3D(Basis.from_euler(Vector3(player.pitch, player.yaw, 0)), eyes.global_position)
+
+# ---- the race
+
+func _road(from: int, to: int, aside := 0.0) -> PackedVector3Array:
+	var all: Array = Ground.world.roads.valley; var line := PackedVector3Array(); var way := signi(to - from)
+	for i in range(from, to + way, way):
+		var here := Vector3(all[i][0], all[i][1], all[i][2]); var next: Array = all[clampi(i + way, 0, all.size() - 1)]
+		var along := (Vector3(next[0], 0, next[2]) - Vector3(here.x, 0, here.z)).normalized()
+		line.append(here + along.cross(Vector3.UP) * aside)
+	return line
+
+## He is a little faster than you when you lead, and looks round when he does. Whoever pedals all the way wins by a wheel.
+func _race() -> void:
+	await _begin()
+	var line := _road(START, FINISH); var him := _person("rajan")
+	var far := PackedFloat32Array([0.0]); for i in range(1, line.size()): far.append(far[i - 1] + line[i - 1].distance_to(line[i]))
+	var long := far[-1]
+	await ui.fade(1.0, 0.7)
+	if player.bike == null: player.stand_up(true)
+	var to := line[1] - line[0]; var right := to.normalized().cross(Vector3.UP)
+	main.place_bike(line[0] + right * 0.9 + Vector3.UP * 0.15, atan2(-to.x, -to.z))
+	if player.bike == null: player.get_on(bike)
+	player.yaw = 0.0
+	him.ride(_road(START, FINISH, -0.9))
+	await ui.fade(0.0, 0.8)
+	for count: String in ["Three.", "Two.", "One and a half.", "Go!"]:
+		ui.call_out("rajan", count); Sound.play("knock" if count != "Go!" else "bell_bike"); await _wait(0.9)
+	player.frozen = false
+	var at := 0; var off := 0.0; var first := ""
+	while true:
+		await get_tree().physics_frame
+		var here := player.global_position
+		while at < line.size() - 2 and line[at + 1].distance_to(here) < line[at].distance_to(here): at += 1
+		var mine := far[at] + clampf((here - line[at]).dot((line[at + 1] - line[at]).normalized()), 0.0, 8.0)
+		var gap: float = mine - him.ridden
+		him.wish = clampf(6.7 + gap * 0.14, 4.6, 8.6) if him.ridden < long else 0.0
+		off = off + get_physics_process_delta_time() if player.bike == null or here.distance_to(line[at]) > 30.0 else 0.0
+		if first == "" and (mine >= long - 1.0 or him.ridden >= long - 1.0): first = "you" if mine >= long - 1.0 else "rajan"; Sound.play("bell_bike")
+		if off > 12.0 or first and (mine >= long - 14.0 and bike.speed < 1.0 or first == "you" and him.ridden >= long - 3.0 and bike.speed < 3.0): break
+	him.wish = 0.0
+	Story.say("race_won" if first == "you" else "race_lost")
+	await _said(); him.free_again(); _over()
+
+# ---- colour, telescope, echo
+
+func _colour(used: Interactable) -> void:
+	var puff: CPUParticles3D = $Puff.duplicate(); add_child(puff)
+	var who: Node3D = used.get_parent(); puff.global_position = who.global_position + Vector3.UP * 1.25
+	var tone: Color = [Color(0.95, 0.2, 0.42), Color(1.0, 0.72, 0.1), Color(0.25, 0.68, 0.3), Color(0.5, 0.28, 0.75), Color(0.98, 0.42, 0.12)].pick_random()
+	puff.color = tone; puff.emitting = true
+	Sound.play("leaves", puff.global_position)
+	if who is Person: who.splash(tone)
+	await _wait(6.0); puff.queue_free()
+
+func _telescope() -> void:
+	await _begin()
+	await ui.fade(1.0, 0.8)
+	$Scope.visible = true; $Scope/View.material.set_shader_parameter("found", 0.0)
+	Sound.mood("kitler"); ui.fade(0.0, 1.2)
+	await create_tween().tween_property($Scope/View, "material:shader_parameter/found", 1.0, 9.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
+	Sound.purr(5.0); await _wait(1.5)
+	if not Game.has_flag("telescope_done"): Story.say("telescope_seen"); await _said()
+	else: await _wait(4.0)
+	await ui.fade(1.0, 0.8); $Scope.visible = false
+	await ui.fade(0.0, 1.0); _over()
+
+func _echo() -> void:
+	await _begin(); await _wait(5.5)
+	var wood: Vector3 = player.global_position + (Vector3(-60, 0, -45) if player.global_position.x < 0.0 else Vector3(60, 0, -45))
+	Sound.play("cat_mew", player.global_position.lerp(wood, 0.35)); await _wait(1.6)
+	Story.say("echo"); await _said(); _over()
+
+# ---- the storm, the bus
+
+func _storm() -> void:
+	Game.set_flag("storm_on"); Game.weather = "rain"; Sound.play("thunder_far"); await _begin()
+	await _wait(2.5); Story.say("storm"); await _said(); _over()
+	while Game.has_flag("storm_on") and Game.hour >= 17.0:
+		await _wait(randf_range(14.0, 30.0)); Sound.play("thunder_far"); _flash()
+
+func _flash() -> void:
+	$Flash.visible = true; var tween := create_tween()
+	for bright: float in [0.16, 0.03, 0.11, 0.0]: tween.tween_property($Flash/Light, "color:a", bright, 0.08)
+	tween.tween_callback($Flash.hide)
+
+func _bus_stop() -> Vector3: var p: Array = Ground.world.roads.valley[START + 2]; return Vector3(p[0], p[1], p[2])
+
+## It comes round the bend with its horn first, waits for whoever stands in the road, and brings everybody home.
+func _bus() -> void:
+	_busy = true; Game.set_flag("bus_coming")
+	var line := _road(START - 58, START + 2, 0.4); var bus: Node3D = $Bus; var far := 0.0; var long := 0.0; var speed := 7.0
+	for i in range(1, line.size()): long += line[i - 1].distance_to(line[i])
+	bus.visible = true; Sound.play("bus_horn", line[8])
+	var honked := 0.0
+	while far < long - 0.05:
+		await get_tree().process_frame
+		var delta := get_process_delta_time(); honked -= delta
+		var ahead := bus.to_local(player.global_position); var blocked := absf(ahead.x) < 1.8 and ahead.z > 0.0 and ahead.z < 11.0
+		if blocked and honked <= 0.0: Sound.play("bus_horn", bus.global_position); honked = 6.0
+		speed = move_toward(speed, 0.0 if blocked else minf(7.0, sqrt(maxf(0.2, (long - far) * 2.2))), delta * (6.0 if blocked else 2.2))
+		far = minf(long, far + speed * delta); _roll(bus, line, far, speed * delta)
+	Sound.play("bus_horn", bus.global_position); Game.set_flag("bus_here")
+	await _wait(2.0); await _begin()
+	await main._look_at(bus.global_position + Vector3.UP * 1.6, player.camera.fov)
+	Story.say("bus_home"); await _said(); _over()
+
+func _roll(bus: Node3D, line: PackedVector3Array, far: float, by: float) -> void:
+	var back := _along(line, maxf(far - 4.4, 0.0)); var front := _along(line, far)
+	if back.distance_to(front) < 0.5: back = front - (line[1] - line[0]).normalized() * 4.4
+	bus.global_transform = Transform3D(Basis.looking_at(front - back, Vector3.UP, true), (front + back) * 0.5)
+	for wheel in bus.find_children("*heel*", "Node3D", true, false): wheel.rotate_object_local(Vector3.RIGHT, by / 0.48)
+
+static func _along(line: PackedVector3Array, far: float) -> Vector3:
+	for i in range(1, line.size()):
+		var piece := line[i - 1].distance_to(line[i])
+		if far <= piece: return line[i - 1].lerp(line[i], far / piece)
+		far -= piece
+	return line[-1]
+
+# ---- the star
+
+func _star() -> void:
+	await _begin(); Sound.mood("kitler"); Sound.purr(3.0)
+	await main._look_at($Pass.global_position + Vector3.UP * 0.2, 48.0)
+	Story.say("star_cat"); await _said()
+	await ui.fade(1.0, 1.4)
+	$"../Village".find_child("Old_blanket", true, false)._put(true)
+	Game.hour = 19.4; player.camera.fov = 70.0
+	_seat("star_view", $"../House".global_position)
+	await ui.fade(0.0, 2.5); await _wait(2.0)
+	Story.say("star_warm"); await _said(); _over()
+
+func _put_star() -> void:
+	star.visible = Game.has_flag("he_came")
+	star.global_position = $Star_home.global_position
+
+## Everybody lights the last one; then you see from the roof what it does.
+func _last_lamp() -> void:
+	await _begin(); Story.say("eve_guests"); await _said()
+	Sound.play("match"); await _wait(0.8); Game.light(108); Sound.play("lamp_on"); await _wait(3.5)
+	await ui.fade(1.0, 1.2); Game.hour = maxf(Game.hour, 19.2)
+	_seat("star_seat", $Pass.global_position); Sound.mood("kitler")
+	star.visible = true; star.global_position = $Pass.global_position + Vector3.UP * 2.0; star.scale = Vector3.ONE * 5.0
+	await ui.fade(0.0, 2.0)
+	for lamp: Lamp in get_tree().root.find_children("*", "Lamp", true, false):
+		if lamp.id: create_tween().tween_method(lamp._show, 1.0, 1.35, 3.0)
+	create_tween().tween_property(star, "global_position", $Pass.global_position.lerp($Star_home.global_position, 0.3) + Vector3.UP * 60.0, 26.0).set_trans(Tween.TRANS_SINE)
+	await _wait(3.0); Story.advance(); await _said()
+	await _wait(2.0); star.scale = Vector3.ONE; _put_star(); Sound.mood("home"); _over()
+
+## He walks up the road, in the exact middle, with the star behind him. There is time.
+func _home() -> void:
+	await _begin(); await ui.fade(1.0, 1.0)
+	Game.hour = maxf(Game.hour, 19.6); Game.weather = "clear"; Sound.mood("kitler")
+	var way := $Way.get_children().map(func(one: Node3D) -> Vector3: return Ground.on(one.global_position.x, one.global_position.z))
+	_seat("front_step", way[1] + Vector3.UP * 0.5)
+	var door: Moves = $"../House/LivingRoom/FrontDoor"
+	if not door.moved: door.go(true)          # tonight every door in the valley stands open
+	kitler.far_size = 0.012; kitler.appear(way[0], way[1], "stand"); kitler.walk(way.slice(1) + [$Doorstep.global_position], 1.05, "sit"); _cat_at = "Bowl"
+	star.visible = true; star.scale = Vector3.ONE; star.global_position = way[0] + Vector3(-1.5, 1.6, 2.5)
+	await ui.fade(0.0, 2.5); Story.say("he_comes")
+	var eased := kitler.global_position
+	while not kitler._path.is_empty():
+		await get_tree().process_frame
+		var delta := get_process_delta_time(); var behind := kitler.global_position + kitler.global_basis.z * 2.2 + Vector3.UP * (1.7 + 0.18 * sin(Time.get_ticks_msec() * 0.0013))
+		star.global_position = star.global_position.lerp(behind, 1.0 - exp(-1.6 * delta))
+		eased = eased.lerp(kitler.global_position + Vector3.UP * 0.15, 1.0 - exp(-2.0 * delta))
+		var to := player.camera.global_position.direction_to(eased)
+		player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), 1.0 - exp(-1.5 * delta)); player.pitch = lerpf(player.pitch, asin(clampf(to.y, -1.0, 1.0)), 1.0 - exp(-1.5 * delta))
+		Sound.purr(clampf(kitler.global_position.distance_to(player.global_position) * 0.4, 0.5, 12.0))
+	await _said(); await _wait(1.5)
+	kitler.walk([$Inside.global_position, $Bowl.global_position], 0.55, "sit"); create_tween().tween_property(star, "global_position", $Star_home.global_position, 14.0).set_trans(Tween.TRANS_SINE)
+	await main._look_at($Star_home.global_position, player.camera.fov); await _wait(5.0)
+	Game.set_flag("he_came"); Story.say("bowl_empty"); await _said()
+	player.stand_up(true); _over()
+
+## The last picture: the whole valley, every lamp, and the name of the game. Then the day goes on.
+func _end() -> void:
+	await _begin(); await ui.fade(1.0, 1.5); Game.hour = 19.3; Game.weather = "clear"
+	_seat("star_seat", $"../Village/Chautari".global_position); $"../UI/Hud".visible = false
+	await ui.fade(0.0, 3.0); $End.visible = true
+	await create_tween().tween_property($End/Words, "modulate:a", 1.0, 3.0).from(0.0).finished; await _wait(9.0)
+	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished
+	$End.visible = false; $"../UI/Hud".visible = true; _over()
