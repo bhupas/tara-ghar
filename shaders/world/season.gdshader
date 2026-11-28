@@ -42,7 +42,7 @@ void fragment() {
 	}
 	if (water > 0.5) {
 		float wet = paddy(crops_map, bump_map, UV);
-		c = mix(c, vec3(0.20, 0.15, 0.09), smoothstep(0.15, 0.40, wet) * smoothstep(0.75, 0.50, wet) * 0.8); open *= smoothstep(0.62, 0.34, wet);
+		c = mix(c, vec3(0.20, 0.15, 0.09), smoothstep(0.26, 0.44, wet) * smoothstep(0.62, 0.48, wet) * 0.6); open *= smoothstep(0.54, 0.36, wet);
 	}
 	// snow: thin and in patches where it begins, only on the flatter faces of rock, less under trees. Below the line of this season none is left
 	float drift = (texture(noise, at * 0.011).g - 0.5) * 120.0 + (texture(noise, at * 0.063).r - 0.5) * 70.0;
@@ -50,6 +50,7 @@ void fragment() {
 	c = mix(c, mix(vec3(0.23, 0.22, 0.13), vec3(0.30, 0.27, 0.24), texture(noise, at * 0.05).b), smoothstep(0.50, 0.60, c.b) * smoothstep(60.0, 20.0, y - snow));
 	float above = y + drift - 12.0 * kind.b - snow; float hold = mix(0.52, 0.20, smoothstep(30.0, 240.0, above));
 	float lies = smoothstep(0.0, 7.0, above) * smoothstep(hold, hold + 0.10, flat_);
-	c = mix(c, mix(vec3(0.64, 0.70, 0.82), vec3(0.47, 0.48, 0.55), smoothstep(1.3, 0.7, way.g * 6.0)), lies * (1.0 - 0.35 * smoothstep(1.3, 0.7, way.g * 6.0)));
+	vec3 white = vec3(0.57, 0.64, 0.80) * (0.74 + 0.5 * texture(noise, vec2(dot(at, vec2(0.9, 0.44)) / 60.0, dot(at, vec2(-0.44, 0.9)) / 420.0)).r);          // the wind has combed it
+	c = mix(c, mix(white, vec3(0.47, 0.48, 0.55), smoothstep(1.3, 0.7, way.g * 6.0)), lies * (1.0 - 0.35 * smoothstep(1.3, 0.7, way.g * 6.0)));
 	COLOR = ways ? vec4(way.rg, way.b > 0.35 ? way.b : 0.10 * lies + 0.15 * lies * smoothstep(0.0, 45.0, above), tall) : vec4(paint(c), open);
 }
