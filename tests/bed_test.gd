@@ -155,12 +155,12 @@ func test_the_village_is_cheap() -> void:
 		for node in scene.find_children("*", "", true, false):
 			nodes += 1
 			var seen := node as GeometryInstance3D
-			if seen == null or seen is Label3D or seen.get_parent() is Lamp or seen.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: continue
+			if seen == null or seen is Label3D or seen is GPUParticles3D or seen.get_parent() is Lamp or seen.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: continue
 			var mesh: Mesh = seen.multimesh.mesh if seen is MultiMeshInstance3D else seen.mesh; var times: int = seen.multimesh.instance_count if seen is MultiMeshInstance3D else 1
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 2200, "fewer than 2200 nodes, not %d" % nodes)
+	check(nodes < 2500, "fewer than 2500 nodes, not %d" % nodes)
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -320,3 +320,89 @@ func test_nothing_solid_on_a_way() -> void:
 			var here := Vector3(p[0], maxf(Ground.height(p[0], p[2]), Ways.height(p[0], p[2])) + 1.1, p[2]); ask.transform.origin = here
 			var hit := space.intersect_shape(ask, 1)
 			check(hit.is_empty(), "%s stands on a way at %.0f, %.0f" % [village.get_path_to(hit[0].collider) if hit else "", here.x, here.z])
+
+## fewest presses until all rings stand alike, or -1
+func presses(m: Dictionary) -> int:
+	var first: Array = m.start.map(func(n: float) -> int: return int(n)); var seen := {first: 0}; var line := [first]
+	while line:
+		var now: Array = line.pop_front()
+		if StarMachine.solved(now): return seen[now]
+		for i in now.size():
+			var next: Array = StarMachine.after(now, m.also, i).map(func(n: int) -> int: return n % 8)
+			if next not in seen: seen[next] = seen[now] + 1; line.append(next)
+	return -1
+
+func test_every_star_machine_can_be_solved() -> void:
+	var village: Node3D = load("res://scenes/village.tscn").instantiate(); add_child(village)
+	check(StarMachine.all.machines.size() == 12, "twelve machines")
+	for lamp: String in StarMachine.all.machines:
+		var m: Dictionary = StarMachine.all.machines[lamp]; var least: int = presses(m)
+		check(least >= 2 and least <= 9, "machine %s needs 2 to 9 presses, not %d" % [lamp, least])
+		check("machine_" + lamp in Story.talks, "words for machine " + lamp)
+		var machine: StarMachine = village.find_child("Star_machine_" + lamp, true, false)
+		if machine == null: check(false, "machine %s stands somewhere" % lamp); continue
+		check(m.start.size() == m.also.size() and m.edges.size() + 1 == m.start.size() and machine.get_node("Rings").get_child_count() == m.start.size() and machine.get_node("Aims").get_child_count() == m.start.size(), "rings of " + lamp)
+		var at: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")).filter(func(l: Array) -> bool: return l[0] == float(lamp))[0]; check(machine.global_position.distance_to(Vector3(at[1], at[2], at[3])) < 6.0, "machine %s is near its lantern" % lamp)
+
+func test_a_star_machine_wakes_and_stays_awake() -> void:
+	var village: Node3D = load("res://scenes/village.tscn").instantiate(); add_child(village)
+	var machine: StarMachine = village.find_child("Star_machine_77", true, false); var aims: Array = machine.get_node("Aims").get_children()
+	var also: Array = StarMachine.all.machines["77"].also; check(also == [-1.0, -1.0], "the first one is simple")
+	aims[0].use(); check(not machine.done and machine.turns[0] == int(StarMachine.all.machines["77"].start[0]) + 1, "one notch")
+	for i in 8: if not machine.done: aims[1].use()
+	check(machine.done and not aims[0].enabled, "the picture meets and the rings lock")
+	check(77 not in Game.lamps, "first the light runs along the lines")
+	await get_tree().create_timer(5.0).timeout
+	check(77 in Game.lamps and Game.has_flag("machine_77") and Story.talk == Story.talks.machine_77, "then its lamp burns and you know what it is")
+	Story.talk = {}; Game.loaded.emit()
+	var rings := machine.get_node("Rings").get_children()
+	check(machine.done and not aims[0].enabled and rings.all(func(r: Node3D) -> bool: return is_zero_approx(r.rotation.y)), "after loading it is simply solved")
+	Game.reset(); Game.loaded.emit(); check(not machine.done and aims[0].enabled, "a new story begins with it asleep")
+
+## The height you stand on when you come from height h, or NAN: too steep, too high, too deep, or something solid in between.
+func stand(space: PhysicsDirectSpaceState3D, from: Vector3, x: float, z: float) -> float:
+	var ground := Ground.height(x, z); var y := ground; var floor_ := Ground.normal(x, z)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, from.y + 1.0, z), Vector3(x, minf(ground, from.y - 1.4), z), 1))
+	if hit and hit.position.y > ground: y = hit.position.y; floor_ = hit.normal
+	elif Ground.water_depth(x, z) > 1.0: return NAN
+	var run := Vector2(x - from.x, z - from.z).length()
+	if floor_.y < 0.708 or absf(y - from.y) > maxf(run, 0.32): return NAN          # 45 degrees, or a step
+	for up: float in [0.5, 1.4]: if space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP * up, Vector3(x, y + up, z), 1)): return NAN
+	return y
+
+## Walks from a spot to the nearest road or footpath, 0.7 m at a time. Trees are left out: one walks round a tree.
+func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
+	const STRIDE := 0.7
+	var goals := []        # the nearest point of each way
+	for line: Array in Ground.world.roads.values() + Ground.world.paths:
+		var best := Vector3.INF
+		for p: Array in line: if Vector2(p[0] - at.x, p[2] - at.z).length() < Vector2(best.x - at.x, best.z - at.z).length(): best = Vector3(p[0], p[1], p[2])
+		goals.append(best)
+	goals.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(at) < b.distance_to(at))
+	for goal: Vector3 in goals.slice(0, 3):
+		var seen := {}; var buckets := {}; var low := 0; var high := 0
+		for i in 12:        # you may stand anywhere round it
+			var a := TAU * i / 12; for r: float in [0.9, 1.5]:
+				var x := at.x + cos(a) * r; var z := at.z + sin(a) * r; var y := stand(space, Vector3(x, at.y, z), x, z)
+				if is_nan(y): y = Ground.height(x, z); if absf(y - at.y) > 1.5 or Ground.normal(x, z).y < 0.708: continue
+				var f := int(at.distance_to(goal)); buckets.get_or_add(f, []).append([Vector3(x, y, z), 0.0]); low = f; high = f
+		while low <= high and seen.size() < 30000:
+			if not buckets.get(low): low += 1; continue
+			var now: Array = buckets[low].pop_back(); var here: Vector3 = now[0]; var key := Vector2i(roundi((here.x - at.x) / STRIDE), roundi((here.z - at.z) / STRIDE))
+			if key in seen: continue
+			seen[key] = true
+			if Vector2(here.x - goal.x, here.z - goal.z).length() < 1.5: return true
+			for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+				if key + side in seen: continue
+				var x := at.x + (key.x + side.x) * STRIDE; var z := at.z + (key.y + side.y) * STRIDE; var y := stand(space, here, x, z)
+				if is_nan(y): continue
+				var gone: float = now[1] + STRIDE * Vector2(side).length(); var f := int(gone + Vector2(x - goal.x, z - goal.z).length() * 1.2); f = maxi(f, low)
+				buckets.get_or_add(f, []).append([Vector3(x, y, z), gone]); high = maxi(high, f)
+	return false
+
+func test_every_thing_can_be_reached_on_foot() -> void:
+	var village := scene_of("village"); await get_tree().physics_frame; await get_tree().physics_frame
+	var space := village.get_world_3d().direct_space_state
+	check(not on_foot(space, Ground.on(-300, -612)), "nobody walks up a cliff")
+	for machine: StarMachine in village.get_node("Star_machines").get_children():
+		check(on_foot(space, machine.global_position + machine.global_basis.z * 0.2), "nobody gets to %s" % machine.name)
