@@ -3,8 +3,8 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "common.gdshaderinc"
 #include "res://shaders/air.gdshaderinc"
+uniform vec3 sky_mid : source_color = vec3(0.5, 0.8, 0.8);
 global uniform float wet;
-global uniform float snow;
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D bump_map : filter_linear_mipmap, repeat_disable;
@@ -14,6 +14,7 @@ uniform sampler2DArray detail : source_color, filter_linear_mipmap, repeat_enabl
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float rain = 0.0;
 uniform float grain = 0.24;
+uniform vec3 verge = vec3(0.42, 0.37, 0.11);     // the strip of grass between the ruts
 uniform float reach = 40.0;     // a patch with cells of s metres is used up to reach * s
 varying vec2 xz;
 varying float sun;
@@ -38,17 +39,17 @@ void fragment() {
 	col *= mix(1.0, 0.72, wet);
 	if (near > 0.0) {
 		vec4 k = texture(kinds_map, uv);
-		vec4 way = texture(way_map, uv);
+		vec4 way = texture(way_map, uv); float snowy = way.b < 0.35 ? smoothstep(0.03, 0.12, way.b) : 0.0;
 		float road = road_from(way_map, uv, way.r); float is_road = smoothstep(3.1, 2.5, road);
 		// the painted map has one pixel a metre; ways are drawn again here with a clean edge
 		float wobble = (texture(noise, xz * 0.11).r - 0.5) * 1.1; float edge = 0.05 + fwidth(road);
-		vec3 dirt = mix(vec3(0.67, 0.34, 0.15), vec3(0.42, 0.37, 0.11), smoothstep(edge, -edge, road - 0.30 - wobble * 0.5));
+		vec3 dirt = mix(vec3(0.67, 0.34, 0.15), verge, smoothstep(edge, -edge, road - 0.30 - wobble * 0.5));
 		col = mix(col, dirt, smoothstep(edge, -edge, road - 2.75 - wobble) * near);
 		float trod = smoothstep(edge, -edge, way.g * 6.0 - 0.95 - wobble * 0.6) * (1.0 - step(0.5, way.b));
-		col = mix(col, vec3(0.60, 0.47, 0.30), trod * near * (1.0 - is_road));
-		float layer = way.b > 0.5 ? 4.0 : is_road > 0.5 ? 2.0 : k.a > 0.5 ? 6.0 : n.y < 0.66 ? 5.0 : k.r > 0.5 ? 3.0 : k.b > 0.4 ? 1.0 : 0.0;
+		col = mix(col, vec3(0.60, 0.47, 0.30), trod * near * (1.0 - is_road) * (1.0 - 0.85 * snowy));
+		float layer = way.b > 0.5 ? 4.0 : is_road > 0.5 ? 2.0 : snowy > 0.5 ? 6.0 : n.y < 0.66 ? 5.0 : k.r > 0.5 ? 3.0 : k.b > 0.4 ? 1.0 : 0.0;
 		vec4 d = texture(detail, vec3(xz * 0.4, layer));
-		col *= mix(vec3(1.0), min(d.rgb * 3.0, vec3(1.8)), grain * near * (layer == 4.0 ? 2.0 : 1.0));
+		col *= mix(vec3(1.0), min(d.rgb * 3.0, vec3(1.8)), grain * near * (layer == 4.0 ? 2.0 : layer == 6.0 ? 0.6 : 1.0));
 		float rut = smoothstep(0.46, 0.22, abs(road - 0.95)) * is_road;
 		col *= mix(1.0, 0.86, rut * near);
 		if (wet > 0.3) {
@@ -61,10 +62,13 @@ void fragment() {
 			col = mix(col, vec3(0.0), puddle * 0.85); EMISSION = mirror * puddle * 0.62;
 		}
 	}
-	col = mix(col, vec3(0.86, 0.88, 0.95), snow * smoothstep(0.6, 0.7, n.y));
+	if (base.a < 0.10) {                                            // rice terraces under water: they hold the sky
+		float water = smoothstep(0.10, 0.05, base.a); vec3 view = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		col = mix(col, vec3(0.05, 0.07, 0.05), water * 0.9); EMISSION = mix(sky_mid * 0.75, air_far.rgb, smoothstep(0.55, 0.05, view.y)) * water * 0.70;
+	}
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	AO = mix(0.35, 1.0, base.a) * (0.72 + 0.28 * n.y);
+	AO = mix(0.35, 1.0, base.a < 0.1 ? 1.0 : base.a) * (0.72 + 0.28 * n.y);
 	FOG = air(VERTEX, INV_VIEW_MATRIX);
 }
 

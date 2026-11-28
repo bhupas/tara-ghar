@@ -1,6 +1,6 @@
 extends Node
 ## Frame times of the whole game from the places you spend time in, for each Picture setting.
-## Run: bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080 [quality=0,1,2] [views=yard,living]
+## Run: bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080 [quality=0,1,2] [views=yard,living] [season=winter]
 ## With strip=1 it stays in the first view and takes the parts of the game away one by one, to show what each costs.
 
 const HOUSE := Vector3(324.5, 80.91, 116.5)
@@ -21,7 +21,7 @@ var main: Main
 var camera := Camera3D.new()
 
 func _ready() -> void:
-	var o := {"quality": "0,1,2", "views": ",".join(VIEWS.keys()), "strip": "0", "lamps": "108"}
+	var o := {"quality": "0,1,2", "views": ",".join(VIEWS.keys()), "strip": "0", "lamps": "108", "season": "autumn"}
 	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	Game.save_path = "user://shot_save"
@@ -33,11 +33,11 @@ func _ready() -> void:
 	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "forge_lit", "school_roof", "wall_open"]: Game.flags[flag] = true          # after the letter: a new story starts with nothing
 	for room: String in ["living", "bedroom", "kitchen", "nook", "library", "guest", "art", "bathroom", "prayer", "balcony", "terrace"]: Game.flags["room_" + room] = true
-	Game.lamps = range(1, int(o.lamps) + 1); Game.day = 9; Game.loaded.emit()
+	Game.lamps = range(1, int(o.lamps) + 1); Game.day = 9; Game.set_flag("season", o.season); Game.flags.story_sky = ["rain" if o.season == "monsoon" else "clear", 9]; Game.weather = Game.flags.story_sky[0]; Game.loaded.emit()
 	camera.fov = 70.0; camera.far = 4000.0; camera.near = 0.05
 	add_child(camera); camera.make_current()
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-	print("%s, %s, %d lamps lit" % [RenderingServer.get_video_adapter_name(), get_viewport().size, Game.lamps.size()])
+	print("%s, %s, %d lamps lit, %s" % [RenderingServer.get_video_adapter_name(), get_viewport().size, Game.lamps.size(), o.season])
 	var slow := 0
 	for q: String in o.quality.split(","):
 		Settings.values.quality = int(q); Settings.apply(get_tree())

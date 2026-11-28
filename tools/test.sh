@@ -1,9 +1,9 @@
 #!/bin/bash
 # Runs test scenes side by side, without a window, and shows only what matters. Stops a test as soon as its script cannot be read.
-#   bash tools/test.sh              logic, beds, people and sound
+#   bash tools/test.sh              logic, beds, people, sound and seasons
 #   bash tools/test.sh play ride bridges    the slow ones: the whole first day, the whole ring road, every bridge both ways
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
-mkdir -p build; [ $# = 0 ] && set -- tests bed_test people_test sound_test
+mkdir -p build; [ $# = 0 ] && set -- tests bed_test people_test sound_test world_test
 set -- ${@/%ride/ride-1 ride-2}; set -- ${@/%play/play-1 play-2}
 one() {
   local log=build/test_$1.log fast=(); case $1 in play*|ride*|house_walk|bridges|moments*) fast=(--fixed-fps 60);; esac

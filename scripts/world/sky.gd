@@ -1,7 +1,7 @@
 @tool
 extends Node3D
 ## Sun, moon, sky, coloured air and weather, all from Game.hour and Game.weather. The palettes are those of docs/style.md.
-## Writes the shader globals night, wet, wind, snow, sun_dir and air_*.
+## Writes the shader globals night, wet, wind, sun_dir and air_*.
 
 ## hour: sky above, sky in the middle, air far (= the horizon), air near, air towards the sun, light, its strength, colour of the shade, its strength
 const HOURS := {
@@ -26,6 +26,7 @@ const WEATHER := {
 const TURNING := 25.0           ## seconds for the weather to change
 @export var materials: Array[ShaderMaterial] = []     ## the world's own materials, which need the finer details below
 @export_range(0, 24, 0.1) var editor_hour := 17.4
+var season: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/seasons.json")).autumn          ## the light of the season, scripts/world/season.gd
 var _now: Array = []            ## the weather as it is now, somewhere between two rows of WEATHER
 var _wet := 0.0
 var _rain := 0.0
@@ -36,18 +37,17 @@ var _since := 1.0               ## seconds since the sky was painted; ten times 
 
 func _ready() -> void:
 	for m in materials: m.set_shader_parameter("horizon_map", preload("res://art/nature/horizon.png"))
-	RenderingServer.global_shader_parameter_set("snow", 0.0)
 	add_to_group("quality")
 	set_quality(1)
-	if not Engine.is_editor_hint(): Game.loaded.connect(_jump)
-	_jump()
+	if not Engine.is_editor_hint(): Game.loaded.connect(jump)
+	jump()
 
 ## Shadows with a clean edge suit the painted look and are the cheapest kind.
 func set_quality(quality: int) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if quality == 2 else RenderingServer.SHADOW_QUALITY_HARD)
 
 ## Show the present weather at once: at the start and after loading a saved game.
-func _jump() -> void:
+func jump() -> void:
 	_now = _read(WEATHER[_weather()])
 	_rain = 1.0 if _weather() == "rain" else 0.0; _wet = _rain; _here = -1.0; _since = 1.0
 	if _wet > 0.0: RenderingServer.global_shader_parameter_set("wet", _wet)
@@ -88,13 +88,14 @@ func _process(passed: float) -> void:
 	if _wet != before: tell.call("wet", _wet)
 	tell.call("wind", _now[9] * (0.85 + 0.3 * sin(Time.get_ticks_msec() * 0.00021)))
 
-	var hour := _hour(); var row := palette(hour); var s := sun_at(hour); var cloud: float = _now[7]
+	var hour := _hour(); var row := palette(hour); var s := sun_at(hour); var cloud: float = maxf(_now[7], season.clouds)
 	var night := smoothstep(0.0, -9.0, s.y)
 	# weather paints over the hour, but never makes the night brighter
 	var over: float = _now[5]; var lit := lerpf(1.0, 0.10, night) * lerpf(1.0, 0.75, smoothstep(12.0, 0.0, s.y))
 	for i in 5: row[i] = (row[i] as Color).lerp(_now[i] * lit, over)
 	row[7] = (row[7] as Color).lerp((_now[3] as Color) * 1.25, over * 0.6 * (1.0 - night))
-	var light: float = row[6] * _now[6]; var thick: float = _now[8] * lerpf(1.0, 2.2, smoothstep(9.0, 6.5, hour) * smoothstep(4.5, 6.0, hour))
+	row[5] = (row[5] as Color) * Color(season.sun[0]).srgb_to_linear()
+	var light: float = row[6] * _now[6] * season.sun[1]; var thick: float = _now[8] * season.air * lerpf(1.0, season.morning, smoothstep(9.0, 6.5, hour) * smoothstep(4.5, 6.0, hour))
 	# one light: the sun by day, the moon by night. It is dimmed while a mountain hides it from where you stand
 	var h := fposmod(hour - 18.6, 24.0) / 11.2
 	var sun_way := way_to(s.x, s.y); var moon_way := way_to(120.0 + 110.0 * h, 22.0 + 34.0 * sin(PI * clampf(h, 0.0, 1.0)))

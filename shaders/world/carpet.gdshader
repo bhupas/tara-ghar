@@ -22,6 +22,8 @@ uniform float size = 1.0;
 uniform float room = 0.95;                         // metres its root keeps from a path; walls and floors count as .6 m nearer (tools/nature.py)
 uniform vec3 petal_a : source_color = vec3(1.0, 0.85, 0.35);
 uniform vec3 petal_b : source_color = vec3(1.0, 0.95, 0.88);
+uniform vec4 leaf = vec4(0.0);                     // the colour of the season for what is not painted like the ground, how much of it
+uniform float rows = 0.0;                          // 1: rice stands in the water in rows
 varying vec3 tint;
 varying float sun;
 varying vec4 haze;                                 // worked out per corner: leaves are too small to show the difference
@@ -33,17 +35,20 @@ void vertex() {
 	vec2 uv = map_uv(root);
 	vec4 kind = textureLod(kinds_map, uv, 0.0);
 	vec4 way = textureLod(way_map, uv, 0.0);
+	if (rows > 0.5 && kind.r > 0.5) root.x = floor(root.x * 2.5 + 0.5) * 0.4;
 	float r1 = dice(root); float r2 = dice(root + 31.7);
 	float road = road_from(way_map, uv, way.r); float path = way.g * 6.0;
 	float beside = max(smoothstep(6.0, 3.6, road), smoothstep(3.6, 1.4, path));
 	float slow = textureLod(noise, root * patch_size, 0.0).g;
 	float grows = mix(mix(likes.x, likes.y, kind.b), likes.z * step(0.1, way.a), kind.r);
 	grows = max(grows, likes.w * beside * (1.0 - kind.r)) * smoothstep(patches.x - 0.03, patches.x + 0.03, slow) * smoothstep(patches.y + 0.03, patches.y - 0.03, slow);
-	grows *= step(2.7 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35) * (1.0 - kind.a);
+	grows *= step(2.7 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35);
 	vec2 b = textureLod(bump_map, uv, 0.0).rg * 2.0 - 1.0;
 	grows *= step(dot(b, b), 0.42);                                                    // nothing holds on to a rock wall
 	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);
 	tall *= mix(1.0, 0.65, beside);
+	float snow = way.b < 0.35 ? way.b * 4.0 : 0.0;                                       // under snow little looks out (scripts/world/season.gd)
+	grows *= 1.0 - snow; tall *= 1.0 - 0.3 * snow;
 	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
 	float show = smoothstep(end, end * 0.75, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
@@ -60,6 +65,7 @@ void vertex() {
 	VERTEX = world;
 	haze = air((VIEW_MATRIX * vec4(world, 1.0)).xyz, INV_VIEW_MATRIX);
 	vec3 mine = COLOR.rgb * COLOR.rgb;
+	mine = mix(mine, leaf.rgb * dot(mine, vec3(0.3, 0.6, 0.1)) * 3.4, leaf.a * (1.0 - ground_colour) * step(COLOR.r, COLOR.g));
 	vec3 under = textureLod(colour_map, uv, 0.0).rgb;
 	tint = mix(mine, mine * 1.25 * under, ground_colour) * mix(0.88, 1.12, r2);
 	tint = mix(tint, mix(petal_a, petal_b, step(0.5, dice(floor(root * 0.35) + 0.5))), UV.y);
