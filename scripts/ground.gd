@@ -8,6 +8,8 @@ static var kinds: Image = _picture("res://art/ground/kinds.png")   ## r field, g
 static var river: Image = _picture("res://art/ground/river.png")   ## r gravel, g water depth / 4 m, b white water
 static var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 
+static var snow_lies := func(x: float, z: float) -> bool: return kind(x, z).a > 0.5          ## season.gd puts its own here; naming Season would load it before the valley
+
 static func _picture(path: String) -> Image:
 	var file := load(path)
 	var image: Image = file if file is Image else (file as Texture2D).get_image()
@@ -47,6 +49,6 @@ static func surface(x: float, z: float) -> String:
 	if k.g > 0.7: return "dirt"
 	if k.g > 0.25: return "stone"
 	if _at(river, x, z).r > 0.5: return "gravel"
-	if k.a > 0.5: return "snow"
+	if snow_lies.call(x, z): return "snow"
 	if k.r > 0.5: return "mud"
 	return "leaves" if k.b > 0.5 else "grass"

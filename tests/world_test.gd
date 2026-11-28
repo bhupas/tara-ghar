@@ -65,7 +65,7 @@ func test_the_year_turns() -> void:
 	var trees := world.get_node("Trees"); var grass: ShaderMaterial = world.get_node("Plants/Grass").material
 	check(not Season.snow_at(-170, -800) and Season.snow_at(-520, -820), "in autumn there is snow on the pass and none on the pasture")
 	Game.set_flag("season", "winter")
-	check(world.get_node("Sky").season == Season.rows.winter and trees.bare > 0.1 and grass.get_shader_parameter("size") < 1.0, "winter: bare trees, low grass")
+	check(Ground.surface(-170, -800) == "snow", "snow under the feet at the pasture"); check(world.get_node("Sky").season == Season.rows.winter and trees.bare > 0.1 and grass.get_shader_parameter("size") < 1.0, "winter: bare trees, low grass")
 	check(Season.snow_at(-170, -800) and not Season.snow_at(-116, 46), "snow on the pasture, none in the village")
 	Game.set_flag("season", "monsoon"); check(not Season.snow_at(-170, -800) and trees.bare == 0.0, "and gone in the monsoon")
 	Game.set_flag("season", "tihar"); Game.save(); Game.reset(); Game.loaded.emit(); check(world.get_node("Season").shown == "autumn", "a new story begins in autumn")

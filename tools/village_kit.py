@@ -9,6 +9,12 @@ BRICK = (.27, .098, .06); STONE = (.27, .25, .22); WOOD = (.115, .06, .032); TIL
 WHITE = (.68, .61, .50); OCHRE = (.60, .34, .13); CLAY = (.40, .14, .065); STRAW = (.42, .31, .12); BAMBOO = (.34, .28, .11); IRON = (.10, .10, .11); GREEN = (.085, .15, .035); GOLD = (.72, .42, .05); DARK = (.02, .017, .015)
 FLAGS = [(.05, .15, .5), (.75, .75, .72), (.6, .05, .04), (.06, .32, .10), (.75, .5, .04)]      # blue, white, red, green, yellow: always in this order
 FLOWERS = [(.80, .30, .02), (.80, .52, .04), (.62, .06, .14), (.70, .62, .60), (.34, .14, .46)]
+LAND = None
+def land(x, z):
+    """height of the ground"""
+    global LAND
+    if LAND is None: LAND = np.fromfile(os.path.join(os.path.dirname(__file__), '..', 'art', 'ground', 'height.bin'), np.float32).reshape(2048, 2048)
+    u, v = x + 1024, z + 1024; i, j = int(u), int(v); u -= i; v -= j; return float((LAND[j, i] * (1 - u) + LAND[j, i + 1] * u) * (1 - v) + (LAND[j + 1, i] * (1 - u) + LAND[j + 1, i + 1] * u) * v)
 def vary(c, n, var=.12): return np.clip(np.array(c, np.float32) * (1 + G.normal(0, var, (n, 1))) * (1 + G.normal(0, var * .18, (n, 3))), .004, 1).astype(np.float32)
 def stain(c, y0=0., h=.8, dirt=(.15, .115, .10), k=.35, top=5.):
     """painted, not photographed: warm and light at the top, cool and darker below, a little earth at the foot"""
