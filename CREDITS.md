@@ -51,6 +51,8 @@ From [OpenGameArt](https://opengameart.org), all used under CC0:
   [crows](https://opengameart.org/content/crows-singing). HaelDB: [dog](https://opengameart.org/content/dog-barking-mono).
   zeroisnotnull: [crow](https://opengameart.org/content/crow-caw). EZduzziteh: [frogs](https://opengameart.org/content/frog-croaks),
   [more frogs](https://opengameart.org/content/ribbit-frog-sounds)
+- Later chapters: Nocturnal_Vanguard: [group giggling](https://opengameart.org/content/group-giggling). Voltiment555:
+  [rabbit eating](https://opengameart.org/content/rabbit-eating). pauliuw: [engine](https://opengameart.org/content/engine-sounds2)
 
 From the [AustralWaves](https://australwaves.com) CC0 Ambience Pack, curated by yorgen, CC0: river, forest wind, night insects, crickets,
 forest steps, fire after rain.
@@ -58,9 +60,10 @@ forest steps, fire after rain.
 From [Wikimedia Commons](https://commons.wikimedia.org) (search the title there):
 - Public domain: alys (Hen announcing shes lain an egg, Chickens demanding food, Medium rooster crowing, Small rooster crowing);
   stephan (Herd of goats bleating, Striking a bell 15cm large, Birdsong mild sunny day, Flea market in the rain); Freddythehat (Cowbell);
-  US National Park Service (Barred Owl, Yellowstone National Park)
+  US National Park Service (Barred Owl, Yellowstone National Park); earthcalling (Sheep bleating, Corner of a sheep field in summer);
+  ezwa (Laughter); stephan (Storm thunderbolts)
 - CC0: Bert76 (Ducks snatching); Joseph Sardin (Réveil des oiseaux); Aishatu98 (Audio recording of market activities, Market activities
-  taking place record, Market recorded audio, Market recorded audio of transaction)
+  taking place record, Market recorded audio, Market recorded audio of transaction); sagetyrtle (Laughter(s))
 
 ## Tools
 [Godot Engine](https://godotengine.org) 4.8, MIT licence.
