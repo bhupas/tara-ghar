@@ -124,7 +124,7 @@ func run(actions: Array) -> void:
 			"take": Game.take(words[1], amount)
 			"ensure": Game.give(words[1], maxi(0, amount - Game.count(words[1])))
 			"lamp": Game.light(int(words[1])); sound.emit("lamp_on", null)
-			"weather": Game.weather = words[1]
+			"weather": Game.weather = words[1]; Game.flags.story_sky = [words[1], Game.day]          # held until the story ends it, see season.gd
 			"season": Game.set_flag("next_season", words[1])
 			"tomorrow": Game.set_flag("tomorrow:" + words[1])
 			"job": if range(1, int(jobs[words[1]].count) + 1).all(func(i: int) -> bool: return Game.has_flag("job_%s_%d" % [words[1], i])): run(["lamp:" + words[1], "say:" + jobs[words[1]].done])

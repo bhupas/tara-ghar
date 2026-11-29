@@ -308,4 +308,26 @@ def cave():
     for p, r, k in (((-3.3, 1.3, -1.8), (1.9, 2.7, 2.9), .3), ((3.4, 1.2, -2.0), (2.0, 2.5, 2.8), .25), ((0, 4.5, -2.5), (4.3, 1.5, 3.4), .4), ((0, 2., -5.6), (3.9, 3.4, 1.7), .2), ((-5.4, .3, -.6), (1.4, 1.2, 1.5), .35), ((5.3, .2, 0), (1.2, .9, 1.1), .35)): m.rock('paint', p, r, rk, k, 11, 7)
     for x, z, h in ((-1.1, -3.6, 1.1), (-.7, -3.9, 1.6), (-.3, -3.5, .8), (1.1, -3.7, 1.3), (1.4, -3.3, .7)): m.beam('glass', (x, -.2, z), (x + G.normal(0, .15), h, z + G.normal(0, .15)), .3, (.05, .32, .34), sides=6, w2=.15)
     m.foot((-5, 0, .8), (-2.4, 0, 1.), 5); m.foot((2.4, 0, .9), (5, 0, .9), 5); write('cave', [m, solid('Cave', [((-5.2, -1, -4.6), (-1.7, 4, .8)), ((1.7, -1, -4.6), (5.2, 4, .6)), ((-4, 3.1, -5.6), (4, 5.8, .6)), ((-4, -1, -7), (4, 5, -4.2))])], cell=.13, reach=5.)
-FAR = dict(stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, shrines=shrines, tea_row=tea, bus_stop=busstop, jetty=jetty, small=small, cave=cave)
+
+def cliff_way():
+    """a stone way from the wood above the honey cliffs down to a ledge in front of the combs, past both lanterns. Points in the valley, origin at the place `cliffs`"""
+    start(431); m, t = M('Way_to140'), M('Grass_to50_noshadow'); O = np.array([-330., land(-330, -640), -640.]); ramps = []
+    P = [(-330.6, -654.9, 1.5), (-336.5, -651.7, 1.5), (-341.5, -646.7, 1.5), (-347.2, -640.9, 1.5), (-347.6, -638.7, 1.7), (-341.5, -638.8, 1.8), (-336., -638.9, 2.6), (-328., -639.9, 2.6), (-321.5, -639.9, 2.6)]      # x, z, width
+    Y = [land(-330.6, -654.9) + .06, None, None, None, None, 299.14, 299.14, 296.65, 296.65]; top = lambda x, z, w: max(land(x, z - w / 2 * k) for k in (0, .5, 1)) + .05
+    for i in (1, 2, 3): Y[i] = top(*P[i])
+    Y[4] = Y[3] - .1
+    for i, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        A, B = np.array([a[0], Y[i], a[1]]), np.array([b[0], Y[i + 1], b[1]]); d = (B - A) * [1, 0, 1]; L = np.linalg.norm(d); d /= L; o = np.array([-d[2], 0, d[0]]); o = o * (1 if o[2] > 0 or i == 3 and o[0] < 0 else -1)          # o: away from the hill
+        wide = lambda q: a[2] + (b[2] - a[2]) * q; n = max(round(abs(B[1] - A[1]) / .19), round(L / 1.1)); print('   ', i, 'length %.1f' % L, 'slope %.2f' % ((A[1] - B[1]) / L), n)
+        for k in range(n):
+            q0, q1 = k / n - (.12 / L if k == 0 else 0), (k + 1) / n + .02 / L; q = (k + .5) / n; y = A[1] + (B[1] - A[1]) * q; w = wide(q) / 2; j = G.normal(0, .035, 4); p, r = A + d * L * q0, A + d * L * q1
+            c = [p - o * w, r - o * w, r + o * (w + .06 + j[0]), p + o * (w + .06 + j[1])]; c = [np.array([v[0], y + G.normal(0, .006), v[2]]) - O for v in c]; low = [np.array([v[0], min(land(v[0] + O[0], v[2] + O[2]) - O[1], y - O[1]) - .5, v[2]]) for v in c]; tone = vary((.31, .29, .26), 1, .11)[0]
+            up = np.cross(c[1] - c[0], c[3] - c[0])[1] > 0; f = lambda *v: list(v) if up else list(v)[::-1]
+            m.quads('stone', [f(c[0], c[1], c[2], c[3])], tone * 1.12); m.quads('stone', [f(c[3], c[2], low[2], low[3]), f(c[1], c[0], low[0], low[1])[::1], f(c[2], c[1], low[1], low[2]), f(c[0], c[3], low[3], low[0])], tone * .78)
+            if k % 2 == 0 and not (i == 7 and k > n - 2):           # a stone on the outer edge, so that nobody walks over it
+                e = (c[2] + c[3]) / 2 - o * .16; h = G.uniform(.26, .36); m.rock('stone', e + [0, h * .35, 0], (.24, h, .20), (.27, .25, .23), .3, 6, 3)
+            if G.random() < .4: t.tuft((c[2] + c[3]) / 2 + o * .02 - [0, .06, 0], G.uniform(.2, .4))
+        z = -.3 if i else -.9; s0, s1 = A + d * z - O, B + d * .3 - O; w0, w1 = a[2] / 2, b[2] / 2; hi = np.array([0, .55, 0]); ramps.append(solid(f'Way_{i + 1}', [], [[s0 - o * w0, s1 - o * w1, s1 + o * w1, s0 + o * w0], [s0 + d * .5 + o * (w0 - .1), s1 - d * .5 + o * (w1 - .1), s1 - d * .5 + o * (w1 - .1) + hi, s0 + d * .5 + o * (w0 - .1) + hi]]))
+    write('cliff_way', [m, t] + ramps, ground=None, reach=1.5, cell=.12)
+
+FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, shrines=shrines, tea_row=tea, bus_stop=busstop, jetty=jetty, small=small, cave=cave)

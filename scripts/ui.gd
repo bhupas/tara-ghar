@@ -3,7 +3,9 @@ class_name UI extends CanvasLayer
 
 signal closed                       ## the letter was put away
 
-const NICE := {"log": "logs", "rupees": "rupees", "rice": "rice", "lentils": "lentils", "hinge": "hinges", "slate": "slates", "page": "page of sums", "cushion": "cushion", "books": "box of books", "blanket": "blanket", "paints": "box of paints", "slipper": "slipper, left", "ball": "football"}
+const NICE := {"log": "log|logs", "hinge": "hinge|hinges", "slate": "slate|slates", "page": "page of sums", "books": "box of books", "paints": "box of paints", "slipper": "slipper, left", "ball": "football", "map_piece": "piece of a star map|pieces of a star map", "comb": "honeycomb|honeycombs", "coal": "piece of coal|pieces of coal",
+	"honey": "jar of honey", "flour": "bag of flour", "school_book": "school book|school books", "letter_cat": "letter to somebody with paws", "answer": "answer with a paw print", "old_blanket": "old blanket", "colour": "handful of colour|handfuls of colour", "rope": "coil of rope|coils of rope", "plank": "plank|planks", "sapling": "orange sapling|orange saplings", "straw": "bale of straw|bales of straw"}
+const DARK := "res://data/lamps.json"          ## where every lamp stands that is not in your house: [number, x, y, z]
 
 @export var player: Player
 @onready var line: Label = $Talk/Line
@@ -16,6 +18,7 @@ var _chosen := 0
 var _since := 0.0
 var _seen := Image.create_empty(64, 64, false, Image.FORMAT_L8)
 var _seen_texture: ImageTexture
+var _counting := false
 
 func _ready() -> void:
 	_seen_texture = ImageTexture.create_from_image(_seen)
@@ -26,7 +29,8 @@ func _ready() -> void:
 	Story.step_changed.connect(_on_step)
 	Story.toast.connect(toast)
 	Game.item_changed.connect(_on_item)
-	Game.lamp_lit.connect(func(_id: int) -> void: toast("Lamp %d of 108" % Game.lamps.size()))
+	Game.lamp_lit.connect(_count_lamps)
+	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = "%s   %s" % [_key("use"), prompt] if prompt else "")
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
@@ -144,7 +148,11 @@ func _on_step(step: Dictionary) -> void:
 func _fill_book() -> void:
 	var step := Story.step
 	$Book/Page/Chapter.text = step.chapter
-	$Book/Page/Goals.text = "%s\n\nToday\n%s\n\nI wonder\n%s" % [step.big, step.today, step.wonder]
+	$Book/Page/Left/Goals.text = "%s\n\nToday\n%s\n\nI wonder\n%s" % [step.big, step.today, step.wonder]
+	var wishes := _wishes()
+	$Book/Page/Left/Wishes.text = "Somebody could use a hand\n" + "\n".join(wishes.slice(0, 2).map(func(ask: Dictionary) -> String: return ask.today + ".")) if wishes else ""
+	if wishes.size() > 2: $Book/Page/Left/Wishes.text += "\n%d more: the dots on the map." % (wishes.size() - 2)
+	$Book/Page/Map/Marks.queue_redraw()
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
 	var bag := []
 	for item: String in Game.items:
@@ -158,6 +166,20 @@ func _fill_book() -> void:
 	var goal := place(step.at)
 	_pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
 
+## What people would like, the nearest first.
+func _wishes() -> Array:
+	var open: Array = Story.asks.filter(Story.is_open); var at := player.rig.global_position
+	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return at.distance_to(place(a.at)) < at.distance_to(place(b.at)))
+	return open
+
+## On the map: a dot for every wish, and once Kanchha has marked them a ring for every lamp that is still dark.
+func _mark() -> void:
+	var marks: Control = $Book/Page/Map/Marks; var ink := Color(0.45, 0.16, 0.09)
+	for ask: Dictionary in _wishes(): var at := place(ask.at); marks.draw_circle(_on_map(Vector2(at.x, at.z)), 5.0, ink, true, -1.0, true)
+	if not Game.has_flag("told_kanchha"): return
+	for lamp: Array in JSON.parse_string(FileAccess.get_file_as_string(DARK)):
+		if int(lamp[0]) not in Game.lamps: marks.draw_circle(_on_map(Vector2(lamp[1], lamp[3])), 7.0, ink, false, 2.5, true)
+
 static func place(id: String) -> Vector3:
 	if id in Ground.world.places:
 		var p: Array = Ground.world.places[id]
@@ -167,9 +189,10 @@ static func place(id: String) -> Vector3:
 	return Vector3.ZERO
 
 func _pin(pin: Control, at: Vector2) -> void:
-	var zoom := 0.86
 	pin.pivot_offset = pin.size / 2.0
-	pin.position = (at / (Ground.SIZE * zoom) + Vector2(0.5, 0.5)) * $Book/Page/Map.size - pin.size / 2.0
+	pin.position = _on_map(at) - pin.size / 2.0
+
+func _on_map(at: Vector2) -> Vector2: return (at / (Ground.SIZE * 0.86) + Vector2(0.5, 0.5)) * $Book/Page/Map.size
 
 func _explore(here: Vector2) -> void:
 	var c := Vector2i(here * 64.0)
@@ -190,13 +213,20 @@ func _load_seen() -> void:
 func _nice(item: String, amount: int) -> String:
 	if item.begins_with("seed_"): return Market.goods.sell[item.trim_prefix("seed_")].one + (" seeds" if amount > 1 else " seed")
 	if item in Market.goods.sell: return Market.goods.sell[item].one if amount == 1 else Market.goods.sell[item].many
-	return item if item in ["log", "slate"] and amount == 1 else NICE.get(item, item)
+	var words: PackedStringArray = NICE.get(item, item).split("|")
+	return words[0 if amount == 1 else words.size() - 1]
 
 var _had := {}
 func _on_item(item: String, count: int) -> void:
 	var change: int = count - _had.get(item, 0)
 	_had[item] = count
 	if change and mode != "menu": toast("%+d %s" % [change, _nice(item, absi(change))])
+
+## Many lamps may be lit in one night: they are counted once.
+func _count_lamps(_id: int) -> void:
+	if _counting: return
+	_counting = true; await get_tree().process_frame; _counting = false
+	toast("Lamp %d of 108" % Game.lamps.size())
 
 func toast(text: String) -> void:
 	var label := Label.new()

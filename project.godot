@@ -544,10 +544,6 @@ wet={
 "type": "float",
 "value": 0.0
 }
-snow={
-"type": "float",
-"value": 0.0
-}
 wind={
 "type": "float",
 "value": 0.3
