@@ -32,7 +32,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
-	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = "%s   %s" % [_key("use"), prompt] if prompt else "")
+	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt])
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(func() -> void: get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST))
@@ -128,8 +128,8 @@ func _choose(i: int) -> void:
 	_chosen = wrapi(i, 0, answers.get_child_count())
 	for n in answers.get_child_count():
 		var label: Label = answers.get_child(n)
-		label.text = ("%s   " % _key("use") if n == _chosen else "") + label.get_meta("text")
-		label.modulate = Color(1.0, 0.86, 0.5) if n == _chosen else Color(1, 1, 1, 0.6)
+		label.text = ("%s   " % _key("use") if n == _chosen and not Touch.on else "") + label.get_meta("text")
+		label.modulate = Color(1.0, 0.86, 0.5) if n == _chosen or Touch.on else Color(1, 1, 1, 0.6)          # fingers choose for themselves
 
 func _next() -> void:
 	if _since < 0.15: return
@@ -245,12 +245,13 @@ func show_letter() -> void:
 	mode = "letter"
 	_since = 0.0
 	$Letter.modulate.a = 0.0
-	$Letter/Hint.text = "%s   Go and see" % _key("use")
+	$Letter/Hint.text = "%s   Go and see" % ("Tap" if Touch.on else _key("use"))
 	move_child($Letter, -1)
 	create_tween().tween_property($Letter, "modulate:a", 1.0, 1.5)
 
 ## The key or button that does this, for the last thing the player touched.
 func _key(action: String) -> String:
+	if Touch.on: return {"use": "Use:", "jump": "Jump:"}.get(action, "")
 	var pad := Input.get_connected_joypads().size() > 0
 	return {"use": "Ⓐ" if pad else "E", "jump": "Ⓧ" if pad else "Space"}.get(action, "")
 

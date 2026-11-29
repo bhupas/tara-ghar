@@ -36,6 +36,7 @@ static func apply(tree: SceneTree) -> void:
 ## The very first time, look how long this computer needs for one picture of the valley, and choose for it.
 static func choose(tree: SceneTree) -> void:
 	if FileAccess.file_exists(path) or DisplayServer.get_name() == "headless": return
+	if OS.has_feature("mobile"): return put("quality", 0, tree)          # many phones do not say how long a picture took
 	var sync := DisplayServer.window_get_vsync_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)          # a chip that waits for the screen runs slowly and looks weak
 	await tree.create_timer(1.0).timeout             # the first pictures are slow on every computer
@@ -63,5 +64,6 @@ static func keep_pace(delta: float, window: Window) -> void:
 	_since = 0.0; _frames = 0
 
 static func sharper(now: float, most: float, fps: float, ms: float) -> float:
+	if ms <= 0.0: ms = 11.0 if fps < 50.0 else 9.5          # a chip that does not tell: only what you see counts
 	if fps < 57.0 and ms > 10.0: return maxf(now - 0.08, 0.5)
 	return minf(now + 0.04, most) if ms < 9.0 else now

@@ -173,7 +173,7 @@ func _choose() -> void:
 	else: chosen.emit(Vector2i(_from, _here))
 
 func _input(event: InputEvent) -> void:
-	if _turn and ui.mode == "game" and event is InputEventMouseMotion:
+	if _turn and ui.mode == "game" and event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		_pointer = (_pointer + event.relative * Settings.values.look * 4.5).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
 
 func _process(delta: float) -> void:

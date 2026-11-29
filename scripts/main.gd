@@ -51,6 +51,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		keep()
 		get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_PAUSED: keep()          # a phone may end the game while something else is in front
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		var back := InputEventAction.new(); back.action = "pause"; back.pressed = true
+		Input.parse_input_event(back)
 
 func _process(delta: float) -> void:
 	if not _playing: return

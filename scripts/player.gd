@@ -35,7 +35,7 @@ func _ready() -> void:
 	_eye = global_position.y + EYES
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and (Touch.on or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		_turn(event.relative * 0.0022)
 	elif frozen:
 		return
