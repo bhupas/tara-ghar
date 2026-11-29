@@ -22,6 +22,7 @@ func _ready() -> void:
 		_fires()
 		if flag == "stove_lit": Sound.mood("home"))
 	Game.loaded.connect(_fires)
+	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep() else "Could not save. Is the disk full?")
 	await _warm()
 	if fresh: _new_story()
 	else: _go_on()
@@ -80,11 +81,13 @@ func _is_near(who: String, metres: float) -> bool:
 	return false
 
 ## Remembers where you and the bicycle are, and writes everything down.
-func keep() -> void:
+func keep() -> bool:
 	_saving = 0.0
-	if not _playing: return
+	if not _playing: return false
 	Game.where = {"player": player.global_position, "yaw": player.yaw, "bike": bike.global_position, "bike_yaw": bike.rotation.y, "riding": player.bike != null}
-	if Game.save() != OK: ui.toast("Could not save. Is the disk full?")
+	if Game.save() == OK: return true
+	ui.toast("Could not save. Is the disk full?")
+	return false
 
 func _new_story() -> void:
 	Game.reset()

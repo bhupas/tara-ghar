@@ -35,7 +35,7 @@ func _ready() -> void:
 	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt])
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
-	$Menu/Buttons/Quit.pressed.connect(func() -> void: get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST))
+	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
 	_apply()
 
 func _set_mode(value: String) -> void:
@@ -49,7 +49,7 @@ func _set_mode(value: String) -> void:
 	if player: player.frozen = value != "play"
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value == "menu" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
-		$Menu/Options.visible = false
+		$Menu/Options.visible = false; $Menu/Buttons/Save.text = "Save"
 		$Menu/Buttons/Resume.grab_focus()
 	if value == "book": _fill_book()
 

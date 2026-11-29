@@ -49,12 +49,16 @@ func _ready() -> void:
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
 	await _tap(Vector2(900, 1000)); _true(ui.mode == "play", "and a tap closes it")
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
+	DirAccess.remove_absolute(Game.save_path); await _tap(ui.get_node("Menu/Buttons/Save").get_global_rect().get_center())
+	_true(ui.mode == "menu" and FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Buttons/Save").text == "Saved", "Save saves, says so, and stays (%s)" % ui.get_node("Menu/Buttons/Save").text); await _shot("saved")
 	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await _wait(0.2); _true(ui.mode == "play" and pad.pad.visible, "the back button of the phone goes back")
 	Input.action_press("forward"); Input.action_release("forward"); var key := InputEventKey.new(); key.keycode = KEY_W; key.physical_keycode = KEY_W; key.pressed = true
 	Input.parse_input_event(key); await _wait(0.2); _true(not Touch.on and not pad.visible, "a key puts the thumbs away")
 	print("TOUCH ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong, " on ", size)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://touch_save" + ending)
-	get_tree().quit(1 if wrong else 0)
+	if wrong: return get_tree().quit(1)
+	ui.mode = "menu"; await get_tree().process_frame; ui.get_node("Menu/Buttons/Quit").pressed.emit(); await _wait(1.0)
+	_true(false, "Exit leaves the game"); get_tree().quit(1)
 
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 

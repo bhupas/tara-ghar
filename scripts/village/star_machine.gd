@@ -48,7 +48,7 @@ func turn(i: int) -> void:
 	var next := after(turns, all.machines[str(lamp)].also, i)
 	for k in turns.size(): if next[k] != turns[k]: _move(k, next[k], TURN)
 	turns.assign(next)
-	Story.sound.emit("stone_set", global_position)
+	Story.sound.emit("machine_turn", global_position)
 	if solved(turns): _wake()
 
 ## heavy: it starts slowly and stops hard
@@ -65,10 +65,10 @@ func _wake() -> void:
 	show.tween_interval(TURN + 0.35)
 	if steps:        # the whole picture swings upright
 		show.tween_callback(func() -> void:
-			Story.sound.emit("stone_set", global_position)
+			Story.sound.emit("machine_turn", global_position)
 			for k in turns.size(): _move(k, turns[k] + way_up - turns[0], 0.3 + 0.2 * steps))
 		show.tween_interval(0.5 + 0.2 * steps)
-	show.tween_callback(func() -> void: Story.sound.emit("star_chime", global_position); $Motes.restart(); $Motes.visible = true)
+	show.tween_callback(func() -> void: Story.sound.emit("machine_done", global_position); $Motes.restart(); $Motes.visible = true)
 	show.tween_method(_shine.bind(2.4), 0.0, 1.0, 1.6)
 	show.tween_callback(func() -> void: Story.run(["flag:machine_%d" % lamp, "lamp:%d" % lamp, "say:machine_%d" % lamp]))
 	show.tween_interval(3.0)
