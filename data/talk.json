@@ -53,7 +53,19 @@
  "landed_slipper": ["Do not look at my feet."],
  "paid": ["There. He has paid. Go and see."]
 },
+"kite": {
+ "take": "Take the kite", "back": "Put it back", "keys": {"E": "S", "Ⓐ": "stick down"}, "ready": "{use}   let it go into the wind",
+ "fly": "hold {use}   let out string      {jump}   pull      {back}   wind it in", "lull": "the wind sleeps      {jump}   pull", "wind_in": "it stands      {back}   wind it in",
+ "stands": "Sixty metres of string, and it stands",
+ "fell": ["It lies in the grass. That is where kites rest.", "The wind has changed its mind. It will change it again.", "Down. The grass has caught it."]
+},
+"swing": {
+ "keys": "{use}   when it hangs still: swing higher      {jump}   let it come to rest", "now": "{use}   Now!      {jump}   let it come to rest", "slow": "it comes to rest",
+ "off": ["Off the earth, once", "Off the earth, twice", "Off the earth, three times"]
+},
 "talks": {
+"kite_flown": {"lines": [["note", "Far below, a small voice is shouting. The wind carries it all the way up to you."], ["nima", "I can see it from the lane! It is higher than the crows!"], ["nima", "Hajurba says a kite tells the rain that it can stop. Did you tell it?"], ["note", "The lamp beside the bench is burning. Nobody has touched it."]]},
+"swung": {"lines": [["note", "Somewhere behind you, somebody has been counting."], ["pema", "Three times! Both feet! I saw it!"], ["pema", "Everybody has to leave the earth once a year. My mother says then it is glad to have you back."]]},
 "hajurba_meet": {"lines": [["hajurba", "Watch him closely. He moves the tigers when I blink."], ["hajurba", "Who? Him. Me. The other side of the board."], ["hajurba", "Forty years I have played this man, and I have never once caught him."]],
   "choose": [{"text": "Who is winning?", "go": "hajurba_winning"}, {"text": "Is this the road to Tara Ghar?", "go": "hajurba_road"}]},
 "hajurba_winning": {"lines": [["hajurba", "He is. That is how I know he cheats."], ["hajurba", "And where are you going, this close to dark?"]], "choose": [{"text": "To Tara Ghar. I got a letter.", "go": "hajurba_road"}]},
