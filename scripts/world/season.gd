@@ -35,6 +35,7 @@ static func weather_at(season: String, day: int, hour: float) -> String:
 	return "rain" if hour >= from and hour < to else "overcast" if hour >= from - 0.8 and hour < to + 0.6 else "clear"
 
 func _ready() -> void:
+	Ground.snow_lies = snow_at
 	Game.flag_set.connect(func(flag: String, _v: Variant) -> void: if flag == "season": Game.flags.erase("story_sky"); turn())
 	Game.loaded.connect(turn)
 	Game.weather_changed.connect(func(weather: String) -> void: if not _own: Game.flags.story_sky = [weather, Game.day])

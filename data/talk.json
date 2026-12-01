@@ -354,6 +354,19 @@
 "holi_dolma": {"lines": [["dolma", "Not the shawl! Oh. Now it is a better shawl."]]},
 "holi_hari": {"lines": [["hari", "At last some colour on me that I did not have to fire."]]},
 "holi_asha": {"lines": [["asha", "You threw it at a child! I have been waiting for that the whole day!"]]},
-"holi_pema": {"lines": [["pema", "Now I am yellow. Momo would not know me. He would know me."]]}
+"holi_pema": {"lines": [["pema", "Now I am yellow. Momo would not know me. He would know me."]]},
+
+"machine_77": {"lines": [["note", "The Dolphin. Four stars and a tail. It swims over this pond every summer night, and nobody ever told the ducks."]]},
+"machine_79": {"lines": [["note", "The Swan, flying down the Milky Way. In Nepali that is Akash Ganga, the river of the sky."], ["note", "The otters have the other one."]]},
+"machine_81": {"lines": [["note", "Cassiopeia. A queen, they say. From the rice fields it is five stars going up and down, like everybody here."]]},
+"machine_83": {"lines": [["note", "The Lyre. Six stars, and one of them does nearly all the shining. Every band has one."]]},
+"machine_85": {"lines": [["note", "The Northern Crown, open on one side, as if somebody had just taken it off and gone to work."]]},
+"machine_87": {"lines": [["note", "Kritika, the sisters who always stay close together."], ["note", "The books call them the Pleiades and count seven. I count six. So did whoever built this."]]},
+"machine_89": {"lines": [["note", "Orion. Elsewhere he is a hunter. In our calendar his head is the head of a deer."], ["note", "I know which of the two I would rather meet up here."]]},
+"machine_91": {"lines": [["note", "The Great Bear, right beside the honey. Somebody long ago had a sense of order."]]},
+"machine_93": {"lines": [["note", "The Scorpion, with a red heart. It stays low and goes home early."], ["note", "I shall look before I sit down."]]},
+"machine_95": {"lines": [["note", "The Southern Cross. Even from up here it only just looks over the edge of the world, in spring, for a short while."], ["note", "Whoever built this must have waited for it."]]},
+"machine_97": {"lines": [["note", "The Lion. He lies with his paws together and watches the yaks. The yaks have decided not to notice."]]},
+"machine_99": {"lines": [["note", "This one is in no book. Two ears, a back, a tail."], ["note", "Somebody sat up here, very long ago, and waited for the same guest."]]}
 }
 }

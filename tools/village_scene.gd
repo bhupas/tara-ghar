@@ -41,6 +41,7 @@ func keep_clear() -> void:
 		var to := place_of(shape)
 		if minf(box.size.x, box.size.z) < 0.9: continue
 		var at := to * box.get_center()
+		if at.y > 420.0: continue        # nothing grows in the snow, and the bare ring round a thing would show
 		clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [at.x, at.z, to.basis.get_euler().y, box.size.x / 2 * to.basis.get_scale().x, box.size.z / 2 * to.basis.get_scale().z])
 
 ## Where something stands in the valley; it is not in the scene tree yet, so it cannot say so itself.
@@ -125,7 +126,7 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines()
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -554,7 +555,7 @@ func high_places() -> void:
 	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); var pole := on(kites, "flag_pole", "Pole", -3.0, -2.0)
 	model("kite", "Kite_on_the_pole", Vector3(0.1, 5.2, 0.12), 0.0, pole); on(kites, "kite", "Kite_on_the_grass", 0.9, 1.3, 0.4).rotation.x = -1.2; on(kites, "kite", "Kite_beside_the_bench", -1.9, 0.9, PI / 2, 0.8).position.y += 0.75
 	var fly := far_place("flying_hill", "Flying_hill"); bench(fly, 4.0, -3.0, PI / 2); on(fly, "flag_pole", "Pole", 7.4, 3.0); on(fly, "flag_pole", "Pole_2", 7.4, -6.0, 0.6); on(fly, "cairn", "Cairn", -4.0, 4.0)
-	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, 24.0, -12.0), 0.0, pasture)
+	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, -3.4, -17.6), 0.0, pasture)
 	var top_ := far_place("pass", "The_pass")
 	for i in 3: on(top_, "cairn", "Cairn_%d" % (i + 1), [-5.0, 4.6, 7.0][i], [-3.0, -4.6, 2.4][i], i * 2.0, [1.7, 1.2, 0.9][i]); on(top_, "flag_line_10m", "Line_%d" % (i + 1), -1.0 + i, -4.0 + 2.6 * i, 0.35 * i - 0.2).position.y += 4.0
 	bench(top_, 3.0, 5.0, 0.6); lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
@@ -567,7 +568,7 @@ func high_places() -> void:
 func forest_places() -> void:
 	var honey := far_place("honey_hut", "Honey_hut"); smoke(on(honey, "hut_honey", "Hut", 3.0, -4.4, -0.5).position + Vector3(1.0, 4.2, -1.0), honey)
 	on(honey, "beehives", "Beehives", 6.4, 3.0, -PI / 2); on(honey, "doko", "Doko", -0.4, -2.6); on(honey, "pots", "Honey_pots", 4.6, -1.0); on(honey, "woodpile", "Firewood", -2.4, -5.6); lantern(40, "stone", ground(honey, -1.6, 1.8), 0.0, honey); lantern(41, "post", ground(honey, 0.4, -1.2), 0.0, honey)
-	var cliff := far_place("cliffs", "Honey_cliffs"); model("cliff_combs", "Honeycombs", Vector3(0, -4.0, 0), 0.0, cliff, 2.4); lantern(90, "stone", ground(cliff, 5.6, -1.0), 0.0, cliff); lantern(91, "stone", ground(cliff, -8.0, 0.0), 0.0, cliff)
+	var cliff := far_place("cliffs", "Honey_cliffs"); model("cliff_combs", "Honeycombs", Vector3(0, -4.0, 0), 0.0, cliff, 2.4); model("cliff_way", "Way_to_the_ledge", Vector3.ZERO, 0.0, cliff); lantern(90, "stone", ground(cliff, 5.6, -1.0), 0.0, cliff); lantern(91, "stone", ground(cliff, -8.0, 0.0), 0.0, cliff)
 	var wood := far_place("woodcutter", "Woodcutter"); on(wood, "hut_wood", "Hut", -1.0, -4.0); on(wood, "woodpile", "Stack", 4.4, -3.4); on(wood, "woodpile", "Stack_2", 6.6, -0.6, -PI / 2); on(wood, "woodpile", "Stack_3", -6.0, -1.0, PI / 2)
 	for i in 5: on(wood, "log", "Log_%d" % (i + 1), 1.5 + 0.9 * (i % 3), 2.0 + 0.8 * (i / 2), i * 1.1, 1.3)
 	var ruin := far_place("old_fort", "Old_fort", 2.0); model("old_fort", "Walls", Vector3.ZERO, 0.0, ruin); bench(ruin, 2.8, 3.6, -PI / 2)
@@ -621,6 +622,19 @@ func lake() -> void:
 	var water: float = world.lake[1]; var place := group("Lake", Vector3(647.0, water + 0.48, 100.0))
 	model("jetty", "Jetty", Vector3.ZERO, 0.0, place); model("boat", "Boat", Vector3(8.4, -0.62, 2.0), 0.25, place)
 	seat("jetty_seat", Vector3(10.3, 0.2, 0.0), -PI / 2, place, Vector3(0.9, 0.4, 1.5))
+
+## the old star machines, each beside its lantern and turned to where you come from: x, z, yaw. Their pictures are in data/stars.json
+const MACHINES := {77: [312.5, 130.5, 1.73], 79: [45.9, 218.3, 2.37], 81: [-262.0, 326.0, 2.05], 83: [291.5, -188.5, 1.52], 85: [389.5, 622.6, 2.17], 87: [433.4, -62.6, 1.14], 89: [-568.7, -383.7, 0.54], 91: [-336.5, -639.6, -0.9], 93: [131.0, -627.6, -0.61], 95: [509.5, -804.2, 0.7], 97: [-195.0, -806.0, 0.15], 99: [-528.5, -816.0, 1.65]}
+func star_machines() -> void:
+	var all := group("Star_machines"); var plate := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(38.0)), Vector3(0, 1.02, 0))        # as in tools/village_stars.py
+	for number: int in MACHINES:
+		var at: Array = MACHINES[number]; var machine: StarMachine = add(load("res://scenes/star_machine.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE), "Star_machine_%d" % number, all)
+		machine.position = Ground.on(at[0], at[1]); machine.rotation.y = at[2]; machine.lamp = number
+		if number == 91: machine.position.y = 299.14        # on the ledge, tools/village_far.py
+		model("star_%d" % number, "Rings", Vector3.ZERO, 0.0, machine).transform = plate
+		var aims := group("Aims", Vector3.ZERO, 0.0, machine); aims.transform = plate; var edges: Array = StarMachine.all.machines[str(number)].edges + [0.99]
+		for i in edges.size():        # the inner ones stand a little higher, so the one you look at is hit first
+			var aim := thing("machine_%d_ring_%d" % [number, i + 1], StarMachine.all.prompt, Vector3(0, 0.004 + 0.009 * (edges.size() - 1 - i) - 0.03, 0), Vector3.ONE, aims); var disc := CylinderShape3D.new(); disc.radius = edges[i] * 0.41; disc.height = 0.06; aim.get_node("Shape").shape = disc
 
 ## turned towards the nearest road or footpath
 func facing(id: String) -> float:

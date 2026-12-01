@@ -242,4 +242,4 @@ func _hint(words: String) -> void:
 
 ## Gopal says something about it if he sits near.
 func _say(what: String) -> void:
-	if what in Story.fish and "gopal" in Day.people and Mind.where("gopal") == "river_bench" and Vector2(player.global_position.x + 31.0, player.global_position.z - 560.0).length() < 14.0: ui.call_out("gopal", Story.fish[what].pick_random())
+	if what in Story.fish and Mind.where("gopal") == "river_bench" and Vector2(player.global_position.x + 31.0, player.global_position.z - 560.0).length() < 14.0: ui.call_out("gopal", Story.fish[what].pick_random())
