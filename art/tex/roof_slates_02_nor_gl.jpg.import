@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1483wce1hvv4"
 path.s3tc="res://.godot/imported/roof_slates_02_nor_gl.jpg-0a7ee245476f0867fbf7bf98184d062c.s3tc.ctex"
+path.etc2="res://.godot/imported/roof_slates_02_nor_gl.jpg-0a7ee245476f0867fbf7bf98184d062c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/tex/roof_slates_02_nor_gl.jpg"
-dest_files=["res://.godot/imported/roof_slates_02_nor_gl.jpg-0a7ee245476f0867fbf7bf98184d062c.s3tc.ctex"]
+dest_files=["res://.godot/imported/roof_slates_02_nor_gl.jpg-0a7ee245476f0867fbf7bf98184d062c.s3tc.ctex", "res://.godot/imported/roof_slates_02_nor_gl.jpg-0a7ee245476f0867fbf7bf98184d062c.etc2.ctex"]
 
 [params]
 

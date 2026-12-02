@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/kite.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/village/paper_kite.gd" id="3"]
+[ext_resource type="Material" path="res://art/materials/kite.tres" id="4"]
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
+[ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
+
+[sub_resource type="BoxShape3D" id="box"]
+size = Vector3(0.9, 1, 0.7)
+
+[sub_resource type="ImmediateMesh" id="line"]
+
+[sub_resource type="StandardMaterial3D" id="thread"]
+albedo_color = Color(0.86, 0.8, 0.68, 1)
+roughness = 1.0
+specular_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.42, 0.25, 0.12, 1)
+roughness = 1.0
+specular_mode = 2
+
+[sub_resource type="CylinderMesh" id="wound"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.13
+radial_segments = 12
+rings = 0
+material = SubResource("thread")
+
+[sub_resource type="CylinderMesh" id="disc"]
+top_radius = 0.052
+bottom_radius = 0.052
+height = 0.009
+radial_segments = 8
+rings = 0
+material = SubResource("wood")
+
+[sub_resource type="CylinderMesh" id="stick"]
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.36
+radial_segments = 7
+rings = 0
+material = SubResource("wood")
+
+[sub_resource type="LabelSettings" id="hand"]
+font = ExtResource("8")
+font_size = 40
+font_color = Color(1, 0.96, 0.86, 1)
+outline_size = 9
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="keys"]
+font = ExtResource("7")
+font_size = 30
+font_color = Color(1, 0.96, 0.88, 0.95)
+outline_size = 9
+outline_color = Color(0.05, 0.03, 0.04, 0.6)
+
+[node name="Kite" type="Node3D"]
+process_priority = 1
+script = ExtResource("1")
+
+[node name="kite_fly" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.863, -1.45)
+script = ExtResource("2")
+id = "kite_fly"
+
+[node name="Shape" type="CollisionShape3D" parent="kite_fly"]
+shape = SubResource("box")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0.3086, 0.8454, 0, 0.8454, -0.3086, -0.9, 0, 0, -0.95, 0.933, -1.45)
+script = ExtResource("3")
+
+[node name="String" type="MeshInstance3D" parent="."]
+top_level = true
+visible = false
+material_override = ExtResource("4")
+cast_shadow = 0
+extra_cull_margin = 200.0
+mesh = SubResource("line")
+
+[node name="Spool" type="Node3D" parent="."]
+visible = false
+
+[node name="Wound" type="MeshInstance3D" parent="Spool"]
+cast_shadow = 0
+mesh = SubResource("wound")
+
+[node name="Disc_1" type="MeshInstance3D" parent="Spool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.068, 0)
+cast_shadow = 0
+mesh = SubResource("disc")
+
+[node name="Disc_2" type="MeshInstance3D" parent="Spool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.068, 0)
+cast_shadow = 0
+mesh = SubResource("disc")
+
+[node name="Stick" type="MeshInstance3D" parent="Spool"]
+cast_shadow = 0
+mesh = SubResource("stick")
+
+[node name="Village_kites" type="Node3D" parent="."]
+
+[node name="Kite_school" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.798, 0, -4.515, 0, 4.86, 0, 4.515, 0, -1.798, 277.91, -40.30, -155.09)
+script = ExtResource("3")
+upper = Color(0.92, 0.55, 0.10, 1)
+lower = Color(0.80, 0.10, 0.08, 1)
+string = 46.0
+
+[node name="Kite_ram" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.898, 0, -4.766, 0, 5.13, 0, 4.766, 0, -1.898, 202.32, 5.81, -160.94)
+script = ExtResource("3")
+upper = Color(0.10, 0.45, 0.28, 1)
+lower = Color(0.92, 0.55, 0.10, 1)
+string = 62.0
+
+[node name="Kite_dolma" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-2.098, 0, -5.267, 0, 5.67, 0, 5.267, 0, -2.098, 375.52, -40.00, -96.87)
+script = ExtResource("3")
+upper = Color(0.62, 0.10, 0.34, 1)
+lower = Color(0.10, 0.22, 0.52, 1)
+string = 70.0
+
+[node name="Kite_hajurba" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.998, 0, -5.017, 0, 5.4, 0, 5.017, 0, -1.998, 385.72, -55.28, -183.98)
+script = ExtResource("3")
+upper = Color(0.10, 0.22, 0.52, 1)
+lower = Color(0.80, 0.10, 0.08, 1)
+string = 58.0
+
+[node name="Kite_gopal" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-2.098, 0, -5.267, 0, 5.67, 0, 5.267, 0, -2.098, 437.42, -55.95, -27.32)
+script = ExtResource("3")
+upper = Color(0.80, 0.10, 0.08, 1)
+lower = Color(0.10, 0.45, 0.28, 1)
+string = 76.0
+
+[node name="Kite_n1" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.898, 0, -4.766, 0, 5.13, 0, 4.766, 0, -1.898, 359.12, -45.88, -11.01)
+script = ExtResource("3")
+upper = Color(0.92, 0.55, 0.10, 1)
+lower = Color(0.62, 0.10, 0.34, 1)
+string = 54.0
+
+[node name="Kite_ridge" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.199, 0, -3.01, 0, 3.24, 0, 3.01, 0, -1.199, 50.61, 29.07, 40.40)
+script = ExtResource("3")
+upper = Color(0.10, 0.45, 0.28, 1)
+lower = Color(0.80, 0.10, 0.08, 1)
+string = 44.0
+
+[node name="Kite_slope" type="MeshInstance3D" parent="Village_kites"]
+transform = Transform3D(-1.299, 0, -3.261, 0, 3.51, 0, 3.261, 0, -1.299, 78.82, 25.62, -23.53)
+script = ExtResource("3")
+upper = Color(0.62, 0.10, 0.34, 1)
+lower = Color(0.92, 0.55, 0.10, 1)
+string = 52.0
+
+[node name="Words" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="Words"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 150.0
+label_settings = SubResource("hand")
+horizontal_alignment = 1
+
+[node name="Keys" type="Label" parent="Words"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+offset_bottom = -18.0
+label_settings = SubResource("keys")
+horizontal_alignment = 1
