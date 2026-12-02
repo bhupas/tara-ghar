@@ -80,7 +80,7 @@ func _look(delta: float) -> void:
 	if stick and ui.mode == "game": _looked = 0.0; player._turn(stick * stick.length() * delta * 2.6)
 	var to := paper.global_position - player.camera.global_position; var soft := 1.0 - exp(-1.5 * delta * smoothstep(1.2, 2.5, _looked))
 	player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), soft); player.pitch = lerpf(player.pitch, asin(to.normalized().y) - 0.26, soft)
-	player.camera.fov = lerpf(player.camera.fov, _wide - 8.0 * smoothstep(10.0, 60.0, air.out), 1.0 - exp(-2.0 * delta))
+	player.camera.fov = lerpf(player.camera.fov, _wide - 12.0 * smoothstep(10.0, 60.0, air.out), 1.0 - exp(-2.0 * delta))
 
 func _stands() -> void:
 	Sound.play("star_chime"); $Words/Title.text = words.stands
@@ -117,19 +117,19 @@ func _before_you(by: Vector3) -> Vector3:
 	var narrow := tan(deg_to_rad(player.camera.fov) * 0.5) / 0.70; return player.camera.global_transform * (by * Vector3(narrow, narrow, 1.0))
 
 func _draw(delta: float) -> void:
-	var hand := _before_you(Vector3(0.26, -0.33, -0.62))
+	var hand := _before_you(Vector3(0.29, -0.35, -0.62))
 	if state == SKY:
 		var to := hand + air.at(AHEAD.normalized()); var way := (hand - to).normalized(); var before := paper.global_position
-		var size := lerpf(0.9, 3.6, smoothstep(4.0, 60.0, air.out))          # as far away as that a true one would be a dot
+		var size := lerpf(0.9, 7.0, smoothstep(2.0, 62.0, air.out))          # as far away as that a true one would be a dot
 		var lean := clampf((to - before).dot(way.cross(Vector3.UP).normalized()) / maxf(delta, 0.004) / air.out * 3.0, -0.9, 0.9) + 0.10 * sin(_t * 3.1) * sin(_t * 0.9)
 		var face := Basis.looking_at(-way, Vector3.UP) * Basis(Vector3.BACK, lean) * Basis(Vector3.RIGHT, 0.25)
 		paper.global_transform = Transform3D(Basis(paper.global_basis.orthonormalized().get_rotation_quaternion().slerp(face.get_rotation_quaternion(), 1.0 - exp(-8.0 * delta))).scaled(Vector3.ONE * size), to)
 		paper.set_instance_shader_parameter("flutter", 0.3 + wind)
-	$Spool.visible = true; $Spool.global_transform = Transform3D(player.camera.global_basis * Basis.from_euler(Vector3(0.3, 0.5, 1.35)) * Basis(Vector3.UP, _spin), hand)
-	var mesh: ImmediateMesh = $String.mesh; var end := paper.global_position; var sag := hand.distance_to(end) * (0.06 + 0.16 * (1.0 - wind) if state == SKY else 0.05)
+	$Spool.visible = true; $Spool.global_transform = Transform3D(player.camera.global_basis * Basis.from_euler(Vector3(0.3, 0.5, 1.35)) * Basis(Vector3.UP, _spin).scaled(Vector3.ONE * 0.8), hand)
+	var mesh: ImmediateMesh = $String.mesh; var end := paper.global_position; var sag := hand.distance_to(end) * (0.05 + 0.05 * (1.0 - wind))
 	mesh.clear_surfaces(); mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 	for i in 25:
-		var t := i / 24.0; mesh.surface_set_normal(Vector3.UP); mesh.surface_set_uv(Vector2(2, 0)); mesh.surface_set_uv2(Vector2.ZERO)
+		var t := pow(i / 24.0, 1.6); mesh.surface_set_normal(Vector3.UP); mesh.surface_set_uv(Vector2(2, 0)); mesh.surface_set_uv2(Vector2.ZERO)
 		mesh.surface_add_vertex(hand.lerp(end, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t))
 	mesh.surface_end(); $String.visible = true
 

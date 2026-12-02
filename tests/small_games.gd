@@ -48,7 +48,21 @@ func _kite() -> void:
 	await _stand(there + Vector3(1.3, 0, -0.9), there); await _press("use"); _true(kite.state == KiteHill.RESTS and main.ui.mode == "play" and not main.player.frozen, "and put it back")
 	_true(is_equal_approx(main.player.camera.fov, kite._wide), "your eyes are as before")
 
-func _swing() -> void: pass
+func _swing() -> void:
+	var swing: Swing = main.get_node("World/Swing"); var seat: Interactable = get_tree().get_nodes_in_group("seats").filter(func(one: Node) -> bool: return one is Interactable and one.id == "swing_seat")[0]; var at := seat.global_position
+	await _stand(at + Vector3(-5, 0, 6.5), at + Vector3(0, 2.2, 0)); await _shot("swing_side"); await _stand(at + Vector3(-1.7, 0, 0.4), at)
+	_true(main.player.aim == seat, "you can sit on the swing"); await _press("use"); await _wait(0.3); _true(swing.player == main.player and main.ui.mode == "game", "you sit")
+	var seconds := 0.0; var high := 0.0; var shown := {}
+	while seconds < 90.0 and not Story.talk:
+		await get_tree().process_frame; seconds += get_process_delta_time(); high = maxf(high, swing.angle)
+		if swing.still() > 0.6 and not swing._pushed and absf(swing.angle) > 0.05: _press("use")
+		if swing.angle > Swing.FULL - 0.1 and absf(swing.speed) < 0.08 and "top" not in shown: shown.top = true; await _shot("swing_top")
+		if swing.angle < -Swing.FULL + 0.2 and absf(swing.speed) < 0.08 and "back" not in shown: shown.back = true; await _shot("swing_back")
+		if shown.has("top") and absf(swing.angle) < 0.05 and "low" not in shown: shown.low = true; await _shot("swing_low")
+	print("swing: %.0f s, %.2f radians" % [seconds, high]); _true(high <= Swing.FULL + 0.06, "never over the beam"); _true(103 in Game.lamps and Game.has_flag("swung"), "lamp 103 burns"); await _read()
+	await _wait(1.0); _true(main.ui.mode == "game" and swing.player != null, "you still swing"); await _press("jump")
+	await _until(func() -> bool: return swing.player == null, 12.0, "it comes to rest"); _true(main.ui.mode == "play" and not main.player.frozen and main.player.seat == null, "and you stand on the earth")
+	await _wait(0.4); _true(main.player.rig.global_position.distance_to(main.player.global_position) < 2.0, "with your eyes on your body"); await _until(func() -> bool: return not swing.is_processing(), 60.0, "and the swing hangs still")
 
 # ----
 

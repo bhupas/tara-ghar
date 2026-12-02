@@ -197,15 +197,15 @@ def mani():
 
 def ping():
     """the swing of Dashain: four long bamboos tied at the top, cut together and taken down again after the feast"""
-    start(471); m, d = M('Swing_to200'), M('Leaves_to90_noshadow'); H = 6.4
+    start(471); m, d = M('Swing_to200'), M('Leaves_to90_noshadow'); H = 8.4
     for s in (-1, 1):
-        for z in (-1, 1): a, b = np.array([s * 2.1, -.5, z * 1.9]), np.array([s * 1.05, H, 0]); u = (b - a); m.beam('wood', a, b + u * .13, .17, (.36, .33, .10), sides=7, w2=.55, smooth=True); [m.beam('wood', a + u * t, a + u * (t + .008), .2 - .07 * t, (.24, .22, .07), sides=7, caps=False) for t in np.arange(.12, .95, .11)]; e = b + u * .13; d.leaves(e + G.normal(0, .3, (16, 3)), .24, (.16, .25, .05), slim=.18)
+        for z in (-1, 1): a, b = np.array([s * 2.5, -.5, z * 2.3]), np.array([s * 1.05, H, 0]); u = (b - a); m.beam('wood', a, b + u * .13, .17, (.36, .33, .10), sides=7, w2=.55, smooth=True); [m.beam('wood', a + u * t, a + u * (t + .008), .2 - .07 * t, (.24, .22, .07), sides=7, caps=False) for t in np.arange(.12, .95, .11)]; e = b + u * .13; d.leaves(e + G.normal(0, .3, (16, 3)), .24, (.16, .25, .05), slim=.18)
         m.beam('cloth', (s * 1.05, H - .22, 0), (s * 1.05, H + .24, 0), .3, (.50, .42, .26), sides=7)
     m.beam('wood', (-1.6, H, 0), (1.6, H, 0), .17, (.34, .30, .10), sides=7)
-    for s in (-1, 1): m.beam('cloth', (s * .34, H, 0), (s * .3, .62, 0), .05, (.55, .45, .28), sides=5, caps=False); m.beam('cloth', (s * .34, H - .1, 0), (s * .34, H + .12, 0), .22, (.50, .42, .26), sides=6)
-    m.box('wood', (-.42, .55, -.14), (.42, .62, .14), W * 2.8)
+    for s in (-1, 1): m.beam('cloth', (s * .34, H - .1, 0), (s * .34, H + .12, 0), .22, (.50, .42, .26), sides=6)
     for i, t in enumerate(np.linspace(0, 1, 13)): d.ball('paint', (-1.0 + 2. * t, H - .05 - .55 * math.sin(t * math.pi), .1), .09, FLOWERS[i % 2], 6, 3)
-    m.slab('earth', (0, .03, 0), 1.3, 1.9, .05, (.33, .21, .13), 0, 10, .15); write('swing', [m, d, solid('Swing', [((s * 1.75 - .25, 0, z * 1.55 - .25), (s * 1.75 + .25, 2.2, z * 1.55 + .25)) for s in (-1, 1) for z in (-1, 1)])], cell=.09)
+    m.slab('earth', (0, .03, 0), 1.3, 1.9, .05, (.33, .21, .13), 0, 10, .15); write('swing', [m, d, solid('Swing', [((s * 2.2 - .25, 0, z * 1.95 - .25), (s * 2.2 + .25, 2.2, z * 1.95 + .25)) for s in (-1, 1) for z in (-1, 1)])], cell=.09)
+    start(472); m = M('Hangs_to200'); [m.beam('cloth', (s * .34, 0, 0), (s * .3, .62 - H, 0), .05, (.55, .45, .28), sides=5, caps=False) for s in (-1, 1)]; m.box('wood', (-.42, .55 - H, -.14), (.42, .62 - H, .14), W * 2.8); write('swing_ropes', [m], ground=None, cell=.06)          # it hangs from 0 0 0, scenes/swing.tscn moves it
 
 def bus():
     """Gopal's first bus. It came round the last bend thirty years ago and stayed. Front is +x"""

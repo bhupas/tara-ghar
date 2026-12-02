@@ -56,6 +56,7 @@ node('Stones', 'Node3D', script=planted, file='"stones"', kinds=words(nature.STO
 node('Plants', 'Node3D')
 node('Season', 'Node', script=ext('Script', 'res://scripts/world/season.gd'))
 node('Kite', instance=ext('PackedScene', 'res://scenes/kite.tscn'), transform='Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -500, 173.157, 233)')
+node('Swing', instance=ext('PackedScene', 'res://scenes/swing.tscn'), transform='Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -350.5, 132.83, 213)')
 for n, (shape, per, far, tile, _) in CARPETS.items(): node(n, 'Node3D', 'Plants', script=ext('Script', 'res://scripts/world/carpet.gd'), plant=f'"{shape}"', material=carpets[n], per_metre=per, reach=far, tile=tile)
 
 text = '[gd_scene format=3]\n\n' + ''.join(f'[ext_resource type="{k}" path="{p}" id="{i + 1}"]\n' for i, (k, p) in enumerate(res)) + '\n' + ''.join(f'[sub_resource type="{k}" id="{n}"]\n' + ''.join(f'{a} = {b}\n' for a, b in p.items()) + '\n' for k, n, p in sub) + '\n\n'.join(nodes) + '\n'

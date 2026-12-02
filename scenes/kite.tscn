@@ -111,56 +111,56 @@ mesh = SubResource("stick")
 [node name="Village_kites" type="Node3D" parent="."]
 
 [node name="Kite_school" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.3320, 0, -3.3444, 0, 3.6, 0, 3.3444, 0, -1.3320, 277.91, -40.30, -155.09)
+transform = Transform3D(-1.798, 0, -4.515, 0, 4.86, 0, 4.515, 0, -1.798, 277.91, -40.30, -155.09)
 script = ExtResource("3")
 upper = Color(0.92, 0.55, 0.10, 1)
 lower = Color(0.80, 0.10, 0.08, 1)
 string = 46.0
 
 [node name="Kite_ram" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.4060, 0, -3.5302, 0, 3.8, 0, 3.5302, 0, -1.4060, 202.32, 5.81, -160.94)
+transform = Transform3D(-1.898, 0, -4.766, 0, 5.13, 0, 4.766, 0, -1.898, 202.32, 5.81, -160.94)
 script = ExtResource("3")
 upper = Color(0.10, 0.45, 0.28, 1)
 lower = Color(0.92, 0.55, 0.10, 1)
 string = 62.0
 
 [node name="Kite_dolma" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.5540, 0, -3.9018, 0, 4.2, 0, 3.9018, 0, -1.5540, 375.52, -40.00, -96.87)
+transform = Transform3D(-2.098, 0, -5.267, 0, 5.67, 0, 5.267, 0, -2.098, 375.52, -40.00, -96.87)
 script = ExtResource("3")
 upper = Color(0.62, 0.10, 0.34, 1)
 lower = Color(0.10, 0.22, 0.52, 1)
 string = 70.0
 
 [node name="Kite_hajurba" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.4800, 0, -3.7160, 0, 4.0, 0, 3.7160, 0, -1.4800, 385.72, -55.28, -183.98)
+transform = Transform3D(-1.998, 0, -5.017, 0, 5.4, 0, 5.017, 0, -1.998, 385.72, -55.28, -183.98)
 script = ExtResource("3")
 upper = Color(0.10, 0.22, 0.52, 1)
 lower = Color(0.80, 0.10, 0.08, 1)
 string = 58.0
 
 [node name="Kite_gopal" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.5540, 0, -3.9018, 0, 4.2, 0, 3.9018, 0, -1.5540, 437.42, -55.95, -27.32)
+transform = Transform3D(-2.098, 0, -5.267, 0, 5.67, 0, 5.267, 0, -2.098, 437.42, -55.95, -27.32)
 script = ExtResource("3")
 upper = Color(0.80, 0.10, 0.08, 1)
 lower = Color(0.10, 0.45, 0.28, 1)
 string = 76.0
 
 [node name="Kite_n1" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-1.4060, 0, -3.5302, 0, 3.8, 0, 3.5302, 0, -1.4060, 359.12, -45.88, -11.01)
+transform = Transform3D(-1.898, 0, -4.766, 0, 5.13, 0, 4.766, 0, -1.898, 359.12, -45.88, -11.01)
 script = ExtResource("3")
 upper = Color(0.92, 0.55, 0.10, 1)
 lower = Color(0.62, 0.10, 0.34, 1)
 string = 54.0
 
 [node name="Kite_ridge" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-0.8880, 0, -2.2296, 0, 2.4, 0, 2.2296, 0, -0.8880, 50.61, 29.07, 40.40)
+transform = Transform3D(-1.199, 0, -3.01, 0, 3.24, 0, 3.01, 0, -1.199, 50.61, 29.07, 40.40)
 script = ExtResource("3")
 upper = Color(0.10, 0.45, 0.28, 1)
 lower = Color(0.80, 0.10, 0.08, 1)
 string = 44.0
 
 [node name="Kite_slope" type="MeshInstance3D" parent="Village_kites"]
-transform = Transform3D(-0.9620, 0, -2.4154, 0, 2.6, 0, 2.4154, 0, -0.9620, 78.82, 25.62, -23.53)
+transform = Transform3D(-1.299, 0, -3.261, 0, 3.51, 0, 3.261, 0, -1.299, 78.82, 25.62, -23.53)
 script = ExtResource("3")
 upper = Color(0.62, 0.10, 0.34, 1)
 lower = Color(0.92, 0.55, 0.10, 1)
