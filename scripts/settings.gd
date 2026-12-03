@@ -23,6 +23,7 @@ static func apply(tree: SceneTree) -> void:
 	for bus: String in ["Master", "Music"]:
 		var i := AudioServer.get_bus_index(bus)
 		if i >= 0: AudioServer.set_bus_volume_linear(i, values[bus])
+	if OS.has_feature("mobile"): Engine.max_fps = 60          # more only makes the phone hot
 	var window := tree.root
 	window.scaling_3d_scale = SHARP[values.quality]
 	window.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][values.quality]
