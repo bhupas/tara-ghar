@@ -300,10 +300,56 @@ def thunder(rng, s):
 BOWL = lambda hz, live: [(hz, 1, 6 * live), (hz * 1.0028, .6, 6 * live), (hz * 2.76, .45, 3.5 * live), (hz * 2.765, .3, 3.4 * live), (hz * 5.2, .16, 1.6 * live), (hz * 8.4, .05, .8 * live)]
 
 
+def horn(rng, song, wrong=(0, -38, 22)):
+    """The pride of every mountain bus: an air horn with three trumpets, none of them quite in tune with the others.
+    song: (second, length, trumpets)."""
+    s = max(at + long for at, long, _ in song) + .1
+    out = np.zeros(int(s * SR))
+    for at, long, trumpets in song:
+        for k in trumpets:
+            t = secs(long)
+            air = np.interp(t, [0, .05, long - .09, long], [0, 1, 1, 0])
+            hz = (392, 494, 587)[k] * 2 ** (wrong[k] / 1200) * (.94 + .06 * np.clip(t / .07, 0, 1)) * (1 + .003 * wander(rng, long, 9)) * (1 - .05 * np.clip((t - long + .09) / .09, 0, 1))
+            turn = 2 * np.pi * np.cumsum(hz) / SR
+            x = sum(np.sin(h * turn + h) * h ** -.75 * air ** (1 + h * .12) for h in range(1, 15))
+            x = x + .9 * bp(x, 900, 1500) + .5 * bp(x, 2300, 3000)                   # the flare of the trumpet
+            out[int(at * SR):][: len(x)] += lp(x, 4200)
+    return far_away(rng, out, .3, 1.8)
+
+
+def metal(hz, live=1.0):
+    """Bronze as thick as a hand: low, short, a little sour."""
+    return [(hz, 1, 1.1 * live), (hz * 1.47, .5, .8 * live), (hz * 2.09, .55, .6 * live), (hz * 2.76, .3, .4 * live), (hz * 4.1, .15, .2 * live)]
+
+
+def grind(rng, s, depth=1.0):
+    """Stone turns on bronze: many small slips, each one a grain."""
+    slips = np.clip(wander(rng, s, 26), -.6, 2.5) + .7
+    stone = lp(hiss(rng, s), 520, 1) * 1.6 + .5 * bp(hiss(rng, s), 600, 2200)
+    hum = bp(hiss(rng, s), 98 * .96, 98 * 1.05, 2) * 22 + bp(hiss(rng, s), 205, 216, 2) * 9
+    return (stone * slips + depth * hum * (.6 + .4 * slips)) * shape(s, (0, 0), (s * .2, .8), (s * .8, 1), (s, 0))
+
+
+def laughs(rng, people, s, start=.5):
+    """So many people laugh together. Every voice comes from the recordings, higher or lower, at its own moment."""
+    clips = [("Laughter.wav", .55, 2.7), ("Laughter.wav", 2.95, 4.85), ("Laughter.wav", 7.1, 8.6), ("Laughters.ogg", 37.5, 39.3), ("Laughters.ogg", 45.2, 47.2), ("Laughters.ogg", 52.4, 54.4),
+             ("Laughters.ogg", .7, 2.4), ("Laughters.ogg", 31.8, 32.9), ("group_giggling.ogg", 0, 2.1), ("group_giggling.ogg", 2.1, 5.2)]
+    parts = []
+    for i in range(people):
+        f, a, b = clips[(i * 7 + rng.integers(3)) % len(clips)]
+        x = speed(hp(src(f, a, b), 170), rng.uniform(.8, 1.22))[: int((s - .1) * SR)]
+        x = drawn(x, (0, 1), (max(.1, len(x) / SR - .25), 1), (len(x) / SR, 0))
+        parts.append((x, rng.uniform(0, start), rng.uniform(.5, 1)))
+    return mixed(*parts)[: int(s * SR)]
+
+
 def tune_fx(text, sa, s, step, soft=.2):
     import sound_music as m
     rng = np.random.default_rng(3); n = int(s * SR)
     return m.lute(rng, n, m.tune(text, sa), lambda b: .05 + np.asarray(b, float) * step, .7, soft, 1, .01)
+
+
+STAR = (1174.7, 1318.5, 1760)          # S R P in D: the three notes of the star, everywhere the same
 
 
 def pick(rng, *files): return [src(f) for f in files]
@@ -417,6 +463,36 @@ def shots():
         "voices": (-27, lambda: [voice(20, 30, 5), voice(55, 78, 21), voice(88, 44, 38)]),
         "thunder_far": (-19, lambda: [thunder(r(4), 6.5), thunder(r(7), 8), drawn(lp(speed(src("sfx100v2_thunder_01.ogg"), .7), 320), (0, 0), (.3, 1), (6.5, 1), (7.4, 0))]),
         "temple_bell": (-20, lambda: [speed(src("Striking_a_bell_15cm_large.wav", a, b), k) for a, b, k in ((15.3, 22.5, .62), (32.05, 39, .62), (46.28, 50.7, .66))]),
+        "sheep": (-22, lambda: [lp(hp(x, 170), 7000) for x in [src("Sheep_bleating.ogg", .5, 1.72), src("Sheep_bleating.ogg", 5.55, 7.2), src("Corner_of_a_sheep_field_in_summer.wav", 10.0, 11.5), speed(src("Corner_of_a_sheep_field_in_summer.wav", 18.95, 20.3), 1.22)]]),
+        "sheep_bell": (-30, lambda: [mixed(*[(lp(hp(speed(src("Cowbell.ogg", a, b), 1.55 * k), 500), 6500), at, g) for a, b, at, g in ((0, 1.1, 0, 1), (1.95, 3.0, .33, .6), (5.95, 6.7, .6, .75))]) for k in (.94, 1.0, 1.08)]),
+        "crow_many": (-22, lambda: [far_away(r(i), mixed(*[(speed(hp(src("crow_caw.wav") if k % 3 else src("Crows.ogg", 6.05, 6.65), 300), r(90 * i + k).uniform(.84, 1.16)), r(i * 40 + k).uniform(0, 3.4), r(i * 70 + k).uniform(.25, 1)) for k in range(13)]), .11) for i in (1, 2)]),
+        "cat_answer": (-26, lambda: [far_away(r(2), mixed(*[(lp(hp(speed(src("cat_mewfood.wav", .5, 1.1), k), 260), hz), at, g) for at, g, hz in ((0, 1, 3600), (.72, .4, 2000), (1.5, .17, 1300))]), .16, 1.6) for k in (.9, .97)]),
+        "cat_eats": (-31, lambda: [mixed((lp(hp(speed(src("RabbitEating.wav", a, a + 3.3), .82), 160), 4200), 0, 1), *[(lp(speed(src("slime_0%d.ogg" % (1 + 2 * k)), 1.5), 3000), .5 + 1.1 * k, .22) for k in range(3)]) for a in (1.0, 6.0)]),
+        # the bus, the storm, the feasts
+        "bus_horn": (-16, lambda: [horn(r(1), [(0, .16, (0,)), (.2, .16, (1,)), (.4, .16, (2,)), (.62, 1.5, (0, 1, 2))]), horn(r(2), [(0, .2, (2,)), (.24, .2, (1,)), (.48, .2, (2,)), (.74, .2, (1,)), (1.0, 1.25, (0, 1, 2))])]),
+        "thunder_near": (-15, lambda: [pressed(drawn(lp(hp(src("Storm_thunderbolts.wav", a, a + s), 32), 2600), (0, 0), (.05, 1), (.5, .7), (s - 3, .9), (s, 0)), 2.2) for a, s in ((67.9, 11), (88.35, 12))]),
+        "crowd_happy": (-23, lambda: [laughs(r(i), n, 2.8) for i, n in ((1, 7), (2, 9), (3, 8))]),
+        "splash_colour": (-26, lambda: [mixed((lp(hiss(r(i), .5), 700) * shape(.5, (0, 0), (.02, 1), (.14, .35), (.5, 0)) + .25 * bp(hiss(r(i), .5), 1500, 5000) * shape(.5, (0, 0), (.03, 1), (.3, .3), (.5, 0)), 0, 1),
+                                               (far_away(r(i), lp(laughs(r(20 + i), 3, 1.9, .3), 2200), .7), .25, .34)) for i in range(4)]),
+        "bowls": (-26, lambda: [mixed(*[(lp(speed(src(("dishes_01.ogg", "dishes_03.ogg", "cup_on_table_01.ogg", "pot_01.ogg")[k % 4]), r(i * 30 + k).uniform(.72, 1.02)), 5200), .24 * k + r(i * 50 + k).uniform(0, .13), r(i * 60 + k).uniform(.5, 1)) for k in range(12)]) for i in (1, 2)]),
+        "cloth": (-29, lambda: [mixed((cloth(r(70 + i), .55), 0, 1), (lp(hiss(r(70 + i), .22), 420) * shape(.22, (0, 0), (.03, 1), (.22, 0)), .16, .7)) for i in range(3)]),
+        # the kite and the swing
+        "kite_wind": (-28, lambda: [mixed((bp(hiss(r(i), 3), 260, 1700) * (.35 + .65 * np.clip(wander(r(i), 3, .9), -.6, 1.6).clip(0)) * (1 + .75 * np.sin(2 * np.pi * np.cumsum(17 + 5 * wander(r(80 + i), 3, 1.5)) / SR)).clip(.1) * shape(3, (0, 0), (.5, 1), (2.4, 1), (3, 0)), 0, 1),
+                                           (grains(r(i), 2.6, 11, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / 110), .5) * shape(2.6, (0, 0), (.6, 1), (2.6, 0)), .2, .4)) for i in (1, 2, 3)]),
+        "kite_string": (-30, lambda: [mixed((np.sin(2 * np.pi * np.cumsum(hz * (1 + .22 * np.sin(np.pi * secs(.9) / .9)) * (1 + .01 * wander(r(i), .9, 18))) / SR) * (1 + .5 * wander(r(i), .9, 30)) * shape(.9, (0, 0), (.1, 1), (.9, 0)) ** 1.5, 0, .5),
+                                             (bp(hiss(r(i), .9), 1200, 5200) * shape(.9, (0, 0), (.15, 1), (.7, .5), (.9, 0)) * (1 + .6 * wander(r(i), .9, 45)), 0, .8), (creak(r(i), .8, 40, 90), .05, .14)) for i, hz in ((1, 236), (2, 262), (3, 220))]),
+        "swing_creak": (-29, lambda: [mixed((lp(creak(r(50 + i), 1.1, 9, 26 + 3 * i), 2400), 0, 1), (bp(hiss(r(i), 1.1), 250, 900) * shape(1.1, (0, 0), (.5, 1), (1.1, 0)), 0, .16)) for i in range(4)]),
+        # work of the year
+        "rice_plant": (-28, lambda: [mixed((lp(speed(src("mud02.ogg"), .7 + .07 * i), 2300), 0, 1), (lp(speed(src("bubble_0%d.ogg" % (1 + i % 3)), .8), 2600), .2, .22), (lp(speed(src("splash_0%d.ogg" % (4 + i)), 1.15), 3200), .06, .28)) for i in range(4)]),
+        "honey": (-30, lambda: [mixed((lp(speed(src("slime_0%d.ogg" % a), .55), 1700), 0, 1), (lp(speed(src("slime_0%d.ogg" % b), .7), 2200), .4, .5), (lp(speed(src("bubble_0%d.ogg" % (1 + i)), .5), 1200), .75, .2)) for i, (a, b) in enumerate(((1, 5), (3, 7), (5, 1)))]),
+        "coal": (-26, lambda: [mixed((hit(lp(speed(src("item_stone_0%d.ogg" % i), 1.12), 4800)), 0, 1), (lp(speed(src("sfx100v2_stones_0%d.ogg" % i), 1.1), 4500), .1, .5), (ring(.25, metal(410, .3)), .02, .16)) for i in (1, 2, 3)]),
+        "glass_wipe": (-31, lambda: [mixed((cloth(r(i), .6), 0, .8), (np.sin(2 * np.pi * np.cumsum(hz * (1 + .3 * np.sin(np.pi * secs(.45) / .45)) * (1 + .012 * wander(r(i), .45, 25))) / SR) * shape(.45, (0, 0), (.12, 1), (.45, 0)) ** 2 * (1 + .4 * wander(r(i), .45, 60)), .1, .3)) for i, hz in ((1, 1050), (2, 1180), (3, 960))]),
+        # the old star machines
+        "machine_turn": (-22, lambda: [mixed((grind(r(i), 1.05), 0, 1), (ring(1.4, metal(146.8 * k, 1.3), .002), 1.0, .75), (lp(hit(speed(src("item_stone_0%d.ogg" % i), .5)), 1500), .99, .8), (ring(.3, [(58, 1, .25), (91, .6, .16)], .003), 1.0, .7)) for i, k in ((1, 1), (2, 1.06), (3, .945))]),
+        "machine_done": (-20, lambda: [mixed(*[(ring(1.2, metal(146.8 * k, 1.2), .002), at, .5) for at, k in ((0, 1), (.21, 1.335), (.38, 1.5))], (ring(.3, [(52, 1, .3)], .003), .38, .6),
+                                             *[(ring(6.5, BOWL(hz, 1), .09), .5, g) for hz, g in ((73.4, .5), (110, .6), (146.8, .8), (220, .6), (370, .3))],
+                                             *[(ring(4, BOWL(hz, .6), .006), 1.25 + .42 * k, .75) for k, hz in enumerate(STAR)])]),
+        "job_done": (-25, lambda: [tune_fx(t, 392, 2.6, .23, .3) for t in ("P, D, S:3", "S R G:3", "G, P, S:3", "D, S G:3")]),
         # small magic, sleep
         "star_chime": (-25, lambda: [mixed(*[(ring(3.5, BOWL(hz, .5), .004), i * gap, .9 - .1 * i) for i, hz in enumerate(notes)]) for gap, notes in ((.17, (1175, 1319, 1760, 2349)), (.21, (1319, 1760, 1976)))]),
         "sleep": (-26, lambda: [mixed((tune_fx("G D, P, S,:3", 392, 5, .62), 0, .8), (ring(5, BOWL(196, 1), .06), 1.9, .4))]),
@@ -492,6 +568,19 @@ def loops():
             ears.append(lp(n, low, 1) * (.35 + .4 * gust) + bp(n, low, high * .6) * gust ** 1.6 + .5 * bp(n, high * .5, high) * gust ** 2.6)
         return np.array(ears).T
 
+    def diesel():
+        """An old four-cylinder at rest: 24 thumps a second, one of them late, and everything on the bus that is loose."""
+        q = r(91); s, count = 6.0, 144; out = np.zeros(int(s * SR)); n = len(out)
+        lazy = [(1, 0), (.82, .06), (.95, -.03), (.62, .12)]
+        for i in range(count):
+            g, late = lazy[i % 4]; at = int((i + late + q.normal(0, .015)) * n / count); g = g * q.uniform(.85, 1.1)
+            thump = ring(.12, [(47, 1, .1), (71, .8, .08), (118, .55, .06), (190, .3, .045)], .003)
+            knock = bp(q.standard_normal(1400), 700, 2600) * np.exp(-np.arange(1400) / 170) * .5
+            for x, late_, k in ((thump, 0, g), (knock, 60, g * .55)): out[(at + late_ + np.arange(len(x))) % n] += x * k
+        shake = level(grains(q, s, 46, lambda k: ring(.04, [(k.uniform(900, 3100), 1, .02), (k.uniform(300, 700), .7, .03)], .0004), .6), -34)
+        body = level(round_loop(src("engine_sound.mp3", 1.2, 9), s, 1), -27)
+        return around(lambda v: lp(v, 3200), level(out, -22) + body + shake)
+
     def murmur():
         """Real market voices, laid over each other until no word is left, heard from the next lane."""
         parts = [("Audio_recording_of_market_activities.ogg", (62, 98, 134, 168)), ("Market_recorded_audio.ogg", (18, 52)), ("Market_recorded_audio_of_transaction.ogg", (8, 60)),
@@ -530,6 +619,7 @@ def loops():
         "falls": (-21, lambda: round_loop(many_layers(np.concatenate([lp(speed(river(100, 40), .62), 4000), np.zeros(1)]), 26, (0, 14, 30), (1, .8, .8)), 24)),
         "market": (-25, murmur),
         "stove": (-27, lambda: level(round_loop(hp(src("fire.wav", 0, 14.4), 55), 13, 1), -21) + level(grains(r(70), 13, 2.2, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / q.uniform(25, 90)), .9), -26)),
+        "bus": (-21, diesel),
         "kitchen": (-28, lambda: level(round_loop(lp(src("cooking_without_cover_01_0.ogg", 0, 9.9), 3500), 8.8, 1), -21) + level(round_loop(lp(src("boilingwater01.wav", 5, 15), 1800), 8.8, 1), -25)),
         "tap": (-26, lambda: round_loop(lp(hp(src("kitchensink01.wav", 6, 15), 200), 4000, 1), 8, .8)),
         "purr": (-26, lambda: round_loop(lp(warm_purr(src("cat_purractive_loop.wav")), 1100, 4), 7.2, .6)),

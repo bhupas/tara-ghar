@@ -80,6 +80,8 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
   `knock` answers at `door_<who>`. Windows of a home are lit while its lamp burns and `Mind.up` is true.
 - **Bagh-chal**: the rules and Hajurba's thinking are in `scripts/baghchal.gd` (no pictures, tested alone), the board you see is `scenes/baghchal.tscn` with
   `scripts/village/board_game.gd`, his words are `bagh` in `data/talk.json`. While you play the screen is in the mode `game` and the clock stands still.
+- Touch: `scripts/touch.gd` (in main.tscn) presses the same actions as keys and pads do, and turns the right thumb into `InputEventMouseMotion`. A mini-game that uses only `use`, `jump`,
+  the four directions and mouse motion works on a phone by itself; skip motion from `InputEvent.DEVICE_ID_EMULATION`. `Touch.on` says whether somebody plays with fingers; `ui._key()` then gives words instead of keys.
 - **The village changes** with the number of lamps lit: numbers only in `scripts/village/shown.gd` (7 fruit, 9 cloth, 12 pots
   and the evening fire, 16 lights over the lane, 20, 40 and 60 a family comes home). The notice board tells each as news
   (`"news"` in `data/market.json`); a new number needs a new line there, a test checks it.

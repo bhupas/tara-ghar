@@ -11,6 +11,8 @@ config_version=5
 [application]
 
 config/name="Tara Ghar"
+config/quit_on_go_back=false
+config/icon="res://art/ui/icon.png"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.06, 0.025, 0.08, 1)
@@ -29,6 +31,7 @@ window/size/viewport_height=1080
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [importer_defaults]
 
@@ -532,6 +535,8 @@ common/physics_interpolation=true
 
 [rendering]
 
+environment/defaults/default_clear_color=Color(0.02, 0.015, 0.03, 1)
+textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="mobile"
 rendering_device/fallback_to_opengl3=false
 lights_and_shadows/directional_shadow/size=2048

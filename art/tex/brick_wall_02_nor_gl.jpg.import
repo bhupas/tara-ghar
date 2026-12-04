@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lovwl1ragbue"
 path.s3tc="res://.godot/imported/brick_wall_02_nor_gl.jpg-aeba41615a817af421436eb15fc44648.s3tc.ctex"
+path.etc2="res://.godot/imported/brick_wall_02_nor_gl.jpg-aeba41615a817af421436eb15fc44648.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/tex/brick_wall_02_nor_gl.jpg"
-dest_files=["res://.godot/imported/brick_wall_02_nor_gl.jpg-aeba41615a817af421436eb15fc44648.s3tc.ctex"]
+dest_files=["res://.godot/imported/brick_wall_02_nor_gl.jpg-aeba41615a817af421436eb15fc44648.s3tc.ctex", "res://.godot/imported/brick_wall_02_nor_gl.jpg-aeba41615a817af421436eb15fc44648.etc2.ctex"]
 
 [params]
 

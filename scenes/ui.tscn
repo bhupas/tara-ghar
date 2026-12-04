@@ -413,9 +413,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -380
-offset_top = -490
+offset_top = -510
 offset_right = 380
-offset_bottom = 490
+offset_bottom = 470
 texture = ExtResource("3")
 expand_mode = 1
 
@@ -523,7 +523,7 @@ theme_override_constants/separation = -4
 
 [node name="Resume" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
-text = "Go on"
+text = "Continue"
 alignment = 0
 script = ExtResource("21")
 
@@ -533,9 +533,15 @@ text = "Settings"
 alignment = 0
 script = ExtResource("21")
 
+[node name="Save" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+text = "Save"
+alignment = 0
+script = ExtResource("21")
+
 [node name="Quit" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
-text = "Save and leave"
+text = "Exit"
 alignment = 0
 script = ExtResource("21")
 

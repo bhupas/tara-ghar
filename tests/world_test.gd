@@ -61,6 +61,19 @@ func test_the_story_overrules_the_season() -> void:
 	Game.save(); Game.reset(); Game.load_save(); _wait(); check(Game.weather == "rain", "and over a saved game")
 	Story.run(["weather:clear"]); Game.day += 1; _wait(); check(Game.weather == "clear", "until the story ends it")
 
+func test_a_kite_needs_the_wind_or_you() -> void:
+	for start in 8:
+		check(_fly(start * 4.1, false) == "fell", "in a lull a kite sinks"); check(_fly(start * 4.1, true) == "stands", "whoever pulls in a lull gets it up, whenever he begins")
+
+func _fly(t: float, helps: bool) -> String:
+	var kite := Kiting.new(); var end := ""
+	for i in 60 * 90:
+		var wind := Kiting.gust(t + i / 60.0)
+		if helps and wind < 0.4: kite.pull()
+		end = kite.step(1.0 / 60.0, wind, helps and wind > 0.5, false)
+		if end: break
+	return end
+
 func test_the_year_turns() -> void:
 	var trees := world.get_node("Trees"); var grass: ShaderMaterial = world.get_node("Plants/Grass").material
 	check(not Season.snow_at(-170, -800) and Season.snow_at(-520, -820), "in autumn there is snow on the pass and none on the pasture")

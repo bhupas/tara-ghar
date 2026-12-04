@@ -3,6 +3,7 @@ extends Control
 
 const VALLEY := "res://scenes/main.tscn"
 const DEPTH := {"Peaks": 6.0, "Far": 11.0, "Middle": 18.0, "Village": 30.0, "House": 46.0, "Front": 90.0}
+const EDGE := Vector2(-50, -24)          ## the pictures are this much larger than the screen, so that they can move
 const PAWS := 13
 
 var _drift := Vector2.ZERO
@@ -34,13 +35,16 @@ func _ready() -> void:
 	$Fade.color.a = 1.0
 	create_tween().tween_property($Fade, "color:a", 0.0, 1.8)
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST: get_tree().quit()
+
 func _process(delta: float) -> void:
 	var mouse := get_viewport().get_mouse_position() / get_viewport_rect().size - Vector2(0.5, 0.5)
 	var t := Time.get_ticks_msec() * 0.001
 	_drift = _drift.lerp(mouse.clampf(-0.5, 0.5) + Vector2(sin(t * 0.11), 0.0) * 0.35, 1.0 - exp(-2.0 * delta))
 	for layer: String in DEPTH:
 		var picture: Control = $Picture.get_node(layer)
-		picture.position = Vector2(-_drift.x * DEPTH[layer], -_drift.y * DEPTH[layer] * 0.35)
+		picture.position = EDGE + Vector2(-_drift.x * DEPTH[layer], -_drift.y * DEPTH[layer] * 0.35)
 	if _going: _walk(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
