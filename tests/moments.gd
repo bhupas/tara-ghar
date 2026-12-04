@@ -66,7 +66,7 @@ func _cat() -> void:
 	_true(places.size() == 5, "five favourite places: %s" % [places.keys()])
 
 func _race() -> void:
-	Game.hour = 10.0; Game.set_flag("passenger_fed"); Story.moment.emit("race"); await _wait(5.6); await _shot("start"); var bike: Bike = main.bike
+	await _until_said(""); Game.hour = 10.0; Game.set_flag("passenger_fed"); Story.moment.emit("race"); await _wait(5.6); await _shot("start"); var bike: Bike = main.bike
 	var line: PackedVector3Array = main.get_node("Moments")._road(226, 120, 0.9); var at := 1; var shot := false; Input.action_press("forward")
 	for i in 60 * 90:
 		await get_tree().physics_frame
