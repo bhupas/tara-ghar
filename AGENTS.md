@@ -24,6 +24,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | `bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080` | rides along the roads and names every stutter and its cause |
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
+| `bash tools/export.sh windows` or `android` | the finished game: `build/TaraGhar/TaraGhar.exe` or `build/TaraGhar.apk` |
 | `"$PY" tools/valley.py` | rebuild height map, ground types and `data/world.json` |
 
 ## How we work
