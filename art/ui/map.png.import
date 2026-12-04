@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://f6ewmdp75kd4"
 path.s3tc="res://.godot/imported/map.png-562e9ab00d53af89841c5d5c077c1aca.s3tc.ctex"
+path.etc2="res://.godot/imported/map.png-562e9ab00d53af89841c5d5c077c1aca.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/ui/map.png"
-dest_files=["res://.godot/imported/map.png-562e9ab00d53af89841c5d5c077c1aca.s3tc.ctex"]
+dest_files=["res://.godot/imported/map.png-562e9ab00d53af89841c5d5c077c1aca.s3tc.ctex", "res://.godot/imported/map.png-562e9ab00d53af89841c5d5c077c1aca.etc2.ctex"]
 
 [params]
 

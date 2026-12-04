@@ -142,7 +142,7 @@ func _colour(used: Interactable) -> void:
 	var who: Node3D = used.get_parent(); puff.global_position = who.global_position + Vector3.UP * 1.25
 	var tone: Color = [Color(0.95, 0.2, 0.42), Color(1.0, 0.72, 0.1), Color(0.25, 0.68, 0.3), Color(0.5, 0.28, 0.75), Color(0.98, 0.42, 0.12)].pick_random()
 	puff.color = tone; puff.emitting = true
-	Sound.play("leaves", puff.global_position)
+	Sound.play("splash_colour", puff.global_position)
 	if who.has_method("splash"): who.splash(tone)
 	await _wait(6.0); puff.queue_free()
 
@@ -161,13 +161,13 @@ func _telescope() -> void:
 func _echo() -> void:
 	await _begin(); await _wait(5.5)
 	var wood: Vector3 = player.global_position + (Vector3(-60, 0, -45) if player.global_position.x < 0.0 else Vector3(60, 0, -45))
-	Sound.play("cat_mew", player.global_position.lerp(wood, 0.35)); await _wait(1.6)
+	Sound.play("cat_answer", wood); await _wait(1.6)
 	Story.say("echo"); await _said(); _over()
 
 # ---- the storm, the bus
 
 func _storm() -> void:
-	Game.set_flag("storm_on"); Game.weather = "rain"; Sound.play("thunder_far"); await _begin()
+	Game.set_flag("storm_on"); Game.weather = "rain"; Sound.play("thunder_near"); _flash(); await _begin()
 	await _wait(2.5); Story.say("storm"); await _said(); _over()
 	while Game.has_flag("storm_on") and Game.hour >= 17.0:
 		await _wait(randf_range(14.0, 30.0)); Sound.play("thunder_far"); _flash()
@@ -184,7 +184,7 @@ func _bus() -> void:
 	_busy = true; Game.set_flag("bus_coming")
 	var line := _road(START - 58, START + 2, 0.4); var bus: Node3D = $Bus; var far := 0.0; var long := 0.0; var speed := 7.0
 	for i in range(1, line.size()): long += line[i - 1].distance_to(line[i])
-	bus.visible = true; Sound.play("bus_horn", line[8])
+	bus.visible = true; Sound.play("bus_horn", line[8]); bus.global_position = line[0]; Sound.loop("bus", true, bus)
 	var honked := 0.0
 	while far < long - 0.05:
 		await get_tree().process_frame
@@ -192,11 +192,11 @@ func _bus() -> void:
 		var ahead := bus.to_local(player.global_position); var blocked := absf(ahead.x) < 1.8 and ahead.z > 0.0 and ahead.z < 11.0
 		if blocked and honked <= 0.0: Sound.play("bus_horn", bus.global_position); honked = 6.0
 		speed = move_toward(speed, 0.0 if blocked else minf(7.0, sqrt(maxf(0.2, (long - far) * 2.2))), delta * (6.0 if blocked else 2.2))
-		far = minf(long, far + speed * delta); _roll(bus, line, far, speed * delta)
+		far = minf(long, far + speed * delta); _roll(bus, line, far, speed * delta); Sound.loop("bus", true, bus, 1.0 + speed * 0.07)
 	Sound.play("bus_horn", bus.global_position); Game.set_flag("bus_here")
 	await _wait(2.0); await _begin()
 	await main._look_at(bus.global_position + Vector3.UP * 1.6, player.camera.fov)
-	Story.say("bus_home"); await _said(); _over()
+	Story.say("bus_home"); await _said(); Sound.loop("bus", false, bus); _over()
 
 func _roll(bus: Node3D, line: PackedVector3Array, far: float, by: float) -> void:
 	var back := _along(line, maxf(far - 4.4, 0.0)); var front := _along(line, far)
@@ -264,7 +264,7 @@ func _home() -> void:
 		var to := player.camera.global_position.direction_to(eased)
 		player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), 1.0 - exp(-1.5 * delta)); player.pitch = lerpf(player.pitch, asin(clampf(to.y, -1.0, 1.0)), 1.0 - exp(-1.5 * delta))
 		if kitler._path.size() == 2 and player.camera.fov < 45.0: create_tween().tween_property(player.camera, "fov", 70.0, 5.0).set_trans(Tween.TRANS_SINE)
-		Sound.purr(clampf(kitler.global_position.distance_to(player.global_position) * 0.4, 0.5, 12.0))
+		Sound.purr(kitler.global_position.distance_to(player.global_position))
 	await _said(); await _wait(1.5)
 	kitler.walk([$Inside.global_position, $Bowl.global_position], 0.55, "sit"); create_tween().tween_property(star, "global_position", $Star_home.global_position, 14.0).set_trans(Tween.TRANS_SINE)
 	await main._look_at($Star_home.global_position, player.camera.fov); await _wait(5.0)

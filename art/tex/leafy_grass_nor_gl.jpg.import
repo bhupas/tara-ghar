@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kppq4pbqlk27"
 path.s3tc="res://.godot/imported/leafy_grass_nor_gl.jpg-c7bad05b4bbbee5091e26c166a863ae1.s3tc.ctex"
+path.etc2="res://.godot/imported/leafy_grass_nor_gl.jpg-c7bad05b4bbbee5091e26c166a863ae1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/tex/leafy_grass_nor_gl.jpg"
-dest_files=["res://.godot/imported/leafy_grass_nor_gl.jpg-c7bad05b4bbbee5091e26c166a863ae1.s3tc.ctex"]
+dest_files=["res://.godot/imported/leafy_grass_nor_gl.jpg-c7bad05b4bbbee5091e26c166a863ae1.s3tc.ctex", "res://.godot/imported/leafy_grass_nor_gl.jpg-c7bad05b4bbbee5091e26c166a863ae1.etc2.ctex"]
 
 [params]
 

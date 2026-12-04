@@ -25,7 +25,9 @@
 [ext_resource type="Script" path="res://scripts/world/water.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/world/planted.gd" id="24"]
 [ext_resource type="Script" path="res://scripts/world/season.gd" id="25"]
-[ext_resource type="Script" path="res://scripts/world/carpet.gd" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/kite.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/swing.tscn" id="27"]
+[ext_resource type="Script" path="res://scripts/world/carpet.gd" id="28"]
 
 [sub_resource type="ShaderMaterial" id="ground"]
 shader = ExtResource("7")
@@ -298,8 +300,14 @@ smallest = 0.45
 [node name="Season" type="Node" parent="."]
 script = ExtResource("25")
 
+[node name="Kite" parent="." instance=ExtResource("26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -500, 173.157, 233)
+
+[node name="Swing" parent="." instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -350.5, 132.83, 213)
+
 [node name="Grass" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "grass"
 material = SubResource("grass")
 per_metre = 11.0
@@ -307,7 +315,7 @@ reach = 40.0
 tile = 8.0
 
 [node name="Ferns" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "fern"
 material = SubResource("ferns")
 per_metre = 0.55
@@ -315,7 +323,7 @@ reach = 48.0
 tile = 12.0
 
 [node name="Flowers" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "flower"
 material = SubResource("flowers")
 per_metre = 0.8
@@ -323,7 +331,7 @@ reach = 38.0
 tile = 12.0
 
 [node name="Violets" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "flower"
 material = SubResource("violets")
 per_metre = 0.5
@@ -331,7 +339,7 @@ reach = 30.0
 tile = 16.0
 
 [node name="Bushes" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "bush"
 material = SubResource("bushes")
 per_metre = 0.045
@@ -339,7 +347,7 @@ reach = 95.0
 tile = 32.0
 
 [node name="Mushrooms" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "mushroom"
 material = SubResource("mushrooms")
 per_metre = 0.22
@@ -347,7 +355,7 @@ reach = 18.0
 tile = 16.0
 
 [node name="Clover" type="Node3D" parent="Plants"]
-script = ExtResource("26")
+script = ExtResource("28")
 plant = "clover"
 material = SubResource("clover")
 per_metre = 1.6

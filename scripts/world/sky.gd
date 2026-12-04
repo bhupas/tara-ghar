@@ -27,6 +27,7 @@ const TURNING := 25.0           ## seconds for the weather to change
 @export var materials: Array[ShaderMaterial] = []     ## the world's own materials, which need the finer details below
 @export_range(0, 24, 0.1) var editor_hour := 17.4
 var season: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/seasons.json")).autumn          ## the light of the season, scripts/world/season.gd
+var gust := 1.0                         ## the wind on Kite hill while you fly a kite (scripts/village/kite.gd)
 var _now: Array = []            ## the weather as it is now, somewhere between two rows of WEATHER
 var _wet := 0.0
 var _rain := 0.0
@@ -86,7 +87,7 @@ func _process(passed: float) -> void:
 	_wet = move_toward(_wet, 1.0 if _rain > 0.3 else 0.0, delta / (45.0 if _rain > 0.3 else 300.0))
 	var tell := RenderingServer.global_shader_parameter_set
 	if _wet != before: tell.call("wet", _wet)
-	tell.call("wind", _now[9] * (0.85 + 0.3 * sin(Time.get_ticks_msec() * 0.00021)))
+	tell.call("wind", _now[9] * gust * (0.85 + 0.3 * sin(Time.get_ticks_msec() * 0.00021)))
 
 	var hour := _hour(); var row := palette(hour); var s := sun_at(hour); var cloud: float = maxf(_now[7], season.clouds)
 	var night := smoothstep(0.0, -9.0, s.y)
