@@ -383,6 +383,8 @@ func test_settings_are_kept() -> void:
 	var options: Options = load("res://scenes/options.tscn").instantiate()
 	add_child(options)
 	check(options.get_child_count() == 8, "four settings, each with its name")
+	Settings.values.quality = 2; options.hide(); options.show()
+	check((options.get_child(7) as OptionButton).selected == 2, "it shows the picture the game chose for this computer")
 	(options.get_child(1) as HSlider).value = 0.5
 	Settings.values = before.duplicate()
 	Settings.read()
@@ -391,6 +393,17 @@ func test_settings_are_kept() -> void:
 	Settings.values = before
 	Settings.apply(get_tree())
 	DirAccess.remove_absolute(Settings.path)
+
+## Files that Godot does not know are left out of the finished game unless the export asks for them. Once that was every tree.
+func test_nothing_is_left_out_of_the_finished_game() -> void:
+	var plan := ConfigFile.new(); plan.load("res://export_presets.cfg"); var todo := ["res://art", "res://data", "res://audio"]
+	while todo:
+		var dir: String = todo.pop_back()
+		for sub in DirAccess.get_directories_at(dir): todo.append(dir.path_join(sub))
+		for file in DirAccess.get_files_at(dir):
+			var path := dir.path_join(file)
+			if file.get_extension() in ["import", "txt", "uid", "md"] or FileAccess.file_exists(path + ".import") or ResourceLoader.exists(path): continue
+			for preset in ["preset.0", "preset.1"]: check("*." + file.get_extension() in plan.get_value(preset, "include_filter").split(","), "%s goes into the %s game" % [path, plan.get_value(preset, "name")])
 
 func test_the_picture_suits_the_computer() -> void:
 	check(Settings.suits(3.0) == 2, "a fast computer gets Beautiful")
