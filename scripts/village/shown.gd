@@ -1,5 +1,5 @@
 extends Node3D
-## Is there only while everything asked for holds: a flag ("!flag": until it is set), one of its lamps, a number of lamps, an hour of the day.
+## Is there only while everything asked for holds: a flag ("!flag": until it is set; "season:monsoon"), one of its lamps, a number of lamps, an hour of the day.
 ## Grows in and shrinks away, so nothing pops. What is too big for that (unseen) changes only while nobody looks.
 
 const STALLS := {"fruit": 7, "cloth": 9, "pots": 12}                ## from so many lamps on a stall stands; before that its bare frame
@@ -18,7 +18,7 @@ var _busy := false
 
 func _ready() -> void:
 	_size = scale
-	if flag: Game.flag_set.connect(func(f: String, _v: Variant) -> void: if f == flag.trim_prefix("!"): change())
+	if flag: Game.flag_set.connect(func(f: String, _v: Variant) -> void: if flag.trim_prefix("!").begins_with(f): change())
 	if lamps or from_lamps: Game.lamp_lit.connect(func(_l: int) -> void: change())
 	if hours: add_to_group("by_hour")        # village.gd calls change() twice a second
 	Game.loaded.connect(func() -> void: _put(_on()))

@@ -160,7 +160,8 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 2500, "fewer than 2500 nodes, not %d" % nodes)
+	print("  %d nodes; from 200 m %s" % [nodes, far])
+	check(nodes < 3300, "fewer than 3300 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -406,3 +407,45 @@ func test_every_thing_can_be_reached_on_foot() -> void:
 	check(not on_foot(space, Ground.on(-300, -612)), "nobody walks up a cliff")
 	for machine: StarMachine in village.get_node("Star_machines").get_children():
 		check(on_foot(space, machine.global_position + machine.global_basis.z * 0.2), "nobody gets to %s" % machine.name)
+
+## ---- repairs ----
+
+func test_every_repair_is_all_there() -> void:
+	var things := {}; var parts := {}
+	for file: String in ["village", "farm"]:
+		var scene := scene_of(file)
+		for piece: Interactable in scene.find_children("job_*", "Interactable", true, false): things[piece.id] = piece
+		for part: Node3D in scene.find_children("*", "Node3D", true, false): if part.get_script() == Village.Shown and part.flag.trim_prefix("!").begins_with("job_"): parts[part.flag] = part
+	var lamps := {}; for line: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")): lamps[int(line[0])] = Vector3(line[1], line[2], line[3])
+	var count := 0
+	for lamp: String in Story.jobs:
+		var job: Dictionary = Story.jobs[lamp]; var first := Vector3.INF
+		check(job.prompt != "" and ResourceLoader.exists("res://audio/fx/%s_1.ogg" % job.sound) and job.done in Story.talks and not job.when.is_empty(), "words, sound and time for job " + lamp)
+		check((job.take == "") == (job.needs == "") and (job.take == "" or job.take in Market.goods.timber), "the market sells what job %s needs" % lamp)
+		for i in range(1, int(job.count) + 1):
+			var id := "job_%s_%d" % [lamp, i]; count += 1
+			if id not in things: check(false, "%s stands somewhere" % id); continue
+			var at: Vector3 = things[id].global_position; if i == 1: first = at
+			check(at.distance_to(first) < 13.0 and at.distance_to(lamps[int(lamp)]) < 26.0, "%s is near its lamp and its brothers" % id)
+			if things[id].has_meta("place"): continue        # a stone that moves by itself
+			check(id in parts and (lamp == "101" or "!" + id in parts), "one sees %s before and after" % id)
+			if lamp == "101": Game.set_flag("rice_days"); Game.set_flag("season", "monsoon")
+			for done: bool in [false, true]:
+				Game.set_flag(id, done); Game.loaded.emit()
+				check(parts[id].is_visible_in_tree() == done and (lamp == "101" or parts["!" + id].is_visible_in_tree() != done), "%s is %s" % [id, "mended" if done else "broken"])
+	check(count == things.size(), "no piece without a job: %d and %d" % [count, things.size()])
+
+func test_a_repair_from_the_first_board_to_the_lamp() -> void:
+	var farm := scene_of("farm"); var boards: Array = farm.find_children("job_14_*", "Interactable", true, false); check(boards.size() == 3, "three boards")
+	check(Story.prompt(boards[0]) == "", "nothing to do before the door hangs"); Game.set_flag("door_hung")
+	check(Story.prompt(boards[0]) == Story.jobs["14"].needs, "a plank is missing, not " + Story.prompt(boards[0])); Story.use(boards[0]); check(not Game.has_flag("job_14_1"), "and without it nothing happens")
+	Game.give("plank", 3)
+	for i in 3: check(14 not in Game.lamps and Story.prompt(boards[i]) == Story.jobs["14"].prompt, "board %d" % (i + 1)); Story.use(boards[i]); check(Game.count("plank") == 2 - i, "takes one plank")
+	check(14 in Game.lamps and Story.talk == Story.talks.job_14, "then the lamp burns, and somebody says something"); Story.talk = {}
+
+## a thumb on a small screen needs something to hit
+func test_things_are_big_enough_to_hit() -> void:
+	for file: String in ["village", "farm"]:
+		for thing: Interactable in scene_of(file).find_children("*", "Interactable", true, false):
+			var box := thing.get_node("Shape").shape as BoxShape3D
+			if box: check(box.size[box.size.min_axis_index()] >= 0.3 and box.size[box.size.max_axis_index()] >= 0.4, "%s is only %s" % [thing.id, box.size])

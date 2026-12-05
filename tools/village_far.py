@@ -260,14 +260,16 @@ def tea():
     start(501); m, f = M('Row_to65_noshadow'), M('Far_from65_noshadow'); L = np.linspace(-2.05, 2.05, 9); sec = np.array([(-.62, -.3), (-.66, .32), (-.42, .74), (.42, .74), (.66, .32), (.62, -.3)]); P = np.stack([np.stack([np.full(6, x), sec[:, 1] * G.uniform(.92, 1.08, 6), sec[:, 0] * G.uniform(.9, 1.1, 6)], 1) for x in L]); c = np.array([(.07, .15, .04), (.11, .23, .05), (.22, .38, .08), (.22, .38, .08), (.11, .23, .05), (.07, .15, .04)]) 
     N = np.array([(0, .2, -1), (0, .5, -.8), (0, 1, -.3), (0, 1, .3), (0, .5, .8), (0, .2, 1)], float); F = lambda X: np.stack([X[:-1, :-1], X[1:, :-1], X[1:, 1:], X[:-1, 1:]], 2)[:, :, ::-1].reshape(-1, 4, X.shape[-1]); B = lambda q: np.broadcast_to(q, (9, 6, 3)); m.quads('leaf', F(P), F(B(c)), F(B(N))); k = 40; q = np.stack([G.uniform(-2, 2, k), G.uniform(.6, .82, k), G.uniform(-.55, .55, k)], 1); m.leaves(q, .13, (.30, .46, .09), n=np.broadcast_to([0, 1., 0], (k, 3)))
     f.box('paint', (-2.05, -.3, -.6), (2.05, .7, .6), (.17, .31, .065), skip='DLR'); write('tea_row', [m, f], ao=False)
-def busstop():
-    """a tin roof, a bench and a round sign: here the bus turns"""
+def busstop(name='bus_stop', roof=True):
+    """a tin roof, a bench and a round sign: here the bus turns; without its roof it is the one that you mend with planks"""
     start(511); m = M('Stop_to220'); blue = (.04, .17, .42)
     for x in (-1.6, 1.6): post(m, x, -.7, 0, 2.35, .2); post(m, x, .7, 0, 2.1, .2)
-    m.tiles('metal', (-2., 2.05, 1.2), (2., 2.05, 1.2), (-2., 2.6, -1.1), (2., 2.6, -1.1), (.30, .15, .09), tw=.7, tl=1.1, sag=.04); m.quads('metal', [[[2., 2.02, 1.2], [-2., 2.02, 1.2], [-2., 2.57, -1.1], [2., 2.57, -1.1]]], TIN); m.boxes('wood', [[-1.5, y, -.78] for y in (.5, .85, 1.2)], [[1.5, y + .26, -.72] for y in (.5, .85, 1.2)], vary(W * 2.6, 3, .1)); m.box('wood', (-1.4, .42, -.68), (1.4, .5, -.2), W * 3., .7); [m.box('wood', (x - .05, -.2, -.6), (x + .05, .42, -.28), W * 2) for x in (-1.2, 0, 1.2)]
+    if roof: m.tiles('metal', (-2., 2.05, 1.2), (2., 2.05, 1.2), (-2., 2.6, -1.1), (2., 2.6, -1.1), (.30, .15, .09), tw=.7, tl=1.1, sag=.04); m.quads('metal', [[[2., 2.02, 1.2], [-2., 2.02, 1.2], [-2., 2.57, -1.1], [2., 2.57, -1.1]]], TIN)
+    else: [m.beam('wood', (x, 1.98, 1.2), (x, 2.53, -1.1), .1, W * 1.9) for x in (-1.6, 0, 1.6)]
+    m.boxes('wood', [[-1.5, y, -.78] for y in (.5, .85, 1.2)], [[1.5, y + .26, -.72] for y in (.5, .85, 1.2)], vary(W * 2.6, 3, .1)); m.box('wood', (-1.4, .42, -.68), (1.4, .5, -.2), W * 3., .7); [m.box('wood', (x - .05, -.2, -.6), (x + .05, .42, -.28), W * 2) for x in (-1.2, 0, 1.2)]
     with m.pen(2.6, 0, .9): m.beam('wood', (0, -.4, 0), (0, 2.5, 0), .1, (.60, .55, .48), sides=7); disc(m, 'paint', 0, 2.65, .42, (.66, .62, .54), .06, 16); disc(m, 'paint', 0, 2.65, .36, blue, .066, 16); w = (.75, .72, .64); m.box('paint', (-.22, 2.52, .067), (.22, 2.80, .075), w); m.box('paint', (-.18, 2.65, .076), (.18, 2.76, .08), blue); [disc(m, 'paint', x, 2.51, .055, w, .075, 8) for x in (-.12, .12)]
     with m.pen(2.6, 0, .9, math.pi): disc(m, 'paint', 0, 2.65, .42, (.66, .62, .54), .06, 16)
-    write('bus_stop', [m, solid('Stop', [((x - .15, 0, z - .15), (x + .15, 2.3, z + .15)) for x in (-1.6, 1.6) for z in (-.7, .7)] + [((-1.5, 0, -.8), (1.5, .5, -.2)), ((-1.5, .5, -.8), (1.5, 1.5, -.7)), ((2.5, 0, .8), (2.7, 2.4, 1.))])], cell=.08)
+    write(name, [m, solid('Stop', [((x - .15, 0, z - .15), (x + .15, 2.3, z + .15)) for x in (-1.6, 1.6) for z in (-.7, .7)] + [((-1.5, 0, -.8), (1.5, .5, -.2)), ((-1.5, .5, -.8), (1.5, 1.5, -.7)), ((2.5, 0, .8), (2.7, 2.4, 1.))])], cell=.08)
 def jetty():
     """planks on posts, out over the lake; the origin is the shore, it runs to +x"""
     start(521); m = M('Jetty_to260'); L = 11.; x = 0.
@@ -330,4 +332,4 @@ def cliff_way():
         z = -.3 if i else -.9; s0, s1 = A + d * z - O, B + d * .3 - O; w0, w1 = a[2] / 2, b[2] / 2; hi = np.array([0, .55, 0]); ramps.append(solid(f'Way_{i + 1}', [], [[s0 - o * w0, s1 - o * w1, s1 + o * w1, s0 + o * w0], [s0 + d * .5 + o * (w0 - .1), s1 - d * .5 + o * (w1 - .1), s1 - d * .5 + o * (w1 - .1) + hi, s0 + d * .5 + o * (w0 - .1) + hi]]))
     write('cliff_way', [m, t] + ramps, ground=None, reach=1.5, cell=.12)
 
-FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, shrines=shrines, tea_row=tea, bus_stop=busstop, jetty=jetty, small=small, cave=cave)
+FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, shrines=shrines, tea_row=tea, bus_stop=busstop, bus_stop_frame=lambda: busstop('bus_stop_frame', False), jetty=jetty, small=small, cave=cave)
