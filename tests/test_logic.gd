@@ -248,7 +248,6 @@ func test_tomorrow() -> void:
 
 ## Whoever tries everything again and again, with money and a good farm, lights all 108 lamps by the rules of the story, and sees its end.
 func test_the_whole_story() -> void:
-	if not Day.people.has_all(["rajan", "kamala", "anju", "lal", "tashi"]) or Story.jobs.is_empty(): print("  not everybody is there yet"); return
 	var people: Node = load("res://scenes/people.tscn").instantiate(); add_child(people)
 	Story.start(); var picks := [0]; var seen := []
 	var hear := func(moment: String) -> void:
