@@ -1,1 +1,27 @@
-{}
+{
+"13": {"count": 3, "prompt": "Mend the frame", "sound": "hammer", "when": ["bell_rung"], "take": "", "needs": "", "done": "job_13"},
+"14": {"count": 3, "prompt": "Nail the board on", "sound": "hammer", "when": ["door_hung"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_14"},
+"15": {"count": 3, "prompt": "Nail the rail on", "sound": "hammer", "when": ["bell_rung"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_15"},
+"16": {"count": 4, "prompt": "Spread the straw", "sound": "sweep", "when": ["lamp:57"], "take": "straw", "needs": "Needs a bale of straw (market)", "done": "job_16"},
+"17": {"count": 4, "prompt": "Cut the reeds", "sound": "pick_crop", "when": ["passenger_fed"], "take": "", "needs": "", "done": "job_17"},
+"18": {"count": 3, "prompt": "Hang the slate", "sound": "stone_set", "when": ["school_roof"], "take": "slate", "needs": "Needs a roof slate (market)", "done": "job_18"},
+"19": {"count": 3, "prompt": "Plant the sapling", "sound": "plant", "when": ["bell_rung"], "take": "sapling", "needs": "Needs an orange sapling (market)", "done": "job_19"},
+"20": {"count": 2, "prompt": "Set the hive up", "sound": "log_drop", "when": ["lal_honey"], "take": "", "needs": "", "done": "job_20"},
+"21": {"count": 6, "prompt": "Put the stone back", "sound": "stone_set", "when": ["upper_done"], "take": "", "needs": "", "done": "job_21"},
+"22": {"count": 3, "prompt": "Oil the pin", "sound": "door_creak", "when": ["gate_open"], "take": "", "needs": "", "done": "job_22"},
+"59": {"count": 5, "prompt": "Set the step", "sound": "stone_set", "when": ["upper_done"], "take": "", "needs": "", "done": "job_59"},
+"60": {"count": 4, "prompt": "Drive in the wedge", "sound": "hammer", "when": ["bridge_open"], "take": "", "needs": "", "done": "job_60"},
+"61": {"count": 4, "prompt": "Tie a new knot", "sound": "rod_creak", "when": ["lamp:60"], "take": "rope", "needs": "Needs a coil of rope (market)", "done": "job_61"},
+"62": {"count": 5, "prompt": "Lay the plank", "sound": "hammer", "when": ["lamp:61"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_62"},
+"63": {"count": 4, "prompt": "Lift the stone out", "sound": "plop", "when": ["mill_open"], "take": "", "needs": "", "done": "job_63"},
+"64": {"count": 3, "prompt": "Fit the paddle", "sound": "hammer", "when": ["lamp:63"], "take": "", "needs": "", "done": "job_64"},
+"65": {"count": 2, "prompt": "Push the lever", "sound": "stone_set", "when": ["lamp:64"], "take": "", "needs": "", "done": "job_65"},
+"67": {"count": 4, "prompt": "Lay the seat", "sound": "hammer", "when": ["school_roof"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_67"},
+"68": {"count": 4, "prompt": "Put it right", "sound": "sweep", "when": ["room_library"], "take": "", "needs": "", "done": "job_68"},
+"69": {"count": 3, "prompt": "Clear the leaves", "sound": "water_plants", "when": ["paw_trail"], "take": "", "needs": "", "done": "job_69"},
+"70": {"count": 2, "prompt": "Plant the tree", "sound": "plant", "when": ["trees_open"], "take": "", "needs": "", "done": "job_70"},
+"72": {"count": 4, "prompt": "Nail the plank on", "sound": "hammer", "when": ["stop_open"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_72"},
+"74": {"count": 4, "prompt": "Hang the garland", "sound": "basket", "when": ["season:spring"], "take": "", "needs": "", "done": "job_74"},
+"75": {"count": 4, "prompt": "Lay the plank", "sound": "hammer", "when": ["has_rod"], "take": "plank", "needs": "Needs a plank (market)", "done": "job_75"},
+"101": {"count": 8, "prompt": "Plant", "sound": "plop", "when": ["rice_open"], "take": "", "needs": "", "done": "job_101"}
+}

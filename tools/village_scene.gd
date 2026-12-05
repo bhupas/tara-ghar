@@ -126,7 +126,7 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village()
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -309,9 +309,9 @@ func chautari() -> void:
 	model("stone_bench", "Bench", ground(place, -4.6, 1.6), 1.1, place)
 	lantern(70, "stone", ground(place, 3.6, 1.2), 0.0, place)
 
-## six loose stones beside a footpath, from its point first on
-func loose_stones(id: String, place: Node3D, line: Array, first: int) -> void:
-	for i in 6:
+## loose stones beside a footpath, from its point first on
+func loose_stones(id: String, place: Node3D, line: Array, first: int, count := 6) -> void:
+	for i in count:
 		var a: Array = line[first + i]; var b: Array = line[first + 1 + i]
 		var here := Vector3(a[0], 0, a[2]).lerp(Vector3(b[0], 0, b[2]), 0.5)
 		var ahead := Vector3(b[0] - a[0], 0, b[2] - a[2]).normalized(); var side := Vector3(-ahead.z, 0, ahead.x) * (0.28 if i % 2 else -0.28)
@@ -366,7 +366,6 @@ func market() -> void:
 	model("pots", "Water_pots", Vector3(-6.9, 0, -4.4), 0.8, place); model("mat_chilli", "Chilli_mat", Vector3(-3.6, 0.02, 5.4), 0.5, place).add_to_group("out_by_day", true); model("mat_grain", "Grain_mat", Vector3(9.2, 0.02, -2.6), -0.3, place).add_to_group("out_by_day", true)
 	model("woodpile", "Firewood_to_sell", Vector3(-7.4, 0, 6.8), 2.2, place)
 	model("flag_line_10m", "Flags", Vector3(-2.4, 3.7, -6.6), 0.25, place)
-	lantern(72, "post", Vector3(-9.6, 0, 0.6), 1.2, place)
 	var early := shown(group("Before_the_fire", Vector3.ZERO, 0.0, place), {"from_lamps": Shown.FIRE, "until": true})        # until there is a fire the goods lie there till dusk
 	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, early), {"hours": Vector2(6.2, 18.5)})
 	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, place), {"hours": Vector2(6.2, 17.5), "from_lamps": Shown.FIRE})
@@ -446,7 +445,7 @@ func school() -> void:
 	var place := group("School_yard", top.get_node("Homes/Home_school").position, 1.983)
 	model("school_board", "Blackboard", Vector3(-4.0, 0, 6.2), 0.0, place)
 	for i in 6: model("school_desk", "Desk_%d" % (i + 1), Vector3(-4.8 + 1.6 * (i % 2), 0, 7.9 + 1.35 * (i / 2)), 0.05 * (i % 3 - 1), place)
-	model("school_flag", "Flag_of_Nepal", Vector3(3.2, 0, 9.4), 0.0, place)
+	model("school_pole", "Flag_pole", Vector3(3.2, 0, 9.4), 0.0, place)
 	model("school_bell", "Bell", Vector3(5.4, 0, 6.0), -0.4, place)
 	shown(model("school_slates", "Mended_roof", Vector3(2.4, 3.85, 1.4), 0.0, place), {"flag": "school_roof"})        # MENDED in village_homes.py
 	model("school_ladder", "Ladder", Vector3(2.4, 0, 6.15), 0.0, place); thing("school_ladder", "", Vector3(2.4, 1.2, 5.9), Vector3(1.1, 2.4, 1.1), place)
@@ -552,8 +551,7 @@ func high_places() -> void:
 	for i in 8: on(flags, "flag_pole", "Pole_%d" % (i + 1), 7.5 * cos(i * TAU / 8.0 + 0.3), 6.5 * sin(i * TAU / 8.0 + 0.3), i * 1.3, 0.9 + 0.05 * (i % 4))
 	for i in 3: on(flags, "flag_line_10m", "Line_%d" % (i + 1), -2.0 + i, -3.5 + 3.2 * i, 0.5 * i - 0.3).position.y += 4.0
 	on(flags, "cairn", "Cairn", -4.0, 3.6, 0.0, 1.3); bench(flags, 5.0, 4.0, 1.2)
-	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); var pole := on(kites, "flag_pole", "Pole", -3.0, -2.0)
-	model("kite", "Kite_on_the_pole", Vector3(0.1, 5.2, 0.12), 0.0, pole); on(kites, "kite", "Kite_on_the_grass", 0.9, 1.3, 0.4).rotation.x = -1.2; on(kites, "kite", "Kite_beside_the_bench", -1.9, 0.9, PI / 2, 0.8).position.y += 0.75
+	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); on(kites, "flag_pole", "Pole", -3.0, -2.0)
 	var fly := far_place("flying_hill", "Flying_hill"); bench(fly, 4.0, -3.0, PI / 2); on(fly, "flag_pole", "Pole", 7.4, 3.0); on(fly, "flag_pole", "Pole_2", 7.4, -6.0, 0.6); on(fly, "cairn", "Cairn", -4.0, 4.0)
 	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, -3.4, -17.6), 0.0, pasture)
 	var top_ := far_place("pass", "The_pass")
@@ -691,13 +689,127 @@ func farm() -> void:
 	# the west edge: tool shed, terrace wall, young orange trees
 	on_.call("tool_shed", "Tool_shed", 307.4, 131.6, PI / 2); lantern(18, "post", Ground.on(309.4, 129.4), 2.0)
 	var wall := group("Terrace_wall")
-	for i in 4: on_.call("yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
+	for i in 4: on_.call("terrace_gap" if i == 1 else "yard_wall", "Wall_%d" % (i + 1), 304.2 + 0.15 * (i % 2), 135.8 + 4.0 * i, PI / 2, wall)
 	lantern(21, "stone", Ground.on(305.6, 141.6), 0.0, wall)
 	var orchard := group("Orchard")
 	for i in 6: on_.call("tree_orange", "Orange_tree_%d" % (i + 1), 309.5 + 5.2 * (i % 3) + 0.6 * (i / 3), 149.6 + 4.6 * (i / 3), i * 1.1, orchard, 0.9 + 0.05 * (i % 3))
 	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
+	mend_farm()
+
+## ---- repairs: the pieces of data/jobs.json, broken before and whole after ----
+
+## a model turned and sized: [model, where, turn in degrees, size]
+func put(what: Array, title: String, parent: Node) -> Node3D:
+	var node := model(what[0], title, what[1], 0.0, parent)
+	if what.size() > 2: node.rotation_degrees = what[2]
+	if what.size() > 3: node.scale = what[3] if what[3] is Vector3 else Vector3.ONE * what[3]
+	return node
+
+## One piece: what you aim at, and what stands there before and after, seen from it. On a wheel, before and after hang on the wheel.
+func piece(job: int, n: int, at: Vector3, size: Vector3, parent: Node, before: Array, after: Array, turn := 0.0, on_what: Node = null) -> Interactable:
+	var id := "job_%d_%d" % [job, n]; var node := thing(id, "", at, size, parent); node.rotation.y = turn
+	for state: Array in [["Before", "!" + id, before], ["After", id, after]]:
+		if state[2]: shown(put(state[2], state[0] if on_what == null else "%s_%d" % [state[0], n], on_what if on_what else node), {"flag": state[1]})
+	return node
+
+## how high you stand there: the top of what is solid, in the metres of a model
+func deck(whole: Node3D, x: float) -> float:
+	var top_ := -INF
+	for shape: CollisionShape3D in whole.find_children("*", "CollisionShape3D", true, false):
+		if shape.shape is not ConcavePolygonShape3D: continue
+		var faces: PackedVector3Array = shape.shape.get_faces()
+		for i in range(0, faces.size(), 3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 30, 0.01), Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2])
+			if hit and hit.y < 3.5: top_ = maxf(top_, hit.y)        # not the roof of the towers
+	return top_
+
+func mend_village() -> void:
+	var place := group("Mending")
+	# the stone stairs above the village
+	loose_stones("job_59", place, world.paths[3], 14, 5)
+	# the hanging bridge: wedges where its cables go into the ground, knots at the other end, planks between
+	var big: Node3D = top.get_node("Bridges/Bridge"); var long: float = Vector3(world.bridges.bridge[0][0], 0, world.bridges.bridge[0][2]).distance_to(Vector3(world.bridges.bridge[1][0], 0, world.bridges.bridge[1][2]))
+	for side in 2:
+		var anchor := on(big, "anchor_post", "Anchor_%d" % (side + 1), -5.6, 1.95 if side else -1.95, -PI / 2)
+		for s in 2: var x := 0.24 if s else -0.24; piece(60, side * 2 + s + 1, Vector3(x, 0.72, 0.14), Vector3(0.46, 0.8, 0.6), anchor, ["wedge", Vector3(x, -0.66, 0.62), Vector3(82, 40 + 70 * s, 0), 1.15], ["wedge", Vector3(-0.04 if s else 0.04, -0.12, 0.02), Vector3(0, 90, 0), 1.15])
+	for i in 4:
+		var x := long - (1.3 if i < 2 else 2.9); var side := 0.85 if i % 2 else -0.85; piece(61, i + 1, Vector3(x, deck(big, x) + 1.02, side), Vector3(0.6, 0.6, 0.5), big, ["rope_end", Vector3(0, 0.03, 0), Vector3.ZERO, 1.5], ["rope_knot", Vector3.ZERO, Vector3.ZERO, 1.15])
+	for i in 5: var x := long - 5.0 - 1.5 * i; _plank(62, i + 1, big, x, 0.0, Vector3(1.0, 1.55, 1.0))
+	var small: Node3D = top.get_node("Bridges/Small_Bridge")
+	for i in 4: _plank(75, i + 1, small, 1.6 + 1.7 * i, 0.95 if i % 2 else -0.95, Vector3(1.1, 1.95, 1.0))
+	# the mill: stones in the channel, paddles on the wheel, and two stones that have grown together
+	var works: Node3D = top.get_node("Mill"); var wheel: Node3D = works.get_node("Wheel")
+	for i in 4: var z := 3.0 + 1.5 * i; var side := 0.16 if i % 2 else -0.16; piece(63, i + 1, Vector3(side, 0.2, z), Vector3(0.9, 0.6, 0.8), works, ["cobble", Vector3(0, -0.22, 0), Vector3(0, i * 70, 0), 1.6], ["cobble", ground(works, 1.55, z) - Vector3(side, 0.26, z), Vector3(0, i * 110, 0), 1.6])
+	for i in 3: var q: float = [0.0, PI / 4, -PI / 4][i]; piece(64, i + 1, Vector3(0, 1.55 + sin(q) * 1.4, 1.44), Vector3(0.9, 0.7, 0.5), works, ["paddle_broken", Vector3.ZERO, Vector3(0, 0, rad_to_deg(q))], ["paddle", Vector3.ZERO, Vector3(0, 0, rad_to_deg(q))], 0.0, wheel)
+	var stones: Node3D = works.get_node("Millstones"); on(stones, "cobble", "Under_the_lever", -0.62, -0.62, 0.5, 1.15)
+	piece(65, 1, Vector3(-0.72, 0.4, -0.72), Vector3(0.8, 0.7, 0.8), stones, ["lever", Vector3(-0.3, -0.38, -0.55), Vector3(0, 20, 0)], ["lever", Vector3(-0.3, 0.06, -0.3), Vector3(0, 135, 12)])
+	piece(65, 2, Vector3(0, 0.36, 0), Vector3(1.0, 0.5, 1.0), stones, ["mill_runner", Vector3(0.2, -0.13, 0.1), Vector3(5, 30, -8)], ["mill_runner", Vector3(0, -0.13, 0), Vector3(0, 200, 0)])
+	# the school: four benches, and four things in the yard
+	var yard_: Node3D = top.get_node("School_yard"); var legs: Array[Transform3D] = []
+	for i in 4:
+		var at := Vector3(-1.3, 0, 8.3 + 1.35 * i); for s: float in [-0.5, 0.5]: legs.append(Transform3D(Basis.from_scale(Vector3(0.45, 1.15, 0.85)), at + Vector3(s, 0.16, 0)))
+		piece(67, i + 1, at + Vector3(0, 0.34, 0), Vector3(1.6, 0.4, 0.5), yard_, ["board_broken", Vector3(0, 0.03, 0), Vector3(-90, 0, 0), Vector3(1.05, 1.4, 1.4)], ["board", Vector3(0, 0.03, 0), Vector3(-90, 0, 0), Vector3(1.05, 1.6, 1.4)])
+	many("hewn_stone", "Legs_of_the_benches", legs, yard_)
+	piece(68, 1, Vector3(3.2, 0.85, 9.4), Vector3(1.2, 1.7, 1.2), yard_, ["flag_folded", Vector3(0.05, -0.5, 0.32), Vector3(0, 8, 0)], ["school_flag", Vector3(0, -0.85, 0)])
+	piece(68, 2, Vector3(5.4, 1.5, 6.0), Vector3(0.6, 1.0, 0.6), yard_, ["rope_end", Vector3(0, 0.27, 0), Vector3.ZERO, 0.45], ["bell_rope", Vector3(0, 0.27, 0)], -0.4)
+	piece(68, 3, Vector3(1.9, 0.1, 11.4), Vector3(2.0, 0.4, 1.2), yard_, ["leaf_litter", Vector3(0, -0.1, 0)], ["swept_pile", Vector3(0.4, -0.1, 0.2)])
+	var row: Array[Transform3D] = []; for x: float in [-1.2, -0.4, 0.4, 1.2]: row.append(Transform3D(Basis(Vector3.UP, 0.08 * x), Vector3(x, 0.14, 0)))
+	for x: float in [-0.8, 0.8]: row.append(Transform3D(Basis(Vector3.UP, 0.1 * x), Vector3(x, 0.43, 0)))
+	var low := group("Low_wall", Vector3(8.2, 0, 4.6), -PI / 2, yard_); many("hewn_stone", "Stones", row, low)
+	piece(68, 4, Vector3(0, 0.43, 0), Vector3(0.8, 0.5, 0.6), low, ["hewn_stone", Vector3(0.2, -0.29, 0.75), Vector3(8, 35, 0)], ["hewn_stone", Vector3.ZERO, Vector3(0, 3, 0)])
+	# wet leaves in three spouts
+	var spouts: Node3D = top.get_node("Water_spout")
+	for i in 3: var k := 1.2 if i == 1 else 1.0; piece(69, i + 1, Vector3(-1.9 + 1.9 * i, 1.32, 0.0), Vector3(0.6, 0.6, 0.6), spouts, ["leaf_plug", Vector3(0, -0.02, -0.62 + 0.6 * k), Vector3(0, i * 90, 0), 0.9 * k], ["spout_fall", Vector3(0, 0, -0.6), Vector3.ZERO, Vector3(k, 1.0, k)])
+	# a bar and a pipal, side by side, for those who did not come back
+	var rest: Node3D = top.get_node("Chautari")
+	for i in 2: piece(70, i + 1, ground(rest, 6.4, 2.45 + 1.15 * i) + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 0.9), rest, ["planting_hole", Vector3(0, -0.45, 0), Vector3(0, 90, 0)], ["sapling_pipal" if i else "sapling_bar", Vector3(0, -0.45, 0), Vector3(0, 90, 0)])
+	# where the bus stops, beside the road above the market
+	var stop := group("Bus_stop_of_the_village", Ground.on(-89.6, 127.0), -PI / 2); model("bus_stop_frame", "Frame", Vector3.ZERO, 0.0, stop); lantern(72, "post", ground(stop, -2.9, 0.5), 0.4, stop); seat("bus_seat", Vector3(0.0, 0.66, -0.44), PI, stop, Vector3(2.6, 0.4, 0.5))
+	for i in 4: var t := (i + 0.5) / 4.0; piece(72, i + 1, Vector3(0, lerpf(2.08, 2.60, t), lerpf(1.2, -1.1, t)), Vector3(3.4, 0.36, 0.56), stop, ["board_broken", Vector3(0.9 - 0.6 * i, 0.03, 0), Vector3(-77, 0, 0), Vector3(1.6, 1.8, 1.0)], ["board", Vector3(0, 0.03, 0), Vector3(-77, 0, 0), Vector3(2.75, 3.15, 1.2)])
+	# garlands from the pole of the spring feast to four posts
+	var fest: Node3D = top.get_node("Festival_ground")
+	for i in 4:
+		var foot := ground(fest, 3.0 if i % 2 else -3.0, 2.2 if i > 1 else -2.4); model("feast_post", "Post_%d" % (i + 1), foot, i * 1.3, fest); var from := Vector3(0, 3.5, 0) - foot - Vector3(0, 1.3, 0); var to := Vector3(0, 1.24, 0) - from; var away := Vector2(to.x, to.z).length()
+		piece(74, i + 1, foot + Vector3(0, 1.3, 0), Vector3(0.7, 1.6, 0.7), fest, ["garland_heap", ground(fest, foot.x * 0.84, foot.z * 0.84) - foot - Vector3(0, 1.3, 0)], ["garland_line", from, Vector3(0, rad_to_deg(atan2(to.x, to.z)), 0), Vector3(1.0, -to.y, away / 3.6)])
+	# rice: eight bunches along two strings in a flooded field, while everybody plants; they stand there until the rain is over
+	var at_ := Ground.on(-236.1, 343.2); var field := shown(group("Rice_planting", at_, PI / 2), {"flag": "rice_days"}); var planted := shown(group("Rice_planted", at_, PI / 2), {"flag": "season:monsoon"}); clear.append("[-236.10, 340.40, 0.0, 1.5, 3.2]")
+	for i in 2: put(["rice_line", Vector3(0, 0, -0.42 if i else 0.42)], "String_%d" % (i + 1), field)
+	put(["rice_bundle", Vector3(-0.6, 0, 0)], "Bundle", field)
+	for i in 8: var spot := Vector3(0.7 + 1.4 * (i % 4), 0, -0.66 if i > 3 else 0.66); piece(101, i + 1, spot + Vector3(0, 0.16, 0), Vector3(1.2, 0.4, 0.8), field, [], ["rice_tuft", spot, Vector3(0, i * 50, 0), 1.2], 0.0, planted)
+
+## one plank across a bridge, lying on the slope of its deck
+func _plank(job: int, n: int, bridge: Node3D, x: float, z: float, size: Vector3) -> void:
+	var board := piece(job, n, Vector3(x, deck(bridge, x) + 0.012, z), Vector3(0.5, 0.36, 1.5), bridge, ["board_gap", Vector3.ZERO, Vector3(-90, 90, 0), size], ["board", Vector3(0, 0.012, 0), Vector3(-90, 90, 0), size])
+	board.rotation.z = atan((deck(bridge, x + 0.4) - deck(bridge, x - 0.4)) / 0.8)
+
+func mend_farm() -> void:
+	var animals := top.get_node("Animals")
+	var well: Node3D = top.get_node("Well")
+	for i in 3: var at := [Vector3(-0.62, 1.55, 0.14), Vector3(0.62, 1.55, 0.14), Vector3(0, 1.98, 0.14)][i] as Vector3; var turn := Vector3(0, 0, [52, -52, 0][i]); piece(13, i + 1, at, Vector3(0.9 if i < 2 else 1.3, 0.8 if i < 2 else 0.36, 0.5), well, ["board_broken", Vector3.ZERO, turn, Vector3(0.72 if i < 2 else 1.3, 0.8, 1)], ["board", Vector3.ZERO, turn, Vector3(0.72 if i < 2 else 1.3, 0.8, 1.4)])
+	var coop: Node3D = animals.get_node("Chicken_coop")
+	for i in 3: piece(14, i + 1, Vector3(1.0, 0.84 + 0.36 * i, 0), Vector3(0.4, 0.36, 1.5), coop, ["board_gap", Vector3.ZERO, Vector3(0, 90, 0), Vector3(0.95, 1.3, 1)], ["board", Vector3(0.01, 0, 0), Vector3(0, 90, 0), Vector3(0.95, 1.3, 1)])
+	var pen: Node3D = animals.get_node("Goat_pen")
+	for i in 3: var a := 0.32 + 0.235 * ([2.5, 6.5, 21.5][i] as float); piece(15, i + 1, Vector3(sin(a) * 2.58, 0.62, cos(a) * 2.58), Vector3(1.4, 0.9, 0.4), pen, ["board_broken", Vector3(0.1, -0.56, 0.42), Vector3(-90, 12, 0)], ["board", Vector3(0, 0.05, 0.03), Vector3(0, 0, 2 - 2 * i)], a)
+	var cows: Node3D = animals.get_node("Cowshed")
+	for i in 4: piece(16, i + 1, Vector3([-1.6, -0.52, 0.56, 1.6][i], 0.18, 0.5 + 0.12 * (i % 2)), Vector3(1.04, 0.36, 1.0), cows, ["mud_patch", Vector3(0, -0.1, 0), Vector3(0, i * 80, 0)], ["straw_bed", Vector3(0, -0.1, 0), Vector3(0, i * 95, 0)])
+	var water: Node3D = top.get_node("Pond")
+	for i in 4: var a := 0.30 + 0.21 * i; piece(17, i + 1, Vector3(cos(a) * world.pond[3] * 0.88, 0.7, sin(a) * world.pond[4] * 0.88), Vector3(1.0, 1.6, 1.0), water, ["reed_clump", Vector3(0, -0.7, 0), Vector3(0, i * 100, 0), 0.95 + 0.06 * i], ["reed_bundle", Vector3(cos(a) * 1.35, -0.38, sin(a) * 1.35), Vector3(0, i * 25, 0)])
+	var shed: Node3D = top.get_node("Tool_shed")
+	for i in 3: piece(18, i + 1, Vector3(1.45, 1.2 + 0.1 * (i % 2), -0.68 + 0.68 * i), Vector3(0.4, 0.8, 0.62), shed, ["board_gap", Vector3.ZERO, Vector3(0, 90, 90), Vector3(0.42, 1.8, 1)], ["slate", Vector3(0.03, -0.35, 0), Vector3(0, 90, 0)])
+	var orchard: Node3D = top.get_node("Orchard"); var spots: Array[Vector2] = [Vector2(312.1, 150.0), Vector2(317.4, 151.0), Vector2(322.6, 150.4)]
+	for i in 3: piece(19, i + 1, Ground.on(spots[i].x, spots[i].y) + Vector3(0, 0.5, 0), Vector3(0.9, 1.0, 0.9), orchard, ["planting_hole", Vector3(0, -0.5, 0), Vector3(0, i * 60, 0)], ["sapling_orange", Vector3(0, -0.5, 0), Vector3(0, i * 60, 0), 1.0 + 0.1 * i]); clear.append("[%.2f, %.2f, 0.0, 0.7, 0.7]" % [spots[i].x, spots[i].y])
+	var hives: Node3D = animals.get_node("Beehives")
+	for i in 2: var at := ground(hives, 2.35 if i else -2.35, 0.1); piece(20, i + 1, at + Vector3(0, 0.6, 0), Vector3(1.0, 1.2, 1.1), hives, ["hive", Vector3(0.5 if i else -0.5, -0.32, 0.1), Vector3(0, 14 - 40 * i, -82 if i else 82)], ["hive", Vector3(0, -0.6, 0)])
+	var wall := group("Stones_of_the_wall"); wall.transform = place_of(top.get_node("Terrace_wall/Wall_2"))
+	for i in 6:
+		var spot := Vector3(-0.8 + 0.8 * (i % 3), 0.38 if i < 3 else 0.69, 0); var stone := thing("job_21_%d" % (i + 1), "", spot, Vector3(0.8, 0.5, 0.7), wall, "res://scripts/village/path_stone.gd"); stone.set_meta("place", spot)
+		stone.aside = Vector3(0.3 * (i % 3 - 1) - 0.12, 0.14 - spot.y, 0.72 + 0.5 * (i / 3)); stone.tilt = Vector3(0.12, 0.7 + 1.1 * i, 0.1); model("hewn_stone", "Stone", Vector3.ZERO, 0.0, stone).scale = Vector3(1.0, 1.05, 1.08)
+	var gate: Node3D = top.get_node("Gate")
+	for i in 3:
+		var right := i == 2; var yaw := PI - 1.85 if right else 1.15; var leaf := Basis(Vector3.UP, yaw); var at := Vector3(1.18 if right else -1.18, 0, 0) + leaf * Vector3(0.12, 0.47 if i == 1 else 1.42, -0.06 if right else 0.10)
+		piece(22, i + 1, at, Vector3(0.6, 0.5, 0.5), gate, ["pin_rusty", Vector3.ZERO, Vector3(180 if right else 0, 0, 0)], ["pin", Vector3.ZERO, Vector3(180 if right else 0, 0, 0)], yaw)
 
 ## panels of 2.4 m along a line; the panel with the number `broken` has fallen over
 func _fence(parent: Node, line: Array, broken: int) -> void:

@@ -160,7 +160,8 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_begin < 200.0 and (seen.visibility_range_end == 0.0 or seen.visibility_range_end > 200.0): far[0] += mesh.get_surface_count(); far[1] += mesh.get_faces().size() / 3 * times
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
-	check(nodes < 2500, "fewer than 2500 nodes, not %d" % nodes)
+	print("  %d nodes; from 200 m %s" % [nodes, far])
+	check(nodes < 3300, "fewer than 3300 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -370,8 +371,16 @@ func stand(space: PhysicsDirectSpaceState3D, from: Vector3, x: float, z: float) 
 	for up: float in [0.5, 1.4]: if space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP * up, Vector3(x, y + up, z), 1)): return NAN
 	return y
 
-## Walks from a spot to the nearest road or footpath, 0.7 m at a time. Trees are left out: one walks round a tree.
-func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
+## Can you see and use it when you stand here? What the eyes meet first is the thing.
+func usable(space: PhysicsDirectSpaceState3D, thing: Interactable, feet: Vector3) -> bool:
+	var eyes := feet + Vector3.UP * 1.6; var shape: CollisionShape3D = thing.get_node("Shape"); var middle := shape.global_position
+	for aim: Vector3 in [middle, middle + Vector3.UP * 0.12, middle.lerp(eyes, 0.1)]:
+		var ray := PhysicsRayQueryParameters3D.create(eyes, eyes + (aim - eyes).normalized() * Player.REACH, 1 | 2 | 4); ray.collide_with_areas = true
+		var hit := space.intersect_ray(ray); if hit and hit.collider == thing: return true
+	return false
+
+## Walks from a spot (or from where you can use a thing) to the nearest road or footpath, 0.7 m at a time. Trees are left out: one walks round a tree.
+func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable = null) -> bool:
 	const STRIDE := 0.7
 	var goals := []        # the nearest point of each way
 	for line: Array in Ground.world.roads.values() + Ground.world.paths:
@@ -382,9 +391,11 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
 	for goal: Vector3 in goals.slice(0, 3):
 		var seen := {}; var buckets := {}; var low := 0; var high := 0
 		for i in 12:        # you may stand anywhere round it
-			var a := TAU * i / 12; for r: float in [0.9, 1.5]:
-				var x := at.x + cos(a) * r; var z := at.z + sin(a) * r; var y := stand(space, Vector3(x, at.y, z), x, z)
-				if is_nan(y): y = Ground.height(x, z); if absf(y - at.y) > 1.5 or Ground.normal(x, z).y < 0.708: continue
+			var a := TAU * i / 12; for r: float in [0.9, 1.5, 2.0]:
+				var x := at.x + cos(a) * r; var z := at.z + sin(a) * r; var y := Ground.height(x, z); var steep := Ground.normal(x, z).y < 0.708 or Ground.water_depth(x, z) > 1.0
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, at.y + 0.5, z), Vector3(x, at.y - 2.8, z), 1))
+				if hit and hit.position.y > y: y = hit.position.y; steep = hit.normal.y < 0.708
+				if steep or absf(y - at.y) > 2.8 or is_nan(stand(space, Vector3(x, y, z), x, z)) or thing and not usable(space, thing, Vector3(x, y, z)): continue
 				var f := int(at.distance_to(goal)); buckets.get_or_add(f, []).append([Vector3(x, y, z), 0.0]); low = f; high = f
 		while low <= high and seen.size() < 30000:
 			if not buckets.get(low): low += 1; continue
@@ -401,8 +412,55 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
 	return false
 
 func test_every_thing_can_be_reached_on_foot() -> void:
-	var village := scene_of("village"); await get_tree().physics_frame; await get_tree().physics_frame
+	for flag: String in ["rice_days", "bridge_open"]: Game.set_flag(flag)
+	Game.set_flag("season", "monsoon")
+	var village := scene_of("village"); var farm := scene_of("farm"); await get_tree().physics_frame; await get_tree().physics_frame
 	var space := village.get_world_3d().direct_space_state
 	check(not on_foot(space, Ground.on(-300, -612)), "nobody walks up a cliff")
 	for machine: StarMachine in village.get_node("Star_machines").get_children():
 		check(on_foot(space, machine.global_position + machine.global_basis.z * 0.2), "nobody gets to %s" % machine.name)
+	for thing: Interactable in village.find_children("*", "Interactable", true, false) + farm.find_children("*", "Interactable", true, false):
+		if not thing.id.begins_with("job_"): continue
+		check(on_foot(space, thing.get_node("Shape").global_position, thing), "nobody can use %s" % thing.id)
+
+## ---- repairs ----
+
+func test_every_repair_is_all_there() -> void:
+	var things := {}; var parts := {}
+	for file: String in ["village", "farm"]:
+		var scene := scene_of(file)
+		for piece: Interactable in scene.find_children("job_*", "Interactable", true, false): things[piece.id] = piece
+		for part: Node3D in scene.find_children("*", "Node3D", true, false): if part.get_script() == Village.Shown and part.flag.trim_prefix("!").begins_with("job_"): parts[part.flag] = part
+	var lamps := {}; for line: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")): lamps[int(line[0])] = Vector3(line[1], line[2], line[3])
+	var count := 0
+	for lamp: String in Story.jobs:
+		var job: Dictionary = Story.jobs[lamp]; var first := Vector3.INF
+		check(job.prompt != "" and ResourceLoader.exists("res://audio/fx/%s_1.ogg" % job.sound) and job.done in Story.talks and not job.when.is_empty(), "words, sound and time for job " + lamp)
+		check((job.take == "") == (job.needs == "") and (job.take == "" or job.take in Market.goods.timber), "the market sells what job %s needs" % lamp)
+		for i in range(1, int(job.count) + 1):
+			var id := "job_%s_%d" % [lamp, i]; count += 1
+			if id not in things: check(false, "%s stands somewhere" % id); continue
+			var at: Vector3 = things[id].global_position; if i == 1: first = at
+			check(at.distance_to(first) < 13.0 and at.distance_to(lamps[int(lamp)]) < 26.0, "%s is near its lamp and its brothers" % id)
+			if things[id].has_meta("place"): continue        # a stone that moves by itself
+			check(id in parts and (lamp == "101" or "!" + id in parts), "one sees %s before and after" % id)
+			if lamp == "101": Game.set_flag("rice_days"); Game.set_flag("season", "monsoon")
+			for done: bool in [false, true]:
+				Game.set_flag(id, done); Game.loaded.emit()
+				check(parts[id].is_visible_in_tree() == done and (lamp == "101" or parts["!" + id].is_visible_in_tree() != done), "%s is %s" % [id, "mended" if done else "broken"])
+	check(count == things.size(), "no piece without a job: %d and %d" % [count, things.size()])
+
+func test_a_repair_from_the_first_board_to_the_lamp() -> void:
+	var farm := scene_of("farm"); var boards: Array = farm.find_children("job_14_*", "Interactable", true, false); check(boards.size() == 3, "three boards")
+	check(Story.prompt(boards[0]) == "", "nothing to do before the door hangs"); Game.set_flag("door_hung")
+	check(Story.prompt(boards[0]) == Story.jobs["14"].needs, "a plank is missing, not " + Story.prompt(boards[0])); Story.use(boards[0]); check(not Game.has_flag("job_14_1"), "and without it nothing happens")
+	Game.give("plank", 3)
+	for i in 3: check(14 not in Game.lamps and Story.prompt(boards[i]) == Story.jobs["14"].prompt, "board %d" % (i + 1)); Story.use(boards[i]); check(Game.count("plank") == 2 - i, "takes one plank")
+	check(14 in Game.lamps and Story.talk == Story.talks.job_14, "then the lamp burns, and somebody says something"); Story.talk = {}
+
+## a thumb on a small screen needs something to hit
+func test_things_are_big_enough_to_hit() -> void:
+	for file: String in ["village", "farm"]:
+		for thing: Interactable in scene_of(file).find_children("*", "Interactable", true, false):
+			var box := thing.get_node("Shape").shape as BoxShape3D
+			if box: check(box.size[box.size.min_axis_index()] >= 0.3 and box.size[box.size.max_axis_index()] >= 0.4, "%s is only %s" % [thing.id, box.size])
