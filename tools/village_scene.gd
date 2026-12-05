@@ -551,8 +551,7 @@ func high_places() -> void:
 	for i in 8: on(flags, "flag_pole", "Pole_%d" % (i + 1), 7.5 * cos(i * TAU / 8.0 + 0.3), 6.5 * sin(i * TAU / 8.0 + 0.3), i * 1.3, 0.9 + 0.05 * (i % 4))
 	for i in 3: on(flags, "flag_line_10m", "Line_%d" % (i + 1), -2.0 + i, -3.5 + 3.2 * i, 0.5 * i - 0.3).position.y += 4.0
 	on(flags, "cairn", "Cairn", -4.0, 3.6, 0.0, 1.3); bench(flags, 5.0, 4.0, 1.2)
-	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); var pole := on(kites, "flag_pole", "Pole", -3.0, -2.0)
-	model("kite", "Kite_on_the_pole", Vector3(0.1, 5.2, 0.12), 0.0, pole); on(kites, "kite", "Kite_on_the_grass", 0.9, 1.3, 0.4).rotation.x = -1.2; on(kites, "kite", "Kite_beside_the_bench", -1.9, 0.9, PI / 2, 0.8).position.y += 0.75
+	var kites := far_place("kite_hill", "Kite_hill", 0, -3); bench(kites, -1.0, 0.0, PI / 2); lantern(102, "stone", ground(kites, -1.4, 2.4), 0.0, kites); on(kites, "flag_pole", "Pole", -3.0, -2.0)
 	var fly := far_place("flying_hill", "Flying_hill"); bench(fly, 4.0, -3.0, PI / 2); on(fly, "flag_pole", "Pole", 7.4, 3.0); on(fly, "flag_pole", "Pole_2", 7.4, -6.0, 0.6); on(fly, "cairn", "Cairn", -4.0, 4.0)
 	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, -3.4, -17.6), 0.0, pasture)
 	var top_ := far_place("pass", "The_pass")
