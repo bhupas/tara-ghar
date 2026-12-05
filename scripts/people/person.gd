@@ -37,15 +37,25 @@ const POSES := {
 	"sip_stand": {"hand_r": Vector3(0.1, 1.1, -0.27), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "eyes": Vector3(50, 0, -4)},
 	"sip_squat": {"hip_at": Vector3(0, -0.63, 0.13), "hips": Vector3(-16, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(4, 0, 0), "hand_r": Vector3(0.13, 1.27, -0.4), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.17, 1.04, -0.4), "turn_l": Vector3(20, 0, 20), "feet": Vector3(0.05, 0, -0.1), "toes": Vector3(0, 0, 0.35), "eyes": Vector3(50, 0, -4)},
 	"fish": {"like": "sit", "feet": Vector3(0, -0.05, -0.37), "hips": Vector3(-4, 0, 0), "chest": Vector3(-4, 0, 0), "head": Vector3(-11, 0, 0), "hand_l": Vector3(0.003, 1.104, -0.378), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.096, 1.019, -0.186), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(46, 0, -2)},
+	"rope": {"like": "floor", "chest": Vector3(-9, 0, 0), "head": Vector3(-24, 0, 0), "hand_l": Vector3(-0.075, 1.15, -0.33), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.09, 1.12, -0.3), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(44, 0, -2)},
+	"write": {"chest": Vector3(-4, 0, 0), "head": Vector3(-24, 0, 0), "hand_l": Vector3(-0.09, 1.11, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.05, 1.3, -0.3), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(50, 0, -4)},
+	"gaze": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(38, 0, 0), "hand_l": Vector3(-0.12, 1.12, -0.26), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.232, 0.835, -0.04), "turn_r": HANG, "eyes": Vector3(62, 0, -5)},
+	"look_up": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(26, 0, 0), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "hand_r": Vector3(0.09, 1.66, -0.2), "turn_r": Vector3(150, -60, -40), "eyes": Vector3(46, 0, 5)},
+	"akimbo": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 0, -2), "chest": Vector3(2, 0, 2), "hands": Vector3(0.185, 0.985, -0.03), "turns": Vector3(20, -40, -72), "elbows": Vector3(1.6, 0.3, -0.7), "feet": Vector3(0.05, 0, 0), "eyes": Vector3(52, 0, 2)},
+	"herd": {"hip_at": Vector3(0.03, -0.01, 0), "hips": Vector3(0, 0, -3), "chest": Vector3(-2, 0, 3), "hand_r": Vector3(0.24, 1.2, -0.27), "turn_r": Vector3(84, 0, -47), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "eyes": Vector3(48, 0, -3)},
+	"plant": {"hip_at": Vector3(0, -0.33, 0.24), "hips": Vector3(-66, 0, 0), "chest": Vector3(-14, 0, 0), "head": Vector3(-50, 0, 0), "hand_l": Vector3(-0.14, 1.3, -0.36), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.05, 1.42, -0.5), "turn_r": Vector3(62, 0, -20), "foot_l": Vector3(-0.07, 0, -0.06), "foot_r": Vector3(0.07, 0, 0.08), "eyes": Vector3(48, 0, 0)},
+	"beside": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 0, -2), "chest": Vector3(1, -4, 3), "hand_r": Vector3(0.185, 0.985, -0.03), "turn_r": Vector3(20, -40, -72), "elbows": Vector3(1.6, 0.3, -0.7), "feet": Vector3(0.03, 0, 0), "eyes": Vector3(50, 0, 2)},
+	"astride": {"hip_at": Vector3(-0.05, -0.03, -0.02), "hips": Vector3(-6, 0, 2), "chest": Vector3(-8, 0, 0), "head": Vector3(-4, 0, 0), "foot_l": Vector3(-0.16, 0, 0.02), "foot_r": Vector3(0.03, 0.25, -0.12), "toes": Vector3(0, 0, 0.1), "eyes": Vector3(50, 0, 3)},
+	"ride": {"hip_at": Vector3(0, 0.13, 0.2), "hips": Vector3(-26, 0, 0), "chest": Vector3(-12, 0, 0), "head": Vector3(-5, 0, 0), "eyes": Vector3(48, 0, 4)},
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
 	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
-const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
+const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
@@ -153,6 +163,7 @@ func reach(at: Variant) -> void:
 	if _reaching > 0.0 and _reach_at.distance_to(at) > 0.09: _slip = _slip * smoothstep(0.0, 1.0, _slipping) + _reach_at - at; _slipping = 1.0      # another thing: over to it, not at once
 	_reach_at = at; look_at_point = at
 const REACH := 0.35                 ## seconds to get there, and back
+const FIST := Vector3(0.017, -0.073, -0.017)      ## the middle of the closed right hand, from its wrist
 const TIP := Vector3(0.051, -0.165, -0.013)      ## the fingertips, from the wrist of the unposed right hand
 var _reaches := false
 var _reaching := 0.0
@@ -572,6 +583,14 @@ func _work(_delta: float) -> void:
 			var up := smoothstep(0.3, 0.45, t) - smoothstep(0.6, 0.78, t)
 			add[HAND_R] += Vector3(-0.07, 0.27, 0.07) * up * s
 			add[TURN_R].x += 22.0 * up; add[HEAD].x += 8.0 * up
+		"plant":                                                 # down into the mud, and back for the next three
+			var down := smoothstep(0.1, 0.4, t) - smoothstep(0.5, 0.8, t)
+			add[HAND_R] += Vector3(-0.08 * (1.0 - down), 0.08 * (1.0 - down), 0.12 * (1.0 - down) - 0.03 * down) * s; add[HIPS].x -= 5.0 * down; add[HEAD].x += 14.0 * smoothstep(0.8, 0.9, t) * (1.0 - smoothstep(0.95, 1.0, t))
+		"rope": add[HAND_R] += Vector3(sin(t * TAU) * 0.06, cos(t * TAU) * 0.035, sin(t * TAU) * -0.03) * s; add[TURN_R].z += sin(t * TAU) * 22.0
+		"write":                                                 # a few words, and then a look at the sky or whoever stands there
+			var up := smoothstep(0.55, 0.65, t) - smoothstep(0.88, 0.98, t)
+			add[HAND_R] += Vector3(-0.03 + 0.06 * fposmod(t * 6.0, 1.0), sin(t * TAU * 18.0) * 0.004 + 0.03 * up, 0) * s
+			add[HEAD].x += 26.0 * up; add[EYES].x += 8.0 * up
 		"draw": add[HAND_R] += Vector3(sin(t * TAU), 0, cos(t * TAU)) * 0.055 * s
 		"beads": add[HAND_R] += Vector3(sin(t * TAU) * 0.012, cos(t * TAU) * 0.016, 0) * s; add[TURN_R].x += sin(t * TAU) * 9.0
 		"wave": add[HAND_R].x += sin(t * TAU) * 0.075 * s; add[TURN_R].z += sin(t * TAU) * 16.0

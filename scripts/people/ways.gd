@@ -33,13 +33,18 @@ static func _build() -> AStar3D:
 			way_of.append(n)
 			if i > 0: star.connect_points(id - 1, id)
 			if i == 0 or i == lines[n].size() - 1: tips.append(id)
+	var lonely := {}
 	for tip: int in tips:
-		var best := {}
+		var best := {}; var near := [60.0, tip]
 		for id in star.get_point_count():
 			if way_of[id] == way_of[tip]: continue
 			var d := star.get_point_position(id).distance_to(star.get_point_position(tip))
 			if d < best.get(way_of[id], [JOIN])[0]: best[way_of[id]] = [d, id]
+			if d < near[0]: near = [d, id]
 		for join: Array in best.values(): star.connect_points(tip, join[1])
+		if best.is_empty() and near[1] != tip: lonely[tip] = near[1]
+	for tip: int in lonely:                                                    # a way that leads nowhere: over the grass to whatever is nearest
+		if star.get_id_path(tip, 0).is_empty(): star.connect_points(tip, lonely[tip])
 	var of_home := {}                                                          # home id: the ends of paths there, each at the nearest home only
 	for tip: int in tips:
 		var there := star.get_point_position(tip)

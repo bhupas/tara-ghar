@@ -95,7 +95,7 @@ static func _everybody() -> Dictionary:
 	var them := {}
 	for who: String in Day.people:
 		var row: Dictionary = Day.people[who]
-		if not row.has("home"): continue
+		if not row.has("job"): continue                                      # a timetable of their own, in "story": Kanchha, and whoever lives far away alone
 		var one := One.new()
 		one.who = who; one.home = row.home; one.circle = "home_" + row.home; one.friends = row.friends; one.likes = row.likes.map(func(like: String) -> String: return "tables" if like == "tea" else like); one.up = row.up; one.bed = row.bed
 		one.from = roundi(row.job.from * 4.0); one.to = roundi(row.job.to * 4.0); one.work = row.job.at

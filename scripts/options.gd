@@ -19,6 +19,7 @@ func _ready() -> void:
 			control = OptionButton.new()
 			for q: String in ["Fast", "Normal", "Beautiful"]: control.add_item(q)
 			control.selected = Settings.values[key]
+			visibility_changed.connect(func() -> void: control.selected = Settings.values[key])          # the game may have chosen since
 			control.item_selected.connect(func(i: int) -> void: Settings.put(key, i, get_tree()))
 		control.custom_minimum_size = Vector2(380, 44)
 		add_child(control)

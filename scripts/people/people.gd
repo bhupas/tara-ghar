@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 	_move()
 	_fly()
 
-## Every other frame: who is in the picture? It takes a third of a second to ask everybody.
+## Every other frame: who is in the picture? It takes half a second to ask everybody.
 func _look() -> void:
 	var eye := get_viewport().get_camera_3d()
 	if eye == null: return
@@ -104,7 +104,7 @@ func _look() -> void:
 	_high = tan(deg_to_rad(eye.fov) * 0.5)
 	var size := get_viewport().get_visible_rect().size
 	_wide = _high * size.x / size.y
-	for i in 3: _next = (_next + 1) % all.size(); _weigh(all[_next])
+	for i in 5: _next = (_next + 1) % all.size(); _weigh(all[_next])
 
 ## Is this one in the picture, how near, and how soon must the bones move again?
 func _weigh(one: Puppet) -> void:
@@ -119,7 +119,7 @@ func _weigh(one: Puppet) -> void:
 		var still := one._still()
 		one.worth = (1.0 if still else 2.5) / maxf(one.far, 4.0)
 	else: one.worth = 0.0
-	one.wait = 0.0 if one is Kitler or (one.speed > 0.05 and one.far < 25.0) else 0.03 if one.far < 25.0 else 0.045 if one.far < 40.0 else 0.08      # every frame, every 2nd, 3rd, 5th
+	one.wait = 0.0 if one is Kitler or (one.speed > 0.05 and one.far < 25.0 * maxf(one.speed, 1.0)) else 0.03 if one.far < 25.0 else 0.045 if one.far < 40.0 else 0.08      # every frame, every 2nd, 3rd, 5th
 	var up := one.worth > 0.0 or (one.visible and one.always) or (in_picture and one.speed > 0.05 and one.far < Puppet.FAR)
 	if up != one.up:
 		one.up = up
