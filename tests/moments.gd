@@ -75,7 +75,8 @@ func _race() -> void:
 		for side: Array in [["left", turn], ["right", -turn]]: Input.action_press(side[0], maxf(side[1], 0.0))
 		if at > 40 and not shot: shot = true; await _shot("middle")
 		if at > 97: Input.action_release("forward"); Input.action_press("back")
-		if Story.talk: break
+		if Story.talk in [Story.talks.race_won, Story.talks.race_lost]: break
+		if Story.talk: Story.finish_talk(-1)          # somebody else has something to say
 	for key: String in ["forward", "back", "left", "right"]: Input.action_release(key)
 	await _until_said("raced"); _true(Game.has_flag("race_won"), "whoever pedals all the way wins")
 

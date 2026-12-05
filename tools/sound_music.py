@@ -8,7 +8,7 @@ import re, sys
 import numpy as np
 from numba import njit
 from scipy.signal import butter, sosfilt, oaconvolve
-from sound import SR, AUDIO, loudness, save
+from sound import SR, STAR, AUDIO, loudness, save
 
 STEPS = dict(S=0, r=1, R=2, g=3, G=4, m=5, M=6, P=7, d=8, D=9, n=10, N=11)
 CR = 64                                  # one control value for 64 samples
@@ -225,8 +225,10 @@ def sarangi(rng, n, text, sa, when, start=0.0, loud=1.0, bright=0.5, phrase=24.0
 
 # ---------------------------------------------------------------- drum and bowl
 
-def madal(rng, n, strokes, when, loud=1.0):
-    """strokes: (beat, kind, strength). G open big skin, D both skins, T small skin ringing, K dry slap, t finger touch."""
+def madal(rng, n, strokes, when, sa, loud=1.0):
+    """strokes: (beat, kind, strength). G open big skin, D both skins, T small skin ringing, K dry slap, t finger touch.
+    The small skin is tuned to the nearest S or P of the song, as players do."""
+    tuned = min((sa * o * k / 318 for o in (.25, .5, 1, 2) for k in (1, 1.5)), key=lambda q: abs(np.log(q)))
     out = np.zeros(n)
     t = np.arange(int(.9 * SR)) / SR
     for beat, kind, strong in strokes:
@@ -234,13 +236,13 @@ def madal(rng, n, strokes, when, loud=1.0):
         s = strong * rng.uniform(.85, 1.12)
         hit = np.zeros(len(t))
         if kind in "GD":
-            base = 88 * rng.uniform(.99, 1.012)
+            base = 88 * tuned * rng.uniform(.99, 1.012)
             bend = np.cumsum(1 + .20 * s * np.exp(-t / .045)) / SR
             for ratio, amp, live in ((1, .72, .28), (1.58, .32, .13), (2.12, .2, .09), (2.66, .1, .06), (3.4, .06, .04)):
                 hit += amp * np.exp(-t / live) * np.sin(2 * np.pi * base * ratio * bend + .4)
             hit += .10 * s * band(rng.standard_normal(len(t)), 200, 1400, 1) * np.exp(-t / .012)
         if kind in "DTt":
-            base = 318 * rng.uniform(.992, 1.008)
+            base = 318 * tuned * rng.uniform(.992, 1.008)
             for ratio, amp, live in ((1, .55, .17), (2.01, .75, .14), (3.02, .42, .09), (4.05, .2, .06), (5.1, .1, .04)):
                 live *= .35 if kind == "t" else 1
                 hit += (.5 if kind == "D" else .62) * amp * s ** (.25 * ratio) * np.exp(-t / live) * np.sin(2 * np.pi * base * ratio * t)
@@ -249,6 +251,7 @@ def madal(rng, n, strokes, when, loud=1.0):
             hit += .7 * band(rng.standard_normal(len(t)), 450, 3000, 1) * np.exp(-t / .016)
             hit += .5 * np.exp(-t / .03) * np.sin(2 * np.pi * 205 * t)
         hit[:44] *= np.linspace(0, 1, 44)
+        hit[-4410:] *= np.linspace(1, 0, 4410)                         # the deep skin still sounds here: no edge
         hit = hit[: max(0, n - at)]
         out[at:at + len(hit)] += hit * s * loud
     return out
@@ -358,7 +361,7 @@ def village(fast=False):
         if rng.random() < .3:
             beats.append((b + 3.5, "t", .25))
     beats += [(end - 12, "D", .8), (end - 9, "T", .5), (end - 6, "D", .7)]
-    drum = madal(rng, n, beats, when, .55 if fast else .6)
+    drum = madal(rng, n, beats, when, sa, .55 if fast else .6)
     chords = "|".join([VILLAGE_CHORDS] * 6).split("|")[: bars - 2]
     strum = arp(rng, "|".join(chords), "0 - 1 2 - 1" if fast else "0 1 2 1 2 1", sa / 2, 0, .1)
     pluck = lute(rng, n, strum + tune("S, S", sa / 2, end - 12), when, .32 if fast else .46, .4, .6)
@@ -461,10 +464,163 @@ def kitler():
     pipe = flute(rng, n, "G P D:2 | S' D P:2 | G:.5 R:.5 D,. R. G. | S:3 -", sa * 2, when, second + beats_in(again) - 16, 1, 1, 16)
     bows = sarangi(rng, n, "/S:2 -:44 | /G:2 -:26 /S:2", sa, when, 4 + 14, 1, .3, 16)
     ting = bowl(rng, n, tune("S'' -:15 P'' -:15 S'' -:19 D'' -:15 S''", sa, 4 + 11), when, 1, .5)
-    return mix(rng, n, [(paws, -1, .1, .22), (walk, -6, -.3, .2), (madal(rng, n, taps, when), -11, -.1, .18), (pipe, -3, .35, .35), (bows, -9, .4, .4), (ting, -14, .5, .4)], -21, 1.2)
+    return mix(rng, n, [(paws, -1, .1, .22), (walk, -6, -.3, .2), (madal(rng, n, taps, when, sa), -11, -.1, .18), (pipe, -3, .35, .35), (bows, -9, .4, .4), (ting, -14, .5, .4)], -21, 1.2)
 
 
-PIECES = [arrival, house_dark, home, village, market, forest, rain, night, kitler]
+def star(sa_beat, step=1.0, last=6.0):
+    """The three notes of the star, at the height they have everywhere: STAR in tools/sound.py."""
+    return [(sa_beat + i * step, last if i == 2 else step, hz, "") for i, hz in enumerate(STAR)]
+
+
+def drums(bars, size, plain, fill, rng, start=0, every=4):
+    """One pattern a bar, a fill at the end of every phrase. Patterns: (beat, stroke, strength)."""
+    return [(start + b * size + p, k, s * rng.uniform(.85, 1.1)) for b in range(bars) for p, k, s in (fill if b % every == every - 1 else plain) if rng.random() > .05]
+
+
+def race():
+    """Rajan against you: strings that run, a drum that pushes, and a tune that trips over its own feet on purpose."""
+    rng = np.random.default_rng(37); sa = 293.66
+    a = "S. S. P,. D,. S. R. G:2 | R. G. R. S. D,:2 P,:2 | S. S. P,. D,. S. R. G. P. | /M P G. R. S:2 -:2"
+    b = "P. P. G. P. D. P. S':2 | D. S'. D. P. G:2 R:2 | P. P. G. P. D. S'. R'. G'. | R'. S'. D. P. S':2 -:2"
+    c = "-:2 M P -:2 M P | D. P. M. P. G:2 -:2 | -:2 R G -:2 R G | P. G. R. D,. S:2 -:2"
+    form = [a, a, b, a, c, b, a]; end = 16 + 32 * len(form) + 12; when = clock(268, end, 32, .015, .25, 6); n = int((when(end) + 3) * SR)
+    top = [x for i, part in enumerate(form) for x in tune(part, sa * (2 if i in (3, 6) else 1), 16 + 32 * i)] + tune("S'. P. D. P. M. P. S:4", sa, end - 11)
+    run = [x for x in arp(rng, "|".join(["S,, P,, S, G,", "D,,, D,, S, G,", "S,, P,, S, P,", "P,,, P,, R, P,"] * 16), "0 2 1 2", sa, 0, .05) if x[0] < end - 11]
+    run = [(b0, .5, hz, ".") for b0, _, hz, _ in run]
+    push = drums((end - 12) // 8, 8, [(0, "D", .8), (2, "t", .4), (3, "T", .45), (4, "G", .6), (6, "T", .6), (7, "t", .4)],
+                 [(0, "D", .8), (1, "T", .4), (2, "T", .5), (3, "G", .6), (4, "T", .5), (5, "K", .4), (6, "T", .7), (7, "T", .55)], rng) + [(end - 11, "D", .8), (end - 5, "D", .9)]
+    pipe = flute(rng, n, " | ".join([b, a, c, b, a]), sa * 2, when, 16 + 64, 1, .7, 32)
+    slide = sarangi(rng, n, "/G:4 -:4 | -:8 | /D:4 -:4 | -:4 /S:4", sa, when, 16 + 128, 1, .4, 32)
+    return mix(rng, n, [(lute(rng, n, top, when, .9, .75, .55, .004, 32), 0, .1, .15), (lute(rng, n, run, when, .55, .5, .4, .004, 32), -8, -.4, .15),
+                        (madal(rng, n, push, when, sa), -8, -.1, .14), (pipe, -7, .4, .25), (slide, -9, -.45, .3)], -20, 1.0)
+
+
+def holi():
+    """The festival ground at noon. Two hands on a drum, small cymbals, one flute that cannot stand still."""
+    rng = np.random.default_rng(41); sa = 392.0
+    a = "S R m:2 P D P:2 | m R m P m R S:2 | D, S R m R:2 S D, | S:4 -:4"
+    b = "P D S':2 R' S' D:2 | P D S' D P m P:2 | D S' R' m' ^R':2 S' D | P:4 -:4"
+    c = "D S' D P m P m R | m P m R S R D,:2 | P,. D,. S. R. m. R. S. D,. | S:4 -:4"
+    form = [a, a, b, a, "", c, b, a]; end = 16 + 32 * len(form) + 8; when = clock(236, end, 32, .02, .3, 6); n = int((when(end) + 4) * SR)
+    plain = [(0, "D", .85), (1.5, "t", .35), (2, "T", .55), (3, "t", .4), (4, "G", .7), (5, "T", .45), (6, "K", .45), (7, "t", .35)]
+    fill = [(0, "D", .8), (1, "T", .5), (2, "T", .55), (3, "G", .6), (4, "T", .5), (4.5, "t", .4), (5, "T", .6), (6, "D", .7), (7, "T", .6)]
+    beats = drums((end - 8) // 8, 8, plain, fill, rng) + [(end - 8, "D", .9), (end - 6, "T", .5), (end - 4, "D", .9)]
+    claps = [(b0 + p, "K", s) for b0 in range(16 + 128, 16 + 160, 8) for p, s in ((2, .8), (3, .6), (6, .9))]
+    song = [(i, part) for i, part in enumerate(form) if part]
+    pipe = sum(flute(rng, n, part, sa, when, 16 + 32 * i, 1, .8, 32) for i, part in song)
+    pluck = [x for x in arp(rng, "|".join(["S, P, S R", "m,, D,, m, P,", "S, P, R S", "S, P, S P,"] * 20), "0 - 1 2", sa / 2, 0, .08) if x[0] < end - 8]
+    second = lute(rng, n, tune(a, sa / 1, 16 + 96) + tune(b + "|" + a, sa / 2, 16 + 192), when, .7, .5, .6, .006, 32)
+    ting = bowl(rng, n, [(b0, 1, 3136 * (1 if b0 % 8 else 1.06), "") for b0 in range(16, end - 8, 4)], when, 1, .16)
+    return mix(rng, n, [(pipe, 0, .15, .22), (madal(rng, n, beats, when, sa), -5, -.15, .15), (madal(rng, n, claps, when, sa), -10, .5, .4), (lute(rng, n, pluck, when, .4, .4, .5, .006, 32), -10, -.45, .2),
+                        (second, -6, .4, .2), (ting, -19, .3, .2)], -20, 1.1)
+
+
+def monsoon():
+    """It has rained since yesterday and it will rain tomorrow. A low flute under the roof, a bow that only breathes."""
+    rng = np.random.default_rng(43); sa = 277.18
+    song = ("/R:5 m:1 /R:4 -:3 | m P:3 n:1 /P:4 -:3 | m P n:2 /S':6 -:3 | n P /m:3 R m /R:4 -:3 | S R n,:3 /S:5 -:3 | "
+            "P:2 /S':4 R' S' n:2 P:4 -:3 | m P n P /m:3 /R:5 -:3 | R m R S n,:2 /S:6")
+    end = 8 + beats_in(song) + 4; when = clock(66, end, 13, .05, .3); n = int((when(end) + 7) * SR)
+    drops = [x for x in arp(rng, "|".join(["S, P, S R", "n,, P, S m", "S, P, n S'", "P,, R, P, R"] * 9), "0 - 1 - 2 3 - -", sa, 2, .15) if x[0] < end - 5]
+    answer = [x for at, t in ((19, "S'' n' P':2"), (33, "R'' S'' n':2"), (60, "P' m' R':2"), (75, "n' P' m':2"), (90, "m' R' S':2")) for x in tune(t, sa, at)]
+    under = sarangi(rng, n, "S,:26 P,,:13 n,,:13 S,:30 P,,:10 S,:16", sa / 1, when, 2, 1, .05, 60)
+    swell_ = sarangi(rng, n, "/S:6 -:20 /P,:6 -:20 /m,:6 -:18 /S:6", sa, when, 8 + 9, 1, .15, 26)
+    return mix(rng, n, [(flute(rng, n, song, sa, when, 8, 1, 1.5, 13), 0, .1, .5), (under, -15, -.3, .5), (swell_, -9, .45, .5), (lute(rng, n, drops, when, .5, .05, 1.2, .02, 13), -7, -.3, .4),
+                        (lute(rng, n, answer, when, .4, .2, .8, .02, 13, course=False), -9, .5, .6), (bowl(rng, n, tune("S' -:25 P -:25 S' -:27 S'", sa / 2, 0), when, 1, 1.3), -17, 0, .6)], -22, 2.4)
+
+
+def dashain():
+    """The first clear morning after the rain. Kites, golden rice, a sky with no top."""
+    rng = np.random.default_rng(47); sa = 329.63
+    a = "S R P:4 | D P S':4 | R' S' D:2 P:2 | G:4 -:2 | S R P:4 | D S' G':4 | R' S' D P R':2 | S':5 -"
+    b = "G':3 R' S' R' | G':2 P':3 - | G' R' S':2 D S' | R':5 - | P':3 G' R' S' | D:2 S':3 - | P D S' R' G' R' | S':5 -"
+    end = 12 + 48 * 4 + 12; when = clock(166, end, 48, .03, .35, 6); n = int((when(end) + 6) * SR)
+    strum = [x for x in arp(rng, "|".join(["S, P, S G", "D,, S, G, D,", "S, P, R P", "P,, R, P, R"] * 9), "0 1 2 3 2 1", sa, 0, .06) if x[0] < end - 10]
+    pipe = flute(rng, n, a, sa, when, 12, 1, 1.0, 48) + flute(rng, n, b + "|" + a, sa, when, 12 + 96, 1, 1.0, 48)
+    pluck = lute(rng, n, tune(a, sa, 12 + 48) + tune(a, sa / 1, 12 + 144) + tune("S' D P S:3", sa, end - 9), when, .85, .55, 1)
+    bow = sarangi(rng, n, "P,:6 S:6 G,:4 P,:2 G,:6 | P,:6 S:6 R:4 D,:2 S:6 | G:6 R:4 G:2 | S:6 P,:6 | G:6 D,:4 S:2 | P,:6 S:6 | " + a, sa, when, 12 + 48, 1, .35, 48)
+    light = [(b0 * 6 + p, k, s) for b0 in range(10, (end - 12) // 6) for p, k, s in ((0, "D", .6), (2, "t", .35), (3, "T", .5), (5, "t", .4)) if rng.random() > .06]
+    return mix(rng, n, [(pipe, 0, .15, .4), (lute(rng, n, strum, when, .55, .3, 1), -8, -.35, .25), (pluck, -4, .3, .25), (bow, -6, -.4, .4), (madal(rng, n, light + [(end - 9, "D", .7)], when, sa), -10, -.1, .2),
+                        (bowl(rng, n, tune("S' -:47 S' -:47 S' -:47 S' -:47 S'", sa, 12), when, 1, .8), -16, .4, .5)], -20, 1.8)
+
+
+def high_pass():
+    """Air with nothing in it. One flute, one low string. Then somebody small is there, and it is warm."""
+    rng = np.random.default_rng(53); sa = 587.33
+    thin = "P,:4 -:3 | n, /S:5 -:3 | R S n, P,:4 -:4 | g,:2 R, /P,:5 -:4 | S R /g:4 R S -:4 | n, P, g,:2 /R,:5 -:5"
+    warm = "G,:2 P, D,:3 - | S:2 D, P,:3 - | G,:2 R, G,:2 P, | /R,:4 -:2 | G, P, D,:2 S R | S:6"
+    turn = 6 + beats_in(thin); end = turn + beats_in(warm) + 9; when = clock(72, end, 14, .05, .3); n = int((when(end) + 7) * SR)
+    low = sarangi(rng, n, "S,,:20 g,,:9 P,,,:12 S,,:16", sa, when, 3, 1, .05, 70)
+    glow = sarangi(rng, n, "G,,:7 S,,:7 G,,:6 R,,:6 D,,:4 P,,:2 S,,:12", sa, when, turn, 1, .2, 40)
+    strings = [x for x in arp(rng, "|".join(["S,, P,, S, G,", "D,,, S,, G,, D,,", "S,, P,, S, G,", "P,,, R,, P,, R,", "D,,, S,, G,, D,,", "S,, P,, S, G,", "S,, P,, S, G,"]), "0 1 2 3 2 1", sa, turn, .05) if x[0] < end - 5]
+    tune_ = lute(rng, n, tune(warm, sa / 2, turn), when, .5, .3, 1.2, .015)
+    return mix(rng, n, [(flute(rng, n, thin + "|" + warm, sa, when, 6, 1, 1.7, 14), 0, .1, .7), (low, -10, -.35, .6), (glow, -7, .35, .5), (lute(rng, n, strings, when, .6, .1, 1.2, .015), -6, -.3, .35), (tune_, -8, .3, .35),
+                        (bowl(rng, n, star(end - 9, 1.5), when, 1, .8), -10, .2, .7), (bowl(rng, n, tune("S,,,:1", sa, turn), when, 1, 1.2), -13, 0, .6)], -22, 3.0)
+
+
+def last_lamp():
+    """Begins with one lamp in one kitchen. Then a neighbour comes, then the next one, then all of them stand on the roof."""
+    rng = np.random.default_rng(59); sa = 196.0
+    end = 48 * 3 + 24 + 14; when = clock(124, end, 48, .035, .4, 8); n = int((when(end) + 7) * SR)
+    half = "G:2 P D:3 | S' R' S' D:3 | P:2 G R:2 G | S:6"
+    soft = [x for x in arp(rng, "|".join([HOME_CHORDS] * 8), "0 2 3 1 3 2", sa) if 18 <= x[0] < end - 12]
+    alone = lute(rng, n, tune(HOME_A, sa * 2, 0), when, .8, .45, 1.1)
+    bow = sarangi(rng, n, HOME_B, sa, when, 48, 1, .35) + sarangi(rng, n, HOME_A + "|" + half, sa, when, 96, 1, .45)
+    pipe = flute(rng, n, HOME_A + "|" + half, sa * 2, when, 96)
+    joined = lute(rng, n, tune(HOME_A + "|" + half, sa * 2, 96), when, .9, .6)
+    deep = sarangi(rng, n, "S,:12 D,,:6 P,,:6 S,:12 P,,:6 S,:6 | S,:6 D,,:6 P,,:6 S,:12", sa * 1, when, 96, 1, .15, 48)
+    steps = [(b0 * 6 + p, k, s * (.55 if b0 < 16 else .75 if b0 < 24 else 1)) for b0 in range(12, 28) for p, k, s in ((0, "D", .85), (2, "t", .4), (3, "T", .6), (4, "t", .35), (5, "G", .5)) if rng.random() > .04]
+    rings = bowl(rng, n, tune("S:24 P:24 S:24 S:14", sa * 2, 96), when, 1, 1)
+    return mix(rng, n, [(alone, -4, .05, .22), (lute(rng, n, soft, when, .6, .15), -9, -.25, .22), (bow, -2, .35, .3), (pipe, -1, -.35, .35), (joined, -5, .1, .2), (deep, -9, .4, .4),
+                        (madal(rng, n, steps + [(end - 14, "D", .8)], when, sa), -6, -.1, .2), (rings, -12, .1, .5), (bowl(rng, n, star(end - 12, 1.5), when, 1, .9), -9, .25, .6)], -19.5, 1.8)
+
+
+def he_comes():
+    """Four white paws on the middle of the road. One note; then one more; at the door the whole village plays, and stops with the last step still open."""
+    rng = np.random.default_rng(61); sa = 261.63
+    song = ("S. -:3 | S. - G. - | S. - G. - | P:.5. M:.5. P. -:2 | D. P. M:.5 P:.5 G | -:2 R. - | S. - G. - | P:.5. D:.5. S'. -:2 | D:.5 P:.5 G. R. D,. | S:2 -:2 | "
+            "S'. - D. - | P:.5. D:.5. P:.5. M:.5. G - | R. G. P:.5 G:.5 R. | G. P. D. S'. | G P D:2 | S' D P:2 | G' R' S':2 | D S' R':4 -:2")
+    end = beats_in(song); when = clock(86, end, 16, .02, .3, 6); n = int((when(end) + 5) * SR)
+    paws = lute(rng, n, tune(song, sa * 2), when, .8, .5, .7, .006, 16, course=False)
+    walk = "S,. -. P,. -. | S,. -. P,. -. | D,,. -. G,. -. | P,,. -. R,. -. |" * 4
+    walk = lute(rng, n, [x for x in tune(walk, sa, 12) if x[0] < end - 8] + tune("P,, P, R", sa, end - 6), when, .6, .2, .8, .008, 16)
+    taps = [(b0 + o, k, s * (.5 if b0 < 36 else 1)) for b0 in np.arange(20, end - 8, 4.0) for o, k, s in (((1, "t", .5), (2.5, "t", .35), (3, "K", .3)) if b0 < 40 else ((0, "D", .7), (1, "t", .5), (2, "T", .55), (2.5, "t", .4), (3, "G", .5)))]
+    pipe = flute(rng, n, "S':3 D | P:2 G:2 | R G P R | G P D S' | G P D:2 | S' D P:2 | G' R' S':2 | D S' R':5", sa * 2, when, 40, 1, 1, 16)
+    bows = sarangi(rng, n, "S:4 G:4 D,:4 S:4 | D:3 G | P:2 M G | R:4 | P,:4 | S:4 | P,:2 D,:2 | S:4 | G, S R:5", sa, when, 24, 1, .35, 16)
+    nearer = np.interp(np.arange(n) / SR, [0, when(44)], [.22, 1])  # he is far away at first
+    ting = bowl(rng, n, tune("S' -:15 S' -:15 S' -:15 S' -:15 P", sa, 8), when, 1, .7)
+    return mix(rng, n, [(paws * nearer, -3, .1, .22), (walk * nearer, -6, -.3, .2), (madal(rng, n, taps, when, sa), -6, -.1, .18), (pipe, -2, .35, .35), (bows, -5, .4, .4), (ting, -13, .5, .4)], -20.5, 1.6)
+
+
+def tihar():
+    """Evening. On every step in the valley somebody is putting down a small light and shielding it with one hand."""
+    rng = np.random.default_rng(67); sa = 220.0
+    a = "P:2 D S':3 | D P G:4 | G:2 P D:3 | P G R:4 | S R G:2 P:2 | /S':3 D P:2 | G P G R:3 | S:5 -"
+    b = "S':2 R' G':3 | R' S' D:4 | S':2 D P:3 | G P D:4 | R':2 S' D:3 | P D /G:4 | R G P:2 D:2 | S':5 -"
+    end = 24 + 48 * 3 + 12; when = clock(116, end, 48, .035, .35); n = int((when(end) + 7) * SR)
+    chords = "|".join(["S, P, S G", "S, P, S G", "D,, S, G, D,", "P,, P, R P", "S, P, S G", "D,, S, G, D,", "P,, P, R P", "S, P, S G"] * 4)
+    soft = [x for x in arp(rng, chords, "0 1 2 3 2 1", sa, 0, .05) if x[0] < end - 9]
+    bells = [(b0 * 6 + p, 1, sa * k, "") for b0 in range((end - 9) // 6) for p, k in (((0, 8), (2, 6), (4, 5)) if b0 % 2 else ((0, 6), (3, 8))) if rng.random() > .12]
+    pipe = flute(rng, n, a, sa * 2, when, 24) + flute(rng, n, a, sa * 2, when, 24 + 96)
+    bow = sarangi(rng, n, b, sa, when, 24 + 48, 1, .3) + sarangi(rng, n, "S:12 | D,:6 P,:6 | S:12 | P,:6 S:6", sa, when, 24 + 96, .5, .1, 48)
+    second = lute(rng, n, tune(a, sa, 24 + 96) + tune("P D S:6", sa * 2, end - 9), when, .6, .4)
+    feet = [(b0 * 6 + p, k, s) for b0 in range(12, (end - 12) // 6) for p, k, s in ((0, "G", .4), (3, "t", .45), (5, "t", .3))]
+    return mix(rng, n, [(pipe, 0, -.15, .4), (bow, -2, .35, .35), (lute(rng, n, soft, when, .6, .15), -7, -.3, .25), (bowl(rng, n, bells, when, 1, .28), -14, .3, .5), (second, -7, .2, .25), (madal(rng, n, feet, when, sa), -13, -.1, .2),
+                        (bowl(rng, n, tune("S -:47 S -:47 S -:47 S", sa, 0), when, 1, 1.2), -14, 0, .6)], -21, 2.0)
+
+
+def the_end():
+    """One hundred and eight lamps, seen from the roof. The first line of the house, and then the star."""
+    rng = np.random.default_rng(71); sa = 293.66
+    end = 24 + 9; when = clock(53, end, 24, .04, .3, 7); n = int((when(end) + 7) * SR)
+    line_ = "G:2 P D:3 | S':2 D P:3 | G:2 R S:2 R | S:5 -"
+    soft = [x for x in arp(rng, "S,, P,, S, G, | D,,, S,, G,, D,, | S,, P,, R, G, | S,, P,, S, G, | S,, P,, S, R,", "0 1 2 3 2 1", sa, 0, 0) if x[0] < end - 6]
+    return mix(rng, n, [(flute(rng, n, line_, sa, when, 0, 1, 1.4), -1, -.15, .55), (lute(rng, n, tune(line_, sa, 0), when, .6, .3, 1.2, .015), -5, .15, .3), (lute(rng, n, soft, when, .55, .1, 1.3, .015), -7, -.3, .35),
+                        (sarangi(rng, n, "S,:12 P,,:6 S,:14", sa, when, 0, 1, .1, 60), -13, .35, .5), (bowl(rng, n, star(24, 1.5), when, 1, 1.2), -4, .1, .7), (bowl(rng, n, tune("S,", sa, 24), when, 1, 1.2), -10, 0, .6)], -22, 2.8)
+
+
+PIECES = [arrival, house_dark, home, village, market, forest, rain, night, kitler,
+          race, holi, monsoon, dashain, high_pass, last_lamp, he_comes, tihar, the_end]
 
 if __name__ == "__main__":
     for piece in PIECES:

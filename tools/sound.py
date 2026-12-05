@@ -438,7 +438,7 @@ def shots():
                                       (np.sin(2 * np.pi * np.cumsum(880 * k * (1 + .01 * wander(r(i), .7, 20)) - 140 * secs(.7)) / SR) * shape(.7, (0, 0), (.15, .5), (.5, 1), (.7, 0)) ** 2, 0, .13)) for i, k in ((1, 1), (2, 1.12))]),
         # animals
         "cat_mew": (-23, lambda: [lp(x, 7500) for x in [hp(src("cat_softmew.wav", .15, 2.3), 200), hp(src("cat_mewfood.wav", .5, 1.1), 250), hp(src("cat_mewpurr2.wav", .1, 1.4), 200), hp(src("Meow.ogg"), 200)]]),
-        "purr": (-25, lambda: [drawn(warm_purr(src("cat_purrsleepy_loop.wav", a, a + 2.6)), (0, 0), (.4, 1), (2.0, 1), (2.6, 0)) for a in (.2, 2.8)]),
+        "purr": (-25, lambda: [drawn(for_phones(warm_purr(src("cat_purrsleepy_loop.wav", a, a + 2.6)), -7, 1300), (0, 0), (.4, 1), (2.0, 1), (2.6, 0)) for a in (.2, 2.8)]),
         "dog_bark": (-19, lambda: [hp(src("dog_barking_mono.wav", a, b), 130) for a, b in ((0, .32), (.5, .84), (1.67, 2.04))]),
         "dog_pant": (-30, lambda: [pant(r(i)) for i in (1, 2)]),
         "chicken": (-24, lambda: [lp(hp(x, 250), 7000) for x in [src("Hen_announcing_shes_lain_an_egg.wav", .3, 1.65), src("Chickens_demanding_food.wav", 5.6, 6.6), src("Chickens_demanding_food.wav", 8.55, 10.0), src("Chickens_demanding_food.wav", 1.95, 3.2)]]),
@@ -461,7 +461,7 @@ def shots():
         "forge": (-20, lambda: [far_away(r(i), mixed(*[(lp(speed(src("blacksmithhammer.wav"), k * q), 5000), at, g) for at, g, q in hits]), .15, .8)
                                 for i, k, hits in ((1, 1, ((0, 1, 1), (.62, .9, 1.01), (1.24, 1, .99), (1.55, .35, 1.2))), (2, 1.05, ((0, .9, 1), (.6, 1, 1.02), (.9, .35, 1.2))), (3, .97, ((0, 1, 1), (.65, .9, 1), (1.3, .95, 1.01), (1.95, 1, .99))))]),
         "voices": (-27, lambda: [voice(20, 30, 5), voice(55, 78, 21), voice(88, 44, 38)]),
-        "thunder_far": (-19, lambda: [thunder(r(4), 6.5), thunder(r(7), 8), drawn(lp(speed(src("sfx100v2_thunder_01.ogg"), .7), 320), (0, 0), (.3, 1), (6.5, 1), (7.4, 0))]),
+        "thunder_far": (-19, lambda: [for_phones(x, -10, 800) for x in (thunder(r(4), 6.5), thunder(r(7), 8), drawn(lp(speed(src("sfx100v2_thunder_01.ogg"), .7), 320), (0, 0), (.3, 1), (6.5, 1), (7.4, 0)))]),
         "temple_bell": (-20, lambda: [speed(src("Striking_a_bell_15cm_large.wav", a, b), k) for a, b, k in ((15.3, 22.5, .62), (32.05, 39, .62), (46.28, 50.7, .66))]),
         "sheep": (-22, lambda: [lp(hp(x, 170), 7000) for x in [src("Sheep_bleating.ogg", .5, 1.72), src("Sheep_bleating.ogg", 5.55, 7.2), src("Corner_of_a_sheep_field_in_summer.wav", 10.0, 11.5), speed(src("Corner_of_a_sheep_field_in_summer.wav", 18.95, 20.3), 1.22)]]),
         "sheep_bell": (-30, lambda: [mixed(*[(lp(hp(speed(src("Cowbell.ogg", a, b), 1.55 * k), 500), 6500), at, g) for a, b, at, g in ((0, 1.1, 0, 1), (1.95, 3.0, .33, .6), (5.95, 6.7, .6, .75))]) for k in (.94, 1.0, 1.08)]),
@@ -481,6 +481,7 @@ def shots():
                                            (grains(r(i), 2.6, 11, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / 110), .5) * shape(2.6, (0, 0), (.6, 1), (2.6, 0)), .2, .4)) for i in (1, 2, 3)]),
         "kite_string": (-30, lambda: [mixed((np.sin(2 * np.pi * np.cumsum(hz * (1 + .22 * np.sin(np.pi * secs(.9) / .9)) * (1 + .01 * wander(r(i), .9, 18))) / SR) * (1 + .5 * wander(r(i), .9, 30)) * shape(.9, (0, 0), (.1, 1), (.9, 0)) ** 1.5, 0, .5),
                                              (bp(hiss(r(i), .9), 1200, 5200) * shape(.9, (0, 0), (.15, 1), (.7, .5), (.9, 0)) * (1 + .6 * wander(r(i), .9, 45)), 0, .8), (creak(r(i), .8, 40, 90), .05, .14)) for i, hz in ((1, 236), (2, 262), (3, 220))]),
+        "hand_bell": (-27, lambda: [mixed(*[(ring(1.6, [(hz, 1, 1.5), (hz * 1.004, .6, 1.4), (hz * 2.42, .5, .8), (hz * 4.1, .3, .4)], .001), .0 + i * gap, .55 + .45 * np.sin(np.pi * (i + 1) / (n + 1))) for i in range(n)]) for hz, gap, n in ((1568, .15, 9), (1865, .13, 12), (1397, .17, 8))]),
         "swing_creak": (-29, lambda: [mixed((lp(creak(r(50 + i), 1.1, 9, 26 + 3 * i), 2400), 0, 1), (bp(hiss(r(i), 1.1), 250, 900) * shape(1.1, (0, 0), (.5, 1), (1.1, 0)), 0, .16)) for i in range(4)]),
         # work of the year
         "rice_plant": (-28, lambda: [mixed((lp(speed(src("mud02.ogg"), .7 + .07 * i), 2300), 0, 1), (lp(speed(src("bubble_0%d.ogg" % (1 + i % 3)), .8), 2600), .2, .22), (lp(speed(src("splash_0%d.ogg" % (4 + i)), 1.15), 3200), .06, .28)) for i in range(4)]),
@@ -498,6 +499,12 @@ def shots():
         "sleep": (-26, lambda: [mixed((tune_fx("G D, P, S,:3", 392, 5, .62), 0, .8), (ring(5, BOWL(196, 1), .06), 1.9, .4))]),
         "wake": (-25, lambda: [mixed((tune_fx("S, P, D, S G:3", 392, 4.5, .34), 0, .9), (bird_whistle(r(5), [(0, .09, 2500, 2900), (.14, .08, 2700, 3100), (.27, .14, 3000, 2500)]), 1.6, .12))]),
     }
+
+
+def for_phones(x, db, top):
+    """Phones play almost nothing below 350 Hz: bent overtones from there to top, this many dB against the sound, let the ear fill in the rest."""
+    over = bp(np.tanh(8 * unit(x)), 380, top, 2)
+    return x + over * 10 ** ((loudness(x, gate=False) + db - loudness(over, gate=False)) / 20)
 
 
 def warm_purr(x):
@@ -579,7 +586,37 @@ def loops():
             for x, late_, k in ((thump, 0, g), (knock, 60, g * .55)): out[(at + late_ + np.arange(len(x))) % n] += x * k
         shake = level(grains(q, s, 46, lambda k: ring(.04, [(k.uniform(900, 3100), 1, .02), (k.uniform(300, 700), .7, .03)], .0004), .6), -34)
         body = level(round_loop(src("engine_sound.mp3", 1.2, 9), s, 1), -27)
-        return around(lambda v: lp(v, 3200), level(out, -22) + body + shake)
+        return around(lambda v: lp(for_phones(v, -7, 1600), 3200), level(out, -22) + body + shake)
+
+    def feast():
+        """A drum, clapping hands and people who laugh, from the far side of the market."""
+        import sound_music as m
+        q = r(95); s = 24.0; when = lambda b: np.asarray(b, float) * s / 80 + .05; plain = [(0, "D", .9), (1.5, "t", .4), (2, "T", .6), (3, "T", .4), (4, "G", .75), (5, "T", .5), (6, "K", .5), (7, "t", .4)]
+        beats = m.drums(10, 8, plain, [(0, "D", .9), (1, "T", .5), (2, "T", .6), (3, "G", .7), (4, "T", .6), (5, "T", .7), (6, "D", .8), (7, "T", .6)], q)
+        n = int(s * SR); drum = m.madal(q, n + SR, beats, when, 293.66); drum[:SR] += drum[n:]; drum = drum[:n]
+        claps = np.zeros(n)
+        for b in range(10):
+            for beat in (2, 6):
+                for hand in range(6):
+                    c = bp(q.standard_normal(1500), 700, 2600) * np.exp(-np.arange(1500) / 220); claps[(int((when(b * 8 + beat) + q.normal(0, .018)) * SR) + np.arange(1500)) % n] += c * q.uniform(.4, 1)
+        people = np.zeros(n)
+        for k in range(9):
+            x = laughs(r(200 + k), q.integers(2, 5), 2.6); people[(int((k + q.uniform(0, .6)) * s / 9 * SR) + np.arange(len(x))) % n] += unit(x) * q.uniform(.4, 1)
+        out = around(lambda v: lp(hp(v, 60), 3400, 1), level(drum, -20) + level(claps, -31) + level(people, -26))
+        return np.roll(out, -int(8.4 * SR))          # the file starts between two strokes
+
+    def flutter():
+        """Thin paper on two sticks, trembling in a wind that comes and goes."""
+        q = r(96); s = 9.0; n = int(s * SR); out = np.zeros(n)
+        sheets = [unit(hp(src("paper_0%d.ogg" % i), 250)) for i in (1, 2, 3)]
+        wind = lambda t: .55 + .28 * np.sin(2 * np.pi * 2 * t / s) + .17 * np.sin(2 * np.pi * 5 * t / s + 1)
+        t = 0.0
+        while t < s:
+            sheet = sheets[q.integers(3)]; m = int(q.uniform(.045, .08) * SR); a = q.integers(0, len(sheet) - m)
+            flap = unit(sheet[a:a + m]) * np.sin(np.pi * np.linspace(0, 1, m) ** .6) ** 1.5
+            out[(int(t * SR) + np.arange(m)) % n] += flap * wind(t) ** 1.6 * q.uniform(.6, 1)
+            t += q.normal(1, .12) / (8 + 9 * wind(t))
+        return around(lambda v: lp(v, 5200, 1), out)
 
     def murmur():
         """Real market voices, laid over each other until no word is left, heard from the next lane."""
@@ -620,9 +657,11 @@ def loops():
         "market": (-25, murmur),
         "stove": (-27, lambda: level(round_loop(hp(src("fire.wav", 0, 14.4), 55), 13, 1), -21) + level(grains(r(70), 13, 2.2, lambda q: bp(q.standard_normal(500), 900, 5200) * np.exp(-np.arange(500) / q.uniform(25, 90)), .9), -26)),
         "bus": (-21, diesel),
+        "feast": (-24, feast),
+        "kite_flutter": (-28, flutter),
         "kitchen": (-28, lambda: level(round_loop(lp(src("cooking_without_cover_01_0.ogg", 0, 9.9), 3500), 8.8, 1), -21) + level(round_loop(lp(src("boilingwater01.wav", 5, 15), 1800), 8.8, 1), -25)),
         "tap": (-26, lambda: round_loop(lp(hp(src("kitchensink01.wav", 6, 15), 200), 4000, 1), 8, .8)),
-        "purr": (-26, lambda: round_loop(lp(warm_purr(src("cat_purractive_loop.wav")), 1100, 4), 7.2, .6)),
+        "purr": (-26, lambda: round_loop(for_phones(lp(warm_purr(src("cat_purractive_loop.wav")), 1100, 4), -7, 1300), 7.2, .6)),
         # the bicycle
         "tyre_dirt": (-29, lambda: rolling(1, 160, 500, 2800, 180, 5)),
         "tyre_gravel": (-26, lambda: rolling(2, 420, 900, 5200, 260, 3)),
