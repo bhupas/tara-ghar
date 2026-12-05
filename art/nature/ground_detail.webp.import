@@ -4,15 +4,16 @@ importer="2d_array_texture"
 type="CompressedTexture2DArray"
 uid="uid://buok8dr8lchij"
 path.s3tc="res://.godot/imported/ground_detail.webp-657976d7381d4481d659d5e4b593b63a.s3tc.ctexarray"
+path.etc2="res://.godot/imported/ground_detail.webp-657976d7381d4481d659d5e4b593b63a.etc2.ctexarray"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nature/ground_detail.webp"
-dest_files=["res://.godot/imported/ground_detail.webp-657976d7381d4481d659d5e4b593b63a.s3tc.ctexarray"]
+dest_files=["res://.godot/imported/ground_detail.webp-657976d7381d4481d659d5e4b593b63a.s3tc.ctexarray", "res://.godot/imported/ground_detail.webp-657976d7381d4481d659d5e4b593b63a.etc2.ctexarray"]
 
 [params]
 

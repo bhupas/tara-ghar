@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3eyt4fy8ejf5"
 path.s3tc="res://.godot/imported/letter.png-8fa15c344140d79b71ce880f8796bdcd.s3tc.ctex"
+path.etc2="res://.godot/imported/letter.png-8fa15c344140d79b71ce880f8796bdcd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/ui/letter.png"
-dest_files=["res://.godot/imported/letter.png-8fa15c344140d79b71ce880f8796bdcd.s3tc.ctex"]
+dest_files=["res://.godot/imported/letter.png-8fa15c344140d79b71ce880f8796bdcd.s3tc.ctex", "res://.godot/imported/letter.png-8fa15c344140d79b71ce880f8796bdcd.etc2.ctex"]
 
 [params]
 

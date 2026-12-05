@@ -1,7 +1,7 @@
 extends Node
 ## Tests for everything you hear. Run: "$GODOT" --headless --path . res://tests/sound_test.tscn
 
-const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock"
+const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock bus_horn machine_turn machine_done job_done sheep sheep_bell crow_many kite_wind kite_string swing_creak rice_plant honey coal glass_wipe cloth splash_colour crowd_happy bowls thunder_near cat_answer cat_eats"
 const SURFACES := ["grass", "leaves", "dirt", "gravel", "stone", "mud", "snow", "water", "wood"]
 const MOODS := ["arrival", "house_dark", "home", "village", "forest", "rain", "night", "kitler", "market"]
 
@@ -202,6 +202,22 @@ func test_loop_fades() -> void:
 	wait(1.0)
 	check(not taps[1].playing, "without a place, all of them stop")
 
+func test_the_bus_carries_its_engine() -> void:
+	var bus := Node3D.new(); add_child(bus); bus.position = Vector3(300, 82, 110)
+	sound.loop("bus", true, bus)
+	wait(1.0)
+	bus.position.x += 40.0
+	sound.loop("bus", true, bus, 1.4)
+	wait(0.1)
+	var engines: Array = sound._loops.bus
+	check(engines.size() == 1 and engines[0].playing and engines[0].global_position == bus.global_position, "one engine, where the bus is")
+	check(is_equal_approx(engines[0].pitch_scale, 1.4), "faster is higher")
+	sound.loop("bus", false, bus)
+	wait(1.0)
+	check(not engines[0].playing, "and it stops")
+	bus.free()
+	wait(0.2)
+
 func test_bike_and_purr_stop_by_themselves() -> void:
 	sound.bike(6.0, "gravel")
 	wait(0.2)
@@ -214,6 +230,9 @@ func test_bike_and_purr_stop_by_themselves() -> void:
 	sound.purr(8.0)
 	wait(2.0)
 	check(near > strength("purr") and strength("purr") > 0.0, "fainter when he is further away")
+	sound.purr(60.0)
+	wait(2.0)
+	check(strength("purr") > 0.05, "on a quiet night you hear him from 60 m")
 	wait(8.0)
 	check(strength("purr") == 0.0, "and it fades")
 

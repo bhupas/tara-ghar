@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dumq1w1mx277l"
 path.bptc="res://.godot/imported/noise.png-335a79a467fcadeed9586e879df12f32.bptc.ctex"
+path.astc="res://.godot/imported/noise.png-335a79a467fcadeed9586e879df12f32.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nature/noise.png"
-dest_files=["res://.godot/imported/noise.png-335a79a467fcadeed9586e879df12f32.bptc.ctex"]
+dest_files=["res://.godot/imported/noise.png-335a79a467fcadeed9586e879df12f32.bptc.ctex", "res://.godot/imported/noise.png-335a79a467fcadeed9586e879df12f32.astc.ctex"]
 
 [params]
 

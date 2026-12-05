@@ -7,7 +7,7 @@ func _ready() -> void:
 	for row: Array in ROWS:
 		var key: String = row[1]
 		var name_label := Label.new()
-		name_label.text = row[0]
+		name_label.text = "Turning speed" if Touch.on and row[1] == "look" else row[0]
 		add_child(name_label)
 		var control: Control
 		if row.size() == 4:

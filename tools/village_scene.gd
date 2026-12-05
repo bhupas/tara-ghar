@@ -579,7 +579,7 @@ func forest_places() -> void:
 	var spring := far_place("hot_spring", "Hot_spring", -6.0, 22.0); model("hot_basin", "Basin", Vector3(0, 0.1, 0), 0.0, spring); bench(spring, 0.0, 3.6, PI)
 
 func south_places() -> void:
-	var swing := far_place("swing_tree", "Swing", 1.5, -1.0); model("swing", "Ping", Vector3.ZERO, PI / 2, swing); on(swing, "tree_shade", "Tree", -6.6, -5.0, 0.7); lantern(103, "stone", ground(swing, 3.6, -3.4), 0.0, swing); bench(swing, -4.0, 3.0, PI / 2)
+	var swing := far_place("swing_tree", "Swing", 1.5, -1.0); model("swing", "Ping", Vector3.ZERO, PI / 2, swing); on(swing, "tree_shade", "Tree", -5.5, -10.0, 0.7); lantern(103, "stone", ground(swing, 3.6, -3.4), 0.0, swing); bench(swing, -4.0, 3.0, PI / 2)
 	seat("swing_seat", Vector3(0, 0.75, 0), -PI / 2, swing, Vector3(0.7, 0.6, 1.0))
 	var old := far_place("old_bus", "Old_bus", 0, 0, 0.6); model("old_bus", "Bus", Vector3.ZERO, 0.0, old)
 	var stop := far_place("landslide", "Bus_stop", -14.0, -16.0); stop.rotation.y = atan2(world.places.landslide[0] - 12.0 - stop.position.x, 8.0); model("bus_stop", "Stop", Vector3.ZERO, 0.0, stop)
