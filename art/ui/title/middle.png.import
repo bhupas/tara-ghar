@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn40m5io38gw4"
 path.s3tc="res://.godot/imported/middle.png-9401e60782837e143d5d39b8e048e337.s3tc.ctex"
+path.etc2="res://.godot/imported/middle.png-9401e60782837e143d5d39b8e048e337.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/ui/title/middle.png"
-dest_files=["res://.godot/imported/middle.png-9401e60782837e143d5d39b8e048e337.s3tc.ctex"]
+dest_files=["res://.godot/imported/middle.png-9401e60782837e143d5d39b8e048e337.s3tc.ctex", "res://.godot/imported/middle.png-9401e60782837e143d5d39b8e048e337.etc2.ctex"]
 
 [params]
 

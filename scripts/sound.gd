@@ -5,7 +5,9 @@ extends Node
 ## Metres at which a sound is still at full strength. It fades from there and is gone at 25 times as far. Others: 4.
 const REACH := {"dog_bark": 14.0, "rooster": 22.0, "goat": 10.0, "cow": 14.0, "cow_bell": 9.0, "crow": 18.0, "owl": 30.0,
 	"cuckoo": 30.0, "frog": 7.0, "chicken": 6.0, "duck": 7.0, "hammer": 9.0, "forge": 26.0, "voices": 8.0, "pots": 7.0,
-	"door_fall": 12.0, "bell_bike": 9.0, "temple_bell": 120.0, "thunder_far": 120.0}
+	"door_fall": 12.0, "bell_bike": 9.0, "temple_bell": 120.0, "thunder_far": 120.0, "thunder_near": 120.0, "bus_horn": 40.0, "bus": 12.0,
+	"sheep": 12.0, "sheep_bell": 8.0, "crow_many": 25.0, "cat_answer": 30.0, "crowd_happy": 12.0, "splash_colour": 7.0, "machine_turn": 7.0, "machine_done": 12.0,
+	"swing_creak": 6.0, "kite_wind": 8.0}
 const TYRES := {"dirt": "tyre_dirt", "gravel": "tyre_gravel", "stone": "tyre_stone", "wood": "tyre_stone", "grass": "tyre_grass",
 	"leaves": "tyre_grass", "snow": "tyre_grass", "mud": "tyre_wet", "water": "tyre_wet"}
 ## Seconds from silence to full strength, by the branch of the scene. Loops from loop(): half a second.
@@ -20,6 +22,7 @@ var _songs := {}
 var _files := []
 var _task := WorkerThreadPool.add_task(_fetch.bind(_files))          ## 250 small files: read beside the title, not before it
 var _loops := {}              ## name: its players, one for each place
+var _carried := {}            ## player: the Node3D it moves with
 var _aim := {}                ## player: the strength it is fading to
 var _missing := {}
 var _tick := 0.0
@@ -120,22 +123,28 @@ func bike(speed: float, surface: String, pedalling := false) -> void:
 
 ## Kitler is this many metres away. Fades some seconds after the last call.
 func purr(distance: float) -> void:
-	_purr = clampf(1.0 - distance / 10.0, 0.0, 1.0)
+	_purr = maxf(exp(-distance / 26.0) - 0.03, 0.0)      # still a tenth of it at 55 m, gone at 90
 	_purr_left = 4.0
 
-## A sound that lasts: "stove", "kitchen", "tap". Two spots more than 2 m apart are two sounds. Off without a spot stops all.
-func loop(id: String, on: bool, at: Variant = null) -> void:
+## A sound that lasts: "stove", "kitchen", "tap", "bus". at is a spot, or a Node3D that carries it along.
+## Two spots more than 2 m apart are two sounds. Off without a spot stops all.
+func loop(id: String, on: bool, at: Variant = null, pitch := 1.0) -> void:
+	var carrier: Node3D = at if at is Node3D else null
+	if carrier: at = carrier.global_position
 	for player: Node in _loops.get(id, []):
-		if at == null or not player is Node3D or player.global_position.distance_to(at) < 2.0:
+		if at == null or not player is Node3D or (_carried.get(player) == carrier if carrier else player.global_position.distance_to(at) < 2.0):
 			_aim[player] = float(on)
+			player.pitch_scale = pitch
 			if on:
 				if at != null and player is Node3D: player.global_position = at
 				return
 	if not on: return
 	var path := "res://audio/loop/%s.ogg" % id
 	if not ResourceLoader.exists(path): return _miss("loop", id)
-	var player := _player(load(path), at, 0.0, 4.0)
+	var player := _player(load(path), at, 0.0, REACH.get(id, 4.0))
 	player.volume_linear = 0.0
+	player.pitch_scale = pitch
+	if carrier: _carried[player] = carrier
 	_loops.get_or_add(id, []).append(player)
 	_aim[player] = 1.0
 
@@ -166,6 +175,8 @@ func _process(delta: float) -> void:
 		if player.get_parent().name == "Bike": _aim[player] = _ride.get(id, 0.0) if _ride_left > 0.0 else 0.0
 		elif id == "purr": _aim[player] = _purr if _purr_left > 0.0 else 0.0
 		elif player.get_parent().name in ["Weather", "Roof", "Places"]: _aim[player] = _levels.get(id, 0.0)
+	for player: Node3D in _carried:
+		if is_instance_valid(_carried[player]): player.global_position = _carried[player].global_position
 	_sing(delta, camera)
 	_fade(delta)
 

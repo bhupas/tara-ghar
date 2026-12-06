@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt54wvlbbjwt1"
 path.bptc="res://.godot/imported/colour.png-af229f3ba9140e9302738e82020eb332.bptc.ctex"
+path.astc="res://.godot/imported/colour.png-af229f3ba9140e9302738e82020eb332.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nature/colour.png"
-dest_files=["res://.godot/imported/colour.png-af229f3ba9140e9302738e82020eb332.bptc.ctex"]
+dest_files=["res://.godot/imported/colour.png-af229f3ba9140e9302738e82020eb332.bptc.ctex", "res://.godot/imported/colour.png-af229f3ba9140e9302738e82020eb332.astc.ctex"]
 
 [params]
 

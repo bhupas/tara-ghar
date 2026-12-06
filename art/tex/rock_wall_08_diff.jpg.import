@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://h1bw67nus7ji"
 path.s3tc="res://.godot/imported/rock_wall_08_diff.jpg-119c468e25467ee80019902ebb3763eb.s3tc.ctex"
+path.etc2="res://.godot/imported/rock_wall_08_diff.jpg-119c468e25467ee80019902ebb3763eb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/tex/rock_wall_08_diff.jpg"
-dest_files=["res://.godot/imported/rock_wall_08_diff.jpg-119c468e25467ee80019902ebb3763eb.s3tc.ctex"]
+dest_files=["res://.godot/imported/rock_wall_08_diff.jpg-119c468e25467ee80019902ebb3763eb.s3tc.ctex", "res://.godot/imported/rock_wall_08_diff.jpg-119c468e25467ee80019902ebb3763eb.etc2.ctex"]
 
 [params]
 

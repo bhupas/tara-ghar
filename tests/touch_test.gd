@@ -1,0 +1,89 @@
+extends Node
+## Plays with fingers only, as on a phone: the letter, riding, getting off, walking, looking, talking, the notebook, pausing.
+## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures)
+
+var main: Main
+var wrong := 0
+var shots := "shots" in OS.get_cmdline_user_args()
+
+func _ready() -> void:
+	Game.save_path = "user://touch_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	var pad: Touch = main.get_node("Touch"); var ui: UI = main.ui; var player: Player = main.player
+	while ui.mode != "letter": await get_tree().process_frame
+	await _wait(1.3)
+	_true(not Touch.on, "no thumbs on a computer until somebody touches the screen")
+	await _tap(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them")
+	_true(ui.mode == "play", "a tap puts the letter away (%s)" % ui.mode)
+	var size: Vector2 = pad.pad.size; await _wait(0.5)
+
+	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)
+	_true(main.bike.speed > 2.0, "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
+	var yaw: float = player.yaw; var hand := _button("bell")
+	_finger(1, true, hand); await _wait(0.1); _true("bell" in pad._does.values(), "the bell while riding"); _finger(1, false, hand)
+	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
+	_finger(0, false, Vector2(300, 930)); await _wait(0.1)
+	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _tap(_button("use")); await _wait(0.6)
+	_true(player.bike == null, "Get off gets off")
+
+	yaw = player.yaw; _finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 500)); await _wait(0.2)
+	_true(absf(angle_difference(yaw, player.yaw)) > 0.2, "a finger on the right turns your head (%.2f)" % angle_difference(yaw, player.yaw))
+	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 640)); await _wait(1.0)
+	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); await _shot("walk")
+	_finger(0, false, Vector2(300, 640)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")
+
+	var who: String = Story.talks.keys().filter(func(id: String) -> bool: return Story.talks[id].get("choose", []).size() > 1)[0]
+	Story.say(who); await _wait(0.5); _true(ui.mode == "talk", "somebody talks")
+	for i in 40:
+		if ui.answers.get_child_count(): break
+		await _tap(Vector2(900, 300)); await _wait(0.2)
+	await _wait(0.3); if ui.line.visible_ratio < 1.0: await _tap(Vector2(900, 300)); await _wait(0.3)
+	_true(ui.answers.get_child_count() > 1, "tapping reads on to the answers of %s" % who); await _shot("talk")
+	await _tap(Vector2(900, 200)); _true(ui.mode == "talk" and Story.talk.get("choose", []).size() > 1, "a tap beside the answers chooses nothing")
+	var chosen := [-1]; var last: Control = ui.answers.get_child(ui.answers.get_child_count() - 1); var count: int = ui.answers.get_child_count()
+	Story.talk_changed.connect(func(_talk: Dictionary) -> void: chosen[0] = ui._chosen, CONNECT_ONE_SHOT)
+	await _tap(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
+	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+
+	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
+	await _tap(Vector2(900, 1000)); _true(ui.mode == "play", "and a tap closes it")
+	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
+	DirAccess.remove_absolute(Game.save_path); await _tap(ui.get_node("Menu/Buttons/Save").get_global_rect().get_center())
+	_true(ui.mode == "menu" and FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Buttons/Save").text == "Saved", "Save saves, says so, and stays (%s)" % ui.get_node("Menu/Buttons/Save").text); await _shot("saved")
+	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST); await _wait(0.2); _true(ui.mode == "play" and pad.pad.visible, "the back button of the phone goes back")
+	Input.action_press("forward"); Input.action_release("forward"); var key := InputEventKey.new(); key.keycode = KEY_W; key.physical_keycode = KEY_W; key.pressed = true
+	Input.parse_input_event(key); await _wait(0.2); _true(not Touch.on and not pad.visible, "a key puts the thumbs away")
+	print("TOUCH ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong, " on ", size)
+	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://touch_save" + ending)
+	if wrong: return get_tree().quit(1)
+	ui.mode = "menu"; await get_tree().process_frame; ui.get_node("Menu/Buttons/Quit").pressed.emit(); await _wait(1.0)
+	_true(false, "Exit leaves the game"); get_tree().quit(1)
+
+func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
+
+func _finger(index: int, down: bool, at: Vector2) -> void:
+	var event := InputEventScreenTouch.new(); event.index = index; event.pressed = down; event.position = get_viewport().get_screen_transform() * at
+	Input.parse_input_event(event)
+
+func _move(index: int, from: Vector2, to: Vector2) -> void:
+	for i in 10:
+		var event := InputEventScreenDrag.new(); event.index = index; event.position = get_viewport().get_screen_transform() * from.lerp(to, (i + 1) / 10.0); event.relative = (to - from) / 10.0
+		Input.parse_input_event(event); await get_tree().process_frame
+
+func _tap(at: Vector2) -> void: _finger(0, true, at); await _wait(0.08); _finger(0, false, at); await _wait(0.12)
+
+func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout
+
+func _until(what: Callable, seconds: float, words: String) -> void:
+	var left := seconds
+	while left > 0.0 and not what.call(): left -= get_process_delta_time(); await get_tree().process_frame
+	_true(what.call(), words)
+
+func _true(ok: bool, what: String) -> void:
+	if not ok: wrong += 1; print("WRONG: ", what)
+
+func _shot(what: String) -> void:
+	if not shots: return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://build/shots/touch_%s.png" % what); print("saved touch_%s.png" % what)

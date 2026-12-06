@@ -34,6 +34,9 @@ func _ready() -> void:
 	$Fade.color.a = 1.0
 	create_tween().tween_property($Fade, "color:a", 0.0, 1.8)
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST: get_tree().quit()
+
 func _process(delta: float) -> void:
 	var mouse := get_viewport().get_mouse_position() / get_viewport_rect().size - Vector2(0.5, 0.5)
 	var t := Time.get_ticks_msec() * 0.001

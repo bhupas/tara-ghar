@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbjaie8yi3jo"
 path.s3tc="res://.godot/imported/paw.png-7982424ebc8750caf91ce96457bc0d5b.s3tc.ctex"
+path.etc2="res://.godot/imported/paw.png-7982424ebc8750caf91ce96457bc0d5b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/ui/paw.png"
-dest_files=["res://.godot/imported/paw.png-7982424ebc8750caf91ce96457bc0d5b.s3tc.ctex"]
+dest_files=["res://.godot/imported/paw.png-7982424ebc8750caf91ce96457bc0d5b.s3tc.ctex", "res://.godot/imported/paw.png-7982424ebc8750caf91ce96457bc0d5b.etc2.ctex"]
 
 [params]
 

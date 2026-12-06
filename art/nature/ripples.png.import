@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cww5c8gl3pa4o"
 path.bptc="res://.godot/imported/ripples.png-a6e43ebf7bd0c3db5632ba1c0bd310da.bptc.ctex"
+path.astc="res://.godot/imported/ripples.png-a6e43ebf7bd0c3db5632ba1c0bd310da.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/nature/ripples.png"
-dest_files=["res://.godot/imported/ripples.png-a6e43ebf7bd0c3db5632ba1c0bd310da.bptc.ctex"]
+dest_files=["res://.godot/imported/ripples.png-a6e43ebf7bd0c3db5632ba1c0bd310da.bptc.ctex", "res://.godot/imported/ripples.png-a6e43ebf7bd0c3db5632ba1c0bd310da.astc.ctex"]
 
 [params]
 
