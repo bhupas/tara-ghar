@@ -174,7 +174,15 @@ func _choose() -> void:
 
 func _input(event: InputEvent) -> void:
 	if _turn and ui.mode == "game" and event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
-		_pointer = (_pointer + event.relative * Settings.values.look * 4.5).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
+		_pointer = (_pointer + event.relative * Settings.values.look * 0.008).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
+
+## A finger on the board takes the point it touches (scripts/touch.gd).
+func tap(at: Vector2) -> void:
+	if not _turn or ui.mode != "game": return
+	var camera := get_viewport().get_camera_3d(); var from := to_local(camera.project_ray_origin(at)); var way := to_local(camera.project_ray_origin(at) + camera.project_ray_normal(at)) - from
+	var on := from + way * ((TOP - from.y) / way.y); var best := _spots[0]
+	for spot in _spots: if place(spot).distance_to(on) < place(best).distance_to(on): best = spot
+	if place(best).distance_to(on) < STEP * 0.6: _pointer = Vector2(best % 5, best / 5); _look(); _choose()
 
 func _process(delta: float) -> void:
 	if yours == "" or ui.mode != "game": return
