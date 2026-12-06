@@ -80,5 +80,7 @@ def story():
     t = np.linspace(5.75, 7.25, 11); [leaves(n, V(-.28, y, 2.72)[None] + V(0, .02 * j, 0), -X, .17, V(.05, .13, .025), .15, 3.) for y in t for j in (-1, 1)]
     n = new("TiharPorchBalcony", "balcony", (3.2, -1.33, 4.4), flag="tihar"); X0 = np.linspace(1.1, 5.3, 6)
     for a, b in zip(X0, X0[1:]): garland(n, (a, -1.34, 4.42), (b, -1.34, 4.42), .24, -Y); garland(n, (b, -1.35, 4.42), (b, -1.35, 3.9), 0., -Y)
-    # the sixth day: everybody has brought him something
-    n = new("SixthDay", "outside", (-4.7, 6.0, -.09), flag="sixth_ready"); cloth(n, -4.98, 3.55, -4.42, 8.45, -.06, HONEY, .05, 4, .012, pattern=lambda u, v: np.where((np.abs(u - .5) > .4)[..., None], RED, V(.36, .27, .12) * (1 + .12 * ((v * 60).astype(int) % 2))[..., None]), k=.08); sixteen(n, lambda i: ((-4.7 + .05 * math.sin(i * 2.1), 3.8 + .292 * i, -.045), 40 * i), True)
+    # the sixth day: everybody has brought him something. On a long board over stones, or the grass would hide it
+    n = new("SixthDay", "outside", (-4.7, 5.4, .3), flag="sixth_ready"); box(n, "wood", (-4.99, 2.9, .3), (-4.41, 7.9, .345), HONEY * .8, .012); [box(n, "stone", (-4.9, y, -.2), (-4.5, y + .3, .3), one(STONE * 1.25, .12), .02) for y in (3.1, 5.25, 7.4)]
+    cloth(n, -4.95, 2.95, -4.45, 7.85, .349, HONEY, .004, 4, .012, pattern=lambda u, v: np.where((np.abs(u - .5) > .4)[..., None], RED, V(.36, .27, .12) * (1 + .12 * ((v * 60).astype(int) % 2))[..., None]), k=.08); [garland(n, (-5.0, y, .33), (-5.0, y + 1.25, .33), .13, (-1, 0, .2)) for y in (2.9, 4.15, 5.4, 6.65)]
+    sixteen(n, lambda i: ((-4.7 + .05 * math.sin(i * 2.1), 3.2 + .292 * i, .362), 40 * i), True)

@@ -98,4 +98,5 @@ def scene():
         later = T["when"] if isinstance(T["when"], dict) else {}; n = room[T["room"]] + ("" if later else {"asleep": "/Asleep", "awake": "/Awake"}.get(T["when"], "")); later = dict(script="scripts/village/shown.gd", **{k: v if k == "lamps" else q(v) for k, v in later.items()}) if later else {}
         if name in ("LetterStone", "LetterPaper", "LetterStoneMoved"): n = s.node(name + "There", n, "Node3D", script="scripts/village/shown.gd", flag=q("tomorrow:letter_back" if name != "LetterStoneMoved" else "letter_back"))
         if name not in moving: s.node(name, n, **later, scene=MODEL + "things/%s.glb" % name, pos=T["at"], groups=("no_dust",) if name in ("DustedChair",) or T["room"] == "prayer" else ())
+    b = s.node("Body", room["outside"] + "/SixthDay", "StaticBody3D"); s.shape(b, (-4.99, 2.9, -.2), (-4.41, 7.9, .35), THINGS["SixthDay"]["at"])
     s.save("scenes/house.tscn"); print(len(s.nodes), "nodes in scenes/house.tscn")

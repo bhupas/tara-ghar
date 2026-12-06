@@ -519,6 +519,9 @@ scale_max = 0.6
 scale_curve = SubResource("s76")
 color_ramp = SubResource("s74")
 
+[sub_resource type="BoxShape3D" id="s78"]
+size = Vector3(0.58, 0.55, 5)
+
 [node name="House" type="Node3D"]
 script = ExtResource("e1")
 
@@ -2896,9 +2899,15 @@ script = ExtResource("e228")
 flag = "tihar"
 
 [node name="SixthDay" parent="Garden" instance=ExtResource("e243")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, -0.09, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.3, -5.4)
 script = ExtResource("e228")
 flag = "sixth_ready"
+
+[node name="Body" type="StaticBody3D" parent="Garden/SixthDay"]
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/SixthDay/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.225, 0)
+shape = SubResource("s78")
 
 [editable path="LivingRoom/Lamp1"]
 
