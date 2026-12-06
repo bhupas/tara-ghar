@@ -3,13 +3,14 @@ extends Node3D
 ## Run: "$GODOT" --headless --path . res://tests/house_walk.tscn      Fails if it gets stuck or falls through a floor.
 
 const PATH := [      # x east, y how high the floor is, z south; from the house's south-west corner
-	["yard", -6.0, 0.0, -6.5], ["porch", -1.0, 0.5, -6.5], ["through the front door", 1.6, 0.5, -6.5], ["stove", 3.2, 0.5, -6.3], ["cat bed", 3.6, 0.5, -5.2],
+	["yard", -6.0, 0.0, -6.5], ["front steps", -3.5, 0.0, -6.7], ["porch", -1.0, 0.5, -6.5], ["through the front door", 1.6, 0.5, -6.5], ["stove", 3.2, 0.5, -6.3], ["cat bed", 3.6, 0.5, -5.2],
 	["computer", 3.7, 0.5, -10.9], ["arch", 4.5, 0.5, -8.2], ["hall", 7.6, 0.5, -8.2], ["library door", 9.25, 0.5, -8.2], ["library", 9.0, 0.5, -9.8], ["hall again", 9.25, 0.5, -8.0], ["bath door", 9.2, 0.5, -4.4], ["bath", 9.2, 0.5, -2.6],
 	["back", 9.2, 0.5, -4.2], ["foot of the stairs", 6.55, 0.5, -4.05], ["top of the stairs", 6.55, 3.4, -8.3], ["hall", 8.0, 3.4, -8.3], ["art room", 9.25, 3.4, -10.2], ["through the thick wall", 4.0, 3.4, -10.7], ["easel", 2.7, 3.4, -10.8], ["back", 9.25, 3.4, -10.2], ["hall", 9.25, 3.4, -8.0], ["guest door", 9.25, 3.4, -4.4], ["guest room", 8.6, 3.4, -2.2], ["guest door", 9.25, 3.4, -4.4], ["hall", 9.25, 3.4, -8.0], ["first arch", 5.5, 3.4, -8.2],
-	["reading nook", 3.0, 3.4, -6.8], ["bedroom door", 4.05, 3.4, -5.1], ["bedroom", 4.05, 3.4, -3.2], ["bed", 2.7, 3.4, -1.9], ["balcony", 2.55, 3.4, 0.7], ["along the balcony", 5.5, 3.4, 0.7], ["balcony door", 2.55, 3.4, 0.6], ["bedroom", 2.6, 3.4, -2.2], ["door", 4.05, 3.4, -3.6], ["nook", 4.05, 3.4, -5.2], ["arch", 4.2, 3.4, -8.2], ["hall", 7.7, 3.4, -8.3],
-	["round the stairwell", 7.7, 3.4, -4.3], ["second flight", 6.55, 3.4, -4.05], ["top floor", 6.55, 6.3, -8.3], ["kitchen", 4.0, 6.3, -8.2], ["hearth", 3.45, 6.3, -9.3], ["past the table", 3.45, 6.3, -10.4], ["sink", 2.5, 6.3, -11.4], ["prayer room", 6.6, 6.3, -11.0], ["shrine", 8.6, 6.3, -10.9], ["kitchen again", 3.7, 6.3, -11.0], ["terrace door", 3.45, 6.3, -7.6], ["terrace", 3.45, 6.3, -4.0],
+	["reading nook", 3.0, 3.4, -6.8], ["cushion", 1.5, 3.4, -6.5], ["reading nook", 3.0, 3.4, -6.8], ["bedroom door", 4.05, 3.4, -5.1], ["bedroom", 4.05, 3.4, -3.2], ["bed", 2.7, 3.4, -1.9], ["balcony", 2.55, 3.4, 0.7], ["along the balcony", 5.5, 3.4, 0.7], ["balcony door", 2.55, 3.4, 0.6], ["bedroom", 2.6, 3.4, -2.2], ["door", 4.05, 3.4, -3.6], ["nook", 4.05, 3.4, -5.2], ["arch", 4.2, 3.4, -8.2], ["hall", 7.7, 3.4, -8.3],
+	["round the stairwell", 7.7, 3.4, -4.3], ["second flight", 6.55, 3.4, -4.05], ["top floor", 6.55, 6.3, -8.3], ["kitchen", 4.0, 6.3, -8.2], ["hearth", 3.45, 6.3, -9.3], ["past the table", 3.45, 6.3, -10.4], ["sink", 2.5, 6.3, -11.4], ["bowl shelf", 2.3, 6.3, -10.7], ["prayer room", 6.6, 6.3, -11.0], ["shrine", 8.6, 6.3, -10.9], ["kitchen again", 3.7, 6.3, -11.0], ["terrace door", 3.45, 6.3, -7.6], ["terrace", 3.45, 6.3, -4.0],
 	["star seat", 1.3, 6.3, -4.6], ["round the glass garden", 6.3, 6.3, -1.0], ["stair door", 7.95, 6.3, -3.8], ["inside", 7.95, 6.3, -5.2], ["landing", 7.7, 6.3, -8.3], ["down", 6.55, 6.3, -8.3], ["first floor", 6.55, 3.4, -4.05], ["round", 7.8, 3.4, -4.2], ["landing", 7.7, 3.4, -8.3], ["down", 6.55, 3.4, -8.3], ["ground floor", 6.55, 0.5, -4.05], ["back door", 9.6, 0.5, -6.3], ["behind the house", 13.0, 0.0, -6.3]]
 const WAKES := {"library": "wake_library", "bath": "wake_bathroom", "easel": "wake_art", "guest room": "wake_guest", "reading nook": "wake_nook", "along the balcony": "wake_balcony", "shrine": "wake_prayer", "terrace": "wake_terrace"}        # what you can use from where you naturally stand
+const LATER := {"front steps": ["front_step"], "cat bed": ["last_lamp", "cat_bowl"], "cushion": ["nook_cat", "wake_nook"], "bed": ["wake_bedroom"], "bowl shelf": ["bowl_shelf"], "star seat": ["crow_plate"]}       # and later in the story
 
 @onready var house: Node3D = $House
 @onready var body: CharacterBody3D = $Player
@@ -24,6 +25,7 @@ func _ready() -> void:
 	await _wait(90)
 	var problem := await _walk(PATH)
 	if problem == "": print("walked to all %d places" % PATH.size()); problem = _wake_all()
+	if problem == "": problem = _story_things()
 	if problem == "": problem = await _hang_the_door()
 	_end(problem)
 
@@ -46,13 +48,39 @@ func _wake_all() -> String:
 	for thing: Node3D in house.find_children("*Sheet", "Node3D", true, false):
 		if thing.scale != Vector3.ONE: return "%s stays squashed for the next story" % thing.name
 	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
-		if thing.collision_layer != 0 or not thing.get_node("../Awake").visible: return "%s is still there" % thing.id
+		if thing.can_process() or not thing.get_node("../Awake").visible: return "%s is still there" % thing.id
+	return ""
+
+## What only comes later is there exactly then, and nothing of it stands in the way before.
+func _story_things() -> String:
+	var later := house.find_children("*", "Node3D", true, false).filter(func(one: Node) -> bool: return one.get_script() == preload("res://scripts/village/shown.gd"))
+	var quiet := house.find_children("*", "Area3D", true, false).filter(func(one: Node) -> bool: return one.get_script() == preload("res://scripts/house/story_thing.gd"))
+	var there := func(name: String) -> bool: return (house.find_child(name, true, false) as Node3D).is_visible_in_tree()
+	Game.flags = {}; Game.items = {}; Game.lamps = []; Game.loaded.emit()
+	for one: Node3D in later: if one.is_visible_in_tree(): return "%s is there from the beginning" % one.name
+	for one: Interactable in quiet: if one.collision_layer: return "%s is in the way from the beginning" % one.name
+	for who: String in ["rajan", "anju", "kamala", "lal", "tashi"]: Story.kitler.get_or_add(who, who)          # what they call him may not be written yet
+	for row: Array in [["wake_bedroom", ["curtain"], []], ["bowl_shelf", [], Story.kitler.keys().map(func(who: String) -> String: return "name_" + who)], ["last_lamp", [], ["eve_ready"]], ["cat_bowl", [], ["he_came"]], ["nook_cat", [], ["storm_on"]], ["wake_nook", [], ["after_storm"]], ["crow_plate", [], ["tihar_1"]]]:
+		Game.flags = {}; Game.items = {}; Game.loaded.emit()
+		for item: String in row[1]: Game.give(item, 1)
+		for flag: String in row[2]: Game.set_flag(flag)
+		var on := quiet.filter(func(one: Interactable) -> bool: return one.collision_layer == 4).map(func(one: Interactable) -> String: return one.id)
+		if on != [row[0]]: return "with %s %s you can use %s" % [row[1], row[2], on]
+	Game.flags = {"room_curtain": true, "he_is_home": true, "tihar": true, "crows_fed": true, "sixth_ready": true, "tomorrow:letter_back": true}; Game.lamps = [105]; Game.loaded.emit()
+	for one: Node3D in later: if one.is_visible_in_tree() == one.name.begins_with("LetterStoneMoved"): return "%s is wrong" % one.name
+	for crow: Bird in house.get_node("Terrace/Crows").get_children(): if not crow.visible: return "no crows"
+	Game.flags = {"letter_back": true}; Game.loaded.emit()
+	if not there.call("LetterStoneMoved") or there.call("LetterPaper") or there.call("LetterStone"): return "the letter is not gone in the morning"
+	Game.flags.got_answer = true; Game.loaded.emit()
+	if there.call("LetterStoneMoved"): return "the stone stays after the answer"
+	Game.flags = {"door_fell": true}; Game.lamps = []; Game.loaded.emit()
+	print("%d later things and %d places to use come and go" % [later.size(), quiet.size()])
 	return ""
 
 ## door_fell stays set all the time: door_hung comes on top of it.
 func _hang_the_door() -> String:
 	var door: Moves = house.get_node("LivingRoom/FrontDoor")
-	var inside := PATH.slice(1, 3)
+	var inside := PATH.slice(2, 4)
 	if door.id != "hang_door" or door.basis.y.y > 0.1: return "the fallen front door cannot be hung"
 	Game.set_flag("door_hung")
 	await _wait(200)
@@ -100,6 +128,11 @@ func _walk(path: Array) -> String:
 			var thing: Interactable
 			for other: Interactable in house.find_children("Wake", "Interactable", true, false): if other.id == WAKES[spot[0]]: thing = other
 			if thing == null or not _in_reach(thing): return "%s: %s is not in reach" % [spot[0], WAKES[spot[0]]]
+		for id: String in LATER.get(spot[0], []):
+			var thing: Interactable = house.find_children("*", "Interactable", true, false).filter(func(one: Interactable) -> bool: return one.id == id and one.name != "Wake")[0]
+			var was := thing.collision_layer; thing.collision_layer = 4; await get_tree().physics_frame; await get_tree().physics_frame
+			var near := _in_reach(thing); thing.collision_layer = was; await get_tree().physics_frame
+			if not near: return "%s: %s is not in reach" % [spot[0], id]
 		last = spot[0]
 	return ""
 

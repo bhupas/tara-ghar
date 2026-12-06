@@ -179,7 +179,6 @@ def cat_bed():
     dent = np.exp(-(((x - .02) / .15) ** 2 + ((y + .01) / .19) ** 2) ** 1.6); tail = np.exp(-((np.hypot(x - .02, y) - .185) / .03) ** 2) * (y < .02); z = .135 + .035 * (1 - r ** 4) - .085 * dent - .018 * tail + .006 * noise(np.stack([x * 22, y * 22, 0 * x], -1)) - .05 * r ** 8; P = q + np.stack([x, y, z], -1)
     d0, d1 = np.gradient(P, axis=0), np.gradient(P, axis=1); m = np.cross(d1, d0); m /= np.linalg.norm(m, axis=-1, keepdims=True) + 1e-9; m[:, 0] = Z; m[0], m[-1] = m[1], m[-2]; Q = lambda A: np.stack([A[:-1, :-1], A[:-1, 1:], A[1:, 1:], A[1:, :-1]], 2).reshape(-1, 4, 3); w = V(.52, .10, .06); K = np.where((np.abs(np.sin(x * 38)) > .93)[..., None] | (np.abs(np.sin(y * 38)) > .93)[..., None], w * 1.5, w) * (1 - .25 * dent[..., None]); n.quads("cloth", Q(P), Q(K), Q(m))
     for i in range(16): t = G.uniform(0, 6.28); e = q + V(.02 + math.cos(t) * .1 * G.random(), math.sin(t) * .13 * G.random(), .092); s = G.uniform(0, 3.1); beam(n, "cloth", e, e + V(math.cos(s) * .035, math.sin(s) * .035, .004), .0022, V(.75, .74, .7) if i % 2 else V(.01, .01, .012), sides=3, caps=False)      # hairs nobody has brushed away
-    b = q + V(-.42, .3, 0); lathe(n, "paint", b, [(.05, 0), (.085, .045), (.08, .045), (.05, .012), (0, .01)], [TEAL, TEAL * 1.2, TEAL * .7, TEAL * .8], 14); n.put(b + V(0, -.07, .02)); star(n, "paint", (0, -.0, .005), .016, GOLD, .003, 5); n.put()
 def dusted_chair():
     n = thing("DustedChair", "living", (3.0, 4.72, F[0]), bump=[((2.76, 4.48, .5), (3.24, 4.96, .92))]); n.put((3.0, 4.72, F[0]), 139.5); c = WOOD * 2.3; b = c * 1.25
     for s in (-1, 1):
@@ -338,7 +337,7 @@ def waking():
     """What a room shows when somebody has brought life into it. Each thing finds its place by itself, see room.gd."""
     def awake(name, room, at): return thing(name, room, at, "awake", False)
     f = F[1]; n = awake("NookRugAwake", "nook", (2.4, 6.8, f)); rug(n, 1.5, 5.95, 3.3, 7.65, f)
-    n = awake("NookCushionAwake", "nook", (-.25, 6.8, 4.1)); q = V(RED, V(.55, .36, .1), V(.05, .2, .22), V(.5, .42, .3), V(.12, .2, .09)); i = np.arange(36); pillow(n, (-.25, 6.78, 4.31), .56, .48, .2, q[(i // 12 * 2 + i % 6 // 2 * 3) % 5], 90)        # Asha's
+    n = awake("NookCushionAwake", "nook", (.1, 5.78, 4.08)); n.put((.1, 5.78, 4.075), 14); q = V(RED, V(.55, .36, .1), V(.05, .2, .22), V(.5, .42, .3), V(.12, .2, .09)); i = np.arange(36); cushion(n, (0, 0, 0), .54, .54, .13, q[(i // 12 * 2 + i % 6 // 2 * 3) % 5]); n.put()        # Asha's, wide enough for somebody small
     n = awake("NookAwake", "nook", (2.4, 5.1, f)); mudha(n, (2.45, 5.15, f)); book(n, (2.4, 5.12, f + .38), V(.05, .12, .2)); book(n, (2.42, 5.15, f + .417), RED * .8); tea(n, (2.55, 5.27, f + .38)); cloth(n, 1.86, 5.0, 2.07, 5.6, f + 1.02, RED, .3, 5, .01, pattern=lambda u, v: dhaka(v, u, nu=4, nv=2), k=.05)
     for i in range(4): n.put((.78, 7.5, f + .037 * i), 23 * i); book(n, (0, 0, 0), (RED * .7, V(.3, .2, .08), V(.06, .13, .16), V(.08, .12, .06))[i])
     n.put(); clay(n, (.9, 8.4, f), 1.6); leaves(n, V(.9, 8.4, f + .55) + blob(80, .3, 1.), V(0, 0, .5), .2, V(.07, .15, .04))

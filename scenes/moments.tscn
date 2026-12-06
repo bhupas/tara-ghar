@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://art/models/village/star_core.glb" id="2"]
 [ext_resource type="Shader" path="res://shaders/scope.gdshader" id="3"]
 [ext_resource type="Shader" path="res://shaders/glow.gdshader" id="4"]
-[ext_resource type="Script" path="res://scripts/interactable.gd" id="7"]
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
 
@@ -127,15 +126,6 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 317.
 
 [node name="P8" type="Marker3D" parent="Way"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 320.400, 81.000, 113.200)
-
-[node name="front_step" type="Area3D" parent="." groups=["seats"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.6, 80.85, 109.0)
-script = ExtResource("7")
-id = "front_step"
-enabled = false
-
-[node name="Eyes" type="Marker3D" parent="front_step"]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.75, 1.1, -0.2)
 
 [node name="Star" type="Node3D" parent="."]
 visible = false
