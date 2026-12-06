@@ -61,7 +61,7 @@ func _at_once() -> void:
 	_cover(not awake)
 	$Asleep.visible = not awake
 	$Awake.visible = awake
-	if has_node("Wake"): $Wake.collision_layer = 0 if awake else 4        # or it would stand in the way of the things beneath it
+	if has_node("Wake"): $Wake.process_mode = PROCESS_MODE_DISABLED if awake else PROCESS_MODE_INHERIT        # off: nobody can bump into it or use it any more
 
 func _cover(on: bool) -> void:
 	_dust.set_shader_parameter("cleared", 0.0)
