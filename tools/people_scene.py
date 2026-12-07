@@ -41,14 +41,14 @@ bell = temple(-3.2, 9.); put('bell_side', *temple(-6.6, 7.), (-365.2, 40.4), doo
 put('river_bench', -31.2, 559.9, (-60., 559.9), ground(-31.2, 559.9) + .04)      # the stone bench under him is in tools/village_scene.gd
 def in_yard(n, id, x, z, turn, y=None):          # a far place turned as tools/village_scene.gd turns it: metres to its right and to its front
     (x0, _, z0), (dx, dz, yaw) = W['places'][id], dict(old_bus=(0, 0, .6), pasture=(-20, 10, 0), telescope=(7, 0, 0)).get(id, (0, 0, 0)); c, s = math.cos(yaw), math.sin(yaw); put(n, x0 + dx + x * c + z * s, z0 + dz - x * s + z * c, turn if isinstance(turn, tuple) else math.degrees(yaw) + turn, y)
-put('race_start', -89.6, 125.2, (-92.3, 134.)); put('race_start_bike', -89.6 - .62 * math.cos(math.radians(S['race_start'][3])), 125.2 + .62 * math.sin(math.radians(S['race_start'][3])), S['race_start'][3])
+put('race_start', -89.6, 119.4, (-92.6, 131.)); put('race_start_bike', -89.6 - .62 * math.cos(math.radians(S['race_start'][3])), 119.4 + .62 * math.sin(math.radians(S['race_start'][3])), S['race_start'][3])
 in_yard('bus_bench', 'old_bus', .3, 2.15, 180); in_yard('bus_bench_bike', 'old_bus', -2.2, 2.3, -90)      # the bench under him is Bus_bench below
 in_yard('anju_scope', 'telescope', 2.6, 6.8, (527.2, -462.)); in_yard('anju_hill', 'flying_hill', -.6, 1.4, 0)
 put('anju_chautari', -118.9 + 2.5 * math.cos(math.radians(140)), 47 + 2.5 * math.sin(math.radians(140)), (-118.9 + 9 * math.cos(math.radians(140)), 47 + 9 * math.sin(math.radians(140))), 58.74)
 in_yard('honey_hut', 'honey_hut', 4.7, 3., -90); in_yard('honey_seat', 'honey_hut', 2.2, 1.2, 150); in_yard('honey_dry', 'honey_hut', 3.05, -2.2, 151); in_yard('honey_door', 'honey_hut', 1.9, -2.4, (-297., -564.4)); put('cliffs', -322.6, -640.2, (-330., -640.), 296.7)      # the lower end of the ledge
 in_yard('pasture', 'pasture', 5.2, 4.4, (-160., -770.)); in_yard('pasture_dry', 'pasture', .2, .3, 90)
 in_yard('yak_hut', 'yak_hut', 1.2, -1.9, 160); in_yard('yak_door', 'yak_hut', -2.2, -2.6, 0)
-put('rice_1', -258., 338., 90)
+for i in range(8): put(f'rice_{i + 1}', *((-239.3 + 1.12 * i, 344.6 - .12 * i) if i < 4 else (-232. + .94 * (i - 4), 340.8)), 0, (79.9 if i < 4 else 78.2) - .07)      # two rows in the flooded field where you plant, and in the one below; their feet are in the mud
 put('bus_wait', -115.6, 14.2, (-113., 28.))      # beside the lane: here a bus would stop
 mx, my, mz = W['places']['market']
 STALLS = dict(sell=(-4.4, -4.3, 40), seeds=(-5.6, 3.5, 109), animals=(-1.4, 6.9, 166), greens=(-1.1, -5.9, 3), cloth=(5.7, -4.1, -43), pots=(7.3, 0, -89), fruit=(3.3, 6.7, -160), snacks=(7.4, 4.6, -117))     # as in tools/village_scene.gd
@@ -66,6 +66,21 @@ for id in ('forge', 'hajurba', 'hari', 'dolma', 'sarita', 'gopal', 'n1', 'n9', '
     w, d = HOMES[id].get('w', 8.4), HOMES[id].get('d', 5.2) / 2; yard(id, id, 0, d + .4, 0)      # and their door
     for i, (side, out) in enumerate(((-w * .27 + .35, .57), (-w * .27 + 1.05, .57), (1.35, .7), (w * .28 + .55, 1.))): yard(f'porch_{id}_{i + 1}', id, side, d + out, 180)
 yard('rajan_bike', 'rajan', 2.6, 4.5, 90); yard('anju_yard', 'anju', 1.6, 5.2, 180); yard('school_stars', 'school', -5.7, 6.6, 200)
+# the evening of the last lamp: round the small bed, with a way free from the door to it; the children sit in front
+for who, x, z, *look in (('asha', 3.1, -6.3), ('pema', 2.5, -6.55), ('nima', 2.75, -3.3), ('maya', 2.25, -7.3), ('bir', 1.55, -7.5), ('hajurba', 3.0, -7.15), ('ram', 3.5, -7.75), ('kamala', 2.6, -8.1), ('rajan', 1.15, -8.3), ('lal', 3.2, -8.5), ('tashi', 1.9, -8.7),
+    ('dolma', 4.5, -3.4), ('hari', 4.2, -2.75), ('sarita', 3.45, -2.55), ('anju', 2.75, -2.4), ('gopal', 2.0, -2.75), ('kanchha', 4.6, -4.2)): room('eve_' + who, x, z, (4.35, -4.95))
+# the third night of Tihar: everybody at their own open door
+for who, id, x, z in (('hajurba', 'hajurba', -.75, .55), ('asha', 'hajurba', .7, .75), ('bir', 'forge', .8, .6), ('hari', 'hari', .8, .6), ('dolma', 'dolma', -.8, .55), ('pema', 'dolma', .65, .8), ('sarita', 'sarita', .8, .6), ('gopal', 'gopal', -.8, .55), ('nima', 'gopal', .65, .8), ('ram', 'ram', .8, .6), ('kamala', 'mill', .8, .6), ('rajan', 'rajan', .8, .6), ('anju', 'anju', -.8, .6)): yard('open_' + who, id, x, HOMES[id].get('d', 5.2) / 2 + z, 180)
+shop('open_maya', .9, .95, -90, 0.); in_yard('open_lal', 'honey_hut', 2.9, -1.6, 151); in_yard('open_tashi', 'yak_hut', -.9, -1.7, 180); put('open_kanchha', hx - .75, hz - 5.45, 90, floor)
+# the sixth day: a half circle in the yard that looks at the front step, the children in front
+front = ['asha', 'nima', 'pema']; middle = ['maya', 'bir', 'hajurba', 'ram', 'dolma', 'hari', 'sarita']; back = ['rajan', 'gopal', 'kamala', 'lal', 'anju', 'tashi']
+for row, r, gap in ((front, 4.9, 27.), (middle, 6.6, 21.), (back, 8.1, 20.)):
+    for i, who in enumerate(row): q = math.radians((i - (len(row) - 1) / 2) * gap); put('sixth_' + who, hx - 3. - r * math.cos(q), hz - 6.5 + r * math.sin(q), (hx - 2., hz - 6.5))
+put('sixth_kanchha', hx - 2.6, hz - 5., 80)
+# Holi: small groups round the pole of the festival ground
+for who, x, z, turn in (('asha', -1.9, -3.9, 'nima'), ('nima', -.3, -4.6, 'asha'), ('maya', 2.6, -4.2, 'dolma'), ('dolma', 3.9, -5.2, 'maya'), ('bir', -5.2, -2.6, 'hajurba'), ('hajurba', -6.6, -3.5, 'bir'), ('sarita', -3.9, -5.6, 'pema'), ('pema', -5.1, -6.2, 'sarita'), ('hari', 1.2, -2.5, 'kamala'), ('kamala', 2.6, -2.1, 'hari'), ('gopal', -8.6, -5.4, 'ram'), ('ram', -9.7, -4., 'gopal')): S['holi_' + who] = (mx + 3 + x, None, mz + 17 + z, turn, ())
+for n in [n for n in S if n.startswith('holi_')]: x, _, z, turn, _ = S[n]; S[n] = (x, ground(x, z), z, S['holi_' + turn][0:3:2], ())
+for n in [n for n in S if n.startswith('holi_')]: x, y, z, look, _ = S[n]; S[n] = (x, y, z, to(x, z, *look), ())
 yard('mill_yard', 'mill', 2.2, 5.6, -110); yard('mill_grind', 'mill', -3.5, 7.3, 0); S['mill_dry'] = S.pop('porch_mill_3')      # Kamala's own place beside the door
 for id in ('rajan', 'anju'): S[id + '_porch'] = S.pop(f'porch_{id}_1'); [S.pop(f'porch_{id}_{i}') for i in (2, 3, 4)]      # they live alone
 yard('school_dry', 'school', 2.9, 3.3, 120)
@@ -91,6 +106,7 @@ WHO += [('Dog', 'dog', 'dog_first')] + [(n, f, (x, py if f == 'duck' else ground
 files = sorted({f for _, f, _ in WHO} | {'wheel', 'loom', 'rajan_bike'}); out = ['[gd_scene format=3]', '[ext_resource type="Script" path="res://scripts/people/people.gd" id="s"]']
 out += [f'[ext_resource type="PackedScene" path="res://scenes/people/{f}.tscn" id="{f}"]' for f in files]
 out += ['[ext_resource type="PackedScene" path="res://art/models/village/stone_bench.glb" id="bench"]', '[ext_resource type="Script" path="res://scripts/interactable.gd" id="use"]', '[sub_resource type="CapsuleShape3D" id="use"]', 'radius = 0.3', 'height = 1.65', '[sub_resource type="SphereShape3D" id="wool"]', 'radius = 0.45']
+m = open('scenes/moments.tscn', encoding='utf8').read(); out += [m[m.index('[sub_resource type="Gradient" id="fades"]'):m.index('[sub_resource type="LabelSettings" id="big"]')].strip()]      # the powder you throw
 out += ['[node name="People" type="Node3D"]', 'script = ExtResource("s")', '[node name="Places" type="Node3D" parent="."]']
 for n, (x, y, z, a, doors) in S.items():
     out += [f'[node name="{n}" type="Marker3D" parent="Places"]', 'transform = ' + T(x, y, z, a)]
@@ -103,4 +119,5 @@ for name in ('Homecomer', 'Aunt', 'Basketwoman', 'Boy', 'Terracer', 'Girl'):    
     out += [f'[node name="Use" type="Area3D" parent="{name}"]', 'script = ExtResource("use")', f'id = "talk_{name.lower()}"', f'[node name="Shape" type="CollisionShape3D" parent="{name}/Use"]', 'position = Vector3(0, 0.825, 0)', 'shape = SubResource("use")']
 for i in range(1, 5): out += [f'[node name="Use" type="Area3D" parent="Lost_sheep{i}"]', 'script = ExtResource("use")', f'id = "sheep_{i}"', f'[node name="Shape" type="CollisionShape3D" parent="Lost_sheep{i}/Use"]', 'position = Vector3(0, 0.5, 0)', 'shape = SubResource("wool")']
 for n, f, at in (('Wheel', 'wheel', 'potters_wheel'), ('Loom', 'loom', 'loom'), ('Rajans_bike', 'rajan_bike', 'rajan_bike'), ('Bus_bench', 'bench', 'bus_bench')): out += [f'[node name="{n}" parent="." instance=ExtResource("{f}")]', 'transform = ' + T(*S[at][:4])]
+for i in (1, 2): out += [f'[node name="Powder{i}" type="CPUParticles3D" parent="."]', 'emitting = false', 'amount = 26', 'lifetime = 1.7', 'one_shot = true', 'explosiveness = 0.92', 'visibility_range_end = 45.0', 'mesh = SubResource("speck")', 'emission_shape = 1', 'emission_sphere_radius = 0.07', 'direction = Vector3(0, 1.1, -1)', 'spread = 24.0', 'gravity = Vector3(0, -1.1, 0)', 'initial_velocity_min = 1.0', 'initial_velocity_max = 2.6', 'damping_min = 1.6', 'damping_max = 2.4', 'scale_amount_min = 0.5', 'scale_amount_max = 1.3', 'scale_amount_curve = SubResource("grows")', 'color_ramp = SubResource("fades")', 'cast_shadow = 0']      # what the others throw at Holi
 open('scenes/people.tscn', 'w', encoding='utf8', newline='\n').write('\n'.join(out) + '\n'); print(len(S), 'places,', len(WHO), 'living things')

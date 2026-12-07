@@ -5,7 +5,8 @@ extends Node3D
 ## It also keeps the village road alive: whoever has the place "road" in the timetable is sent to where you are going to be,
 ## never while you look.
 
-const MOVES := 60.0                      ## metres: farther away no bone moves
+const MOVES := 60.0                      ## metres: farther away nobody takes a step
+const STANDS := 40.0                     ## and whoever stays where they are does not move at all
 const REPLAYS := 6                       ## bodies that show their next picture in one frame
 const SHADOW := 40.0                     ## metres: farther away nobody throws a shadow
 const APART := 24.0                      ## metres between two places to work along the road
@@ -115,7 +116,7 @@ func _weigh(one: Puppet) -> void:
 	one.far = metres * _high / 0.7                             # 0.7: the ordinary lens
 	one.near = one.far < 12.0
 	var in_picture := one.visible and (metres < 3.0 or (front > 0.0 and absf(to.dot(_right)) < front * _wide + 1.5 and absf(to.dot(_up)) < front * _high + 2.5))
-	if in_picture and one.far < MOVES:
+	if in_picture and one.far < (MOVES if one.speed > 0.05 else STANDS):
 		var still := one._still()
 		one.worth = (1.0 if still else 2.5) / maxf(one.far, 4.0)
 	else: one.worth = 0.0
@@ -205,6 +206,16 @@ func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
 func lane_is_far() -> bool:
 	var you := all[0]._player()
 	return you != null and you.global_position.distance_to(Mind.at.lane) > LANE
+
+## A handful of powder goes up from this hand. Whoever stands in front gets some of it, unless you may still be the first.
+func puff(from: Person) -> void:
+	var cloud: CPUParticles3D = [$Powder1, $Powder2][_puffs % 2]; _puffs += 1
+	var tone: Color = Person.COLOURS.pick_random()
+	cloud.global_transform = from.global_transform * Transform3D(Basis(), Vector3(0.1, 1.75, -0.5) * from._size); cloud.color = tone; cloud.restart()
+	for other in villagers:
+		var way := other.global_position - from.global_position
+		if other != from and other.visible and other.place.begins_with("holi_") and way.length() < 3.2 and way.dot(-from.global_basis.z) > 0.0 and not other.clean(): other.splash(tone)
+var _puffs := 0
 
 ## Whoever speaks in this talk turns to you.
 func _talk(talk: Dictionary) -> void:

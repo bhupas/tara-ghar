@@ -50,18 +50,22 @@ const POSES := {
 	"nap": {"like": "sit", "hips": Vector3(-5, 0, 0), "chest": Vector3(-9, 0, 0), "head": Vector3(-38, 5, 4), "hands": Vector3(0.05, 0.99, -0.25), "eyes": Vector3(0, 0, -3)},
 	"warm": {"like": "sit", "hip_at": Vector3(0, -0.46, 0.03), "hands": Vector3(0.15, 1.0, -0.43), "turns": Vector3(70, 0, 0), "feet": Vector3(0, 0, -0.42)},
 	"lie": {"hip_at": Vector3(0, -0.79, 0), "hips": Vector3(90, 90, 0), "head": Vector3(84, 90, 0), "hands": Vector3(0.09, 1.06, -0.16), "turns": Vector3(90, 90, 0), "foot_l": Vector3(-0.7, 0.02, 0.1), "foot_r": Vector3(-0.5, 0.0, -0.1), "toes": Vector3(0, 1, 0), "eyes": Vector3(0, 0, -3)},
+	"fling": {"chest": Vector3(-2, 0, 0), "head": Vector3(4, 0, 0), "hand_l": Vector3(-0.09, 1.06, -0.26), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.2, 1.0, -0.14), "turn_r": Vector3(40, 0, -40), "foot_l": Vector3(-0.02, 0, -0.1), "foot_r": Vector3(0.03, 0, 0.1), "eyes": Vector3(46, 0, -6)},
+	"laugh": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(13, 0, 0), "hands": Vector3(0.1, 1.06, -0.18), "turns": Vector3(2, 95, 46), "elbows": Vector3(0.8, 0, -0.4), "eyes": Vector3(26, 0, -7)},
+	"dance": {"head": Vector3(5, 0, 0), "hand_l": Vector3(-0.36, 1.24, -0.22), "turn_l": Vector3(110, 60, 30), "hand_r": Vector3(0.24, 1.6, -0.18), "turn_r": Vector3(160, -60, -30), "elbows": Vector3(0.9, 0, -0.6), "feet": Vector3(0.02, 0, 0), "eyes": Vector3(40, 0, -6)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
-const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0}      ## seconds from one stroke to the next
+const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
+const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0, "fling": 3.6, "laugh": 4.2, "dance": 2.2}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
 
 @export var who := "hajurba"        ## the row in data/people.json
 @export var stoop := 0.0            ## degrees: how bent the back is
 @export var tall := 1.0             ## a smaller child with the same body
+@export var broad := Vector3.ONE     ## how much more room than usual marigolds need round this neck and chest
 @export var dye := 0.0              ## radians round the colour wheel: the same body in other clothes
 
 var steps: PackedVector3Array = []  ## places still to walk to
@@ -181,6 +185,28 @@ func free_again() -> void:
 	borrowed = false
 	place = ""
 
+## A handful of colour hits them: clothes, face and hair, until the next morning.
+func splash(colour: Color) -> void:
+	_coloured = Game.day; _handful = 3 - _handful; var what := "powder_%d" % _handful
+	create_tween().tween_method(func(much: float) -> void: _shape.set_instance_shader_parameter(what, Color(colour, much)), 0.0, 1.0, 0.25)
+var _coloured := 0                  ## the day they were hit
+var _handful := 2
+const COLOURS := [Color(0.95, 0.2, 0.42), Color(1.0, 0.72, 0.1), Color(0.25, 0.68, 0.3), Color(0.5, 0.28, 0.75), Color(0.98, 0.42, 0.12)]
+
+## The nine you may throw at are clean until you do; everybody else at the feast had their share before you came.
+func clean() -> bool: return Story.talks.has("holi_" + who) and not Game.has_flag("painted_" + who)
+
+## What a feast leaves on them: colour until the morning after, marigolds as long as Tihar lasts.
+func _wear() -> void:
+	if not _has_day: return
+	if _coloured and _coloured != Game.day:
+		_coloured = 0
+		for what: String in ["powder_1", "powder_2"]: _shape.set_instance_shader_parameter(what, Color(0, 0, 0, 0))
+	if not _coloured and place.begins_with("holi_") and steps.is_empty() and not clean(): splash(COLOURS[absi(hash(who)) % 5]); splash(COLOURS[absi(hash(who)) % 4 + 1 - 5])
+	var marigolds := bones.get_node_or_null("garland"); var on := Game.has_flag("tihar")
+	if marigolds: marigolds.visible = on
+	elif on: _tie("garland", "chest").transform = Transform3D(Basis.from_scale(broad * _size), rest.neck - rest.chest)
+
 # ---- the day
 
 func _plan() -> Array:
@@ -203,6 +229,7 @@ func _be_there() -> void:
 		return _walk_the_lane(plan[1])
 	_put(Day.spot(place, get_parent()))
 	snap(plan[1] if poses.has(plan[1]) else "stand", clock)
+	_wear()
 
 func _put(spot: Transform3D) -> void:
 	global_position = spot.origin
@@ -304,6 +331,7 @@ func _think(delta: float) -> void:
 		_planned = 0.5
 		if _called > 0.0: _called -= 0.5 if steps.is_empty() else 0.0
 		elif _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
+		_wear()
 	if not visible: return
 	var player := _player()
 	var away := player.global_position.distance_to(global_position) if player else 0.0
@@ -317,7 +345,12 @@ func _think(delta: float) -> void:
 	if _gesture > 0.0:
 		_gesture -= delta
 		if _gesture <= 0.0: pose = _before; _nod = -1.0
+	if pose == "fling" and speed == 0.0:
+		var t := fposmod(clock, EVERY.fling) / EVERY.fling
+		if t > 0.55 and _flung < 0.55 and away < 25.0: get_parent().puff(self)
+		_flung = t
 	_notice(delta, player, away)
+var _flung := 1.0
 
 func _walk(delta: float, player: Node3D, away: float) -> void:
 	if talking: speed = move_toward(speed, 0.0, delta * 5.0); return
@@ -586,6 +619,18 @@ func _work(_delta: float) -> void:
 		"plant":                                                 # down into the mud, and back for the next three
 			var down := smoothstep(0.1, 0.4, t) - smoothstep(0.5, 0.8, t)
 			add[HAND_R] += Vector3(-0.08 * (1.0 - down), 0.08 * (1.0 - down), 0.12 * (1.0 - down) - 0.03 * down) * s; add[HIPS].x -= 5.0 * down; add[HEAD].x += 14.0 * smoothstep(0.8, 0.9, t) * (1.0 - smoothstep(0.95, 1.0, t))
+		"fling":                                                 # a handful from the plate, a swing, and up into the air with it
+			var take := smoothstep(0.0, 0.14, t) - smoothstep(0.2, 0.34, t); var back := smoothstep(0.26, 0.44, t) - smoothstep(0.48, 0.56, t); var up := smoothstep(0.49, 0.58, t) - smoothstep(0.72, 0.95, t)
+			add[HAND_R] += (Vector3(-0.2, 0.17, -0.13) * take + Vector3(0.14, -0.12, 0.3) * back + Vector3(0.0, 0.66, -0.3) * up) * s; add[TURN_R] += Vector3(-30, 0, 0) * take + Vector3(-60, 0, 0) * back + Vector3(110, 0, 20) * up
+			add[CHEST] += Vector3(4.0 * up - 3.0 * take, -16.0 * back + 14.0 * up, 0); add[HEAD].x += 16.0 * up - 14.0 * take; add[HIP_AT].z += (0.05 * back - 0.05 * up) * s
+		"laugh":                                                 # until it hurts, then a breath
+			var on := smoothstep(0.0, 0.12, t) - smoothstep(0.6, 0.95, t); var shake := sin(clock * TAU * 4.0) * on
+			add[CHEST].x += 2.6 * shake - 15.0 * on * smoothstep(0.3, 0.55, t); add[HIPS].x += -7.0 * on * smoothstep(0.3, 0.55, t); add[HEAD].x += 9.0 * on - 1.6 * shake; add[HIP_AT].y += 0.004 * shake * s
+		"dance":                                                 # from one foot to the other, and the hands turn as if they screwed in lamps
+			var side := sin(t * TAU)
+			add[HIP_AT] += Vector3(side * 0.055, absf(side) * 0.022 - 0.03, 0) * s; add[HIPS] += Vector3(0, side * 9.0, side * -5.0); add[SPINE].z += side * 4.0; add[CHEST] += Vector3(0, side * -14.0, side * 3.0); add[HEAD].z += side * -6.0
+			add[FOOT_L].y += maxf(0.0, side) * 0.09 * s; add[FOOT_R].y += maxf(0.0, -side) * 0.09 * s; add[TOES] += Vector3(maxf(0.0, side), maxf(0.0, -side), 0) * -24.0
+			for hand in 2: add[HAND_L + hand] += Vector3(side * 0.05, sin(t * TAU * 2.0 + hand * PI) * 0.05, 0) * s; add[TURN_L + hand].z += sin(t * TAU * 2.0) * 26.0
 		"rope": add[HAND_R] += Vector3(sin(t * TAU) * 0.06, cos(t * TAU) * 0.035, sin(t * TAU) * -0.03) * s; add[TURN_R].z += sin(t * TAU) * 22.0
 		"write":                                                 # a few words, and then a look at the sky or whoever stands there
 			var up := smoothstep(0.55, 0.65, t) - smoothstep(0.88, 0.98, t)
@@ -608,6 +653,7 @@ func _mouth() -> void:
 	if not part.has("mouth"): return
 	var chatty := talking or (_says() if friend else pose in ["chat", "bargain"] and sin(clock * 0.7) > 0.0)
 	var open := absf(sin(clock * 11.0) * sin(clock * 6.3 + 0.7)) * (0.4 + 0.6 * absf(sin(clock * 1.9))) if chatty else 0.0
+	if pose == "laugh": open = maxf(open, (0.55 + 0.3 * absf(sin(clock * TAU * 2.0))) * (1.0 - smoothstep(2.6, 3.9, fposmod(clock, 4.2))))
 	bones.set_bone_pose_scale(part.mouth, Vector3(1.0 - open * 0.25, 0.08 + open, 1.0))
 
 ## Things grow into the hand and shrink away, so nothing pops.
@@ -627,12 +673,17 @@ func _lay(title: String, size: float) -> void:
 	if hand == null:
 		if size == 0.0: return
 		var how: Array = LAID[title]
-		hand = BoneAttachment3D.new(); hand.name = title; bones.add_child(hand); hand.bone_name = how[0]
-		var model: Node = load("res://art/models/people/%s.glb" % title).instantiate()
-		var thing := MeshInstance3D.new(); thing.mesh = model.find_child("Shape").mesh; model.free()
-		thing.material_override = _shape.material_override; thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; thing.visibility_range_end = 45.0
+		var thing := _tie(title, how[0]); hand = thing.get_parent()
 		var flat := _spin(how[1]).transposed()                                 # level, however the hand is turned
 		thing.transform = Transform3D(flat, Vector3(0.012 if how[0] == "paw_r" else -0.012, -0.05, -0.012) + flat * how[2])
-		hand.add_child(thing)
 	hand.visible = size > 0.0
 	hand.get_child(0).basis = _spin(LAID[title][1]).transposed().scaled(Vector3.ONE * maxf(size, 0.01))
+
+## One of the things in art/models/people, tied to a bone.
+func _tie(title: String, bone: String) -> MeshInstance3D:
+	var knot := BoneAttachment3D.new(); knot.name = title; bones.add_child(knot); knot.bone_name = bone
+	var model: Node = load("res://art/models/people/%s.glb" % title).instantiate()
+	var thing := MeshInstance3D.new(); thing.mesh = model.find_child("Shape").mesh; model.free()
+	thing.material_override = _shape.material_override; thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; thing.visibility_range_end = 45.0
+	knot.add_child(thing)
+	return thing

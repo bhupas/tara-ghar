@@ -441,7 +441,22 @@ def seedlings():
     b.add(cone((0, -.12, 0), (0, -.07, 0), .024, .02), '#d8c89a', 40, HAIR, 'root', cell=.007); b.add(cone((0, .0, 0), (0, .014, 0), .026), '#c9a45a', 40, HAIR, 'root', cell=.007, shadow=False)
     b.save(.2)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, wheel, loom, plate, glass, seedlings]
+def colours():
+    """The plate of Holi: four heaps of powder."""
+    b = Body('colours', ((-.2, -.05, -.2), (.2, .12, .2))); b.bone('root', None, (0, 0, 0))
+    b.add(cut(lathe((0, 0, 0), [(0, .105), (.008, .125), (.026, .14)]), lathe((0, .009, 0), [(0, .112), (.03, .134)]), k=.003), '#c9a13f', 200, BRASS, 'root', cell=.008)
+    for i, c in enumerate(('#f0325f', '#ffb81c', '#3fae4c', '#7d46c0')): b.add(cone((.055 * np.cos(i * 1.571), .008, .055 * np.sin(i * 1.571)), (.055 * np.cos(i * 1.571), .036, .055 * np.sin(i * 1.571)), .05, .012), c, 40, HAIR, 'root', cell=.008, shadow=False)
+    b.save(.2)
+
+def garland():
+    """Marigolds on a string, as they hang round a neck: that neck is at the origin."""
+    b = Body('garland', ((-.25, -.45, -.3), (.25, .1, .25))); b.bone('root', None, (0, 0, 0)); way = []
+    for a in np.linspace(0, 2 * np.pi, 400, endpoint=False): h = (1 - np.cos(a)) / 2; way.append((.128 * np.sign(np.sin(a)) * abs(np.sin(a)) ** .85, .012 - .35 * h ** 2, .122 - .278 * h ** .8))
+    way = np.array(way); far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([way, way[:1]]), axis=0), axis=1))]); n = 26
+    for i in range(n): p = way[min(np.searchsorted(far, far[-1] * i / n), 399)]; b.add(ball(tuple(p), (.0245, .0245, .0245)), ('#f39a1c', '#f7b825', '#e5701a')[i % 3], 28, HAIR, 'root', cell=.011, shadow=i == 0)
+    b.save(.05)
+
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, wheel, loom, plate, glass, seedlings, colours, garland]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

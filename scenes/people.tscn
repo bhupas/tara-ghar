@@ -43,6 +43,36 @@ radius = 0.3
 height = 1.65
 [sub_resource type="SphereShape3D" id="wool"]
 radius = 0.45
+[sub_resource type="Gradient" id="fades"]
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="grows"]
+_data = [Vector2(0, 0.35), 0.0, 1.5, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="round"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="cloud"]
+gradient = SubResource("round")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="powder"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("cloud")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="speck"]
+material = SubResource("powder")
+size = Vector2(0.55, 0.55)
 [node name="People" type="Node3D"]
 script = ExtResource("s")
 [node name="Places" type="Node3D" parent="."]
@@ -223,9 +253,9 @@ position = Vector3(0.606, 0.000, -3.898)
 [node name="river_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -31.200, 28.118, 559.900)
 [node name="race_start" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.95601, 0, 0.29332, 0, 1, 0, -0.29332, 0, -0.95601, -89.600, 52.036, 125.200)
+transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.600, 52.573, 119.400)
 [node name="race_start_bike" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.95601, 0, 0.29332, 0, 1, 0, -0.29332, 0, -0.95601, -89.007, 52.032, 125.382)
+transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.000, 52.505, 119.555)
 [node name="bus_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, -0.82534, 641.462, 159.869, 409.605)
 [node name="bus_bench_bike" type="Marker3D" parent="Places"]
@@ -255,7 +285,21 @@ transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -3
 [node name="yak_door" type="Marker3D" parent="Places"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -402.200, 406.369, -762.600)
 [node name="rice_1" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -258.000, 90.109, 338.000)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -239.300, 79.830, 344.600)
+[node name="rice_2" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -238.180, 79.830, 344.480)
+[node name="rice_3" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -237.060, 79.830, 344.360)
+[node name="rice_4" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -235.940, 79.830, 344.240)
+[node name="rice_5" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -232.000, 78.130, 340.800)
+[node name="rice_6" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -231.060, 78.130, 340.800)
+[node name="rice_7" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -230.120, 78.130, 340.800)
+[node name="rice_8" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -229.180, 78.130, 340.800)
 [node name="bus_wait" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.98271, 0, -0.18515, 0, 1, 0, 0.18515, 0, -0.98271, -115.600, 59.109, 14.200)
 [node name="stall_sell" type="Marker3D" parent="Places"]
@@ -478,6 +522,200 @@ transform = Transform3D(-0.99932, 0, 0.03679, 0, 1, 0, -0.03679, 0, -0.99932, -1
 transform = Transform3D(-0.39567, 0, -0.91839, 0, 1, 0, 0.91839, 0, -0.39567, -350.591, 143.840, -69.412)
 [node name="school_stars" type="Marker3D" parent="Places"]
 transform = Transform3D(0.68984, 0, -0.72396, 0, 1, 0, 0.72396, 0, 0.68984, -246.669, 96.200, 69.878)
+[node name="eve_asha" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.73376, 0, -0.67941, 0, 1, 0, 0.67941, 0, -0.73376, 327.600, 81.410, 110.200)
+[node name="Door1" type="Marker3D" parent="Places/eve_asha"]
+position = Vector3(2.946, -0.080, 3.000)
+[node name="Door2" type="Marker3D" parent="Places/eve_asha"]
+position = Vector3(1.405, 0.000, 1.574)
+[node name="eve_pema" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.65415, 0, -0.75636, 0, 1, 0, 0.75636, 0, -0.65415, 327.000, 81.410, 109.950)
+[node name="Door1" type="Marker3D" parent="Places/eve_pema"]
+position = Vector3(2.393, -0.080, 2.690)
+[node name="Door2" type="Marker3D" parent="Places/eve_pema"]
+position = Vector3(1.019, 0.000, 1.102)
+[node name="eve_nima" type="Marker3D" parent="Places"]
+transform = Transform3D(0.71790, 0, -0.69615, 0, 1, 0, 0.69615, 0, 0.71790, 327.250, 81.410, 113.200)
+[node name="Door1" type="Marker3D" parent="Places/eve_nima"]
+position = Vector3(-4.992, -0.080, 0.383)
+[node name="Door2" type="Marker3D" parent="Places/eve_nima"]
+position = Vector3(-3.484, 0.000, -1.079)
+[node name="eve_maya" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.74566, 0, -0.66633, 0, 1, 0, 0.66633, 0, -0.74566, 326.750, 81.410, 109.200)
+[node name="Door1" type="Marker3D" parent="Places/eve_maya"]
+position = Vector3(3.031, -0.080, 1.636)
+[node name="Door2" type="Marker3D" parent="Places/eve_maya"]
+position = Vector3(1.465, 0.000, 0.236)
+[node name="eve_bir" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.67333, 0, -0.73934, 0, 1, 0, 0.73934, 0, -0.67333, 326.050, 81.410, 109.000)
+[node name="Door1" type="Marker3D" parent="Places/eve_bir"]
+position = Vector3(2.524, -0.080, 1.286)
+[node name="Door2" type="Marker3D" parent="Places/eve_bir"]
+position = Vector3(1.110, 0.000, -0.267)
+[node name="eve_hajurba" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.85232, 0, -0.52302, 0, 1, 0, 0.52302, 0, -0.85232, 327.500, 81.410, 109.350)
+[node name="Door1" type="Marker3D" parent="Places/eve_hajurba"]
+position = Vector3(3.834, -0.080, 1.590)
+[node name="Door2" type="Marker3D" parent="Places/eve_hajurba"]
+position = Vector3(2.045, 0.000, 0.492)
+[node name="eve_ram" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.95688, 0, -0.29048, 0, 1, 0, 0.29048, 0, -0.95688, 328.000, 81.410, 108.750)
+[node name="Door1" type="Marker3D" parent="Places/eve_ram"]
+position = Vector3(4.765, -0.080, 0.140)
+[node name="Door2" type="Marker3D" parent="Places/eve_ram"]
+position = Vector3(2.755, 0.000, -0.470)
+[node name="eve_kamala" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.87416, 0, -0.48564, 0, 1, 0, 0.48564, 0, -0.87416, 327.100, 81.410, 108.400)
+[node name="Door1" type="Marker3D" parent="Places/eve_kamala"]
+position = Vector3(4.011, -0.080, 0.398)
+[node name="Door2" type="Marker3D" parent="Places/eve_kamala"]
+position = Vector3(2.176, 0.000, -0.622)
+[node name="eve_rajan" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.72311, 0, -0.69073, 0, 1, 0, 0.69073, 0, -0.72311, 325.650, 81.410, 108.200)
+[node name="Door1" type="Marker3D" parent="Places/eve_rajan"]
+position = Vector3(2.870, -0.080, 0.253)
+[node name="Door2" type="Marker3D" parent="Places/eve_rajan"]
+position = Vector3(1.352, 0.000, -1.198)
+[node name="eve_lal" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.95133, 0, -0.30818, 0, 1, 0, 0.30818, 0, -0.95133, 327.700, 81.410, 108.000)
+[node name="Door1" type="Marker3D" parent="Places/eve_lal"]
+position = Vector3(4.707, -0.080, -0.577)
+[node name="Door2" type="Marker3D" parent="Places/eve_lal"]
+position = Vector3(2.709, 0.000, -1.225)
+[node name="eve_tashi" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.83717, 0, -0.54695, 0, 1, 0, 0.54695, 0, -0.83717, 326.400, 81.410, 107.800)
+[node name="Door1" type="Marker3D" parent="Places/eve_tashi"]
+position = Vector3(3.715, -0.080, -0.201)
+[node name="Door2" type="Marker3D" parent="Places/eve_tashi"]
+position = Vector3(1.957, 0.000, -1.350)
+[node name="eve_dolma" type="Marker3D" parent="Places"]
+transform = Transform3D(0.99535, 0, 0.09632, 0, 1, 0, -0.09632, 0, 0.99535, 329.000, 81.410, 113.100)
+[node name="Door1" type="Marker3D" parent="Places/eve_dolma"]
+position = Vector3(-5.275, -0.080, -3.625)
+[node name="Door2" type="Marker3D" parent="Places/eve_dolma"]
+position = Vector3(-3.185, 0.000, -3.423)
+[node name="eve_hari" type="Marker3D" parent="Places"]
+transform = Transform3D(0.99768, 0, -0.06802, 0, 1, 0, 0.06802, 0, 0.99768, 328.700, 81.410, 113.750)
+[node name="Door1" type="Marker3D" parent="Places/eve_hari"]
+position = Vector3(-5.543, -0.080, -3.381)
+[node name="Door2" type="Marker3D" parent="Places/eve_hari"]
+position = Vector3(-3.448, 0.000, -3.524)
+[node name="eve_sarita" type="Marker3D" parent="Places"]
+transform = Transform3D(0.93633, 0, -0.35112, 0, 1, 0, 0.35112, 0, 0.93633, 327.950, 81.410, 113.950)
+[node name="Door1" type="Marker3D" parent="Places/eve_sarita"]
+position = Vector3(-5.647, -0.080, -2.101)
+[node name="Door2" type="Marker3D" parent="Places/eve_sarita"]
+position = Vector3(-3.681, 0.000, -2.838)
+[node name="eve_anju" type="Marker3D" parent="Places"]
+transform = Transform3D(0.84706, 0, -0.53149, 0, 1, 0, 0.53149, 0, 0.84706, 327.250, 81.410, 114.100)
+[node name="Door1" type="Marker3D" parent="Places/eve_anju"]
+position = Vector3(-5.440, -0.080, -1.427)
+[node name="Door2" type="Marker3D" parent="Places/eve_anju"]
+position = Vector3(-3.661, 0.000, -2.543)
+[node name="eve_gopal" type="Marker3D" parent="Places"]
+transform = Transform3D(0.68342, 0, -0.73002, 0, 1, 0, 0.73002, 0, 0.68342, 326.500, 81.410, 113.750)
+[node name="Door1" type="Marker3D" parent="Places/eve_gopal"]
+position = Vector3(-4.856, -0.080, -0.300)
+[node name="Door2" type="Marker3D" parent="Places/eve_gopal"]
+position = Vector3(-3.421, 0.000, -1.833)
+[node name="eve_kanchha" type="Marker3D" parent="Places"]
+transform = Transform3D(0.94868, 0, 0.31623, 0, 1, 0, -0.31623, 0, 0.94868, 329.100, 81.410, 112.300)
+[node name="Door1" type="Marker3D" parent="Places/eve_kanchha"]
+position = Vector3(-4.680, -0.080, -3.984)
+[node name="Door2" type="Marker3D" parent="Places/eve_kanchha"]
+position = Vector3(-2.688, 0.000, -3.320)
+[node name="open_hajurba" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -148.924, 69.100, 32.989)
+[node name="open_asha" type="Marker3D" parent="Places"]
+transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -149.513, 69.100, 31.649)
+[node name="open_bir" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.399, 58.050, 75.845)
+[node name="open_hari" type="Marker3D" parent="Places"]
+transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -147.080, 70.170, 126.686)
+[node name="open_dolma" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.840, 75.850, 118.761)
+[node name="open_pema" type="Marker3D" parent="Places"]
+transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -166.608, 75.850, 117.309)
+[node name="open_sarita" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.22486, 0, -0.97439, 0, 1, 0, 0.97439, 0, -0.22486, -232.702, 88.110, 19.940)
+[node name="open_gopal" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -108.918, 56.650, 187.030)
+[node name="open_nima" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.07373, 0, -0.99728, 0, 1, 0, 0.99728, 0, -0.07373, -108.561, 56.650, 185.602)
+[node name="open_ram" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.18080, 0, -0.98352, 0, 1, 0, 0.98352, 0, -0.18080, -334.708, 128.350, 55.792)
+[node name="open_kamala" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.13934, 0, -0.99024, 0, 1, 0, 0.99024, 0, -0.13934, -50.869, 41.900, 175.640)
+[node name="open_rajan" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.03679, 0, -0.99932, 0, 1, 0, 0.99932, 0, -0.03679, -156.923, 69.280, -40.687)
+[node name="open_anju" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.39567, 0, -0.91839, 0, 1, 0, 0.91839, 0, -0.39567, -353.378, 144.240, -67.999)
+[node name="open_maya" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -122.050, 59.110, 17.100)
+[node name="open_lal" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.87462, 0, 0.48481, 0, 1, 0, -0.48481, 0, -0.87462, -297.100, 118.529, -561.600)
+[node name="open_tashi" type="Marker3D" parent="Places"]
+transform = Transform3D(-1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, -1.00000, -400.900, 406.369, -761.700)
+[node name="open_kanchha" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 323.750, 81.410, 111.050)
+[node name="sixth_asha" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.38296, 0, -0.92376, 0, 1, 0, 0.92376, 0, -0.38296, 317.134, 80.914, 107.775)
+[node name="sixth_nima" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 316.600, 80.904, 110.000)
+[node name="sixth_pema" type="Marker3D" parent="Places"]
+transform = Transform3D(0.38296, 0, -0.92376, 0, 1, 0, 0.92376, 0, 0.38296, 317.134, 80.859, 112.225)
+[node name="sixth_maya" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.82709, 0, -0.56207, 0, 1, 0, 0.56207, 0, -0.82709, 318.504, 80.914, 104.119)
+[node name="sixth_bir" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.59893, 0, -0.80080, 0, 1, 0, 0.80080, 0, -0.59893, 316.595, 80.914, 105.584)
+[node name="sixth_hajurba" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.31360, 0, -0.94955, 0, 1, 0, 0.94955, 0, -0.31360, 315.338, 80.914, 107.635)
+[node name="sixth_ram" type="Marker3D" parent="Places"]
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 314.900, 80.909, 110.000)
+[node name="sixth_dolma" type="Marker3D" parent="Places"]
+transform = Transform3D(0.31360, 0, -0.94955, 0, 1, 0, 0.94955, 0, 0.31360, 315.338, 80.866, 112.365)
+[node name="sixth_hari" type="Marker3D" parent="Places"]
+transform = Transform3D(0.59893, 0, -0.80080, 0, 1, 0, 0.80080, 0, 0.59893, 316.595, 80.810, 114.416)
+[node name="sixth_sarita" type="Marker3D" parent="Places"]
+transform = Transform3D(0.82709, 0, -0.56207, 0, 1, 0, 0.56207, 0, 0.82709, 318.504, 80.780, 115.881)
+[node name="sixth_rajan" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.70701, 0, -0.70720, 0, 1, 0, 0.70720, 0, -0.70701, 316.293, 80.914, 103.795)
+[node name="sixth_gopal" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.45100, 0, -0.89252, 0, 1, 0, 0.89252, 0, -0.45100, 314.485, 80.914, 105.950)
+[node name="sixth_kamala" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.15480, 0, -0.98795, 0, 1, 0, 0.98795, 0, -0.15480, 313.523, 80.914, 108.593)
+[node name="sixth_lal" type="Marker3D" parent="Places"]
+transform = Transform3D(0.15480, 0, -0.98795, 0, 1, 0, 0.98795, 0, 0.15480, 313.523, 80.896, 111.407)
+[node name="sixth_anju" type="Marker3D" parent="Places"]
+transform = Transform3D(0.45100, 0, -0.89252, 0, 1, 0, 0.89252, 0, 0.45100, 314.485, 80.834, 114.050)
+[node name="sixth_tashi" type="Marker3D" parent="Places"]
+transform = Transform3D(0.70701, 0, -0.70720, 0, 1, 0, 0.70720, 0, 0.70701, 316.293, 80.778, 116.205)
+[node name="sixth_kanchha" type="Marker3D" parent="Places"]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 321.900, 80.842, 111.500)
+[node name="holi_asha" type="Marker3D" parent="Places"]
+transform = Transform3D(0.40082, 0, -0.91616, 0, 1, 0, 0.91616, 0, 0.40082, -64.900, 46.974, 135.100)
+[node name="holi_nima" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.40082, 0, 0.91616, 0, 1, 0, -0.91616, 0, -0.40082, -63.300, 46.974, 134.400)
+[node name="holi_maya" type="Marker3D" parent="Places"]
+transform = Transform3D(0.60971, 0, -0.79262, 0, 1, 0, 0.79262, 0, 0.60971, -60.400, 46.974, 134.800)
+[node name="holi_dolma" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.60971, 0, 0.79262, 0, 1, 0, -0.79262, 0, -0.60971, -59.100, 46.974, 133.800)
+[node name="holi_bir" type="Marker3D" parent="Places"]
+transform = Transform3D(0.54076, 0, 0.84118, 0, 1, 0, -0.84118, 0, 0.54076, -68.200, 46.974, 136.400)
+[node name="holi_hajurba" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.54076, 0, -0.84118, 0, 1, 0, 0.84118, 0, -0.54076, -69.600, 46.974, 135.500)
+[node name="holi_sarita" type="Marker3D" parent="Places"]
+transform = Transform3D(0.44721, 0, 0.89443, 0, 1, 0, -0.89443, 0, 0.44721, -66.900, 46.974, 133.400)
+[node name="holi_pema" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, -0.44721, -68.100, 46.974, 132.800)
+[node name="holi_hari" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.27472, 0, -0.96152, 0, 1, 0, 0.96152, 0, -0.27472, -61.800, 46.974, 136.500)
+[node name="holi_kamala" type="Marker3D" parent="Places"]
+transform = Transform3D(0.27472, 0, 0.96152, 0, 1, 0, -0.96152, 0, 0.27472, -60.400, 46.972, 136.900)
+[node name="holi_gopal" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.78632, 0, 0.61782, 0, 1, 0, -0.61782, 0, -0.78632, -71.600, 46.974, 133.600)
+[node name="holi_ram" type="Marker3D" parent="Places"]
+transform = Transform3D(0.78632, 0, -0.61782, 0, 1, 0, 0.61782, 0, 0.78632, -72.700, 46.974, 135.000)
 [node name="mill_yard" type="Marker3D" parent="Places"]
 transform = Transform3D(0.88287, 0, -0.46962, 0, 1, 0, 0.46962, 0, 0.88287, -48.198, 41.500, 174.602)
 [node name="mill_grind" type="Marker3D" parent="Places"]
@@ -799,3 +1037,47 @@ transform = Transform3D(0.01220, 0, -0.99993, 0, 1, 0, 0.99993, 0, 0.01220, -165
 transform = Transform3D(-0.99932, 0, 0.03679, 0, 1, 0, -0.03679, 0, -0.99932, -155.407, 68.880, -42.433)
 [node name="Bus_bench" parent="." instance=ExtResource("bench")]
 transform = Transform3D(-0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, -0.82534, 641.462, 159.869, 409.605)
+[node name="Powder1" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 26
+lifetime = 1.7
+one_shot = true
+explosiveness = 0.92
+visibility_range_end = 45.0
+mesh = SubResource("speck")
+emission_shape = 1
+emission_sphere_radius = 0.07
+direction = Vector3(0, 1.1, -1)
+spread = 24.0
+gravity = Vector3(0, -1.1, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.6
+damping_min = 1.6
+damping_max = 2.4
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("grows")
+color_ramp = SubResource("fades")
+cast_shadow = 0
+[node name="Powder2" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 26
+lifetime = 1.7
+one_shot = true
+explosiveness = 0.92
+visibility_range_end = 45.0
+mesh = SubResource("speck")
+emission_shape = 1
+emission_sphere_radius = 0.07
+direction = Vector3(0, 1.1, -1)
+spread = 24.0
+gravity = Vector3(0, -1.1, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.6
+damping_min = 1.6
+damping_max = 2.4
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("grows")
+color_ramp = SubResource("fades")
+cast_shadow = 0
