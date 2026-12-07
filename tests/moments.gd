@@ -17,7 +17,7 @@ func _ready() -> void:
 	var only: Array = Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word != "moments"); shots = "shots" in only
 	for scene: String in ["telescope", "echo", "storm", "colour", "last_lamp", "home", "end", "cat", "race", "bus", "star"]:
 		if only.size() > (1 if shots else 0) and scene not in only: continue
-		_name = scene; print(scene); await call("_" + scene)
+		_name = scene; print(scene); await _until_said(""); await call("_" + scene)
 		await _until(func() -> bool: return not main.get_node("Moments")._busy and main.ui.mode == "play" and not main.player.frozen, 20.0, scene + " ends and you are free")
 	print("MOMENTS ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://moments_save" + ending)

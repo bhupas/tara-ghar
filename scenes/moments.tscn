@@ -72,13 +72,13 @@ wait_time = 0.5
 autostart = true
 
 [node name="Small_bed" type="Marker3D" parent="."]
-transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 328.850, 81.600, 111.550)
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 328.870, 81.510, 111.560)
 
 [node name="By_the_stove" type="Marker3D" parent="."]
 transform = Transform3D(0.82534, 0, 0.56464, 0, 1, 0, -0.56464, 0, 0.82534, 328.200, 81.430, 111.000)
 
 [node name="Nook" type="Marker3D" parent="."]
-transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 324.600, 85.420, 110.700)
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 324.600, 85.120, 110.720)
 
 [node name="Garden_wall" type="Marker3D" parent="."]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 304.220, 81.660, 139.350)
@@ -90,7 +90,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 323.
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 325.600, 81.420, 109.500)
 
 [node name="Bowl" type="Marker3D" parent="."]
-transform = Transform3D(0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, 0.82534, 328.100, 81.430, 112.300)
+transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 328.000, 81.420, 111.220)
 
 [node name="Yard" type="Marker3D" parent="."]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 319.000, 80.820, 110.600)
@@ -126,6 +126,9 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 317.
 
 [node name="P8" type="Marker3D" parent="Way"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 320.400, 81.000, 113.200)
+
+[node name="P9" type="Marker3D" parent="Way"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 321.400, 81.000, 110.600)
 
 [node name="Star" type="Node3D" parent="."]
 visible = false

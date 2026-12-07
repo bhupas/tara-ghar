@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/people/ram.tscn" id="ram"]
 [ext_resource type="PackedScene" path="res://scenes/people/sanu.tscn" id="sanu"]
 [ext_resource type="PackedScene" path="res://scenes/people/sarita.tscn" id="sarita"]
+[ext_resource type="PackedScene" path="res://scenes/people/sheep.tscn" id="sheep"]
 [ext_resource type="PackedScene" path="res://scenes/people/sparrow.tscn" id="sparrow"]
 [ext_resource type="PackedScene" path="res://scenes/people/suntali.tscn" id="suntali"]
 [ext_resource type="PackedScene" path="res://scenes/people/tashi.tscn" id="tashi"]
@@ -40,6 +41,8 @@
 [sub_resource type="CapsuleShape3D" id="use"]
 radius = 0.3
 height = 1.65
+[sub_resource type="SphereShape3D" id="wool"]
+radius = 0.45
 [node name="People" type="Node3D"]
 script = ExtResource("s")
 [node name="Places" type="Node3D" parent="."]
@@ -499,6 +502,14 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182
 transform = Transform3D(0.95578, 0, 0.29409, 0, 1, 0, -0.29409, 0, 0.95578, -182.500, 80.349, 53.300)
 [node name="Cat_stone" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.03313, 0, -0.99945, 0, 1, 0, 0.99945, 0, -0.03313, 234.000, 76.640, 113.500)
+[node name="lost_sheep_1" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -247.000, 359.892, -745.000)
+[node name="lost_sheep_2" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, -0.50000, -262.000, 394.625, -812.000)
+[node name="lost_sheep_3" type="Marker3D" parent="Places"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -255.000, 334.681, -702.000)
+[node name="lost_sheep_4" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, -335.000, 384.121, -752.000)
 [node name="dog_first" type="Marker3D" parent="Places"]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="dog_village" type="Marker3D" parent="Places"]
@@ -694,6 +705,32 @@ transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -63.
 transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -64.800, 46.974, 126.900)
 [node name="Sparrow7" parent="." instance=ExtResource("sparrow")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -62.600, 46.974, 127.400)
+[node name="Sheep1" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -203.000, 363.987, -781.000)
+[node name="Sheep2" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.22495, 0, 0.97437, 0, 1, 0, -0.97437, 0, 0.22495, -207.000, 366.561, -775.000)
+tint = Color(0.72, 0.6, 0.5, 1)
+[node name="Sheep3" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.89879, 0, 0.43837, 0, 1, 0, -0.43837, 0, -0.89879, -199.000, 359.853, -773.000)
+[node name="Sheep4" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.62932, 0, -0.77715, 0, 1, 0, 0.77715, 0, -0.62932, -208.000, 368.221, -787.000)
+tint = Color(0.86, 0.82, 0.78, 1)
+[node name="Sheep5" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, 0.61566, -202.000, 360.883, -767.000)
+size = 0.72
+[node name="Lost_sheep1" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -205.000, 363.962, -770.000)
+number = 1
+[node name="Lost_sheep2" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, -210.000, 369.066, -780.000)
+number = 2
+[node name="Lost_sheep3" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -197.000, 359.927, -778.000)
+tint = Color(0.8, 0.72, 0.64, 1)
+number = 3
+[node name="Lost_sheep4" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, -0.86603, -211.000, 368.354, -769.000)
+number = 4
 [node name="Use" type="Area3D" parent="Homecomer"]
 script = ExtResource("use")
 id = "talk_homecomer"
@@ -730,6 +767,30 @@ id = "talk_girl"
 [node name="Shape" type="CollisionShape3D" parent="Girl/Use"]
 position = Vector3(0, 0.825, 0)
 shape = SubResource("use")
+[node name="Use" type="Area3D" parent="Lost_sheep1"]
+script = ExtResource("use")
+id = "sheep_1"
+[node name="Shape" type="CollisionShape3D" parent="Lost_sheep1/Use"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("wool")
+[node name="Use" type="Area3D" parent="Lost_sheep2"]
+script = ExtResource("use")
+id = "sheep_2"
+[node name="Shape" type="CollisionShape3D" parent="Lost_sheep2/Use"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("wool")
+[node name="Use" type="Area3D" parent="Lost_sheep3"]
+script = ExtResource("use")
+id = "sheep_3"
+[node name="Shape" type="CollisionShape3D" parent="Lost_sheep3/Use"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("wool")
+[node name="Use" type="Area3D" parent="Lost_sheep4"]
+script = ExtResource("use")
+id = "sheep_4"
+[node name="Shape" type="CollisionShape3D" parent="Lost_sheep4/Use"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("wool")
 [node name="Wheel" parent="." instance=ExtResource("wheel")]
 transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -145.725, 69.770, 124.830)
 [node name="Loom" parent="." instance=ExtResource("loom")]

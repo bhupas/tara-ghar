@@ -1,4 +1,4 @@
-"""The animals of the valley. Run from the project root:   people_animals.py [dog cow goat hen duck sparrow crow]"""
+"""The animals of the valley. Run from the project root:   people_animals.py [dog cow goat sheep hen duck sparrow crow]"""
 import sys
 from people_kit import *
 
@@ -95,6 +95,26 @@ def goat():
         b.add(path([(q * .022, .805, -.375), (q * .034, .87, -.345), (q * .048, .915, -.28), (q * .056, .92, -.215)], [.0165, .0145, .011, .003]), '#8a7a66', 110, LEATHER, 'head', cell=.006); b.add(path([(q * .045, .79, -.37), (q * .085, .775, -.372), (q * .125, .725, -.385)], [.014, .024, .006], (1, 1, .5)), '#6a3d24', 90, FUR, 'ear_' + 'lr'[i], cell=.006)
     b.big('head', 1.18); b.save(.08)
 
+def sheep():
+    """A mountain sheep: a ball of wool on four thin dark legs, a dark face, horns rolled up beside the ears."""
+    front = (.07, .45, -.19), (.076, .31, -.165), (.07, .05, -.18); hind = (.072, .47, .2), (.082, .32, .145), (.076, .19, .25), (.075, .015, .225)
+    tail = [(0, .55, .3), (0, .5, .34), (0, .42, .35)]
+    b = four('sheep', ((-.27, -.01, -.62), (.27, .95, .46)), (0, .51, .2), (0, .52, .04), (0, .5, -.13), (0, .55, -.25), (0, .67, -.37), .14, front, hind, tail, .035)
+    WOOL, DARK = '#eee4d0', '#4a3830'; curls = lambda p: .009 * np.sin(p[:, 0] * 62 + 2 * np.sin(p[:, 1] * 21)) * np.sin(p[:, 1] * 58) * np.sin(p[:, 2] * 60 + 2 * np.sin(p[:, 0] * 19))
+    wool = blend(.05, ball((0, .525, .17), (.155, .155, .165)), ball((0, .515, -.02), (.172, .165, .2)), ball((0, .53, -.18), (.145, .15, .13)), cone((0, .55, -.23), (0, .66, -.335), .11, .078), *[ball((q * .08, .41, z), (.062, .1, .085)) for q in (-1, 1) for z in (-.19, .2)])
+    b.add(blend(.03, wool, path(tail, [.046, .046, .026])), WOOL, 820, FUR, soft=.035, cell=.0135, folds=curls)
+    face(b, (.0415, .724, -.4345), .0165, '#8a6a2a', DARK, '#1a100c', (.05, .735, -.37), seg=10)
+    for i, q in enumerate((-1, 1)):
+        S, E, W = (M(q, p) for p in front); T, K, H, G = (M(q, p) for p in hind); d = 'lr'[i]
+        b.add(blend(.01, cone(E, W, .031, .02), cone(W, (W[0], .012, W[2] - .012), .0215, .028)), DARK, 60, FUR, cell=.0085, only=('fore_' + d, 'paw_' + d)); b.add(blend(.012, cone(K, H, .036, .022), cone(H, G, .021, .0205), cone((G[0], .045, G[2]), (G[0], .012, G[2] - .012), .021, .028)), DARK, 80, FUR, cell=.0085, only=('shin_' + d, 'foot_' + d))
+        b.add(path([(q * (.044 + .017 * t), .752 + (.056 - .006 * t) * np.sin(1.9 - t * 1.25), -.352 - (.056 - .006 * t) * np.cos(1.9 - t * 1.25)) for t in np.linspace(0, 4.6, 12)], list(np.linspace(.0225, .006, 12)), k=.006), '#b9a380', 120, LEATHER, 'head', cell=.0065)
+        b.add(path([(q * .045, .735, -.37), (q * .09, .715, -.375), (q * .128, .672, -.385)], [.014, .024, .006], (1, 1, .5)), DARK, 56, FUR, 'ear_' + d, cell=.006)
+    head = blend(.022, ball((0, .71, -.395), (.055, .053, .06)), cone((0, .7, -.405), (0, .632, -.495), .047, .035)); head = cut(head, *[ball((q * .0415, .724, -.435), .0165) for q in (-1, 1)], k=.006)
+    b.add(head, DARK, 320, FUR, only=('head', 'neck'), soft=.02, cell=.0055); b.add(blend(.02, ball((0, .77, -.375), (.05, .03, .05)), ball((0, .755, -.42), (.03, .022, .022))), WOOL, 90, FUR, 'head', cell=.008, folds=curls)
+    b.add(both(blend(.003, *[ball((q * .012, .637, -.528), (.006, .004, .006), (0, 0, q * 30)) for q in (-1, 1)], ball((0, .627, -.53), (.003, .008, .004))), grow(head, .002), .001), '#1e1512', 70, LEATHER, 'head', cell=.0028, shadow=False)
+    mouth = lambda p: np.maximum(np.abs(p[:, 1] - .614 - .75 * np.maximum(p[:, 2] + .505, 0)) - .0014, p[:, 2] + .468); b.add(both(mouth, grow(head, .0012), .0005), '#1e1512', 90, FUR, 'head', cell=.002, shadow=False)
+    b.big('head', 1.15); b.save(.08)
+
 def fowl(name, hips, neck, head, leg, body, colour, tris, skin, foot, eye, extra, web=False):
     b = Body(name, ((-.16, -.005, -.3), (.16, .45, .3))); b.bone('hips', None, hips, (hips[0], hips[1], hips[2] + .05), .06); b.bone('neck', 'hips', neck, head, .03); b.bone('head', 'neck', head, (head[0], head[1], head[2] - .02), .028)
     for s, q in (('l', -1), ('r', 1)):
@@ -128,5 +148,5 @@ def sparrow(): bird('sparrow', 1.15, '#8a5a34', '#d8c8b0', '#3a2a22', '#4a3c34')
 def crow(): bird('crow', 2.7, '#1d1c22', '#4a4850', '#5a5862', '#17161a')
 
 if __name__ == '__main__':
-    for f in [dog, cow, goat, hen, duck, sparrow, crow]:
+    for f in [dog, cow, goat, sheep, hen, duck, sparrow, crow]:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

@@ -525,6 +525,29 @@ func test_five_by_themselves() -> void:
 		for what: String in ["work", "eat", "rest", "shelter", "sleep"]: check(done.has(what) and (what == "sleep" or Story.life[who].has(what)), "%s can %s and has a word for it" % [who, what])
 
 ## What the race asks of him: along the line, as fast as it wishes, on the ground, and then back into his day with his bicycle.
+## Four of Tashi's sheep ran off: they stand round the pasture until you call them, then they walk home by themselves.
+func test_the_sheep_come_home() -> void:
+	var pen := Vector3(-190, 0, -790); var flat := func(at: Vector3) -> float: return Vector2(at.x - pen.x, at.z - pen.z).length()
+	var you := Node3D.new(); you.add_to_group("player"); add_child(you); Game.hour = 10.0
+	var lost: Array = range(1, 5).map(func(i: int) -> Sheep: return people.get_node("Lost_sheep%d" % i))
+	for one: Sheep in lost: one._think(0.1); check(not one.visible, "nobody misses %s before Tashi tells" % one.name)
+	Game.set_flag("sheep_lost")
+	for one: Sheep in lost:
+		you.global_position = Day.spot("lost_sheep_%d" % one.number, people).origin + Vector3(8, 0, 0)
+		for i in 5: one._think(0.1)
+		check(one.visible and flat.call(one.global_position) > 60.0 and flat.call(one.global_position) < 160.0, "%s stands %.0f m from the pen" % [one.name, flat.call(one.global_position)])
+		check(one.get_node("Use").id == "sheep_%d" % one.number, "you can call " + one.name)
+		Game.set_flag("called_sheep_%d" % one.number)
+		var from := one.global_position; var steep := 0.0; one._think(0.1); check(one.global_position.distance_to(from) < 0.1, "it lifts its head first")
+		for i in 1400:
+			one._think(0.1); you.global_position = one.global_position + Vector3(12, 0, 0)
+			steep = maxf(steep, 1.0 - Ground.normal(one.global_position.x, one.global_position.z).y)
+			if one.global_position.distance_to(one.home) < 1.0: break
+		check(flat.call(one.global_position) < 32.0 and steep < 0.3, "%s is in the pen, %.0f m from it, at worst %.2f steep" % [one.name, flat.call(one.global_position), steep])
+	Game.flags.erase("called_sheep_2"); you.global_position = pen + Vector3(900, 0, 0); lost[1]._think(0.1); Game.set_flag("called_sheep_2"); lost[1]._think(0.1)
+	check(flat.call(lost[1].global_position) < 32.0, "it is there at once when nobody is near to see it walk")
+	you.free()
+
 func test_rajan_rides() -> void:
 	Game.day = 5; Game.hour = 10.0; Game.set_flag("passenger_fed")
 	var him: Person = people.get_node("Rajan"); him.free_again(); him._be_there()
