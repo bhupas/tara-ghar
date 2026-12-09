@@ -70,7 +70,7 @@ func turn() -> void:
 func _paint(row: Dictionary) -> void:
 	sky.season = row
 	var grass := _linear(row.grass); ground.set_shader_parameter("verge", Vector3(0.42, 0.37, 0.11).lerp(Vector3(grass.x, grass.y, grass.z) * 1.2, grass.w))
-	for paint: ShaderMaterial in $"../Trees".levels + $"../Stones".levels: paint.set_shader_parameter("snow", row.snow)
+	for paint: ShaderMaterial in $"../Trees".levels + $"../Stones".levels: paint.set_shader_parameter("snow", row.snow + 120.0 * row.blown)
 	var leaves := PackedVector4Array(); leaves.resize(9)
 	for what: String in TREES: for kind: int in TREES[what]: leaves[kind] = _linear(row[what])
 	for paint: ShaderMaterial in $"../Trees".levels:
@@ -100,7 +100,7 @@ func _maps(row: Dictionary) -> void:
 		var sheet := ColorRect.new(); sheet.size = view.size; var paint := ShaderMaterial.new(); paint.shader = maker; sheet.material = paint
 		var fields := PackedVector4Array(row.fields.map(_linear))
 		var said := autumn.merged({"kinds_map": ground.get_shader_parameter("kinds_map"), "bump_map": ground.get_shader_parameter("bump_map"), "noise": ground.get_shader_parameter("noise"),
-			"crops_map": load("res://art/nature/crops.png"), "height_map": Land.picture, "grass": _linear(row.grass), "snow": row.snow, "fields": fields, "water": row.water})
+			"crops_map": load("res://art/nature/crops.png"), "height_map": Land.picture, "grass": _linear(row.grass), "snow": row.snow, "blown": row.blown, "fields": fields, "water": row.water})
 		for what: String in said: paint.set_shader_parameter(what, said[what])
 		view.add_child(sheet); add_child(view)
 		for what: String in made:

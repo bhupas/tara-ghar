@@ -48,6 +48,7 @@ void vertex() {
 	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);
 	tall *= mix(1.0, 0.65, beside);
 	float snow = way.b < 0.35 ? way.b * 4.0 : 0.0;                                       // under snow little looks out (scripts/world/season.gd)
+	grows *= 1.0 - max(kind.a, min(snow * 2.5, 1.0)) * (1.0 - ground_colour);            // only grass looks out of snow, and only grass grows up at the pass
 	grows *= 1.0 - snow; tall *= 1.0 - 0.3 * snow;
 	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly

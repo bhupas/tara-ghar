@@ -1,5 +1,5 @@
 extends Node
-## The same five places in all six seasons, into build/shots/season_<place>_<season>.png, and how long each change takes.
+## The same seven places in all six seasons, into build/shots/season_<place>_<season>.png, and how long each change takes.
 ## Run: bash tools/shot.sh run=res://tests/seasons.tscn gpu=amd size=1280x720 [seasons=winter,spring] [views=house,pass] [hour=10] [weather=clear] [quality=1]
 
 const VIEWS := {                          # eye, what it looks at: heights under 30 are metres above the ground there
@@ -7,7 +7,9 @@ const VIEWS := {                          # eye, what it looks at: heights under
 	"village": [Vector3(-108, 2.4, 58), Vector3(-124, 6, 14)],
 	"terraces": [Vector3(-296, 7, 300), Vector3(-190, 2, 350)],
 	"road": [Vector3(676, 2.3, 358.5), Vector3(600, 146, 402)],
-	"pass": [Vector3(-404, 2.2, -748), Vector3(-505, 5, -816)]}
+	"pass": [Vector3(-404, 2.2, -748), Vector3(-505, 5, -816)],
+	"pasture": [Vector3(-204, 2.6, -772), Vector3(-184, 1, -798)],
+	"crater": [Vector3(562, 2.2, -748), Vector3(512, 3, -812)]}
 
 func _ready() -> void:
 	var o := {"seasons": ",".join(Season.rows.keys().slice(1)), "views": ",".join(VIEWS.keys()), "hour": "10", "weather": "clear", "quality": "1"}

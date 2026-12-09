@@ -15,7 +15,7 @@ const VIEWS := {                          # eye, what it looks at (height as met
 	"village": [Vector3(-150, 14, 70), Vector3(-60, 5, 20), 8.0],
 	"bridge": [Vector3(66, 1.7, 62), Vector3(-20, 3, 40), 15.0],
 	"night": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 21.0]}
-const PARTS := ["shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "Farm", "People", "UI", "House", "World/Sky/Dome", "World/Ground", "World", "Player", "Bike", "."]
+const PARTS := ["Moments", "shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "Farm", "People", "UI", "House", "World/Sky/Dome", "World/Ground", "World", "Player", "Bike", "."]
 
 var main: Main
 var camera := Camera3D.new()
