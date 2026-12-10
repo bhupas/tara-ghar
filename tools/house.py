@@ -37,7 +37,7 @@ def write():
         if not os.path.exists(path + ".import"): open(path + ".import", "w", newline="\n").write(IMPORT)
     print(total, "triangles in all")
 if __name__ == "__main__":
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); bump(); shade(); far()
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); story(); bump(); shade(); far()
     matt()
     if "scene" not in sys.argv: write()
     scene()

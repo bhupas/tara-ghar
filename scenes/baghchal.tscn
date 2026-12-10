@@ -52,7 +52,7 @@ font_color = Color(1, 0.96, 0.88, 0.9)
 outline_size = 6
 outline_color = Color(0.05, 0.03, 0.04, 0.6)
 
-[node name="Baghchal" type="Node3D"]
+[node name="Baghchal" type="Node3D" groups=["tapped"]]
 visible = false
 script = ExtResource("1")
 piece_tiger = ExtResource("4")

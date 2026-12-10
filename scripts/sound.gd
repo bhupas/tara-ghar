@@ -7,12 +7,18 @@ const REACH := {"dog_bark": 14.0, "rooster": 22.0, "goat": 10.0, "cow": 14.0, "c
 	"cuckoo": 30.0, "frog": 7.0, "chicken": 6.0, "duck": 7.0, "hammer": 9.0, "forge": 26.0, "voices": 8.0, "pots": 7.0,
 	"door_fall": 12.0, "bell_bike": 9.0, "temple_bell": 120.0, "thunder_far": 120.0, "thunder_near": 120.0, "bus_horn": 40.0, "bus": 12.0,
 	"sheep": 12.0, "sheep_bell": 8.0, "crow_many": 25.0, "cat_answer": 30.0, "crowd_happy": 12.0, "splash_colour": 7.0, "machine_turn": 7.0, "machine_done": 12.0,
-	"swing_creak": 6.0, "kite_wind": 8.0}
+	"swing_creak": 6.0, "kite_wind": 8.0, "kite_flutter": 14.0, "hand_bell": 20.0}
 const TYRES := {"dirt": "tyre_dirt", "gravel": "tyre_gravel", "stone": "tyre_stone", "wood": "tyre_stone", "grass": "tyre_grass",
 	"leaves": "tyre_grass", "snow": "tyre_grass", "mud": "tyre_wet", "water": "tyre_wet"}
 ## Seconds from silence to full strength, by the branch of the scene. Loops from loop(): half a second.
 const FADES := {"Weather": 3.0, "Roof": 0.4, "Places": 1.0, "Bike": 0.2, "Kitler": 1.5, "Music": 5.0}
-const STORY_MOODS := ["arrival", "house_dark", "kitler"]   ## these come back until the story moves on; the others follow place, weather and hour
+const STORY_MOODS := ["arrival", "house_dark", "kitler"]   ## these come back until the story moves on; after all others the music follows place, season, weather and hour
+## What a season does to the voices of the valley. Autumn, and what is not named: 1.
+const YEAR := {
+	"winter": {"birds_dawn": 0.4, "birds_day": 0.4, "insects": 0.0, "crickets": 0.15, "river": 0.7, "stream": 0.6, "falls": 0.8},
+	"spring": {"birds_dawn": 1.4, "birds_day": 1.5, "insects": 0.6, "crickets": 0.7},
+	"monsoon": {"insects": 1.4, "crickets": 1.2, "river": 1.6, "stream": 1.8, "falls": 1.5},
+	"dashain": {"stream": 1.3, "river": 1.2}}
 const MUSIC := 0.6
 const TICK := 0.1
 
@@ -51,7 +57,9 @@ func _ready() -> void:
 		if not home.id.begins_with("empty"): _homes.append(_spot(home))
 	for player in find_children("*", "", true, false):
 		if "stream" in player: _aim[player] = 0.0
-	if _singer: $Places/market.position = _place("market")
+	if _singer:
+		$Places/market.position = _place("market")
+		$Places/feast.position = _place("market") + Vector3(3, 0, 17)          # the festival ground, see far_place() in tools/village_scene.gd
 	else: set_process(false)       # as a bare script, before core loads the scene, it only plays single sounds
 
 static func _fetch(into: Array) -> void:
@@ -159,26 +167,30 @@ func mood(id: String) -> void:
 
 func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
+	_ride_left -= delta
+	_purr_left -= delta
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = TICK
 		_levels = {}
 		if camera: _listen(camera.global_position)
+		_aims()
 	var inside := move_toward(_inside, float(_under_roof), delta / 0.4)
 	if inside != _inside:
 		_inside = inside
 		_walls()
-	_ride_left -= delta
-	_purr_left -= delta
+	for player: Node3D in _carried:
+		if is_instance_valid(_carried[player]): player.global_position = _carried[player].global_position
+	_sing(delta, camera)
+	_fade(delta)
+
+## What every sound of the scene is fading to.
+func _aims() -> void:
 	for player: Node in _aim:
 		var id := player.name
 		if player.get_parent().name == "Bike": _aim[player] = _ride.get(id, 0.0) if _ride_left > 0.0 else 0.0
 		elif id == "purr": _aim[player] = _purr if _purr_left > 0.0 else 0.0
 		elif player.get_parent().name in ["Weather", "Roof", "Places"]: _aim[player] = _levels.get(id, 0.0)
-	for player: Node3D in _carried:
-		if is_instance_valid(_carried[player]): player.global_position = _carried[player].global_position
-	_sing(delta, camera)
-	_fade(delta)
 
 ## Outside, heard through the walls.
 func _walls() -> void:
@@ -202,7 +214,7 @@ func _listen(ear: Vector3) -> void:
 	for id: String in _water:
 		var spot := _nearest(_water[id], ear)
 		$Places.get_node(id).global_position = spot
-		_levels[id] = 1.0 if ear.distance_to(spot) < $Places.get_node(id).max_distance else 0.0
+		_levels[id] = YEAR.get(_season(), {}).get(id, 1.0) if ear.distance_to(spot) < $Places.get_node(id).max_distance else 0.0
 	for id: String in _loops:
 		for player: Node in _loops[id]:
 			if player is AudioStreamPlayer3D: player.bus = _bus(player.global_position)
@@ -239,7 +251,8 @@ func levels(ear: Vector3) -> Dictionary:
 	var warm := 1.0 - smoothstep(180.0, 320.0, ear.y)
 	var high := smoothstep(110.0, 350.0, ear.y)
 	var pond := 1.0 - smoothstep(10.0, 70.0, ear.distance_to(_pond()))
-	return {
+	var feast := (Game.has_flag("holi_day") or Game.has_flag("tihar")) and _is(17.0, 22.5)
+	var now := {
 		"birds_dawn": _during(5.2, 8.5) * cheer * lerpf(0.6, 1.0, forest),
 		"birds_day": _during(8.5, 18.0) * cheer * lerpf(0.4, 1.0, forest),
 		"insects": _during(10.5, 16.5, 1.0) * cheer * warm,
@@ -249,7 +262,14 @@ func levels(ear: Vector3) -> Dictionary:
 		"rain": rain,
 		"rain_roof": rain * float(_under_roof) * 0.7,
 		"market": float(_market_open()) * lerpf(1.0, 0.5, rain),
+		"feast": float(feast),
 	}
+	var year: Dictionary = YEAR.get(_season(), {})
+	for id: String in year:
+		if now.has(id): now[id] *= year[id]
+	return now
+
+func _season() -> String: return Game.flags.get("season", "autumn")
 
 func _pond() -> Vector3:
 	return Vector3(Ground.world.pond[0], Ground.world.pond[1], Ground.world.pond[2])
@@ -261,6 +281,7 @@ func _market_open() -> bool:
 func _life(ear: Vector3) -> void:
 	var dry := Game.weather != "rain"
 	var day := _is(6.0, 18.3)
+	var season := _season()
 	var forest := Ground.kind(ear.x, ear.z).b > 0.5
 	var away := ear + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(40.0, 90.0)
 	var near := Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
@@ -271,10 +292,10 @@ func _life(ear: Vector3) -> void:
 	if Game.has_flag("bell_rung") and (_is(5.4, 6.2) or _is(17.8, 18.6)): _maybe("temple_bell", 20, _place("temple"), ear)
 	if _is(8.0, 11.5) or _is(13.0, 17.0): _maybe("forge", 7, _forge, ear)
 	_maybe("dog_bark", 35, _homes.pick_random(), ear)
-	if not dry: _maybe("thunder_far", 75, away, ear)
+	if not dry and not (season == "monsoon" and Game.hour > 16.5): _maybe("thunder_far", 75, away, ear)          # then season.gd brings the thunder
 	if day and dry:
 		_maybe("crow", 60, away, ear)
-		if forest: _maybe("cuckoo", 25, away, ear)
+		if forest and season in ["spring", "monsoon"]: _maybe("cuckoo", 15, away, ear)
 	if day:
 		_maybe("chicken", 18, home + near, ear)
 		_maybe("goat", 30, home + near * 3.0, ear)
@@ -282,7 +303,9 @@ func _life(ear: Vector3) -> void:
 		_maybe("cow_bell", 25, home + near * 3.0, ear)
 	else:
 		_maybe("owl", 50, away, ear)
-		_maybe("frog", 1.5, _pond() + near, ear)
+		if season != "winter": _maybe("frog", 1.5, _pond() + near, ear)
+	if season == "monsoon" and ear.y < 200.0 and (not day or not dry): _maybe("frog", 0.7, ear.lerp(away, 0.4), ear)          # every rice field is a pond
+	if Game.has_flag("tihar_night") and _is(17.0, 22.0): _maybe("hand_bell", 3, _homes.pick_random(), ear)
 	if _is(17.8, 20.5):
 		_maybe("voices", 9, home, ear)
 		_maybe("pots", 8, home, ear)
@@ -349,8 +372,13 @@ func _sing(delta: float, camera: Camera3D) -> void:
 
 ## The everyday mood of a spot, now.
 func choice(ear: Vector3) -> String:
-	if Game.weather == "rain": return "rain"
+	var season := _season()
+	if Game.weather == "rain": return "monsoon" if season == "monsoon" and _is(5.0, 18.0) else "rain"
+	if season == "tihar" and _is(17.0, 22.0): return "tihar"
 	if not _is(5.0, 19.5): return "night"
+	if ear.y > 330.0: return "high_pass"
+	if Game.has_flag("holi_day") and ear.distance_to($Places/feast.global_position) < 70.0: return "holi"
 	if _market_open() and ear.distance_to(_place("market")) < 60.0: return "market"
 	if ear.distance_to(_place("tara_ghar")) < 90.0: return "home"
-	return "forest" if Ground.kind(ear.x, ear.z).b > 0.5 else "village"
+	if Ground.kind(ear.x, ear.z).b > 0.5: return "forest"
+	return "dashain" if season == "dashain" else "village"

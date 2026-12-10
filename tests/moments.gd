@@ -17,7 +17,7 @@ func _ready() -> void:
 	var only: Array = Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word != "moments"); shots = "shots" in only
 	for scene: String in ["telescope", "echo", "storm", "colour", "last_lamp", "home", "end", "cat", "race", "bus", "star"]:
 		if only.size() > (1 if shots else 0) and scene not in only: continue
-		_name = scene; print(scene); await call("_" + scene)
+		_name = scene; print(scene); await _until_said(""); await call("_" + scene)
 		await _until(func() -> bool: return not main.get_node("Moments")._busy and main.ui.mode == "play" and not main.player.frozen, 20.0, scene + " ends and you are free")
 	print("MOMENTS ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://moments_save" + ending)
@@ -58,7 +58,7 @@ func _end() -> void: Story.moment.emit("end"); await _wait(9.0); await _shot("wo
 
 ## Wherever he lives now, at every hour.
 func _cat() -> void:
-	Game.set_flag("he_came"); Game.set_flag("he_is_home"); Game.set_flag("room_nook"); var cat: Kitler = main.get_node("People/Kitler"); var places := {}
+	_step("live"); Game.set_flag("he_came"); Game.set_flag("he_is_home"); Game.set_flag("room_nook"); await _until_said(""); var cat: Kitler = main.get_node("People/Kitler"); var places := {}
 	for hour: float in [6.0, 9.0, 12.0, 15.0, 19.0, 22.0]:
 		Game.hour = hour; main.player.put(Vector3(316, 81, 98), 0.0); await _wait(1.3); places[main.get_node("Moments")._cat_at] = true; _true(cat.visible, "he is somewhere at %d" % hour)
 		if shots:
@@ -75,7 +75,8 @@ func _race() -> void:
 		for side: Array in [["left", turn], ["right", -turn]]: Input.action_press(side[0], maxf(side[1], 0.0))
 		if at > 40 and not shot: shot = true; await _shot("middle")
 		if at > 97: Input.action_release("forward"); Input.action_press("back")
-		if Story.talk: break
+		if Story.talk in [Story.talks.race_won, Story.talks.race_lost]: break
+		if Story.talk: Story.finish_talk(-1)          # somebody else has something to say
 	for key: String in ["forward", "back", "left", "right"]: Input.action_release(key)
 	await _until_said("raced"); _true(Game.has_flag("race_won"), "whoever pedals all the way wins")
 
@@ -104,7 +105,7 @@ func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeo
 func _until(what: Callable, seconds: float, words: String) -> void:
 	var left := seconds
 	while left > 0.0 and not what.call(): left -= get_process_delta_time(); await get_tree().process_frame
-	_true(what.call(), words)
+	_true(what.call(), words + ("" if what.call() else " (screen: %s, talk: %s)" % [main.ui.mode, Story.talk.get("lines", [])]))
 
 func _true(ok: bool, what: String) -> void:
 	if not ok: wrong += 1; print("WRONG: ", what)
