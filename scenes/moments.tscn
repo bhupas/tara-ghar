@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://shaders/glow.gdshader" id="4"]
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
+[ext_resource type="PackedScene" path="res://art/models/village/bus.glb" id="8"]
 
 [sub_resource type="ShaderMaterial" id="scope"]
 shader = ExtResource("3")
@@ -151,6 +152,8 @@ omni_attenuation = 1.3
 
 [node name="Bus" type="Node3D" parent="."]
 visible = false
+
+[node name="Model" parent="Bus" instance=ExtResource("8")]
 
 [node name="Puff" type="CPUParticles3D" parent="."]
 emitting = false

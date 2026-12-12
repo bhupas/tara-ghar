@@ -383,6 +383,7 @@ func usable(space: PhysicsDirectSpaceState3D, thing: Interactable, feet: Vector3
 func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable = null) -> bool:
 	const STRIDE := 0.7
 	var goals := []        # the nearest point of each way
+	var half: float = maxf(0.0, maxf(thing.get_node("Shape").shape.size.x, thing.get_node("Shape").shape.size.z) / 2 - 0.6) if thing else 0.0        # one stands beside a big thing, not in it
 	for line: Array in Ground.world.roads.values() + Ground.world.paths:
 		var best := Vector3.INF
 		for p: Array in line: if Vector2(p[0] - at.x, p[2] - at.z).length() < Vector2(best.x - at.x, best.z - at.z).length(): best = Vector3(p[0], p[1], p[2])
@@ -392,10 +393,10 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable 
 		var seen := {}; var buckets := {}; var low := 0; var high := 0
 		for i in 12:        # you may stand anywhere round it
 			var a := TAU * i / 12; for r: float in [0.9, 1.5, 2.0]:
-				var x := at.x + cos(a) * r; var z := at.z + sin(a) * r; var y := Ground.height(x, z); var steep := Ground.normal(x, z).y < 0.708 or Ground.water_depth(x, z) > 1.0
-				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, at.y + 0.5, z), Vector3(x, at.y - 2.8, z), 1))
+				var x := at.x + cos(a) * (r + half); var z := at.z + sin(a) * (r + half); var y := Ground.height(x, z); var steep := Ground.normal(x, z).y < 0.708 or Ground.water_depth(x, z) > 1.0
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, at.y + 0.5, z), Vector3(x, at.y - 3.9, z), 1))
 				if hit and hit.position.y > y: y = hit.position.y; steep = hit.normal.y < 0.708
-				if steep or absf(y - at.y) > 2.8 or is_nan(stand(space, Vector3(x, y, z), x, z)) or thing and not usable(space, thing, Vector3(x, y, z)): continue
+				if steep or absf(y - at.y) > 3.9 or is_nan(stand(space, Vector3(x, y, z), x, z)) or thing and not usable(space, thing, Vector3(x, y, z)): continue
 				var f := int(at.distance_to(goal)); buckets.get_or_add(f, []).append([Vector3(x, y, z), 0.0]); low = f; high = f
 		while low <= high and seen.size() < 30000:
 			if not buckets.get(low): low += 1; continue
@@ -411,17 +412,35 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable 
 				buckets.get_or_add(f, []).append([Vector3(x, y, z), gone]); high = maxi(high, f)
 	return false
 
+## the things of data/story.json that stand in places far apart, and the flag each kind waits for
+const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0}
+const OPENS := ["map_open", "coal_open", "lal_ready", "books_open", "holi_day", "tihar_night", "rice_days", "bridge_open"]
+
 func test_every_thing_can_be_reached_on_foot() -> void:
-	for flag: String in ["rice_days", "bridge_open"]: Game.set_flag(flag)
+	for flag: String in OPENS: Game.set_flag(flag)
 	Game.set_flag("season", "monsoon")
 	var village := scene_of("village"); var farm := scene_of("farm"); await get_tree().physics_frame; await get_tree().physics_frame
 	var space := village.get_world_3d().direct_space_state
 	check(not on_foot(space, Ground.on(-300, -612)), "nobody walks up a cliff")
 	for machine: StarMachine in village.get_node("Star_machines").get_children():
 		check(on_foot(space, machine.global_position + machine.global_basis.z * 0.2), "nobody gets to %s" % machine.name)
+	var found := {}
 	for thing: Interactable in village.find_children("*", "Interactable", true, false) + farm.find_children("*", "Interactable", true, false):
-		if not thing.id.begins_with("job_"): continue
+		var kind := thing.id if FINDS.get(thing.id, 1) == 0 else thing.id.rsplit("_", true, 1)[0]
+		if kind in FINDS: found[kind] = found.get(kind, 0) + 1
+		elif not thing.id.begins_with("job_"): continue
 		check(on_foot(space, thing.get_node("Shape").global_position, thing), "nobody can use %s" % thing.id)
+	for kind: String in FINDS: check(found.get(kind, 0) == maxi(1, FINDS[kind]), "%s: %d of them" % [kind, found.get(kind, 0)])
+
+func test_the_things_of_the_story_wait_for_it() -> void:
+	var village := scene_of("village"); var farm := scene_of("farm"); var seen := func(scene: Node, path: String) -> bool: return (scene.get_node(path) as Node3D).is_visible_in_tree()
+	for path: String in ["Old_fort/map_piece_1", "Old_mine/coal_5", "Honey_cliffs/comb_2", "Homes/Home_hari/book_3", "Festival_ground/Colours", "Festival_ground/White_wall/Colours_and_a_clean_cat", "The_pass/Hollow/Old_blanket", "Chautari/Tihar", "Homes/Home_low3/Tihar"]: check(not seen.call(village, path), path + " waits")
+	check(there(village, "The_pass/Hollow/Lonely_star") and not there(farm, "Eight_lamps") and there(village, "Star_telescope/telescope_tube/lens_2/Moss"), "the star is there from the beginning, and moss on the glass")
+	for flag: String in OPENS + ["holi_done", "star_found", "tihar", "lens_2", "diya_3"]: Game.set_flag(flag)
+	Game.loaded.emit()
+	for path: String in ["Old_fort/map_piece_1", "Old_mine/coal_5", "Honey_cliffs/comb_2", "Homes/Home_hari/book_3", "Festival_ground/Colours", "Festival_ground/White_wall/Colours_and_a_clean_cat", "The_pass/Hollow/Old_blanket", "Chautari/Tihar", "Homes/Home_low3/Tihar"]: check(seen.call(village, path), path + " is there")
+	check(there(farm, "Eight_lamps/diya_3/Lit") and not there(farm, "Eight_lamps/diya_4/Lit") and not there(village, "Star_telescope/telescope_tube/lens_2/Moss"), "one oil lamp burns, one glass is clean")
+	Game.set_flag("he_came"); Game.set_flag("gone:coal_5"); Game.loaded.emit(); check(not there(village, "The_pass/Hollow/Lonely_star") and not seen.call(village, "Old_mine/coal_5"), "the star has gone home with him, and the coal is taken")
 
 ## ---- repairs ----
 

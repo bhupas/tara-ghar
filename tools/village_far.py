@@ -63,7 +63,7 @@ def stupa():
 GLASSES = ((1, -4.1, .47), (-1, -3.3, .47), (1, -2.45, .62))        # side, how far down the tube, how far from its middle: also in tools/village_scene.gd
 def telescope():
     """nobody knows who built it: stone turning table, two arms, a brass tube of thirteen metres, teal glass that has gone dark"""
-    start(411); m, d, f = M('Telescope_to420'), M('Detail_to80_noshadow'), M('Far_from420_noshadow'); tube = M('Tube_to420'), M('Rivets_to80_noshadow'), M('Fartube_from420_noshadow'); br, old, stone = (.62, .36, .10), (.42, .27, .10), (.26, .26, .25); tilt = -math.radians(52)
+    start(411); m, d, f = M('Telescope_to420'), M('Detail_to80_noshadow'), M('Far_from420_noshadow'); tube = M('Tube_to170'), M('Rivets_to80_noshadow'), M('Fartube_from170'); br, old, stone = (.62, .36, .10), (.42, .27, .10), (.26, .26, .25); tilt = -math.radians(52)
     for i, (r, y) in enumerate(((4.5, .32), (3.85, .64), (3.2, .96))): m.lathe('stone', [(r, -1. if i == 0 else y - .34), (r, y - .06), (r - .07, y), (0, y)], vary(stone, 1, .06)[0], 10, False); f.lathe('paint', [(r, y - .9), (r, y), (0, y)], stone, 6)
     for r in (2.95, 2.5): m.lathe('brass', [(r - .09, .965), (r, .985), (r + .09, .965)], old, 32)
     for i in range(12): a = i * math.pi / 6; d.beam('brass', (math.sin(a) * 2.55, .97, math.cos(a) * 2.55), (math.sin(a) * 2.9, .97, math.cos(a) * 2.9), .1, old, h=.03)
@@ -78,7 +78,7 @@ def telescope():
     base, (m, d, f) = (m, d, f), tube                                          # it turns a little when it finds the place, so it is a model of its own; 0 is its axle
     with m.pen(0, 0, 0, 0, tilt), d.pen(0, 0, 0, 0, tilt), f.pen(0, 0, 0, 0, tilt):        # y runs along the tube, up to the sky
         P = [(0, -5.3), (.30, -5.3), (.36, -5.1), (.30, -4.7), (.46, -4.6), (.46, -2.7), (.60, -2.6), (.60, -2.3), (.74, -2.2), (.74, -.7), (.95, -.55), (.95, .55), (.82, .7), (.96, .85), (.96, 5.3), (1.12, 5.5), (1.30, 7.1), (1.38, 7.15), (1.38, 7.45), (1.2, 7.45), (1.14, 6.9)]
-        m.lathe('paint', P, lambda p: np.array(br) * (.72 + .5 * np.clip(np.sin(p[:, 1:2] * 2.1 + p[:, :1] * 3) * .5 + .5, 0, 1)), 18, True); f.lathe('paint', [P[i] for i in (0, 1, 5, 9, 14, 16, 18)], br, 8)
+        m.lathe('paint', P, lambda p: np.array(br) * (.72 + .5 * np.clip(np.sin(p[:, 1:2] * 2.1 + p[:, :1] * 3) * .5 + .5, 0, 1)), 18, True); f.lathe('paint', [P[i] for i in (0, 1, 3, 5, 7, 9, 10, 11, 12, 14, 15, 16, 18)], br, 12); [f.lathe('paint', [(r, y - .1), (r + .06, y), (r, y + .1)], old, 12) for y, r in ((-.6, .99), (2.2, 1.0), (3.9, 1.0), (5.35, 1.07))]
         for y, r in ((-2.45, .64), (-.6, .99), (.6, .99), (2.2, 1.0), (3.9, 1.0), (5.35, 1.07)):
             m.lathe('brass', [(r - .06, y - .12), (r + .05, y - .1), (r + .05, y + .1), (r - .06, y + .12)], old, 18, False); [d.ball('brass', (math.cos(a) * (r + .05), y, math.sin(a) * (r + .05)), .045, br, 5, 3) for a in np.arange(0, 6.28, .52)]
         m.lathe('glass', [(1.15, 6.95), (.85, 7.2), (.45, 7.34), (0, 7.38)], TEAL, 16); f.lathe('paint', [(1.2, 7.3), (0, 7.4)], TEAL, 8)
@@ -89,7 +89,7 @@ def telescope():
         for _ in range(16): a, y = G.normal(1.57, .55), G.uniform(-4, 6.8); r = np.interp(y, [-5, -2.6, -.6, 5.3, 7.1], [.46, .6, .95, .96, 1.3]); k = G.uniform(.18, .5); m.clump((math.cos(a) * r, y, math.sin(a) * r), (k * .9, k * 1.4, k * .5), (.10, .16, .035), 7, 4, 6, .1)
         for _ in range(9): a, y = G.uniform(.2, 2.9), G.uniform(-3, 6.5); c = np.array([math.cos(a) * 1., y, math.sin(a) * 1.]); d.leaves(c + G.normal(0, .16, (12, 3)), .12, (.09, .17, .04))
         for s, y, r in GLASSES:                                               # three glasses low on its sides, for whoever climbs up to them
-            with m.pen(s * r, y, 0, s * math.pi / 2): ring = np.arange(0, 6.28, .449); [m.beam('brass', (math.cos(k) * .22, math.sin(k) * .22, .06), (math.cos(k + .449) * .22, math.sin(k + .449) * .22, .06), .07, br, h=.16, caps=False) for k in ring]; m.ball('glass', (0, 0, .05), (.20, .20, .07), TEAL, 12, 5)
+            with m.pen(s * r, y, 0, s * math.pi / 2), d.pen(s * r, y, 0, s * math.pi / 2): [d.beam('brass', (math.cos(k) * .22, math.sin(k) * .22, .06), (math.cos(k + .449) * .22, math.sin(k + .449) * .22, .06), .07, br, h=.16, caps=False) for k in np.arange(0, 6.28, .449)]; m.ball('glass', (0, 0, .05), (.20, .20, .07), TEAL, 9, 4)
     m, d, f = base
     e = np.array([0, 5.2 - 5.4 * math.cos(-tilt), 5.4 * math.sin(-tilt)])      # the eye piece; below it a seat for grown-ups and one the size of a cat
     m.box('stone', (-.5, .3, e[2] + .55), (.5, .95, e[2] + 1.15), (.31, .30, .28), .5, 'D'); m.box('cloth', (-.45, .95, e[2] + .6), (.45, 1.05, e[2] + 1.1), (.16, .05, .10)); m.box('stone', (.72, .3, e[2] + .4), (1.1, 1.12, e[2] + .78), (.31, .30, .28), .5, 'D'); m.box('cloth', (.75, 1.12, e[2] + .43), (1.07, 1.2, e[2] + .75), (.44, .26, .05))
