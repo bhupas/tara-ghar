@@ -60,9 +60,10 @@ def stupa():
     for i in range(4): c, k = math.cos(i * math.pi / 2), math.sin(i * math.pi / 2); T = lambda x, z: (x * c + z * k, 0, -x * k + z * c); m.foot(T(-5.4, 6.45), T(-1.6, 6.45), 4); m.foot(T(1.6, 6.45), T(5.4, 6.45), 4)
     write('stupa', [m, d, f, s, solid('Stupa', [((-6.3, -1, -6.3), (6.3, 1., 6.3)), ((-4.9, 0, -4.9), (4.9, 1.8, 4.9)), ((-3.9, 0, -3.9), (3.9, 5, 3.9))])], reach=4., cell=.14)
 
+GLASSES = ((1, -4.1, .47), (-1, -3.3, .47), (1, -2.45, .62))        # side, how far down the tube, how far from its middle: also in tools/village_scene.gd
 def telescope():
     """nobody knows who built it: stone turning table, two arms, a brass tube of thirteen metres, teal glass that has gone dark"""
-    start(411); m, d, f = M('Telescope_to420'), M('Detail_to80_noshadow'), M('Far_from420_noshadow'); br, old, stone = (.62, .36, .10), (.42, .27, .10), (.26, .26, .25); tilt = -math.radians(52)
+    start(411); m, d, f = M('Telescope_to420'), M('Detail_to80_noshadow'), M('Far_from420_noshadow'); tube = M('Tube_to420'), M('Rivets_to80_noshadow'), M('Fartube_from420_noshadow'); br, old, stone = (.62, .36, .10), (.42, .27, .10), (.26, .26, .25); tilt = -math.radians(52)
     for i, (r, y) in enumerate(((4.5, .32), (3.85, .64), (3.2, .96))): m.lathe('stone', [(r, -1. if i == 0 else y - .34), (r, y - .06), (r - .07, y), (0, y)], vary(stone, 1, .06)[0], 10, False); f.lathe('paint', [(r, y - .9), (r, y), (0, y)], stone, 6)
     for r in (2.95, 2.5): m.lathe('brass', [(r - .09, .965), (r, .985), (r + .09, .965)], old, 32)
     for i in range(12): a = i * math.pi / 6; d.beam('brass', (math.sin(a) * 2.55, .97, math.cos(a) * 2.55), (math.sin(a) * 2.9, .97, math.cos(a) * 2.9), .1, old, h=.03)
@@ -74,7 +75,8 @@ def telescope():
         with m.pen(x + .36 * np.sign(x), 5.2, 0, math.pi / 2): gear(m, 1.15 if x > 0 else .8, .16, 22 if x > 0 else 16, br, 'paint')
     m.beam('brass', (-2.1, 5.2, 0), (2.1, 5.2, 0), .34, old, sides=8)
     with m.pen(2.1, 3.62, 0, math.pi / 2): gear(m, .46, .16, 10, old, spokes=4)
-    with m.pen(0, 5.2, 0, 0, tilt), d.pen(0, 5.2, 0, 0, tilt), f.pen(0, 5.2, 0, 0, tilt):        # y runs along the tube, up to the sky
+    base, (m, d, f) = (m, d, f), tube                                          # it turns a little when it finds the place, so it is a model of its own; 0 is its axle
+    with m.pen(0, 0, 0, 0, tilt), d.pen(0, 0, 0, 0, tilt), f.pen(0, 0, 0, 0, tilt):        # y runs along the tube, up to the sky
         P = [(0, -5.3), (.30, -5.3), (.36, -5.1), (.30, -4.7), (.46, -4.6), (.46, -2.7), (.60, -2.6), (.60, -2.3), (.74, -2.2), (.74, -.7), (.95, -.55), (.95, .55), (.82, .7), (.96, .85), (.96, 5.3), (1.12, 5.5), (1.30, 7.1), (1.38, 7.15), (1.38, 7.45), (1.2, 7.45), (1.14, 6.9)]
         m.lathe('paint', P, lambda p: np.array(br) * (.72 + .5 * np.clip(np.sin(p[:, 1:2] * 2.1 + p[:, :1] * 3) * .5 + .5, 0, 1)), 18, True); f.lathe('paint', [P[i] for i in (0, 1, 5, 9, 14, 16, 18)], br, 8)
         for y, r in ((-2.45, .64), (-.6, .99), (.6, .99), (2.2, 1.0), (3.9, 1.0), (5.35, 1.07)):
@@ -86,13 +88,22 @@ def telescope():
         for x in (-.62, .62): m.beam('brass', (x, -2.6, 0), (x * 1.6, -4.3, 0), .1, old, sides=5); m.ball('metal', (x * 1.65, -4.45, 0), .34, IRON, 9, 6)
         for _ in range(16): a, y = G.normal(1.57, .55), G.uniform(-4, 6.8); r = np.interp(y, [-5, -2.6, -.6, 5.3, 7.1], [.46, .6, .95, .96, 1.3]); k = G.uniform(.18, .5); m.clump((math.cos(a) * r, y, math.sin(a) * r), (k * .9, k * 1.4, k * .5), (.10, .16, .035), 7, 4, 6, .1)
         for _ in range(9): a, y = G.uniform(.2, 2.9), G.uniform(-3, 6.5); c = np.array([math.cos(a) * 1., y, math.sin(a) * 1.]); d.leaves(c + G.normal(0, .16, (12, 3)), .12, (.09, .17, .04))
+        for s, y, r in GLASSES:                                               # three glasses low on its sides, for whoever climbs up to them
+            with m.pen(s * r, y, 0, s * math.pi / 2): ring = np.arange(0, 6.28, .449); [m.beam('brass', (math.cos(k) * .22, math.sin(k) * .22, .06), (math.cos(k + .449) * .22, math.sin(k + .449) * .22, .06), .07, br, h=.16, caps=False) for k in ring]; m.ball('glass', (0, 0, .05), (.20, .20, .07), TEAL, 12, 5)
+    m, d, f = base
     e = np.array([0, 5.2 - 5.4 * math.cos(-tilt), 5.4 * math.sin(-tilt)])      # the eye piece; below it a seat for grown-ups and one the size of a cat
     m.box('stone', (-.5, .3, e[2] + .55), (.5, .95, e[2] + 1.15), (.31, .30, .28), .5, 'D'); m.box('cloth', (-.45, .95, e[2] + .6), (.45, 1.05, e[2] + 1.1), (.16, .05, .10)); m.box('stone', (.72, .3, e[2] + .4), (1.1, 1.12, e[2] + .78), (.31, .30, .28), .5, 'D'); m.box('cloth', (.75, 1.12, e[2] + .43), (1.07, 1.2, e[2] + .75), (.44, .26, .05))
     for i in range(3): m.slab('stone', (0, .22 - .1 * i, 4.75 + .55 * i), .8, .36, .3, (.30, .30, .27), 0, 7, .1)
     for i in range(7): a = i * .9 + .4; m.foot((math.sin(a) * 4.7, 0, math.cos(a) * 4.7), (math.sin(a + .75) * 4.7, 0, math.cos(a + .75) * 4.7), 5); m.rock('stone', (math.sin(a) * 5.4, .1, math.cos(a) * 5.4), G.uniform(.2, .5, 3), stone, .4, 7, 4)
-    write('telescope', [m, d, f, solid('Telescope', [((-3.6, -1, -3.6), (3.6, .32, 3.6)), ((-3.1, 0, -3.1), (3.1, .64, 3.1)), ((-2.6, 0, -2.6), (2.6, .96, 2.6)), ((-1.95, .9, -1.95), (1.95, 1.35, 1.95))] + [((x - .35, 1, -1.3), (x + .35, 5.7, 1.3)) for x in (-1.62, 1.62)] + [((-.5, 0, e[2] + .5), (.5, 1.05, e[2] + 1.15)), ((.7, 0, e[2] + .4), (1.12, 1.2, e[2] + .8))])], reach=4., cell=.13)
+    box = solid('Telescope', [((-3.6, -1, -3.6), (3.6, .32, 3.6)), ((-3.1, 0, -3.1), (3.1, .64, 3.1)), ((-2.6, 0, -2.6), (2.6, .96, 2.6)), ((-1.95, .9, -1.95), (1.95, 1.35, 1.95))] + [((x - .35, 1, -1.3), (x + .35, 5.7, 1.3)) for x in (-1.62, 1.62)] + [((-.5, 0, e[2] + .5), (.5, 1.05, e[2] + 1.15)), ((.7, 0, e[2] + .4), (1.12, 1.2, e[2] + .8))])
+    for i in range(3):                                                        # half steps, so that you can walk up to the turning table
+        for o in (m, box):
+            with o.pen(0, 0, 0, -.75): q = 4.36 - .62 * i; o.box('stone' if o is m else 'paint', (-.75, -.8 if i == 0 else .32 * i - .1, q - .3), (.75, .32 * i + .16, q + .34), np.array(stone) * 1.1, .7, 'D')
+    write('telescope', [m, d, f, box], reach=4., cell=.13); write('telescope_tube', list(tube), ground=None, reach=2., cell=.13)
     g = M('Awake_to420_noshadow')                                             # the same glass, lit; shown when lamp 106 burns
-    with g.pen(0, 5.2, 0, 0, tilt): g.lathe('glow', [(1.16, 7.0), (.86, 7.25), (.45, 7.39), (0, 7.43)], (.10, .95, .85), 16); [g.ball('glow', (0, y, .985), (.125, .125, .065), (.10, .95, .85), 8, 4) for y in (1.1, 1.5, 1.9, 2.6, 3.0, 3.4)]; g.ball('glow', (0, 4.82, 1.25), (.135, .055, .135), (.10, .95, .85), 8, 4)
+    with g.pen(0, 0, 0, 0, tilt): g.lathe('glow', [(1.16, 7.0), (.86, 7.25), (.45, 7.39), (0, 7.43)], (.10, .95, .85), 16); [g.ball('glow', (0, y, .985), (.125, .125, .065), (.10, .95, .85), 8, 4) for y in (1.1, 1.5, 1.9, 2.6, 3.0, 3.4)]; g.ball('glow', (0, 4.82, 1.25), (.135, .055, .135), (.10, .95, .85), 8, 4)
+    for s, y, r in GLASSES:
+        with g.pen(0, 0, 0, 0, tilt), g.pen(s * r, y, 0, s * math.pi / 2): g.ball('glow', (0, 0, .052), (.202, .202, .072), (.10, .95, .85), 12, 5)
     write('telescope_awake', [g], ao=False)
 
 def mine():
@@ -207,35 +218,50 @@ def ping():
     m.slab('earth', (0, .03, 0), 1.3, 1.9, .05, (.33, .21, .13), 0, 10, .15); write('swing', [m, d, solid('Swing', [((s * 2.2 - .25, 0, z * 1.95 - .25), (s * 2.2 + .25, 2.2, z * 1.95 + .25)) for s in (-1, 1) for z in (-1, 1)])], cell=.09)
     start(472); m = M('Hangs_to200'); [m.beam('cloth', (s * .34, 0, 0), (s * .3, .62 - H, 0), .05, (.55, .45, .28), sides=5, caps=False) for s in (-1, 1)]; m.box('wood', (-.42, .55 - H, -.14), (.42, .62 - H, .14), W * 2.8); write('swing_ropes', [m], ground=None, cell=.06)          # it hangs from 0 0 0, scenes/swing.tscn moves it
 
-def bus():
-    """Gopal's first bus. It came round the last bend thirty years ago and stayed. Front is +x"""
-    start(481); m, d, f = M('Bus_to240'), M('Paint_to90_noshadow'), M('Far_from240_noshadow'); blue, cream, red = (.05, .24, .30), (.62, .52, .34), (.42, .10, .05); w = 1.18; y = [.5, 1.35, 2.15, 2.62]
-    with m.pen(0, -.1, 0, 0, .0, .035), d.pen(0, -.1, 0, 0, .0, .035), f.pen(0, -.1, 0, 0, 0, .035):        # it leans a little
-        worn = lambda c: (lambda p: np.where((np.sin(p[:, :1] * 2.3 + p[:, 1:2] * 5) * np.sin(p[:, :1] * 5.1 - p[:, 2:3] * 3) > .55), np.array(RUST), np.array(c)) * (.8 + .12 * p[:, 1:2]))
+def luggage(m, y):
+    """what four families bring home: trunks, a doko, a rolled mattress, a bicycle nobody could leave behind"""
+    for x, z, a, b, h, c in ((-.9, -.35, .75, .5, .34, (.10, .24, .30)), (-.05, .3, .8, .55, .4, (.44, .08, .05)), (-.1, -.42, .6, .42, .3, (.40, .24, .08)), (.95, -.1, .7, .6, .42, (.12, .20, .08))): m.box('cloth', (x - a / 2, y, z - b / 2), (x + a / 2, y + h, z + b / 2), c, .5, 'D'); m.box('metal', (x - a / 2 - .01, y + h * .55, z - b / 2 - .01), (x + a / 2 + .01, y + h * .63, z + b / 2 + .01), np.array(c) * .5, skip='UD')
+    m.beam('cloth', (-.95, y + .2, .35), (-2.2, y + .2, .5), .36, (.62, .55, .42), sides=8); m.beam('cloth', (-1.5, y + .2, .42), (-1.55, y + .2, .425), .39, (.44, .08, .05), sides=8)
+    with m.pen(1.35, y, .5): m.lathe('cloth', [(.16, 0), (.30, .5), (.27, .5), (.14, .06)], (.46, .32, .13), 9, False)
+    with m.pen(-3.0, y + .36, 0, math.pi / 2):
+        for x in (-.42, .42): k = np.arange(0, 6.28, .628); [m.beam('metal', (x + math.cos(q) * .33, math.sin(q) * .33, 0), (x + math.cos(q + .628) * .33, math.sin(q + .628) * .33, 0), .035, (.05, .05, .05), caps=False) for q in k]
+        for p, q in (((-.42, 0), (-.12, .42)), ((-.12, .42), (.36, .40)), ((.42, 0), (.34, .56)), ((-.12, .42), (.02, 0)), ((.02, 0), (.36, .4)), ((-.42, 0), (.02, 0))): m.beam('metal', (*p, 0), (*q, 0), .04, (.62, .08, .05))
+def bus(new=False):
+    """Gopal's first bus. It came round the last bend thirty years ago and stayed. Front is +x. new: the one of today, mended and full of luggage; front +z, 0 on the road between its wheels, which can turn"""
+    start(481); m, d, f = M('Bus_to240'), M('Paint_to90_noshadow'), M('Far_from240_noshadow'); blue, cream, red = (.05, .24, .30), (.62, .52, .34), (.42, .10, .05); w = 1.18; y = [.5, 1.35, 2.15, 2.62]; wheels = []; rust = (.46, .45, .42) if new else RUST; pane = ('glow', (.36, .20, .07)) if new else ('glass', (.05, .08, .09))
+    if new: m, d, f, blue, cream, red = M('Bus_to400'), M('Paint_to90_noshadow'), M('Far_from400_noshadow'), (.03, .15, .42), (.82, .50, .05), (.80, .50, .05)
+    lean = (0, .06, 0) if new else (0, -.1, 0, 0, .0, .035)
+    with m.pen(*lean), d.pen(*lean), f.pen(*lean):        # it leans a little
+        worn = (lambda c: (lambda p: np.array(c) * (.86 + .12 * p[:, 1:2]))) if new else lambda c: (lambda p: np.where((np.sin(p[:, :1] * 2.3 + p[:, 1:2] * 5) * np.sin(p[:, :1] * 5.1 - p[:, 2:3] * 3) > .55), np.array(RUST), np.array(c)) * (.8 + .12 * p[:, 1:2]))
         m.box('paint', (-3.6, y[0], -w), (2.7, y[1], w), worn(blue), .32, 'U'); m.box('paint', (-3.62, y[1], -w - .02), (2.72, y[1] + .16, w + .02), worn(red), .4, 'UD'); m.box('paint', (-3.6, y[2], -w), (2.7, y[3] - .22, w), worn(cream), .4, 'UD')
         m.quads('paint', [[[-3.6, y[3] - .22, w], [2.7, y[3] - .22, w], [2.6, y[3], w - .4], [-3.5, y[3], w - .4]], [[2.7, y[3] - .22, -w], [-3.6, y[3] - .22, -w], [-3.5, y[3], -w + .4], [2.6, y[3], -w + .4]], [[-3.5, y[3], w - .4], [2.6, y[3], w - .4], [2.6, y[3], -w + .4], [-3.5, y[3], -w + .4]], [[2.7, y[3] - .22, w], [2.7, y[3] - .22, -w], [2.6, y[3], -w + .4], [2.6, y[3], w - .4]], [[-3.6, y[3] - .22, -w], [-3.6, y[3] - .22, w], [-3.5, y[3], w - .4], [-3.5, y[3], -w + .4]]], worn(cream))
         m.box('paint', (-3.5, y[1], -w + .1), (2.6, y[1] + .02, w - .1), DARK); m.box('paint', (-3.5, y[2] - .02, -w + .1), (2.6, y[2], w - .1), DARK)
         for s in (-1, 1):
             for x in np.linspace(-3.55, 2.62, 8): m.box('paint', (x - .05, y[1], s * w - .06), (x + .05, y[2], s * w + .02), worn(cream), 9, 'UD')
-            for i, x in enumerate(np.linspace(-3.55, 2.62, 8)[:-1]): (i * 3 + s) % 4 and m.quads('glass', [[[x + .05, y[1] + .16, s * (w - .04)], [x + .83, y[1] + .16, s * (w - .04)], [x + .83, y[2], s * (w - .04)], [x + .05, y[2], s * (w - .04)]][::s]], (.05, .08, .09), both=True)
+            for i, x in enumerate(np.linspace(-3.55, 2.62, 8)[:-1]): (new or (i * 3 + s) % 4) and m.quads(pane[0], [[[x + .05, y[1] + .16, s * (w - .04)], [x + .83, y[1] + .16, s * (w - .04)], [x + .83, y[2], s * (w - .04)], [x + .05, y[2], s * (w - .04)]][::s]], pane[1], both=True)
         for x in range(5): [m.box('cloth', (-3.1 + x * 1.05, 1.0, s * .62 - .4), (-2.95 + x * 1.05, 1.95, s * .62 + .4), (.22, .06, .05)) for s in (-1, 1)]
-        m.box('paint', (-3.62, y[1], -w), (-3.55, y[2], w), worn(cream), .5); m.quads('glass', [[[2.72, y[1] + .16, w - .08], [2.72, y[1] + .16, -w + .08], [2.70, y[2], -w + .08], [2.70, y[2], w - .08]]], (.05, .08, .09)); m.box('paint', (2.66, y[1], -.05), (2.75, y[2], .05), worn(cream))
+        m.box('paint', (-3.62, y[1], -w), (-3.55, y[2], w), worn(cream), .5); m.quads(pane[0], [[[2.72, y[1] + .16, w - .08], [2.72, y[1] + .16, -w + .08], [2.70, y[2], -w + .08], [2.70, y[2], w - .08]]], pane[1]); m.box('paint', (2.66, y[1], -.05), (2.75, y[2], .05), worn(cream))
         # the long nose
         N = [(2.7, 1.42), (3.6, 1.36), (3.95, 1.16), (4.0, .55)]; b = .72
         for (x0, y0), (x1, y1) in zip(N[:-1], N[1:]): m.quads('paint', [[[x0, y0, b], [x1, y1, b], [x1, y1, -b], [x0, y0, -b]]], worn(blue)); [m.quads('paint', [[[x0, .55, s * b], [x1, .55, s * b], [x1, y1, s * b], [x0, y0, s * b]][::s]], worn(blue)) for s in (-1, 1)]
         for yy in np.arange(.62, 1.1, .1): d.box('metal', (3.97, yy, -.5), (4.05, yy + .045, .5), (.40, .38, .34))
         m.box('metal', (4.02, .42, -1.15), (4.16, .6, 1.15), (.34, .32, .29))
-        for s in (-1, 1): m.ball('brass', (3.92, 1.0, s * .92), (.13, .16, .16), (.45, .40, .32), 9, 5); m.ball('glass', (3.99, 1.0, s * .92), (.09, .13, .13), (.40, .42, .36), 8, 4); a = np.linspace(.15, 2.99, 8); g = [(3.35 + math.cos(k) * .62, .42 + math.sin(k) * .62) for k in a]; [m.quads('paint', [[[p[0], p[1], s * 1.12], [q[0], q[1], s * 1.12], [q[0], q[1], s * .66], [p[0], p[1], s * .66]]], worn(red), both=True) for p, q in zip(g[:-1], g[1:])]
+        for s in (-1, 1): m.ball('brass', (3.92, 1.0, s * .92), (.13, .16, .16), (.45, .40, .32), 9, 5); m.ball(*(('glow', (3.99, 1.0, s * .92), (.09, .13, .13), (.95, .75, .42)) if new else ('glass', (3.99, 1.0, s * .92), (.09, .13, .13), (.40, .42, .36))), 8, 4); a = np.linspace(.15, 2.99, 8); g = [(3.35 + math.cos(k) * .62, .42 + math.sin(k) * .62) for k in a]; [m.quads('paint', [[[p[0], p[1], s * 1.12], [q[0], q[1], s * 1.12], [q[0], q[1], s * .66], [p[0], p[1], s * .66]]], worn(red), both=True) for p, q in zip(g[:-1], g[1:])]
         for x, s in ((3.35, 1), (3.35, -1), (-2.3, 1), (-2.3, -1)):
-            with m.pen(x, .36 if x > 0 else .40, s * .98, 0, math.pi / 2): m.lathe('paint', [(0, -.13), (.36, -.13), (.42, -.07), (.42, .07), (.36, .13), (0, .13)], (.035, .032, .035), 12, False); m.lathe('metal', [(.2, .135 * s), (0, .16 * s)][::s], (.42, .10, .05), 9)
+            o, r, at = (M('Wheel_%d_to400' % (len(wheels) + 1)), .48, (0, 0, 0)) if new else (m, .42, (x, .36 if x > 0 else .40, s * .98))
+            if new: o.at = (-s * .98, .48, x - .525); wheels.append(o)
+            with o.pen(*at, 0 if not new else -math.pi / 2, math.pi / 2): o.lathe('paint', [(0, -.13), (r - .06, -.13), (r, -.07), (r, .07), (r - .06, .13), (0, .13)], (.035, .032, .035), 14 if new else 12, False); o.lathe('metal', [(.2, .135 * s), (0, .16 * s)][::s], (.80, .50, .05) if new else (.42, .10, .05), 9)
             if x < 0: m.quads('paint', [[[x - .62, .5, s * (w + .012)], [x + .62, .5, s * (w + .012)], [x + .45, .98, s * (w + .012)], [x - .45, .98, s * (w + .012)]][::s]], DARK)
         for s in (-1, 1):                                                      # flowers and eyes painted by hand
             with d.pen(0, 0, s * (w + .03), 0 if s > 0 else math.pi):
                 for x in (-1.3, .2, 1.7): [disc(d, 'paint', x * s + math.cos(k) * .13, .98 + math.sin(k) * .13, .075, (.72, .40, .05), 0, 7) for k in np.arange(0, 6.28, 1.05)]; disc(d, 'paint', x * s, .98, .07, (.55, .07, .05), .004, 8)
                 d.quads('paint', [[[-3.4, .66, 0], [2.5, .66, 0], [2.5, .72, 0], [-3.4, .72, 0]]] if s > 0 else [[[-2.5, .66, 0], [3.4, .66, 0], [3.4, .72, 0], [-2.5, .72, 0]]], (.70, .44, .08))
-        for x in (-3.2, -1.6, 0, 1.6): m.beam('metal', (x, y[3] + .02, -.85), (x, y[3] + .02, .85), .05, RUST)
-        for s in (-1, 1): m.beam('metal', (-3.3, y[3] + .28, s * .85), (1.7, y[3] + .28, s * .85), .05, RUST); [m.beam('metal', (x, y[3], s * .85), (x, y[3] + .28, s * .85), .045, RUST, caps=False) for x in (-3.2, -1.6, 0, 1.6)]
-        m.box('cloth', (-2.6, y[3] + .05, -.5), (-1.7, y[3] + .5, .2), (.20, .12, .06), .5); f.box('paint', (-3.6, .5, -w), (2.7, 1.4, w), blue); f.box('paint', (-3.6, 1.4, -w), (2.7, 2.1, w), (.12, .12, .12)); f.box('paint', (-3.6, 2.1, -w), (2.7, 2.6, w), cream); f.box('paint', (2.7, .5, -.75), (4, 1.35, .75), blue)
+        for x in (-3.2, -1.6, 0, 1.6): m.beam('metal', (x, y[3] + .02, -.85), (x, y[3] + .02, .85), .05, rust)
+        for s in (-1, 1): m.beam('metal', (-3.3, y[3] + .28, s * .85), (1.7, y[3] + .28, s * .85), .05, rust); [m.beam('metal', (x, y[3], s * .85), (x, y[3] + .28, s * .85), .045, rust, caps=False) for x in (-3.2, -1.6, 0, 1.6)]
+        m.box('cloth', (-2.6, y[3] + .05, -.5), (-1.7, y[3] + .5, .2), (.20, .12, .06), .5); new and luggage(m, y[3] + .04); f.box('paint', (-3.6, .5, -w), (2.7, 1.4, w), blue); f.box('paint', (-3.6, 1.4, -w), (2.7, 2.1, w), (.12, .12, .12)); f.box('paint', (-3.6, 2.1, -w), (2.7, 2.6, w), cream); f.box('paint', (2.7, .5, -.75), (4, 1.35, .75), blue)
+    if new:
+        for o in (m, d, f): o.parts = {k: [(np.stack([-p[0][..., 2], p[0][..., 1], p[0][..., 0] - .525], -1), p[1], p[2], None if p[3] is None else np.stack([-p[3][..., 2], p[3][..., 1], p[3][..., 0]], -1)) for p in ps] for k, ps in o.parts.items()}
+        return write('bus', [m, d, f, *wheels], ground=None, cell=.09)
     for _ in range(26): x = G.uniform(-3.7, 3.2); s = G.choice((-1, 1)); m.clump((x, G.uniform(.05, .5), s * 1.32), (G.uniform(.25, .5), G.uniform(.2, .45), .25), (.085, .15, .035), 7, 4, 8, .14)
     for i in range(16): t = i / 15; m.clump((-3.7 + t * 2.2, .3 + 2.5 * min(1, t * 1.5), 1.2 - max(0, t - .6) * 2), (G.uniform(.22, .42),) * 3, (.09, .16, .035), 7, 4, 8, .14)
     write('old_bus', [m, d, f, solid('Bus', [((-3.65, 0, -1.25), (2.75, 2.7, 1.25)), ((2.7, 0, -1.1), (4.15, 1.4, 1.1))])], cell=.09)
@@ -286,13 +312,13 @@ def jetty():
     for x in (-.9, .5): m.box('wood', (x - .14, .34, -.56), (x + .14, .39, .56), W * 3.)
     m.beam('wood', (-1.4, .42, -.2), (1.1, .5, .3), .05, W * 3., sides=6); m.box('wood', (1.05, .46, .2), (1.6, .5, .42), W * 3.); write('boat', [m, solid('Boat', [((-1.9, 0, -.55), (1.9, .5, .55))])], ground=None, reach=1., cell=.06)
 def small():
-    """things for the smallest places: the shell of the fallen star, a basin for hot water, honeycombs, a pole of the spring feast, a kite"""
+    """things for the smallest places: the shell of the fallen star, a basin for hot water, honeycombs, a pole of the spring feast"""
     start(531); m = M('Star_to260'); br = (.50, .29, .09); [m.rock('stone', (math.cos(a) * r, .1, math.sin(a) * r), G.uniform(.18, .48, 3), (.10, .095, .12), 0, 7, 4) for a, r in zip(np.arange(0, 6.28, .42), G.uniform(2.3, 3.4, 15))]; m.lathe('stone', [(3., .05), (1.6, -.12), (0, -.2)][::-1], (.08, .075, .09), 14, False)
     with m.pen(0, .95, 0, .4, .5, .3):                                       # a broken cage of brass round a core of teal glass
         for i in range(5):
             a = i * math.pi / 5; t = np.linspace(-1.2, 1.35 if i % 2 else .7, 10)
             for p, q in zip(t[:-1], t[1:]): g = lambda k: (math.cos(k) * math.cos(a) * 1.25, math.sin(k) * 1.25, math.cos(k) * math.sin(a) * 1.25); m.beam('brass', g(p), g(q), .13, br, h=.09, caps=False)
-        m.lathe('brass', [(1.3, -.09), (1.36, 0), (1.3, .09), (1.22, 0), (1.3, -.09)], br, 20, False); m.ball('glass', (0, 0, 0), .72, TEAL, 10, 6, False)
+        m.lathe('brass', [(1.3, -.09), (1.36, 0), (1.3, .09), (1.22, 0), (1.3, -.09)], br, 20, False); k = np.linspace(-math.pi / 2, .12, 6); cup = [(math.cos(q) * .74, math.sin(q) * .74) for q in k]; m.lathe('glass', cup, TEAL, 11, False); m.lathe('glass', [(r * .90, y * .90 + .02) for r, y in cup][::-1], np.array(TEAL) * 1.6, 11, False)
     write('star_shell', [m, solid('Star', [((-1.2, 0, -1.2), (1.2, 1.7, 1.2))])], cell=.07); g = M('Core_to400_noshadow'); g.ball('glow', (0, .95, 0), .75, (.10, .95, .85), 10, 6); write('star_core', [g], ao=False)
     start(532); m = M('Basin_to140'); [m.rock('stone', (math.cos(a) * 2.2, .12, math.sin(a) * 1.8), (G.uniform(.35, .6), G.uniform(.25, .42), G.uniform(.35, .55)), (.31, .28, .25), .3, 8, 4) for a in np.arange(0, 6.28, .4)]; m.quads('water', [[[math.cos(a) * 2.1, .2, math.sin(a) * 1.75], [math.cos(a + .52) * 2.1, .2, math.sin(a + .52) * 1.75], [0, .2, 0], [0, .2, 0]][::-1] for a in np.arange(12) * .5236], (.09, .34, .34)); write('hot_basin', [m, solid('Basin', [((-2.6, 0, 1.4), (2.6, .45, 2.1)), ((-2.6, 0, -2.1), (2.6, .45, -1.4)), ((-2.7, 0, -1.4), (-1.9, .45, 1.4)), ((1.9, 0, -1.4), (2.7, .45, 1.4))])], cell=.08)
     start(533); m = M('Combs_to300'); m.rock('stone', (0, 5.6, -1.6), (3.6, 1.5, 2.4), (.34, .28, .25), .2, 11, 6); m.rock('stone', (0, 2., -2.6), (3.2, 3.6, 1.7), (.32, .27, .25), .1, 11, 6)
@@ -303,7 +329,6 @@ def small():
     start(534); m = M('Pole_to250'); m.beam('wood', (0, -.6, 0), (.1, 8.2, 0), .16, BAMBOO, sides=7, w2=.5); m.lathe('stone', [(.9, -.2), (.85, .3), (.6, .36), (0, .4)], STONE, 9, False)
     for i in range(46): y = 7.9 - i * .085; a = i * 2.4; r = .25 + (7.9 - y) * .16; m.quads('flag', [[[.1 + math.cos(a) * r - .05, y - .75, math.sin(a) * r], [.1 + math.cos(a) * r + .07, y - .75, math.sin(a) * r], [.1 + math.cos(a) * r * .3 + .07, y, math.sin(a) * r * .3], [.1 + math.cos(a) * r * .3 - .05, y, math.sin(a) * r * .3]]], np.array(((.62, .06, .10), (.74, .42, .04), (.06, .30, .12), (.05, .20, .50), (.55, .12, .42))[i % 5]))
     write('festival_pole', [m, solid('Pole', [((-.8, 0, -.8), (.8, .4, .8)), ((-.12, 0, -.12), (.12, 5, .12))])], reach=2.)
-    start(535); m = M('Kite_to80_noshadow'); q = [[-.45, .5, 0], [0, 0, .04], [.45, .5, 0], [0, 1., .04]]; m.quads('flag', [q], (.62, .08, .08), both=True); m.quads('flag', [[[-.2, .5, .05], [0, .28, .055], [.2, .5, .05], [0, .72, .055]]], (.74, .52, .06), both=True); m.beam('wood', (0, 0, .02), (0, 1, .02), .02, BAMBOO); m.beam('wood', (-.45, .5, 0), (.45, .5, 0), .02, BAMBOO); [m.quads('flag', [[[x - .05, -.2 - i * .22, .02], [x + .05, -.2 - i * .22, .02], [x * .5 + .04, -.02 - i * .22, .02], [x * .5 - .04, -.02 - i * .22, .02]]], FLAGS[i], both=True) for i, x in enumerate((.04, -.06, .05, -.05))]; write('kite', [m], ao=False)
 def cave():
     """two great stones carry a third; in the dark behind them grow teal crystals"""
     start(541); m = M('Cave_to260'); rk = (.27, .24, .25)
@@ -332,4 +357,4 @@ def cliff_way():
         z = -.3 if i else -.9; s0, s1 = A + d * z - O, B + d * .3 - O; w0, w1 = a[2] / 2, b[2] / 2; hi = np.array([0, .55, 0]); ramps.append(solid(f'Way_{i + 1}', [], [[s0 - o * w0, s1 - o * w1, s1 + o * w1, s0 + o * w0], [s0 + d * .5 + o * (w0 - .1), s1 - d * .5 + o * (w1 - .1), s1 - d * .5 + o * (w1 - .1) + hi, s0 + d * .5 + o * (w0 - .1) + hi]]))
     write('cliff_way', [m, t] + ramps, ground=None, reach=1.5, cell=.12)
 
-FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, shrines=shrines, tea_row=tea, bus_stop=busstop, bus_stop_frame=lambda: busstop('bus_stop_frame', False), jetty=jetty, small=small, cave=cave)
+FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, bus=lambda: bus(True), shrines=shrines, tea_row=tea, bus_stop=busstop, bus_stop_frame=lambda: busstop('bus_stop_frame', False), jetty=jetty, small=small, cave=cave)
