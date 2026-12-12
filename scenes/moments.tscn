@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://shaders/glow.gdshader" id="4"]
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
+[ext_resource type="PackedScene" path="res://art/models/village/bus.glb" id="8"]
 
 [sub_resource type="ShaderMaterial" id="scope"]
 shader = ExtResource("3")
@@ -96,7 +97,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 328.
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 319.000, 80.820, 110.600)
 
 [node name="Pass" type="Marker3D" parent="."]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -520.000, 472.400, -820.000)
+transform = Transform3D(-0.7375, 0, -0.6753, 0, 1, 0, 0.6753, 0, -0.7375, -514.84, 472.02, -812.735)
 
 [node name="Star_home" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 330.000, 121.000, 108.000)
@@ -151,6 +152,8 @@ omni_attenuation = 1.3
 
 [node name="Bus" type="Node3D" parent="."]
 visible = false
+
+[node name="Model" parent="Bus" instance=ExtResource("8")]
 
 [node name="Puff" type="CPUParticles3D" parent="."]
 emitting = false

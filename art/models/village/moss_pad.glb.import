@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bgpxj33hu36bi"
-path="res://.godot/imported/kite.glb-e6ff1dbbca42c35b459e710b51796288.scn"
+uid="uid://ddhlo18a42pd8"
+path="res://.godot/imported/moss_pad.glb-417f04cfd7aa3adf1a5429447b80a0ae.scn"
 
 [deps]
 
-source_file="res://art/models/village/kite.glb"
-dest_files=["res://.godot/imported/kite.glb-e6ff1dbbca42c35b459e710b51796288.scn"]
+source_file="res://art/models/village/moss_pad.glb"
+dest_files=["res://.godot/imported/moss_pad.glb-417f04cfd7aa3adf1a5429447b80a0ae.scn"]
 
 [params]
 
@@ -24,7 +24,7 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
+meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=1

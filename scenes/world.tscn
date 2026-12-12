@@ -310,9 +310,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -350.5, 132.83, 213)
 script = ExtResource("28")
 plant = "grass"
 material = SubResource("grass")
-per_metre = 11.0
+per_metre = 7.5
 reach = 40.0
 tile = 8.0
+wide = 1.25
 
 [node name="Ferns" type="Node3D" parent="Plants"]
 script = ExtResource("28")

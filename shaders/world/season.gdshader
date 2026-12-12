@@ -12,6 +12,7 @@ uniform sampler2D noise : filter_linear, repeat_enable;
 uniform bool ways = false;
 uniform vec4 grass;             // linear colour, how much of it
 uniform float snow;             // metres
+uniform float blown;            // 0 deep and soft, 1 most of it is gone with the wind
 uniform vec4 fields[5];         // linear colour, height
 uniform float water;
 
@@ -44,13 +45,20 @@ void fragment() {
 		float wet = paddy(crops_map, bump_map, UV);
 		c = mix(c, vec3(0.20, 0.15, 0.09), smoothstep(0.26, 0.44, wet) * smoothstep(0.62, 0.48, wet) * 0.6); open *= smoothstep(0.54, 0.36, wet);
 	}
+	c = mix(c, vec3(0.36, 0.27, 0.12) * dot(c, vec3(0.3, 0.6, 0.1)) * 3.4, 0.75 * blown * green * smoothstep(280.0, 350.0, texture(height_map, UV).r));          // high up the grass is dry before the wind blows
 	// snow: thin and in patches where it begins, only on the flatter faces of rock, less under trees. Below the line of this season none is left
 	float drift = (texture(noise, at * 0.011).g - 0.5) * 120.0 + (texture(noise, at * 0.063).r - 0.5) * 70.0;
+	drift = max(drift, mix(-35.0, -200.0, blown));          // deep snow leaves no holes high up
 	float y = texture(height_map, UV).r;
-	c = mix(c, mix(vec3(0.23, 0.22, 0.13), vec3(0.30, 0.27, 0.24), texture(noise, at * 0.05).b), smoothstep(0.50, 0.60, c.b) * smoothstep(60.0, 20.0, y - snow));
-	float above = y + drift - 12.0 * kind.b - snow; float hold = mix(0.52, 0.20, smoothstep(30.0, 240.0, above));
-	float lies = smoothstep(0.0, 7.0, above) * smoothstep(hold, hold + 0.10, flat_);
-	vec3 white = vec3(0.57, 0.64, 0.80) * (0.74 + 0.5 * texture(noise, vec2(dot(at, vec2(0.9, 0.44)) / 60.0, dot(at, vec2(-0.44, 0.9)) / 420.0)).r);          // the wind has combed it
+	// the wind combs it: ridges a few metres apart, long in its own direction. What it takes first is the snow between them, and on steep ground
+	float comb = texture(noise, vec2(dot(at, vec2(0.9, 0.44)) / 60.0, dot(at, vec2(-0.44, 0.9)) / 420.0)).r;
+	float gone = 0.39 * blown;
+	float stays = smoothstep(gone - 0.035, gone + 0.035, comb * 0.55 + texture(noise, at * 0.019).g * 0.45 + 0.35 * (flat_ - 0.88));
+	vec3 bare = mix(vec3(0.24, 0.21, 0.12), vec3(0.29, 0.26, 0.25), smoothstep(0.35, 0.65, texture(noise, at * 0.05).b));
+	c = mix(c, bare, smoothstep(0.50, 0.60, c.b) * max(smoothstep(60.0, 20.0, y - snow), smoothstep(0.3, 0.7, kind.a) * step(0.01, blown)));
+	float above = y + drift - 12.0 * kind.b - snow; float hold = mix(0.52, 0.20, smoothstep(30.0, 240.0, above)) - 0.22 * (1.0 - blown) * smoothstep(20.0, 60.0, above);
+	float lies = smoothstep(0.0, 7.0, above) * smoothstep(hold, hold + 0.10, flat_) * stays;
+	vec3 white = vec3(0.57, 0.64, 0.80) * mix(0.86 + 0.26 * texture(noise, at * 0.012).r, 0.74 + 0.5 * comb, 0.3 + 0.7 * blown);
 	c = mix(c, mix(white, vec3(0.47, 0.48, 0.55), smoothstep(1.3, 0.7, way.g * 6.0)), lies * (1.0 - 0.35 * smoothstep(1.3, 0.7, way.g * 6.0)));
 	COLOR = ways ? vec4(way.rg, way.b > 0.35 ? way.b : 0.10 * lies + 0.15 * lies * smoothstep(0.0, 45.0, above), tall) : vec4(paint(c), open);
 }

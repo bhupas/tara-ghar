@@ -6,6 +6,7 @@ extends Node3D
 @export var material: ShaderMaterial
 @export var per_metre := 9.0                 ## plants on a square metre, close to you
 @export var reach := 40.0                    ## metres
+@export var wide := 1.0                      ## how much wider than its shape: fewer plants then cover the same ground
 @export var tile := 12.0
 ## Tiles further away hold fewer plants. A plant of rank r has shrunk to nothing at mix(1, 0.16, r^0.35) of the reach (carpet.gdshader),
 ## so each step may drop exactly the ranks that are gone by then and nobody sees it.
@@ -31,12 +32,13 @@ func set_quality(quality: int) -> void:
 	_clear()
 	_far = reach * [0.7, 1.0, 1.5][quality]
 	material.set_shader_parameter("reach", _far)
-	var count := int(tile * tile * per_metre)
+	var part_of: float = [0.7, 1.0, 1.4][quality]          # Fast is what phones use: corners cost them most
+	var count := int(tile * tile * per_metre * part_of); var fat := pow(wide, 1.0 / part_of)
 	var rows := PackedFloat32Array(); rows.resize(count * 16)
 	for i in count:
 		# a sequence that is spread evenly wherever you cut it off, so far tiles can simply stop earlier
 		var x := fposmod(0.5 + i * 0.7548776662, 1.0) * tile; var z := fposmod(0.5 + i * 0.5698402910, 1.0) * tile
-		var turn := i * 2.39996; var c := cos(turn); var s := sin(turn); var n := i * 16
+		var turn := i * 2.39996; var c := cos(turn) * fat; var s := sin(turn) * fat; var n := i * 16
 		rows[n] = c; rows[n + 2] = s; rows[n + 3] = x; rows[n + 5] = 1.0; rows[n + 8] = -s; rows[n + 10] = c; rows[n + 11] = z
 		rows[n + 12] = float(i) / count
 	for k in STEPS.size():
