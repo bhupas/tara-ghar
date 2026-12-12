@@ -7,7 +7,7 @@ MARI = ((.80, .30, .02), (.82, .52, .03)); SNOW = (.60, .66, .81); DYES = ((.80,
 def ford():
     """flat stones to walk over the river on; 0 is their top"""
     for i in (1, 2):
-        start(700 + i); m = M('Stone_to220'); n = 9; a = -np.arange(n) * 2 * math.pi / n + G.normal(0, .1, n); r = G.uniform(.55, .66, n); ring = lambda k, y: np.stack([np.cos(a) * r * k, 0 * a + y, np.sin(a) * r * k * .88], 1); j = np.roll(np.arange(n), -1); c = np.array((.36, .345, .32))
+        start(700 + i); m = M('Stone_to140'); n = 9; a = -np.arange(n) * 2 * math.pi / n + G.normal(0, .1, n); r = G.uniform(.55, .66, n); ring = lambda k, y: np.stack([np.cos(a) * r * k, 0 * a + y, np.sin(a) * r * k * .88], 1); j = np.roll(np.arange(n), -1); c = np.array((.36, .345, .32))
         R = [ring(.88, 0), ring(1., -.05), ring(1.04, -.13), ring(1.1, -1.3)]; m.tris('paint', np.stack([np.broadcast_to([0, .012, 0], R[0].shape), R[0], R[0][j]], 1), vary(c, n, .04))
         for A, B, k in zip(R[:-1], R[1:], (1.05, .86, .42)): m.quads('paint', np.stack([A[j], A, B, B[j]], 1), vary(c * k, n, .06))        # the lowest part is always wet
         [m.ball('leaf', (math.cos(q) * .6, -.09, math.sin(q) * .53), (.12, .05, .1), MOSS, 6, 3) for q in G.uniform(0, 6.28, 3)]
@@ -49,7 +49,7 @@ def holi():
         with m.pen(x, .42, z, 0, 0, 0, s): m.lathe('brass', [(.09, 0), (.18, .06), (.195, .062), (.17, .05)], BRASS, 12); m.lathe('paint', [(.172, .052), (.10, .115), (.03, .165), (0, .172)], np.array(DYES[i]), 9, False)
     for _ in range(16): i = G.integers(5); m.slab('paint', (G.normal(0, .5), .425 if G.random() < .3 else .014, G.uniform(.32, .7)), .05, .04, .004, np.array(DYES[i]), 0, 6, .4) if G.random() < .8 else None
     write('colour_bowls', [m, solid('Table', [((-.62, 0, -.3), (.62, .5, .3))])], reach=.6, cell=.05)
-    start(732); m = M('Wall_to200'); f = M('Far_from200_noshadow'); white = (.70, .66, .57); m.box('plaster', (-1.8, -.6, -.17), (1.8, 1.95, .17), stain(white, 0, .35, k=.3), .6, 'D'); m.tiles('slate', (-1.95, 1.93, .36), (1.95, 1.93, .36), (-1.95, 2.12, 0), (1.95, 2.12, 0), SLATE, tw=.5, tl=.45, moss=.2); f.box('paint', (-1.8, -.5, -.17), (1.8, 2.05, .17), white, skip='D')
+    start(732); m = M('Wall_to120'); f = M('Far_from120_noshadow'); white = (.70, .66, .57); m.box('plaster', (-1.8, -.6, -.17), (1.8, 1.95, .17), stain(white, 0, .35, k=.3), .6, 'D'); m.tiles('slate', (-1.95, 1.93, .36), (1.95, 1.93, .36), (-1.95, 2.12, 0), (1.95, 2.12, 0), SLATE, tw=.5, tl=.45, moss=.2); f.box('paint', (-1.8, -.5, -.17), (1.8, 2.05, .17), white, skip='D')
     with m.pen(0, 0, 0, math.pi): m.tiles('slate', (-1.95, 1.93, .36), (1.95, 1.93, .36), (-1.95, 2.12, 0), (1.95, 2.12, 0), SLATE, tw=.5, tl=.45, moss=.2)
     m.foot((-1.8, 0, .22), (1.8, 0, .22), 5); write('white_wall', [m, f, solid('Wall', [((-1.8, -.6, -.2), (1.8, 2.1, .2))])], reach=1.5)
     m = M('Splash_to90_noshadow'); cat = np.array([(-.30, .02), (.22, .02), (.27, .10), (.25, .28), (.34, .40), (.43, .56), (.40, .62), (.30, .52), (.20, .40), (.13, .52), (.10, .68), (.115, .84), (.06, .93), (.035, 1.06), (-.035, .97), (-.11, .97), (-.175, 1.06), (-.20, .93), (-.255, .84), (-.23, .70), (-.16, .60), (-.24, .44), (-.31, .24)])      # he sits, looks at you, and has the tail up
