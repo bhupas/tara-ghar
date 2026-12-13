@@ -12,8 +12,12 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var doors: Array[Moves] = []   ## the only ways in; while they are shut, the room is not drawn from the rest of the house
 @export var box := AABB()              ## the space behind those doors
 
+@export var inner := AABB()            ## the room itself
+@export var windows: Array[AABB] = []  ## and doors to the open: each hole in the wall
+
 const SEEN_FROM_OUTSIDE := ["Door", "FrontDoor", "BackDoor", "BalconyDoor", "TerraceDoor", "KitchenDoor"]          ## "CatDoor" is in the front door
 
+var seen := true                       ## could you see into it from where you are?
 var _dust: ShaderMaterial
 var _waking: Tween
 
@@ -49,6 +53,7 @@ func set_quality(quality: int) -> void:
 func draw(eye: Vector3, indoors: bool) -> void:
 	var open := not indoors or doors.is_empty() or box.has_point(eye) or doors.any(func(door: Moves) -> bool: return not door.shut)
 	var near := not indoors or (eye.y - heart.y > -1.5 and eye.y - heart.y < 2.6)
+	seen = near and open
 	for wall in _walls: _draw(wall, open)
 	for thing in _things: _draw(thing, near and (open or thing.name.contains("Door")))
 
