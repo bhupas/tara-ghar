@@ -418,7 +418,7 @@ func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game
 func test_everybody_lives_a_whole_life() -> void:
 	Game.set_flag("met_ram")
 	for lit: int in [0, 5, 12, 24, 60, 108]:
-		Game.lamps = range(1, lit + 1)
+		Game.lamps = range(1, lit + 1); Game.set_flag("bus_here", lit >= 72); Game.set_flag("bus_home", lit >= 72)      # until it comes they wait for it every afternoon
 		var before := {}; var seen := 0                                      # how often Ram had company: he lives far up
 		for day in range(5, 12):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
@@ -884,3 +884,26 @@ func test_colour_stays_until_the_next_morning() -> void:
 	check(bir._coloured == 0 and ram._coloured == 0 and bir._shape.get_instance_shader_parameter("powder_1").a + bir._shape.get_instance_shader_parameter("powder_2").a == 0.0, "and the next morning it is gone")
 	Game.set_flag("tihar"); bir._wear(); check(bir.bones.get_node("garland").visible, "marigolds")
 	Game.set_flag("tihar", false); bir._wear(); check(not bir.bones.get_node("garland").visible, "and none after Tihar")
+
+## The bus: some wait, then it is there and those who come home get off, stand with their people, and go home with their bags.
+func test_the_bus_brings_them_home() -> void:
+	const HOME := ["kiran", "pasang", "sandeep", "suman", "sagar", "nirmala", "sunita"]
+	var you := _you(Vector3(-84, 52, 122), Vector3(-93, 53, 123)); var is_at := func(who: String) -> bool: var one: Person = people.get_node(who.capitalize()); return one.visible and one.place == "bus_" + who and one.steps.is_empty()
+	Game.day = 40; Game.lamps = range(1, 73); Game.hour = 15.2; Game.loaded.emit()
+	for who: String in HOME: check(not people.get_node(who.capitalize()).visible, who + " is not here yet")
+	for who: String in ["nima", "hari", "dolma", "maya"]: check(people.get_node(who.capitalize()).place == "stop_" + who, who + " waits at the stop")
+	check(not people.get_node("Gopal").visible, "Gopal is away with the bus")
+	Game.set_flag("bus_coming"); _think_all(3.0); Game.set_flag("bus_here"); var after := 0.0
+	while after < 60.0 and not (HOME + ["gopal", "nima", "maya", "hari", "dolma"]).all(is_at): _think_all(1.0); after += 1.0
+	print("  all twelve stand together after %d s" % after)
+	check(after < 25.0, "they get off quickly: %s" % [(HOME + ["gopal", "nima", "maya", "hari", "dolma"]).filter(func(w: String) -> bool: return not is_at.call(w))])
+	for who: String in HOME: check(people.get_node(who.capitalize()).pose == "bag", who + " has a bag")
+	Game.set_flag("bus_home"); _think_all(12.0);
+	for who: String in ["kiran", "pasang", "sandeep"]: check(people.get_node(who.capitalize()).carrying == "bag" and not people.get_node(who.capitalize()).steps.is_empty(), who + " carries it home")
+	Game.hour = 12.0; Game.loaded.emit(); check(people.get_node("Kiran").place == "kiran_wheel" and people.get_node("Nirmala").place == "road", "and from now on they live here")
+	Game.hour = 23.0; Game.loaded.emit(); for who: String in HOME: check(not people.get_node(who.capitalize()).visible, who + " sleeps")
+	you.free(); Game.reset(); Game.loaded.emit()
+
+func _think_all(seconds: float) -> void:
+	for i in int(seconds * 10.0):
+		for one: Person in people.villagers: one._think(0.1)
