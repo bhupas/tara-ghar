@@ -11,19 +11,19 @@ func _post_import(scene: Node) -> Object:
 		var mesh: Mesh = node.mesh
 		for i in mesh.get_surface_count():
 			var old := mesh.surface_get_material(i)
-			for kind: String in ["%s", "room_%s"] if not get_source_file().get_file() in OUTER else ["%s"]:        # room_: matt, see house.py
+			for kind: String in ["%s", "room_%s"] if not get_source_file().get_file() in OUTER else ["%s", "outer_%s"]:        # room_: matt, outer_: can melt away, see house.py
 				var path := "res://art/models/house/%s.tres" % (kind % old.resource_name)
 				if ResourceLoader.exists(path): mesh.surface_set_material(i, load(path))
 		var leafy := false
 		for i in mesh.get_surface_count(): leafy = leafy or mesh.surface_get_material(i).resource_path.ends_with("leaf.tres")
-		if node.name == "Far":
-			node.visibility_range_begin = 45.0
-			node.visibility_range_begin_margin = 4.0
-		elif node.name != "Shade":                    # from the valley only "Far" is left; it is there before the rest goes
+		if node.name in ["Mid", "Far"]:              # stands behind the finer one while that fades away, see house.gd
+			node.visibility_range_begin = 24.0 if node.name == "Mid" else 47.0
+			node.visibility_range_begin_margin = 3.0
+		elif node.name != "Shade":                    # from the valley only "Far" is left
 			node.visibility_range_end = 42.0 if thing and not leafy else 50.0 if get_source_file().contains("room_") else 60.0
 			node.visibility_range_end_margin = 5.0
 		if node.name != "Shade":
-			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DEPENDENCIES if node.name in ["Mid", "Far"] else GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if node.name in ["Shade", "Stairs"]: node.layers = 1 << 17      # between rooms: lit by the lamps on both sides
 		var outdoors := leafy and ["Ivy", "Porch", "Roof", "Weeds", "Gift", "Tihar"].any(func(what: String) -> bool: return node.name.contains(what))
 		if outdoors or not thing and get_source_file().get_file() in OUTER and node.name != "Shade": node.layers = 1 << 19        # outside

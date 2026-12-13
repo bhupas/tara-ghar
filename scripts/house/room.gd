@@ -12,6 +12,8 @@ const DUST := preload("res://art/models/house/dust.tres")
 @export var doors: Array[Moves] = []   ## the only ways in; while they are shut, the room is not drawn from the rest of the house
 @export var box := AABB()              ## the space behind those doors
 
+const SEEN_FROM_OUTSIDE := ["Door", "FrontDoor", "BackDoor", "BalconyDoor", "TerraceDoor", "KitchenDoor"]          ## "CatDoor" is in the front door
+
 var _dust: ShaderMaterial
 var _waking: Tween
 
@@ -27,9 +29,9 @@ func _ready() -> void:
 		(_walls if seen.get_parent().name == "Walls" else _things).append(seen)
 		if seen.name.contains("Door") or seen.name == "Arches": seen.layers = 1 << 14 + int(heart.y / 2.9)        # lit by the lamps of its own floor, from both sides
 		if seen.layers == 1: seen.layers = layer
-		elif seen.layers != 1 << 19: continue
+		elif seen.name == "Shade" or String(seen.name).trim_prefix("Cat") in SEEN_FROM_OUTSIDE: continue
 		if seen.layers == 1 << 19: seen.set_instance_shader_parameter("indoors", 0.0)
-		if layer < 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
+		if seen.layers != 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
 			seen.visibility_range_end = 14.0
 			seen.visibility_range_end_margin = 2.5
 	_dust = DUST.duplicate()
