@@ -12,6 +12,7 @@ collision_mask = 0
 sync_to_physics = false
 script = ExtResource("1")
 who = "ram"
+broad = Vector3(1.1, 1, 1.0)
 stoop = 10.0
 [node name="Model" parent="." instance=ExtResource("2")]
 [node name="Shape" parent="Model/Skeleton3D" index="0"]
