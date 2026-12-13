@@ -1,6 +1,6 @@
 """Shapes and baked light for the house. Everything is written in plan axes: x east, y NORTH, z up (metres, from the
 house's south-west corner) and turned into Godot axes when it goes into a model."""
-import math, os, sys
+import contextlib, math, os, sys
 import numpy as np
 from numba import njit, prange
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,13 +39,20 @@ def warp(p):
 class N(glb.Node):
     """A model part in plan axes. `solid` parts block light when the soft shadow is baked."""
     def __init__(s, name, at=(0, 0, 0), solid=True):
-        super().__init__(name, turn(warp(at))); s.solid = solid; s.put()
+        super().__init__(name, turn(warp(at))); s.solid = solid; s.put(); s.plain = None; s.only = None
     def put(s, at=(0, 0, 0), yaw=0., scale=1.):
         """Build what follows at this place, turned by yaw degrees (0 looks north, 90 west)."""
         a = math.radians(yaw); s.R = V([math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]) * scale; s.t = np.array(at, float); return s
     def tris(s, mat, v, c=(1, 1, 1), uv=None, n=None):
         v = np.asarray(v, float).reshape(-1, 3, 3)
-        p = v @ s.R.T + s.t; super().tris(mat, turn(p if mat == "x" else warp(p)) - s.at, c, uv, None if n is None else turn(np.asarray(n, float) @ s.R.T / np.linalg.norm(s.R[2])))
+        p = v @ s.R.T + s.t; a = (mat, turn(p if mat == "x" else warp(p)) - s.at, c, uv, None if n is None else turn(np.asarray(n, float) @ s.R.T / np.linalg.norm(s.R[2])))
+        if s.only != "plain": super().tris(*a)
+        if s.plain is not None and s.only != "fine": fine, s.parts = s.parts, s.plain; super().tris(*a); s.parts = fine
+    def twice(s):
+        """Should a shape be built a second time, simpler, for the house as it is seen from the yard? (`plain`, see house_shell.mid)"""
+        return s.plain is not None and s.only is None
+    @contextlib.contextmanager
+    def just(s, what): s.only, old = what, s.only; yield; s.only = old
     def quads(s, mat, q, c=(1, 1, 1), n=None, uv=None):
         q = np.asarray(q, float).reshape(-1, 4, 3); c = np.asarray(c, float); i = [0, 1, 2, 0, 2, 3]
         pick = lambda a, k: np.asarray(a, float).reshape(-1, 4, k)[:, i].reshape(-1, 3, k)
@@ -65,7 +72,10 @@ def boxes(n, mat, lo, hi, c):
         n.quads(mat, np.stack([C(*k) for k in a], 1), c)
 def box(n, mat, lo, hi, c, bev=0.):
     """One box; with `bev` its edges are cut so they catch the light."""
-    if not bev: return boxes(n, mat, lo, hi, c)
+    if not bev or n.only == "plain": return boxes(n, mat, lo, hi, c)
+    if n.twice():
+        with n.just("plain"): boxes(n, mat, lo, hi, c)
+        with n.just("fine"): return box(n, mat, lo, hi, c, bev)
     lo = np.asarray(lo, float); hi = np.asarray(hi, float); m = (lo + hi) / 2; h = (hi - lo) / 2; b = min(bev, h.min() * .9); Q, T = [], []
     for ax in range(3):
         u, w = (ax + 1) % 3, (ax + 2) % 3
@@ -94,6 +104,9 @@ def beam(n, mat, p, q, w, c, h=None, sides=4, w2=1., caps=True):
         fan = lambda P: np.stack([np.repeat(P[:1], sides - 2, 0), P[1:-1], P[2:]], 1); outward(n, mat, [fan(A), fan(B)], mid, c)
 def lathe(n, mat, at, prof, c, sides=12, sq=(1, 1)):
     """Spin a (radius, height) outline, listed from bottom to top on the outside. c: one colour or one per step."""
+    if n.twice():
+        with n.just("plain"): lathe(n, mat, at, prof, c, max(5, sides // 2), sq)
+        with n.just("fine"): return lathe(n, mat, at, prof, c, sides, sq)
     P = np.asarray(prof, float); a = np.arange(sides + 1) * 2 * math.pi / sides; e = np.stack([np.cos(a) * sq[0], np.sin(a) * sq[1]], 1); d = np.diff(P, axis=0); m = np.stack([d[:, 1], -d[:, 0]], 1); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
     c = np.asarray(c, float); at = np.asarray(at, float); K = len(d)
     for k in range(K):
@@ -107,6 +120,9 @@ def ball(n, mat, at, r, c, sides=10, rings=6):
     r = np.broadcast_to(r, 3); t = np.linspace(-math.pi / 2, math.pi / 2, rings + 1); lathe(n, mat, at, [(math.cos(x) if abs(x) < 1.57 else 0, math.sin(x) * r[2]) for x in t], c, sides, r[:2])
 def tube(n, mat, pts, r, c, sides=6, r1=None):
     """A bent pipe or rope through points."""
+    if n.twice():
+        with n.just("plain"): tube(n, mat, pts, r, c, 3, r1)
+        with n.just("fine"): return tube(n, mat, pts, r, c, sides, r1)
     P = np.asarray(pts, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; u = np.cross(d[0], V(0, 0, 1) if abs(d[0][2]) < .9 else V(1, 0, 0)); R = np.linspace(r, r if r1 is None else r1, len(P)); ring, nor = [], []; a = np.arange(sides) * 2 * math.pi / sides
     for i in range(len(P)):
         w = u - d[i] * (u @ d[i]); w = w if np.linalg.norm(w) > .05 else np.cross(d[i], V(.31, .74, .6)); u = w / np.linalg.norm(w); v = np.cross(d[i], u); m = np.outer(np.cos(a), u) + np.outer(np.sin(a), v); nor.append(m); ring.append(P[i] + m * R[i])
@@ -122,6 +138,9 @@ def bend(*pts, r=.08, k=4):
 
 def face(n, mat, o, u, w, look, a, b, holes=(), c=(1, 1, 1), step=.45, top=None, kinks=()):
     """A flat wall, floor or ceiling with rectangular holes, cut small enough to hold soft shadows. u and w span it."""
+    if n.twice():
+        with n.just("plain"): face(n, mat, o, u, w, look, a, b, holes, c, step * 3, top, kinks)
+        with n.just("fine"): return face(n, mat, o, u, w, look, a, b, holes, c, step, top, kinks)
     o, u, w = V(*o), V(*u), V(*w)
     def lines(lo, hi, extra):
         e = sorted({lo, hi, *[x for x in extra if lo < x < hi]}); out = []
@@ -140,7 +159,11 @@ def leaves(n, p, look, size, c=LEAF, var=.25, droop=.3, mat="leaf"):
     """Small pointed leaves lying on whatever looks along `look`."""
     k = len(p); look = np.broadcast_to(np.asarray(look, float), (k, 3)); a = G.normal(size=(k, 3)) + V(0, 0, -droop * 2); a -= look * (a * look).sum(1, keepdims=True) * .75; a /= np.linalg.norm(a, axis=1, keepdims=True)
     b = np.cross(look, a); b /= np.linalg.norm(b, axis=1, keepdims=True) + 1e-9; s = (size * G.uniform(.6, 1.35, k))[:, None]; m = look * .75 + G.normal(0, .3, (k, 3)); m /= np.linalg.norm(m, axis=1, keepdims=True)
-    f = look * s * .16; q = np.stack([p, p + a * s * .45 + b * s * .42 - f, p + a * s - f, p + a * s * .45 - b * s * .42 - f], 1); n.quads(mat, q, vary(c, k, var), np.repeat(m[:, None], 4, 1))
+    f = look * s * .16; q = np.stack([p, p + a * s * .45 + b * s * .42 - f, p + a * s - f, p + a * s * .45 - b * s * .42 - f], 1); K = vary(c, k, var); m = np.repeat(m[:, None], 4, 1)
+    if n.twice():                                       # half as many, a little bigger
+        with n.just("plain"): n.quads(mat, (q[:, :1] + (q - q[:, :1]) * 1.4)[::2], K[::2], m[::2])
+        with n.just("fine"): return n.quads(mat, q, K, m)
+    n.quads(mat, q, K, m)
 def grass(n, p, h, c=(.12, .17, .04), w=.02):
     k = len(p); a = G.random(k) * 6.283; b = np.stack([np.cos(a), np.sin(a), 0 * a], 1) * w; H = h * G.uniform(.5, 1.4, k); l = np.stack([G.normal(0, .3, k) * H, G.normal(0, .3, k) * H, H], 1); C = vary(c, k, .2)
     n.tris("leaf", np.stack([p - b, p + b, p + l], 1), np.stack([C * .6, C * .6, C * 1.2], 1), n=np.broadcast_to(V(0, 0, 1), (k, 3, 3)))

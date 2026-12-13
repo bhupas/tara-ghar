@@ -241,11 +241,13 @@ func toast(text: String) -> void:
 func fade(dark: float, seconds: float) -> void:
 	await create_tween().tween_property($Fade, "color:a", dark, seconds).finished
 
-func show_letter() -> void:
+## The letter of the beginning, or another one with words of its own.
+func show_letter(words := "", then := "Go and see") -> void:
 	mode = "letter"
+	if words: $Letter/Sheet/Words.text = words; $Letter/Sheet/Words.label_settings.font_size = 36
 	_since = 0.0
 	$Letter.modulate.a = 0.0
-	$Letter/Hint.text = "%s   Go and see" % ("Tap" if Touch.on else _key("use"))
+	$Letter/Hint.text = "%s   %s" % ["Tap" if Touch.on else _key("use"), then]
 	move_child($Letter, -1)
 	create_tween().tween_property($Letter, "modulate:a", 1.0, 1.5)
 

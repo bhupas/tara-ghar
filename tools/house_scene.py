@@ -42,6 +42,9 @@ def scene():
     for r, name in NAMES.items():
         x0, y0, x1, y1, l = ROOMS[r][:5] if r in ROOMS else (0, 0, 0, 0, 0); c = HEART.get(r, ((x0 + x1) / 2, (y0 + y1) / 2, F[l] + 1.)); extra = dict(clean="Vector4(%s, 0.75)" % ", ".join(f(x) for x in turn(V(3., 4.72, .9)))) if r == "living" else {}
         if r in DOORED: lo, hi = V(.5 if r == "art2" else x0, y0, F[l]) - .3, V(10.5 if r == "art" else x1, y1, F[l] + 3) + .3; extra.update(doors="[%s]" % ", ".join('NodePath("../%s/%s")' % (NAMES[THINGS[d]["room"]], d) for d in DOORED[r]), box="AABB(%s)" % ", ".join(f(q) for q in (lo[0], lo[2], -hi[1], *(hi - lo)[[0, 2, 1]])))
+        if r in ROOMS:                          # its windows and the doors to the open, as boxes as deep as the wall (house.gd)
+            W = [(V(*((x0 - .5, h[0]), (h[0], y0 - .5), (x1, h[0]), (h[0], y1))[k], h[1]), V(*((.5, h[2] - h[0]) if k % 2 == 0 else (h[2] - h[0], .5)), h[3] - h[1])) for k, outer in enumerate((x0 == .5, y0 == .5 or r in ("kitchen", "hall2"), x1 == 10.5, y1 == 12.5)) if outer for h in ROOMS[r][5 + k]]
+            extra.update(inner="AABB(%s)" % ", ".join(f(q) for q in (x0, F[l] - .1, -y1, x1 - x0, (C[l] if l < 2 else 10.8) - F[l] + .1, y1 - y0)), windows="Array[AABB]([%s])" % ", ".join("AABB(%s)" % ", ".join(f(q) for q in (p[0], p[2], -p[1] - w[1], w[0], w[2], w[1])) for p, w in W))
         room[r] = s.node(name, kind="Node3D", script=CODE + "room.gd", flag=q("room_" + FLAGS[r]), heart=spot(c), layer=LAYER[r], **extra)
         if r in ROOMS: s.node("Walls", room[r], scene=MODEL + "room_%s.glb" % r); i = s.node("Indoors", room[r], "Area3D", groups=("indoors",), collision_layer=0, collision_mask=8); s.shape(i, (x0 - .4 * (x0 < 1), y0 - .4 * (y0 < 1), F[l]), (x1 + .4, y1 + .4, C[l] if l < 2 else 10.8))
         for w in ("Asleep", "Awake"): s.node(w, room[r], "Node3D")

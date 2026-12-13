@@ -246,6 +246,11 @@ func test_tomorrow() -> void:
 	Game.set_flag("tihar_1", false); Story.new_day(); check(not Game.has_flag("tihar_1"), "only once")
 	Game.set_flag("village_helps"); Story.new_day(); check(Game.lamps.size() == 107 and 108 not in Game.lamps, "the village lights every lamp but the last"); _listen()
 
+func test_the_last_letter() -> void:
+	var with := Moments.letter({"to": "Maya", "from": "Bir", "letter": ["Dear {to},", "", "look up.", "{from}"]}); check(with == "Dear Maya,\n\nlook up.\nBir", "with names: " + with)
+	var without := Moments.letter({"to": "", "from": "", "letter": ["Dear {to},", "", "look up.", "{from}"]}); check(without == "look up.", "without names: " + without)
+	var real := Moments.letter(Story._read("gift")); check("New Year" in real and "{" not in real and real.count("\n") < 13, "the real one fits its sheet: " + real)
+
 ## Whoever tries everything again and again, with money and a good farm, lights all 108 lamps by the rules of the story, and sees its end.
 func test_the_whole_story() -> void:
 	var people: Node = load("res://scenes/people.tscn").instantiate(); add_child(people)
@@ -267,6 +272,7 @@ func test_the_whole_story() -> void:
 			"weaving": Story.say("weave_done")
 			"last_lamp": Story.say("eve_guests"); Game.light(108)
 			"home": Game.set_flag("he_came"); Story.say("bowl_empty")
+			"new_year": Story.say("the_end")
 	Story.moment.connect(hear)
 	var ids: Array = Story.things.keys().filter(func(id: String) -> bool: return not id.begins_with("market"))
 	for lamp: String in Story.jobs: for i in Story.jobs[lamp].count: ids.append("job_%s_%d" % [lamp, i + 1])

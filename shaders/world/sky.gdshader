@@ -1,5 +1,5 @@
 shader_type spatial;
-// The sky you see: one sheet at the far plane, drawn last. A clean gradient, a large soft sun, flat clouds in three tones, crisp stars.
+// The sky you see: one sheet at the far plane, drawn after everything solid and before everything you can see through (render_priority -100: later, and it would paint over lamps, smoke and rain). A clean gradient, a large soft sun, flat clouds in three tones, crisp stars.
 render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled, depth_draw_never;
 #include "sky.gdshaderinc"
 global uniform float night;

@@ -41,7 +41,7 @@ shader_parameter/noise = ExtResource("6")
 
 [sub_resource type="ShaderMaterial" id="sky"]
 shader = ExtResource("8")
-render_priority = 100
+render_priority = -100
 shader_parameter/noise = ExtResource("6")
 
 [sub_resource type="ShaderMaterial" id="water"]

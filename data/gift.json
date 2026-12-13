@@ -1,0 +1,6 @@
+{
+"about": "The letter at the end of the story and the last card: a New Year present. Write the two names between the quotation marks and change the lines of the letter as you like: about ten short lines fit. {to} and {from} become the names; a line whose name is empty is left out. Keep the last sentence: then the lights begin.",
+"to": "",
+"from": "",
+"letter": ["Dear {to},", "", "This whole valley was made for you.", "", "You lit 108 lamps in the dark.", "You do that for me, too.", "", "Happy New Year.", "Now look up.", "", "{from}"]
+}
