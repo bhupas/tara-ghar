@@ -13,7 +13,7 @@ static func plan(who: String) -> Array:
 
 static func story(who: String) -> Dictionary:
 	for beat: Dictionary in people[who].get("story", []):
-		if beat.when.all(Story.holds): return beat
+		if beat.when.all(func(what: String) -> bool: return Game.weather == "rain" if what == "rain" else Story.holds(what)): return beat
 	return {}
 
 ## Three stalls come to the market later, with the lamps. Until then nobody sells or buys there.
@@ -28,7 +28,7 @@ static func poses(who: String) -> PackedStringArray:
 	var them: Dictionary = people[who]
 	var found := {"stand": true}
 	for beat: Dictionary in them.get("story", []): found[beat.be[1]] = true
-	if them.has("home"):
+	if them.has("job"):
 		for part: Array in them.job.at + [them.job.get("before", them.job.at[0])]: found[part[1]] = true
 		for pose: String in (["draw", "sit", "floor", "eat", "eat_sit", "eat_stand", "warm"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "sip_stand", "sip_squat", "nap", "lie", "warm"]): found[pose] = true
 	return found.keys()

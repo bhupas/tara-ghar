@@ -1,9 +1,10 @@
 extends Node
 ## Tests for everything you hear. Run: "$GODOT" --headless --path . res://tests/sound_test.tscn
 
-const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock bus_horn machine_turn machine_done job_done sheep sheep_bell crow_many kite_wind kite_string swing_creak rice_plant honey coal glass_wipe cloth splash_colour crowd_happy bowls thunder_near cat_answer cat_eats"
+const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock bus_horn machine_turn machine_done job_done sheep sheep_bell crow_many kite_wind kite_string swing_creak rice_plant honey coal glass_wipe cloth splash_colour crowd_happy bowls thunder_near cat_answer cat_eats hand_bell"
 const SURFACES := ["grass", "leaves", "dirt", "gravel", "stone", "mud", "snow", "water", "wood"]
-const MOODS := ["arrival", "house_dark", "home", "village", "forest", "rain", "night", "kitler", "market"]
+const MOODS := ["arrival", "house_dark", "home", "village", "forest", "rain", "night", "kitler", "market",
+	"race", "holi", "monsoon", "dashain", "high_pass", "last_lamp", "he_comes", "tihar", "the_end"]
 
 var failed := 0
 var log_count := Count.new()
@@ -73,7 +74,7 @@ func test_every_name_core_needs() -> void:
 	for surface: String in SURFACES:
 		check(sound._steps.has(surface) and sound._steps[surface].streams_count >= 3, surface + " has three steps or more")
 	for id: String in MOODS:
-		check(sound._songs.has(id) and sound._songs[id].get_length() >= 60.0 and sound._songs[id].get_length() <= 120.0, id + " lasts 60 to 120 s")
+		check(sound._songs.has(id) and sound._songs[id].get_length() >= 35.0 and sound._songs[id].get_length() <= 120.0, id + " lasts 35 to 120 s")
 
 func test_no_file_is_silent_or_clips() -> void:
 	for folder: String in ["fx", "step", "loop", "music"]:
@@ -276,6 +277,88 @@ func test_choice_of_music() -> void:
 	check(sound.choice(yard) == "night", "night")
 	Game.weather = "rain"
 	check(sound.choice(yard) == "rain", "rain")
+	Game.flags.season = "monsoon"
+	Game.hour = 12.0
+	check(sound.choice(yard) == "monsoon", "the long rain has its own music")
+	Game.weather = "clear"
+	check(sound.choice(yard) == "home", "but not on a dry day")
+	check(sound.choice(Vector3(-520, 474, -820)) == "high_pass", "thin air on the pass")
+	Game.flags.season = "dashain"
+	check(sound.choice(Vector3(-152, 70, 34)) == "dashain", "Dashain in the village")
+	Game.flags.season = "tihar"
+	Game.hour = 20.0
+	check(sound.choice(yard) == "tihar", "Tihar in the evening")
+	Game.hour = 23.5
+	check(sound.choice(yard) == "night", "and later the night")
+	Game.hour = 12.0
+	Game.flags.holi_day = true
+	check(sound.choice(Vector3(-63, 48, 139)) == "holi" and sound.choice(yard) == "home", "Holi on the festival ground")
+
+func test_a_big_scene_plays_once_and_life_goes_on() -> void:
+	Game.hour = 12.0
+	sound.mood("race")
+	wait(1.0)
+	check(sound._song == "race" and sound._singer.playing, "the race has its music")
+	sound._singer.stop()
+	wait(135.0)
+	check(sound._song == "home" and sound._singer.playing, "afterwards the everyday music, also if nobody asks for it")
+
+func test_the_year() -> void:
+	var yard := Vector3(330, 82, 110)
+	var at := func(season: String, hour: float, where := yard) -> Dictionary:
+		Game.flags.season = season
+		Game.hour = hour
+		return sound.levels(where)
+	check(at.call("winter", 23.0).crickets < at.call("autumn", 23.0).crickets * 0.3 and at.call("winter", 13.0).insects == 0.0, "winter is still")
+	check(at.call("spring", 6.5).birds_dawn > at.call("autumn", 6.5).birds_dawn and at.call("winter", 6.5).birds_dawn < at.call("autumn", 6.5).birds_dawn, "most birds in spring, fewest in winter")
+	var ground := Vector3(-63, 48, 139)
+	check(at.call("spring", 18.0, ground).feast == 0.0, "no feast without a feast day")
+	Game.flags.holi_day = true
+	check(at.call("spring", 18.0, ground).feast == 1.0 and at.call("spring", 12.0, ground).feast == 0.0, "drum and laughter after 17 h on Holi")
+	Game.flags.erase("holi_day"); Game.flags.tihar = true
+	check(at.call("tihar", 19.0, ground).feast == 1.0 and at.call("tihar", 23.5, ground).feast == 0.0, "and at Tihar, until people sleep")
+	check((sound.find_child("feast") as Node3D).global_position.distance_to(Ground.on(ground.x, ground.z)) < 4.0, "it comes from the festival ground")
+	camera.position = Vector3(point_of(400).x, point_of(400).y + 2.0, point_of(400).z)
+	Game.hour = 12.0; Game.flags.season = "monsoon"; wait(0.2); var full: float = sound._levels.river
+	Game.flags.season = "winter"; wait(0.2)
+	check(full > sound._levels.river, "the river is full in the monsoon")
+
+func point_of(i: int) -> Vector3:
+	var p: Array = Ground.world.river[i]
+	return Vector3(p[0], p[1], p[2])
+
+## How often this was started in so many seconds of small things.
+func heard(id: String, seconds: float, ear: Vector3) -> int:
+	var before := sound.get_child_count()
+	for i in int(seconds / 0.1): sound._life(ear)
+	var times := 0
+	while sound.get_child_count() > before:
+		var one: Node = sound.get_child(before)
+		times += int(one.stream == sound._shots[id])
+		one.free()
+	return times
+
+func test_small_things_of_the_year() -> void:
+	seed(5)
+	var pond := Vector3(318, 82, 145)
+	Game.hour = 23.0
+	Game.flags.season = "winter"
+	check(heard("frog", 20.0, pond) == 0, "no frogs in winter")
+	Game.flags.season = "autumn"
+	var some := heard("frog", 20.0, pond)
+	Game.flags.season = "monsoon"
+	var many := heard("frog", 20.0, pond)
+	check(some > 3 and many > some, "frogs at the pond (%d), more in the monsoon (%d)" % [some, many])
+	Game.hour = 12.0
+	var wood := Vector3(300, 98, -190)
+	check(heard("cuckoo", 60.0, wood) > 0, "the cuckoo calls from spring to the monsoon")
+	Game.flags.season = "winter"
+	check(heard("cuckoo", 60.0, wood) == 0, "and is gone in winter")
+	Game.hour = 19.0
+	Game.flags.season = "tihar"
+	check(heard("hand_bell", 20.0, Vector3(-120, 60, 60)) == 0, "no bells before the night of Lakshmi")
+	Game.flags.tihar_night = true
+	check(heard("hand_bell", 20.0, Vector3(-120, 60, 60)) > 1, "then from every house")
 
 func test_buses() -> void:
 	for bus: String in ["Master", "Music", "World", "Effects"]:

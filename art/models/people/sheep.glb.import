@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bgpxj33hu36bi"
-path="res://.godot/imported/kite.glb-e6ff1dbbca42c35b459e710b51796288.scn"
+uid="uid://lwnpacvp77xo"
+path="res://.godot/imported/sheep.glb-da468e5bd60ae4627f929350cf2eab51.scn"
 
 [deps]
 
-source_file="res://art/models/village/kite.glb"
-dest_files=["res://.godot/imported/kite.glb-e6ff1dbbca42c35b459e710b51796288.scn"]
+source_file="res://art/models/people/sheep.glb"
+dest_files=["res://.godot/imported/sheep.glb-da468e5bd60ae4627f929350cf2eab51.scn"]
 
 [params]
 
@@ -24,7 +24,7 @@ nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
-meshes/ensure_tangents=false
+meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
@@ -36,11 +36,11 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="res://tools/village_import.gd"
+import_script/path="res://tools/import_model.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/texture_map_mode=1

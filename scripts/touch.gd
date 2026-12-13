@@ -87,6 +87,7 @@ func _tap(at: Vector2) -> void:
 	match ui.mode:
 		"letter": _click("use")
 		"book": _click("notebook")
+		"game": get_tree().call_group("tapped", "tap", at)
 		"play": if player.aim: _click("use")
 		"talk":
 			var answers := ui.answers.get_children()

@@ -115,7 +115,7 @@ func _race() -> void:
 	main.place_bike(line[0] + right * 0.9 + Vector3.UP * 0.15, atan2(-to.x, -to.z))
 	if player.bike == null: player.get_on(bike)
 	player.yaw = 0.0
-	him.ride(_road(START, FINISH, -0.9))
+	him.ride(_road(START, FINISH, -0.9)); Sound.mood("race")
 	await ui.fade(0.0, 0.8)
 	for count: String in ["Three.", "Two.", "One and a half.", "Go!"]:
 		ui.call_out("rajan", count); Sound.play("knock" if count != "Go!" else "bell_bike"); await _wait(0.9)
@@ -235,7 +235,7 @@ func _last_lamp() -> void:
 	await _begin(); Story.say("eve_guests"); await _said()
 	Sound.play("match"); await _wait(0.8); Game.light(108); Sound.play("lamp_on"); await _wait(3.5)
 	await ui.fade(1.0, 1.2); Game.hour = maxf(Game.hour, 19.2)
-	_seat("star_seat", $Pass.global_position); Sound.mood("kitler")
+	_seat("star_seat", $Pass.global_position); Sound.mood("last_lamp")
 	_put_star(true, $Pass.global_position + Vector3.UP * 3.0, 44.0)
 	await ui.fade(0.0, 2.0)
 	for lamp: Lamp in get_tree().root.find_children("*", "Lamp", true, false):
@@ -247,11 +247,12 @@ func _last_lamp() -> void:
 ## He walks up the road, in the exact middle, with the star behind him. There is time.
 func _home() -> void:
 	await _begin(); await ui.fade(1.0, 1.0)
-	Game.hour = maxf(Game.hour, 19.6); Game.weather = "clear"; Sound.mood("kitler")
+	Game.hour = maxf(Game.hour, 19.6); Game.weather = "clear"; Sound.mood("")
 	var way := $Way.get_children().map(func(one: Node3D) -> Vector3: return Ground.on(one.global_position.x, one.global_position.z))
 	_seat("front_step", way[1] + Vector3.UP * 0.5)
 	var door: Moves = $"../House/LivingRoom/FrontDoor"
 	if not door.moved: door.go(true)          # tonight every door in the valley stands open
+	Sound.mood("he_comes")          # as long as his walk
 	kitler.far_size = 0.012; kitler.appear(way[0], way[1], "stand"); kitler.walk(way.slice(1) + [$Doorstep.global_position], 1.05, "sit"); _cat_at = "Bowl"
 	_put_star(true, way[0] + Vector3(-1.5, 1.6, 2.5)); create_tween().tween_property(player.camera, "fov", 44.0, 24.0).set_trans(Tween.TRANS_SINE)
 	await ui.fade(0.0, 2.5); Story.say("he_comes")
@@ -275,7 +276,7 @@ func _home() -> void:
 func _end() -> void:
 	await _begin(); await ui.fade(1.0, 1.5); Game.hour = 19.3; Game.weather = "clear"
 	_seat("star_seat", $"../Village/Chautari".global_position)
-	await ui.fade(0.0, 3.0); $End.visible = true
+	Sound.mood("the_end"); await ui.fade(0.0, 3.0); $End.visible = true
 	await create_tween().tween_property($End/Words, "modulate:a", 1.0, 3.0).from(0.0).finished; await _wait(9.0)
 	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished
 	$End.visible = false; _over()

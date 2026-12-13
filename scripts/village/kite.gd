@@ -35,7 +35,7 @@ func _take() -> void:
 	state = HAND; thing.prompt = words.back; Sound.play("paper"); set_process(true)
 
 func _put_back() -> void:
-	if state == SKY: _land()
+	if state == SKY: _land(); Sound.loop("kite_flutter", false, paper)
 	state = RESTS; thing.prompt = words.take; paper.global_transform = _bench; paper.set_instance_shader_parameter("flutter", 0.0)
 	$Spool.visible = false; $String.visible = false; $Words/Keys.text = ""; $Words/Title.text = ""; set_process(false)
 
@@ -50,7 +50,7 @@ func _let_go() -> void:
 	Sound.play("cast"); Sound.play("paper")
 
 func _process(delta: float) -> void:
-	_t += delta; _looked += delta; wind = Kiting.gust(_t)
+	_t += delta; _looked += delta; wind = Kiting.gust(_t); Sound.loop("kite_flutter", state == SKY, paper, 0.8 + wind * 0.4)
 	match state:
 		HAND:
 			if player.bike or player.global_position.distance_to(global_position) > ROOM: return _put_back()

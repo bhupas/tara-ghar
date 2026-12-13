@@ -3,7 +3,7 @@ from village_kit import *
 
 def fish(name, deep, thick, back, side, belly, fin, spots=None, scales=0., tail=.17, lips=0.):
     """deep, thick: half height and half width along the body, from the mouth to the root of the tail"""
-    m = M('Fish'); n = 26; ring = 14; t = np.linspace(0, 1, n); at = lambda v: np.interp(t, np.linspace(0, 1, len(v)), v)
+    m = M('Fish_to40_noshadow'); n = 26; ring = 14; t = np.linspace(0, 1, n); at = lambda v: np.interp(t, np.linspace(0, 1, len(v)), v)
     y = -t * (1 - tail); D, W = at(deep), at(thick); D[0] = W[0] = .004; a = np.arange(ring) * 2 * math.pi / ring
     P = np.stack([np.outer(W, np.sin(a)), np.repeat(y[:, None], ring, 1), np.outer(D, np.cos(a))], -1)                                  # +z is the back, x the sides
     P[:, :, 2] += (at([0, .012, .016, .010, 0, 0]))[:, None]; up = np.repeat(np.cos(a)[None], n, 0)

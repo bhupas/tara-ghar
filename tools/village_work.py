@@ -57,7 +57,7 @@ def mill():
         for a, b in zip(t[:-1], t[1:]):
             q = [[math.cos(k) * r, math.sin(k) * r, z] for k, r in ((a, R - .26), (a, R), (b, R), (b, R - .26))]; c = vary(W * 2.1, 1, .1)[0]; m.quads('wood', [q, q[::-1]], c)
         for a in np.arange(8) * math.pi / 4: m.beam('wood', (0, 0, z), (math.cos(a) * (R - .1), math.sin(a) * (R - .1), z), .13, W * 1.9, h=.08)
-    for a in np.arange(16) * math.pi / 8:                                     # buckets
+    for a in [i * math.pi / 8 for i in range(16) if i not in (0, 2, 14)]:      # buckets; three are lost, tools/village_jobs.py
         p, q = [math.cos(a) * (R - .28), math.sin(a) * (R - .28)], [math.cos(a + .16) * (R + .1), math.sin(a + .16) * (R + .1)]; m.quads('wood', [[[p[0], p[1], -B / 2], [p[0], p[1], B / 2], [q[0], q[1], B / 2], [q[0], q[1], -B / 2]]], vary(W * 2.5, 1, .12)[0], both=True)
     m.beam('wood', (0, 0, -.75), (0, 0, 1.5), .26, W * 1.7, sides=8); write('mill_wheel', [m], ground=None, reach=1.5, cell=.08)
     start(312); m, f = M('Channel_to180'), M('Far_from180_noshadow'); y0, y1, z0 = 3.42, 3.28, -13.   # local: wheel at x = 0, z = 0; the slope is at -z
@@ -73,7 +73,7 @@ def mill():
     [block(m, (s * 1.05 - .22, -.5, -.3), (s * 1.05 + .22, 1.42, .3), size=.42) for s in (-1, 1)]
     write('mill_channel', [m, f, solid('Channel', [((s * .72 - .2, -.8, -2.1), (s * .72 + .2, .34, 9.6)) for s in (-1, 1)] + [((s * 1.05 - .22, -.5, -.3), (s * 1.05 + .22, 1.42, .3)) for s in (-1, 1)] + [((-.8, 0, -1.5), (.8, 3, 1.5))])], cell=.1)
     m = M('Fall_to120_noshadow'); z = np.linspace(0, 1, 6); P = np.stack([0 * z, 3.4 - 1.9 * z ** 2 * 1.4, .25 + 1.05 * z ** .7 + .35 * z], 1); [m.quads('water', np.stack([P[:-1] - [w, 0, o], P[:-1] + [w, 0, -o], P[1:] + [w, 0, -o], P[1:] - [w, 0, o]], 1)[:, ::-1], np.array(WATER) * k, both=True) for w, o, k in ((.27, 0, 1.6), (.2, .05, 2.4))]; write('mill_fall', [m], ao=False)
-    start(313); m, d = M('Stones_to60'), M('Flour_to40_noshadow'); m.lathe('stone', [(0, 0), (.62, 0), (.64, .22), (0, .22)], (.33, .31, .29), 14, False); m.lathe('stone', [(0, .24), (.58, .24), (.58, .46), (.1, .48), (0, .42)], (.38, .36, .33), 14, False); m.beam('wood', (.42, .46, 0), (.42, .72, 0), .06, W * 2.2, sides=6)
+    start(313); m, d = M('Stones_to60'), M('Flour_to40_noshadow'); m.lathe('stone', [(0, 0), (.62, 0), (.64, .22), (0, .22)], (.33, .31, .29), 14, False)        # its runner stone: mill_runner
     for x, z, k in ((1.1, .1, 1.), (1.55, .35, .9), (1.3, -.45, 1.05)):
         with m.pen(x, 0, z, G.random() * 6, 0, G.normal(0, .06), k): m.lathe('cloth', [(0, 0), (.27, 0), (.32, .3), (.25, .56), (.09, .63), (.14, .7), (0, .69)], vary((.58, .50, .37), 1, .07)[0], 9)
     d.slab('paint', (-.05, .03, .55), .7, .35, .02, (.68, .62, .52), sides=9); basket(d, (-.9, 0, .5), .3, .12); write('mill_stones', [m, d, solid('Stones', [((-.6, 0, -.6), (.6, .5, .6)), ((.8, 0, -.75), (1.85, .7, .65))])], reach=1., cell=.06)
@@ -90,7 +90,7 @@ def pennant(m, x, y, z, k=1.):
             disk(.25, .86, .13, w, .02); disk(.25, .915, .125, R, .024); disk(.25, .86, .055, w, .028)
 def school():
     """what stands in the school yard"""
-    start(321); m, d = M('Flag_to200'), M('Yard_to70'); m.beam('wood', (0, -.5, 0), (0, 6.6, 0), .12, (.55, .52, .46), sides=7, w2=.6); block(m, (-.55, -.4, -.55), (.55, .35, .55), size=.4); m.ball('brass', (0, 6.65, 0), .09, BRASS, 7, 4); pennant(m, .04, 5.0, 0, 1.05); write('school_flag', [m, solid('Flag', [((-.55, 0, -.55), (.55, .35, .55)), ((-.08, 0, -.08), (.08, 4, .08))])], reach=1.)
+    start(321); m, d = M('Flag_to200'), M('Yard_to70'); m.beam('wood', (0, -.5, 0), (0, 6.6, 0), .12, (.55, .52, .46), sides=7, w2=.6); block(m, (-.55, -.4, -.55), (.55, .35, .55), size=.4); m.ball('brass', (0, 6.65, 0), .09, BRASS, 7, 4); write('school_pole', [m, solid('Flag', [((-.55, 0, -.55), (.55, .35, .55)), ((-.08, 0, -.08), (.08, 4, .08))])], reach=1.); m = M('Flag_to200'); pennant(m, .04, 5.0, 0, 1.05); write('school_flag', [m], ao=False)
     m = M('Ladder_to100'); ladder(m, (0, -.1, 0), (0, 3.5, -1.45), .46); m.slab('stone', (0, .03, .05), .42, .22, .12, (.30, .28, .26)); write('school_ladder', [m, solid('Ladder', [((-.28, 0, -.5), (.28, 1.6, .12))])], reach=1.)
     m = M('Slate_to70'); m.box('slate', (-.24, 0, -.022), (.23, .66, .022), SLATE); m.box('slate', (-.19, .64, -.02), (.17, .71, .02), np.array(SLATE) * 1.05); write('slate', [m], reach=.6)
     m = M('Pile_to90')                                                      # what is left of the old roof: flat rows of slates behind the four good ones
@@ -98,7 +98,7 @@ def school():
         for j in range(3):
             with m.pen(-.72 + .7 * j + G.normal(0, .04), .07 * i, -.12 + G.normal(0, .04), G.normal(0, .12)): m.box('slate', (-.31, .0, -.24), (.30, .062, .22), vary(SLATE, 1, .16)[0], skip='D')
     m.foot((-1.05, 0, .12), (1.05, 0, .12), 4, tall=.25); write('slate_pile', [m, solid('Pile', [((-1.05, -.2, -.36), (1.05, .42, .12))])], reach=1., cell=.05)
-    m = M('Bell_to90'); [m.beam('wood', (x, -.4, 0), (x * .9, 2.5, 0), .16, W * 2.) for x in (-.7, .7)]; m.beam('wood', (-.95, 2.5, 0), (.95, 2.5, 0), .18, W * 2.2); bell(m, 0, 2.38, 0, .7); m.beam('cloth', (0, 1.75, 0), (.05, 1.25, .05), .025, (.6, .5, .3), sides=4); m.foot((-1, 0, .1), (1, 0, .1), 4); write('school_bell', [m, solid('Bell', [((x - .1, 0, -.1), (x + .1, 2.5, .1)) for x in (-.7, .7)])], reach=1., cell=.06)
+    m = M('Bell_to90'); [m.beam('wood', (x, -.4, 0), (x * .9, 2.5, 0), .16, W * 2.) for x in (-.7, .7)]; m.beam('wood', (-.95, 2.5, 0), (.95, 2.5, 0), .18, W * 2.2); bell(m, 0, 2.38, 0, .7); m.foot((-1, 0, .1), (1, 0, .1), 4); write('school_bell', [m, solid('Bell', [((x - .1, 0, -.1), (x + .1, 2.5, .1)) for x in (-.7, .7)])], reach=1., cell=.06)
     m = M('Desk_to50')
     m.box('wood', (-.65, .62, -.2), (.65, .67, .2), W * 3., .5); m.box('wood', (-.65, .36, .42), (.65, .41, .68), W * 2.8, .5); [m.box('wood', (x - .04, 0, -.16), (x + .04, .62, -.08), W * 2.2) or m.box('wood', (x - .04, 0, .5), (x + .04, .36, .58), W * 2.2) or m.box('wood', (x - .03, .1, -.1), (x + .03, .17, .55), W * 2.) for x in (-.55, .55)]
     write('school_desk', [m, solid('Desk', [((-.65, 0, -.2), (.65, .67, .2)), ((-.65, 0, .42), (.65, .41, .68))])], reach=1., cell=.05)
@@ -125,7 +125,7 @@ def spout():
         with m.pen(x, 1.32, -.6, k=k), w.pen(x, 1.32, -.6, k=k):
             m.box('stone', (-.3, -.34, 0), (.3, .42, .1), np.array(s) * 1.25); m.beam('brass' if x == 0 else 'stone', (0, .02, 0), (0, .0, .55), .26, BRASS if x == 0 else (.36, .34, .30), h=.24, sides=8, w2=.72); m.beam('brass' if x == 0 else 'stone', (0, .1, .5), (0, .34, .72), .13, BRASS if x == 0 else (.36, .34, .30), sides=6, w2=.4); [m.ball('stone', (q, .13, .3), .045, DARK, 6, 4) for q in (-.1, .1)]; [m.beam('stone', (q, .1, .12), (q * 1.9, .34, .06), .09, np.array(s) * 1.2, sides=5, w2=.3) for q in (-.12, .12)]
             z = np.linspace(0, 1, 6); P = np.stack([0 * z, -.05 - (.80 / k) * z ** 1.8, .54 + .22 * z], 1)
-            for a in (0, 1.57): o = np.array([math.cos(a), 0, math.sin(a)]) * .055; w.quads('water', np.stack([P[:-1] - o, P[:-1] + o, P[1:] + o * 1.5, P[1:] - o * 1.5], 1), np.array(WATER) * 3., both=True)
+            for a in (0, 1.57): o = np.array([math.cos(a), 0, math.sin(a)]) * .014; w.quads('water', np.stack([P[:-1] - o, P[:-1] + o, P[1:] + o * 1.5, P[1:] - o * 1.5], 1), np.array(WATER) * 3., both=True)
     with m.pen(0, 2.3, -1.1):                                                 # a small shrine on the wall
         m.box('stone', (-.45, 0, -.35), (.45, .75, .35), np.array(s) * 1.1); m.box('paint', (-.2, .1, .34), (.2, .58, .36), DARK); m.ball('paint', (0, .3, .36), (.07, .1, .03), (.55, .05, .03), 6, 4); [m.quads('stone', [[[-.6 * a - .5 * b, .75, .5 * a - .6 * b], [.6 * a - .5 * b, .75, .5 * a + .6 * b], [.05 * a, 1.35, .05 * b], [-.05 * a, 1.35, -.05 * b]]], np.array(s) * .95) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))]; m.ball('brass', (0, 1.4, 0), .07, GOLD, 6, 4)
     for x, z, r, c, k in ((-1.9, .02, .22, BRASS, 'brass'), (1.2, 1.3, .24, (.40, .16, .09), 'plaster'), (1.7, 1.55, .2, BRASS, 'brass'), (-2.4, 1.9, .23, BRASS, 'brass')): pot(d, x, .42 if z < .5 else .15, z, r, c, k)

@@ -86,7 +86,7 @@ def sheds():
     # goat pen: a low roof in one corner of a ring of stakes
     re(135); m, n = M('Pen_to140'), M('Hay_to50_noshadow'); R = 2.5; a = np.linspace(.32, 5.96, 25); P = np.stack([np.sin(a) * R, 0 * a, np.cos(a) * R], 1)
     for i, p in enumerate(P): m.beam('wood', p - [0, .5, 0], p + [0, 1.1 + .1 * (i % 3), 0], .115, vary(np.array(BAMBOO), 1, .12)[0], sides=4, caps='end')
-    for y in (.4, .85): [m.beam('wood', p + [0, y, 0], q + [0, y + .02, 0], .075, W * 2.2, sides=3, caps=False) for p, q in zip(P[:-1], P[1:])]
+    for y in (.4, .85): [m.beam('wood', p + [0, y, 0], q + [0, y + .02, 0], .075, W * 2.2, sides=3, caps=False) for i, (p, q) in enumerate(zip(P[:-1], P[1:])) if i not in (2, 6, 21)]        # three are missing until they are mended
     with m.pen(0, 0, -1.2): roof(m, 'cloth', STRAW, 2.2, 1.5, 1.35, .75, .35, .35, thatch=True); [m.beam('wood', (x, -.3, z), (x, 1.4, z), .13, W * 1.9, sides=6) for x in (-1, 1) for z in (-.65, .65)]
     m.rock('stone', (1.1, .2, .9), (.6, .4, .5), STONE, .2, 7, 4); n.blades(np.stack([G.normal(0, .8, 50), 0 * G.random(50), G.normal(-.4, .8, 50)], 1), .16, STRAW, .035, bend=1.3); write('goat_pen', [m, n, solid('Pen', [((min(p[0], q[0]) - .05, 0, min(p[2], q[2]) - .05), (max(p[0], q[0]) + .05, 1.1, max(p[2], q[2]) + .05)) for p, q in zip(P[:-1], P[1:])] + [((x - .08, 0, -1.2 + z - .08), (x + .08, 1.4, -1.2 + z + .08)) for x in (-1, 1) for z in (-.65, .65)])], cell=.08, reach=1.5)
     # tool shed: crooked planks, rusty tin, a spade against the wall

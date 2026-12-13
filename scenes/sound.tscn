@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" uid="uid://pc1q7qi2ysrv" path="res://audio/loop/river.ogg" id="river"]
 [ext_resource type="AudioStream" uid="uid://dm6ps2cc8n00s" path="res://audio/loop/falls.ogg" id="falls"]
 [ext_resource type="AudioStream" uid="uid://bjxh005q7daet" path="res://audio/loop/market.ogg" id="market"]
+[ext_resource type="AudioStream" uid="uid://ccf6akne123e7" path="res://audio/loop/feast.ogg" id="feast"]
 [ext_resource type="AudioStream" uid="uid://ct0xl7ctk00ij" path="res://audio/loop/tyre_dirt.ogg" id="tyre_dirt"]
 [ext_resource type="AudioStream" uid="uid://briwrhfwfn4fn" path="res://audio/loop/tyre_gravel.ogg" id="tyre_gravel"]
 [ext_resource type="AudioStream" uid="uid://jlib3tu1xhci" path="res://audio/loop/tyre_stone.ogg" id="tyre_stone"]
@@ -103,6 +104,14 @@ volume_db = -80.0
 unit_size = 10.0
 max_db = 0.0
 max_distance = 220.0
+bus = &"Outside"
+
+[node name="feast" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("feast")
+volume_db = -80.0
+unit_size = 16.0
+max_db = 0.0
+max_distance = 400.0
 bus = &"Outside"
 
 [node name="Bike" type="Node" parent="."]

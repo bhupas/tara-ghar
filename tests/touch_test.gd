@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _tap(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
+	await _board(ui, player)
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
 	await _tap(Vector2(900, 1000)); _true(ui.mode == "play", "and a tap closes it")
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
@@ -59,6 +60,18 @@ func _ready() -> void:
 	if wrong: return get_tree().quit(1)
 	ui.mode = "menu"; await get_tree().process_frame; ui.get_node("Menu/Buttons/Quit").pressed.emit(); await _wait(1.0)
 	_true(false, "Exit leaves the game"); get_tree().quit(1)
+
+## Bagh-chal: a finger simply touches the point it wants; the mouse moves the pointer gently.
+func _board(ui: UI, player: Player) -> void:
+	var board: BoardGame = main.get_node("Baghchal"); Story.moment.emit("bagh_goats")
+	await _until(func() -> bool: return board._turn, 20.0, "Hajurba waits for you"); await _wait(1.5)
+	var at := board._pointer; var mouse := InputEventMouseMotion.new(); mouse.relative = get_viewport().get_screen_transform().basis_xform(Vector2(30, 0)); Input.parse_input_event(mouse); await _wait(0.1)
+	_true(board._pointer.x > at.x and board._pointer.x < at.x + 0.6, "a small move of the mouse is a small move on the board (%.2f)" % (board._pointer.x - at.x)); await _shot("board")
+	await _tap(player.camera.unproject_position(board.to_global(board.place(12)))); await _wait(1.0)
+	_true(board.game.board[12] == BaghChal.GOAT, "a finger puts the goat where it touches")
+	await _until(func() -> bool: return board._turn, 20.0, "he answers"); await _tap(Vector2(60, 60)); _true(board._turn, "a tap beside the board does nothing")
+	await _tap(_button("jump")); await _wait(0.3); await _tap(_button("jump")); await _until(func() -> bool: return ui.mode in ["play", "talk"], 10.0, "Jump twice gets you up"); await _wait(1.0)
+	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 
