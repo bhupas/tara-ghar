@@ -78,11 +78,11 @@ for row, r, gap in ((front, 4.9, 27.), (middle, 6.6, 21.), (back, 8.1, 20.)):
     for i, who in enumerate(row): q = math.radians((i - (len(row) - 1) / 2) * gap); put('sixth_' + who, hx - 3. - r * math.cos(q), hz - 6.5 + r * math.sin(q), (hx - 2., hz - 6.5))
 put('sixth_kanchha', hx - 2.6, hz - 5., 80)
 # Holi: small groups round the pole of the festival ground
-for who, x, z, turn in (('asha', -1.9, -3.9, 'nima'), ('nima', -.3, -4.6, 'asha'), ('maya', 2.6, -4.2, 'dolma'), ('dolma', 3.9, -5.2, 'maya'), ('bir', -5.2, -2.6, 'hajurba'), ('hajurba', -6.6, -3.5, 'bir'), ('sarita', -3.9, -5.6, 'pema'), ('pema', -5.1, -6.2, 'sarita'), ('hari', 1.2, -2.5, 'kamala'), ('kamala', 2.6, -2.1, 'hari'), ('gopal', -8.6, -5.4, 'ram'), ('ram', -9.7, -4., 'gopal')): S['holi_' + who] = (mx + 3 + x, None, mz + 17 + z, turn, ())
+for who, x, z, turn in (('asha', -1.9, -3.9, 'nima'), ('nima', -.3, -4.6, 'asha'), ('maya', 2.6, -4.2, 'dolma'), ('dolma', 3.9, -5.2, 'maya'), ('bir', -3.5, -3.4, 'hajurba'), ('hajurba', -4.5, -2.7, 'bir'), ('sarita', -3.9, -5.6, 'pema'), ('pema', -5.1, -6.2, 'sarita'), ('hari', 1.2, -2.5, 'kamala'), ('kamala', 2.6, -2.1, 'hari'), ('gopal', -8.6, -5.4, 'ram'), ('ram', -9.7, -4., 'gopal')): S['holi_' + who] = (mx + 3 + x, None, mz + 17 + z, turn, ())
 for n in [n for n in S if n.startswith('holi_')]: x, _, z, turn, _ = S[n]; S[n] = (x, ground(x, z), z, S['holi_' + turn][0:3:2], ())
 for n in [n for n in S if n.startswith('holi_')]: x, y, z, look, _ = S[n]; S[n] = (x, y, z, to(x, z, *look), ())
-# the bus of the ones who come home: they get off on its far side, walk round behind it, and stand with whoever waited for them
-put('bus_door', -95., 123.5, 0, doors=[(-92.2, ground(-92.2, 128.8), 128.8), (-94.8, ground(-94.8, 128.5), 128.5)])
+# the bus of the ones who come home: they get off on its far side, walk round it, and stand with whoever waited for them
+for n, z, end in (('bus_door', 121., 118.9), ('bus_door_2', 126.4, 128.5)): put(n, -94.7, z, 0, doors=[(x, ground(x, end), end) for x in (-92., -94.5)])
 for who, x, z, *look in (('nima', -89.9, 121.2, -91., 121.6), ('sandeep', -90.9, 121.9, -90., 121.), ('suman', -91.1, 121., -89.9, 121.2), ('sagar', -90.5, 120.3, -90., 121.2), ('hari', -88.9, 123.2, -90.2, 123.1), ('kiran', -90.2, 123.1, -88.9, 123.2), ('dolma', -88.6, 122.1, -89.6, 122.4), ('pasang', -89.6, 122.4, -88.6, 122.1),
     ('maya', -89.8, 130.2, -91., 130.4), ('nirmala', -90.9, 130., -89.8, 130.2), ('sunita', -90.6, 131.1, -90., 130.2), ('gopal', -91.2, 119.3, -90.6, 121.4)): put('bus_' + who, x, z, tuple(look))
 for who, x, z in (('nima', -91.1, 123.3), ('hari', -89.2, 123.2), ('dolma', -89.7, 122.3), ('maya', -90.2, 130.)): put('stop_' + who, x, z, (-92.5, 146.))      # before it comes they look up the road

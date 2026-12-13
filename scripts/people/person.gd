@@ -299,7 +299,7 @@ func _follow_the_day(since: float) -> void:
 	if plan[0] == place: _waits = -1.0
 	else:
 		if not visible and plan[1] == "home": return _be_there()      # from one house into another, or into the bus that brings him: nobody sees it
-		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * 9.0
+		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * (9.0 if visible else 4.0)
 		_waits -= since
 		if _waits > 0.0: return
 		_waits = -1.0

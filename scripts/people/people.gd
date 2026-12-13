@@ -25,6 +25,8 @@ var _now := 0.0
 var _frame := 0
 var _next := 0
 var _shadows := true
+var _turn := 0
+var _news := 0                          ## something happened in the story: so many are asked soon what they make of it
 var _was := Vector3.ZERO
 var _way := Vector3.ZERO
 var _to_look_after := 0                  ## villagers who may need a better place on the road
@@ -53,6 +55,7 @@ func _ready() -> void:
 	for one in villagers: one._be_there()
 	Story.talk_changed.connect(_talk)
 	Game.lamp_lit.connect(_look_at_lamp)
+	Game.flag_set.connect(func(_f: String, _v: Variant) -> void: _news = all.size())
 	_fill_road.call_deferred(true)
 
 ## Fast: no shadows of people.
@@ -90,7 +93,7 @@ func _process(delta: float) -> void:
 	_frame += 1
 	if _frame % 2: _look()
 	else:
-		_decide(all[(_frame / 2) % all.size()])
+		for i in 3 if _news > 0 else 1: _turn = (_turn + 1) % all.size(); _decide(all[_turn]); _news -= 1
 		_look_after_road()
 	_move()
 	_fly()

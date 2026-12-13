@@ -702,9 +702,9 @@ transform = Transform3D(0.60971, 0, -0.79262, 0, 1, 0, 0.79262, 0, 0.60971, -60.
 [node name="holi_dolma" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.60971, 0, 0.79262, 0, 1, 0, -0.79262, 0, -0.60971, -59.100, 46.974, 133.800)
 [node name="holi_bir" type="Marker3D" parent="Places"]
-transform = Transform3D(0.54076, 0, 0.84118, 0, 1, 0, -0.84118, 0, 0.54076, -68.200, 46.974, 136.400)
+transform = Transform3D(-0.57346, 0, 0.81923, 0, 1, 0, -0.81923, 0, -0.57346, -66.500, 46.974, 135.600)
 [node name="holi_hajurba" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.54076, 0, -0.84118, 0, 1, 0, 0.84118, 0, -0.54076, -69.600, 46.974, 135.500)
+transform = Transform3D(0.57346, 0, -0.81923, 0, 1, 0, 0.81923, 0, 0.57346, -67.500, 46.974, 136.300)
 [node name="holi_sarita" type="Marker3D" parent="Places"]
 transform = Transform3D(0.44721, 0, 0.89443, 0, 1, 0, -0.89443, 0, 0.44721, -66.900, 46.974, 133.400)
 [node name="holi_pema" type="Marker3D" parent="Places"]
@@ -718,11 +718,17 @@ transform = Transform3D(-0.78632, 0, 0.61782, 0, 1, 0, -0.61782, 0, -0.78632, -7
 [node name="holi_ram" type="Marker3D" parent="Places"]
 transform = Transform3D(0.78632, 0, -0.61782, 0, 1, 0, 0.61782, 0, 0.78632, -72.700, 46.974, 135.000)
 [node name="bus_door" type="Marker3D" parent="Places"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -95.000, 52.259, 123.500)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 52.487, 121.000)
 [node name="Door1" type="Marker3D" parent="Places/bus_door"]
-position = Vector3(2.800, -0.535, 5.300)
+position = Vector3(2.700, 0.188, -2.100)
 [node name="Door2" type="Marker3D" parent="Places/bus_door"]
-position = Vector3(0.200, -0.432, 5.000)
+position = Vector3(0.200, 0.296, -2.100)
+[node name="bus_door_2" type="Marker3D" parent="Places"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 51.964, 126.400)
+[node name="Door1" type="Marker3D" parent="Places/bus_door_2"]
+position = Vector3(2.700, -0.253, 2.100)
+[node name="Door2" type="Marker3D" parent="Places/bus_door_2"]
+position = Vector3(0.200, -0.156, 2.100)
 [node name="bus_nima" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.34174, 0, 0.93979, 0, 1, 0, -0.93979, 0, -0.34174, -89.900, 52.080, 121.200)
 [node name="bus_sandeep" type="Marker3D" parent="Places"]
