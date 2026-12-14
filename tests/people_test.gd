@@ -732,10 +732,13 @@ func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
 		for who: String in Mind.all: check(Day.plan(who)[0] == first[who][quarter - 16][1] and Mind.doing(who) == first[who][quarter - 16][0], "%s at %.2f is as before" % [who, quarter * 0.25])
 
 func test_a_whole_night_is_quick() -> void:
-	var all := []
+	const QUIET := 9.0                                                        # milliseconds for the fixed work below while nothing else runs
+	var all := []; var same := 1 << 40
 	for day in range(5, 25):
 		var best := 1 << 40
 		for run in 3:                                                         # this computer does other things too
+			var s := Time.get_ticks_usec(); for i in 50000: hash([i, "maya"])
+			same = mini(same, Time.get_ticks_usec() - s)
 			_at(day - 1, 21.0); Mind.doing("maya")
 			_at(day, 23.9)                                                    # more than any night: a whole day and evening
 			var t := Time.get_ticks_usec(); Mind.doing("maya"); best = mini(best, Time.get_ticks_usec() - t)
@@ -750,7 +753,9 @@ func test_a_whole_night_is_quick() -> void:
 		again.append((Time.get_ticks_usec() - t) / 100.0)
 	quarters.sort(); again.sort()
 	print("  a quarter of an hour: %.2f ms, at worst %.2f; asked again: %.4f ms" % [quarters[40] / 1000.0, quarters[-1] / 1000.0, again[40] / 1000.0])
-	check(all[0] < 30000, "a whole day takes %.1f ms" % (all[0] / 1000.0))
+	var busy := maxf(1.0, same / 1000.0 / QUIET)                              # how much slower than usual everything is just now
+	print("  the same work every time: %.2f ms" % (same / 1000.0))
+	check(all[0] < 30000 * busy, "a whole day takes %.1f ms, with everything %.1f times slower than usual" % [all[0] / 1000.0, busy])
 
 func test_what_others_ask_the_mind() -> void:
 	_at(5, 23.5)
