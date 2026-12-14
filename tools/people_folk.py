@@ -421,6 +421,22 @@ def loom():
     for i, (c, x) in enumerate((('#c23b4a', -.44), ('#2f7fb0', -.34), ('#f0c26a', -.24), ('#4aa06a', .42))): b.add(ball((x, .475, .1), .052), c, 60, KNIT, 'root', cell=.014, edge=lambda p: p[:, 1] * 60, color2=c)
     b.save(.2)
 
+def bhupas():
+    """Who built the machines. From far away and dressed for it: a winter jacket, a long knitted scarf, jeans, white shoes, and a topi. Always a manga in the pocket."""
+    b = Folk('bhupas', '#b07a54', '#14100e', build=1., size=1.03, fine=.85, smile=1.15, brow=.0062, nose=1.02, lips='#94533f')
+    b.shirt('#2c4058', hem=.845, r=.014, cuff=.046, edge=lambda p: .0035 - np.abs((p[:, 1] - .9) % .085 - .0425), color2='#1f2f43'); b.collar('#2c4058', .05, .058); b.trousers('#46597a', .08, .055, .1); b.feet('#f0ece2', '#ffffff', sock='#f0ece2')
+    scarf = blend(.02, *[cone((np.sin(t) * .08, 1.33 + .02 * np.cos(t + np.pi), .012 - np.cos(t) * .088), (np.sin(t + .63) * .08, 1.33 + .02 * np.cos(t + .63 + np.pi), .012 - np.cos(t + .63) * .088), .03) for t in np.arange(10) * .6283])
+    end = both(both(b.trunk(.048), lambda p: np.maximum(np.abs(p[:, 0] - .065) - .036, p[:, 2] + .02), k=.008), lambda p: np.abs(p[:, 1] - 1.12) - .2, k=.008)
+    b.add(blend(.012, scarf, end), '#b3262e', 620, KNIT, only=('chest', 'spine', 'neck', 'hips'), soft=.03, cell=.008, edge=lambda p: np.where(p[:, 1] < 1.0, .008 - np.abs((p[:, 1] - .93) % .036 - .018), -1), color2='#f4efe4')
+    b.hairline = .08; b.cap(); b.add(topi((0, 1.566, .008), .0925, .11, lean=7), '#a8553e', 460, DHAKA, 'head', cell=.005)
+    for i, (c, y) in enumerate((('#d8b23c', 0), ('#f2ead8', .007))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: box(c_ + A(.0, .03 + y, -.04), (.055 - .003 * i, .006, .08 - .003 * i), .002), c, 90, CLOTH, .006, grip=(0, -79, -110))
+    sack(b); b.done()
+
+def topi_small():
+    """A topi, made for a person, on the head of a cat: down to the ears, a little to one side."""
+    b = Body('topi_small', ((-.1, -.05, -.1), (.1, .12, .1))); b.bone('root', None, (0, 0, 0))
+    b.add(topi((0, 0, 0), .05, .062, lean=9), '#a8553e', 420, DHAKA, 'root', cell=.003); b.save(.05)
+
 def plate():
     """Dal bhat on a steel plate: rice, lentils, greens, something red. The middle of the plate is where the hand holds it."""
     b = Body('plate', ((-.2, -.05, -.2), (.2, .12, .2))); b.bone('root', None, (0, 0, 0)); food = dict(kind=LEATHER, shadow=False)
@@ -456,7 +472,7 @@ def garland():
     for i in range(n): p = way[min(np.searchsorted(far, far[-1] * i / n), 399)]; b.add(ball(tuple(p), (.0245, .0245, .0245)), ('#f39a1c', '#f7b825', '#e5701a')[i % 3], 28, HAIR, 'root', cell=.011, shadow=i == 0)
     b.save(.05)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, wheel, loom, plate, glass, seedlings, colours, garland]
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, bhupas, topi_small, wheel, loom, plate, glass, seedlings, colours, garland]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()
