@@ -55,11 +55,12 @@ const POSES := {
 	"fling": {"chest": Vector3(-2, 0, 0), "head": Vector3(4, 0, 0), "hand_l": Vector3(-0.09, 1.06, -0.26), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.2, 1.0, -0.14), "turn_r": Vector3(40, 0, -40), "foot_l": Vector3(-0.02, 0, -0.1), "foot_r": Vector3(0.03, 0, 0.1), "eyes": Vector3(46, 0, -6)},
 	"laugh": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(13, 0, 0), "hands": Vector3(0.1, 1.06, -0.18), "turns": Vector3(2, 95, 46), "elbows": Vector3(0.8, 0, -0.4), "eyes": Vector3(26, 0, -7)},
 	"dance": {"head": Vector3(5, 0, 0), "hand_l": Vector3(-0.36, 1.24, -0.22), "turn_l": Vector3(110, 60, 30), "hand_r": Vector3(0.24, 1.6, -0.18), "turn_r": Vector3(160, -60, -30), "elbows": Vector3(0.9, 0, -0.6), "feet": Vector3(0.02, 0, 0), "eyes": Vector3(40, 0, -6)},
+	"bag": {"spine": Vector3(0, 0, 3), "hand_r": Vector3(0.29, 0.83, -0.03), "turn_r": Vector3(0, 0, -12), "eyes": Vector3(54, 0, -4)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "read": ["p_book"], "read_sit": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "read": ["p_book"], "read_sit": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"], "bag": ["bag"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
-const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
+const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "bag": ["paw_r", Vector3(0, 0, -12), Vector3(0, -0.02, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
 const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0, "fling": 3.6, "laugh": 4.2, "dance": 2.2}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
@@ -295,26 +296,29 @@ func _walk_to(where: Variant, then: String) -> void:
 	steps = out + Ways.route(from, into[0] if into.size() else spot.origin)
 	if into.size(): steps.append_array(into.slice(1)); steps.append(spot.origin)
 
-func _follow_the_day() -> void:
+func _follow_the_day(since: float) -> void:
 	var plan := _plan()
 	if plan[0] == place: _waits = -1.0
 	else:
-		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * 9.0
-		_waits -= 0.5
+		if not visible and plan[1] == "home": return _be_there()      # from one house into another, or into the bus that brings him: nobody sees it
+		if _waits < 0.0: _waits = 0.0 if place == "" or Game.weather == "rain" else randf() * (9.0 if visible else 4.0)
+		_waits -= since
 		if _waits > 0.0: return
 		_waits = -1.0
 		if plan[0] == "road":
 			place = "road"; _work_pose = plan[1]; on_road = false
 			_stroll()                                          # until people.gd has a better idea
 			return
-		if not seen(global_position) and not seen(Day.spot(plan[0], get_parent()).origin) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
+		var there := Day.spot(plan[0], get_parent()).origin; var you := _player()
+		var close := you != null and minf(you.global_position.distance_to(global_position), you.global_position.distance_to(there)) < 20.0      # you might turn round
+		if not close and not seen(global_position) and not seen(there) and (Day.people[who].get("story", []) as Array).any(func(b: Dictionary) -> bool: return b.be == plan):
 			return _be_there()                                 # the story does not wait for tired legs
 		if not visible or _growing and _growing.is_running(): _grow(true)
 		if plan[0] == "lane":
 			if visible and not seen(global_position) and not seen(Mind.at.lane): return _be_there()
 			return _walk_the_lane(plan[1])
 		_walk_to(plan[0], plan[1])
-		carrying = plan[2] if plan.size() > 2 else ""
+		carrying = plan[2] if plan.size() > 2 else "bag" if pose == "bag" else ""
 		return
 	if steps.is_empty():
 		if place == "road":
@@ -332,7 +336,7 @@ func _think(delta: float) -> void:
 	if _planned < 0.0:
 		_planned = 0.5
 		if _called > 0.0: _called -= 0.5 if steps.is_empty() else 0.0
-		elif _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day()
+		elif _has_day and not borrowed and _gesture <= 0.0 and not talking: _follow_the_day(maxf(0.5, delta))
 		_wear()
 	if not visible: return
 	var player := _player()
@@ -433,7 +437,7 @@ func _loop_name() -> String:
 	if _reaches or _reaching > 0.0 or far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
 	if walking == 0.0: return pose
 	return STEP.get(pose, "") if walking == 1.0 and absf(speed - _pace()) < 0.3 else ""
-const STEP := {"stand": "stand step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
+const STEP := {"stand": "stand step", "bag": "bag step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
 
 func _record_loops() -> void:
 	if not _has_day: return
@@ -445,7 +449,7 @@ func _record_loops() -> void:
 		_write_down(title, every * ceilf((8.0 if title in ["bargain", "stall", "chat"] else 3.4) / every))
 	walking = 1.0
 	for title: String in STEP:
-		if title in ["doko", "pot"] and not title in titles or title == "sack" and not part.has("p_sack"): continue
+		if title in ["doko", "pot", "bag"] and not title in titles or title == "sack" and not part.has("p_sack"): continue
 		pose = title
 		speed = _pace()
 		snap(title)
@@ -532,7 +536,7 @@ func _step() -> void:
 		var roll := lerpf(16.0, 0.0, smoothstep(0.0, 0.12, u)) - 38.0 * smoothstep(planted - 0.2, planted, u) + 54.0 * smoothstep(planted + 0.05, 1.0, u)
 		add[TOES][right] += roll * walking
 		add[FOOT_L + right].y += maxf(0.0, -roll) * 0.0016 * _size * walking
-		if not both_busy and not (pose == "pot" and right == 0):
+		if not both_busy and not (pose == "pot" and right == 0) and not (pose == "bag" and right == 1):
 			var swing := -foot.z * lerpf(0.42, 0.6, run)
 			add[HAND_L + right] += Vector3(0, absf(swing) * 0.25 + run * 0.22 * _size, swing - run * 0.08)
 			add[TURN_L + right].x += -swing * 60.0 + run * 60.0
@@ -680,3 +684,8 @@ func _lay(title: String, size: float) -> void:
 		thing.transform = Transform3D(flat, Vector3(0.012 if how[0] == "paw_r" else -0.012, -0.05, -0.012) + flat * how[2])
 	hand.visible = size > 0.0
 	hand.get_child(0).basis = _spin(LAID[title][1]).transposed().scaled(Vector3.ONE * maxf(size, 0.01))
+
+## Things in the hand wear the colours of whoever holds them.
+func _tie(title: String, bone: String) -> MeshInstance3D:
+	var thing := super(title, bone); thing.set_instance_shader_parameter("dye", dye)
+	return thing
