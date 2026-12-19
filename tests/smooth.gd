@@ -1,6 +1,6 @@
 extends Node3D
 ## Rides a camera along the roads at bicycle speed in real time and catches every slow frame: a hitch you feel, even when the average is fine.
-## Run: bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080 [quality=0] [secs=12]
+## Run: bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080 [quality=0] [secs=12] [season=winter]
 
 const RIDES := {"arrival": ["arrival", 8], "past the house": ["arrival", -45], "village": ["ring", 0], "far side": ["ring", 220]}
 var main: Main
@@ -9,7 +9,7 @@ var post := 0         ## when drawing was done
 const NEW := [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 
 func _ready() -> void:
-	var o := {"quality": "0", "secs": "12", "lamps": "108"}
+	var o := {"quality": "0", "secs": "12", "lamps": "108", "season": "autumn"}
 	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	Game.save_path = "user://shot_save"; Settings.path = "user://shot_settings.cfg"
@@ -23,7 +23,7 @@ func _ready() -> void:
 	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "forge_lit", "school_roof", "wall_open"]: Game.flags[flag] = true          # after the letter: a new story starts with nothing
 	for room: String in ["living", "bedroom", "kitchen", "nook", "library", "guest", "art", "bathroom", "prayer", "balcony", "terrace"]: Game.flags["room_" + room] = true
-	Game.lamps = range(1, int(o.lamps) + 1); Game.day = 9; Game.loaded.emit()
+	Game.lamps = range(1, int(o.lamps) + 1); Game.day = 9; Game.set_flag("season", o.season); Game.flags.story_sky = ["rain" if o.season == "monsoon" else "clear", 9]; Game.weather = Game.flags.story_sky[0]; Game.loaded.emit()
 	var camera := Camera3D.new(); camera.fov = 70.0; camera.far = 4000.0; add_child(camera); camera.make_current()
 	await get_tree().create_timer(2.0).timeout
 	RenderingServer.frame_pre_draw.connect(func() -> void: pre = Time.get_ticks_usec())
