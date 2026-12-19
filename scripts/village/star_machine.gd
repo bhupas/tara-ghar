@@ -70,7 +70,9 @@ func _wake() -> void:
 		show.tween_interval(0.5 + 0.2 * steps)
 	show.tween_callback(func() -> void: Story.sound.emit("machine_done", global_position); $Motes.restart(); $Motes.visible = true)
 	show.tween_method(_shine.bind(2.4), 0.0, 1.0, 1.6)
-	show.tween_callback(func() -> void: Story.run(["flag:machine_%d" % lamp, "lamp:%d" % lamp, "say:machine_%d" % lamp]))
+	show.tween_callback(func() -> void:
+		var page := "page_%d" % (Story._so_many("machine_") + 1)          # the six notes of B. come in their own order, whichever machine you find first
+		Story.run(["flag:machine_%d" % lamp, "lamp:%d" % lamp, "say:machine_%d" % lamp] + (["say:" + page] if page in Story.talks else [])))
 	show.tween_interval(3.0)
 	show.tween_method(func(glow: float) -> void: _shine(1.0, glow), 2.4, FAINT, 3.0)
 	show.tween_callback($Motes.hide)

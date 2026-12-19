@@ -77,7 +77,17 @@ the only one who came. The dusted chair was for you.
 
 Then you live there. On the sixth day, the village holds a day for Kitler. He feels it is long overdue.
 
+## The last night of the year
+
+The game is a New Year gift, and this is its real ending. All through the story a letter turns up: a B scratched
+under the big seat of the telescope, six short notes inside the old star machines. On the last night of the year
+letter forty-four lies on the roof: 108 lights are yours, the other 108 are mine, look up. A light rises from
+every lamp and together they draw a paw with a heart in the sky. One light has not gone up: it comes up the road,
+in a lantern. B. built the machines, the lamps and Kanchha, and is always late. He has brought a topi. Kitler is
+already wearing it. He sits down beside you, and from then on he lives here too.
+
+Whose gift it is, and every word of it, is in `data/gift.json`. The scene is `_new_year` in `scripts/moments.gd`.
+
 ## What stays a mystery
 
-Nobody finds out who built the star machines. But the smallest seat in the telescope is the size of a cat, and
-it is well worn.
+The smallest seat in the telescope is the size of a cat, and it is well worn.

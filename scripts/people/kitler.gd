@@ -33,6 +33,7 @@ var _leaving_for := 0.0
 var _low := false                ## he leaves over the ground, not over a roof
 var _size := 1.0
 var _on_wall := false            ## he visits Tara Ghar
+var _topi: MeshInstance3D          ## it was meant for somebody else
 var _seen_for := 0.0             ## seconds you have had him in the picture there
 var _gone_on := -1               ## the day he left again
 
@@ -47,7 +48,9 @@ func _ready() -> void:
 	if get_tree().current_scene != self and not at_home: visible = false
 	Game.loaded.connect(func() -> void:
 		if _on_wall: _on_wall = false; visible = false
-		_gone_on = -1)
+		_gone_on = -1; _topi.visible = Game.has_flag("cat_topi"))
+	_topi = _tie("topi_small", "head"); _topi.position = Vector3(0, 0.052, -0.018); _topi.visible = Game.has_flag("cat_topi")
+	Game.flag_set.connect(func(flag: String, _v: Variant) -> void: if flag == "cat_topi": _topi.show(); create_tween().tween_property(_topi, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.01).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 ## He is there: on a wall, a roof, a cushion. facing is a point he looks towards, pose one of POSES.
 func appear(place: Vector3, facing: Vector3, how := "sit") -> void:

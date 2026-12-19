@@ -9,7 +9,7 @@ SY, ST, SR = 4.6, .2477, 2.9 / 14                           # stairs: first rise
 PIT = (6.05, 5.2, 7.05, SY + 13 * ST)                       # hole in the floors above them
 FILES = {}
 def part(file, name, at=(0, 0, 0), solid=True):
-    n = N(name, at, solid); FILES.setdefault(file, []).append(n); return n
+    n = N(name, at, solid); n.plain = {} if file in ("outside", "roof") else None; FILES.setdefault(file, []).append(n); return n
 
 # openings as (along, bottom, along, top); along = y for west and east walls, x for south and north ones
 DOOR = (5.9, .5, 7.1, 2.65); BACK = (5.8, .5, 6.8, 2.55); BAY = (4.9, 3.95, 8.1, 5.6); BALCONY = (2., 3.4, 3.1, 5.5)
@@ -70,8 +70,12 @@ def blocks(n, mat, o, u, look, ab, zz, holes, colour, w=(.42, .9), h=(.27, .42),
     k = len(Q); g = .012; b = min(.035, (h[0]) * .22); j = lambda: G.normal(0, .009, k); d = deep * G.uniform(.75, 1.2, k); K = np.clip(colour(mid) * (1 + G.normal(0, hue, (k, 1))) * (1 + G.normal(0, hue * .45, (k, 3))), 0, 1)
     P = lambda a, zc, dd: o + a[:, None] * u + zc[:, None] * Z + (np.zeros(k) + dd)[:, None] * look; A = [P(Q[:, i] + (g if i == 0 else -g), Q[:, m] + (g if m == 1 else -g), 0.) for i, m in ((0, 1), (2, 1), (2, 3), (0, 3))]; B = [P(Q[:, i] + (g + b if i == 0 else -g - b) + j(), Q[:, m] + (g + b if m == 1 else -g - b) + j(), d) for i, m in ((0, 1), (2, 1), (2, 3), (0, 3))]
     fl = np.cross(u, Z) @ look < 0; S = lambda q, c: n.quads(mat, np.stack(q[::-1] if fl else q, 1), c)
+    if n.twice():                                       # from the yard each is one flat piece, half as deep and with half of its joint
+        with n.just("plain"): S([(a + e) / 2 for a, e in zip(A, B)], K)
+        n.only = "fine"
     S(B, K * 1.06)
     for i, t in ((0, .62), (1, .85), (2, 1.2), (3, .85)): m = (i + 1) % 4; S([A[i], A[m], B[m], B[i]], K * t)
+    if n.only == "fine": n.only = None
 def planks(n, mat, x0, y0, x1, y1, z, holes, c, w=.24):
     """Floor boards along y, each its own tone."""
     k = max(1, round((x1 - x0) / w)); X_ = np.linspace(x0, x1, k + 1)
@@ -124,7 +128,10 @@ def slope(n, e0, e1, r0, r1, missing=None, colour=None, sag=0., skip=None, tw=.3
     fu, fv = fu[k], fv[k]; n1 = len(fu); lift = G.normal(0, .014, n1); w = .487 / nu; t = tl / L; sk = G.normal(0, .003, n1)
     q = np.stack([S(fu - w, fv + sk, .095 + lift), S(fu + w, fv - sk, .095 + lift), S(fu + w, np.minimum(fv + t, 1), .02 + 0 * fu), S(fu - w, np.minimum(fv + t, 1), .02 + 0 * fu)], 1); K = colour(S(fu, fv, 0 * fu), vary(TILE, n1, .2)); low = q.copy(); low[:, 2:] = q[:, 1::-1]; low[:, :2] = q[:, :2] - m * .085
     if np.cross(u, v)[2] < 0: q = q[:, ::-1]; low = low[:, ::-1]
-    n.quads("plaster", q, np.clip(np.stack([K * 1.18, K * 1.18, K * .78, K * .78], 1)[:, ::1 if np.cross(u, v)[2] > 0 else -1], 0, 1)); n.quads("plaster", low, K * .55)
+    n.quads("plaster", q, np.clip(np.stack([K * 1.18, K * 1.18, K * .78, K * .78], 1)[:, ::1 if np.cross(u, v)[2] > 0 else -1], 0, 1))
+    edge = (a[k] % (nu - 1) == 0) | (b[k] == 0)          # from the yard only the outermost tiles have a thickness
+    n.quads("plaster", low[edge], K[edge] * .55)
+    with n.just("fine"): n.quads("plaster", low[~edge], K[~edge] * .55)
     if board:
         g, h = np.meshgrid(np.linspace(0, 1, int(W / .5) + 1), np.linspace(0, 1, int(L / .5) + 1), indexing="ij"); P = S(g, h, -.02 + 0 * g); q = np.stack([P[:-1, :-1], P[1:, :-1], P[1:, 1:], P[:-1, 1:]], 2).reshape(-1, 4, 3)
         if skip: q = q[~skip(q.mean(1))]
@@ -378,7 +385,7 @@ def walls(b, seen=False):
     wall(1, 5, 6, .5, 12.5, *G0, ARCH[:1]); wall(1, 5, 6, .5, 12.5, *G1, [ARCH[1], ART]); wall(1, 5, 6, 6.4, 12.5, *G2, [ARCH[2], PRAY])
     for d0, d1, x0, x1, g, h in ((8.85, 9, 6, 10.5, G0, P_LIB), (3.5, 3.65, 6, 10.5, G0, P_BATH), (8.85, 9, 6, 10.5, G1, P_ART), (3.5, 3.65, 6, 10.5, G1, P_GUEST), (4.4, 4.6, .5, 5, G1, P_BED), (8.85, 9, .5, 5, G1, None), (8.85, 9, 6, 10.5, G2, P_PRAY)): wall(0, d0, d1, x0, x1, *g, [h] if h else [])
 def far():
-    """The whole house for the valley: painted walls, dark windows, roofs and the thickest timbers. One mesh, one material. Shown from about 45 m on."""
+    """The whole house for the valley: painted walls, dark windows, roofs and the thickest timbers. One mesh, one material. Shown from about 47 m on."""
     n = part("outside", "Far", solid=False); st, br, pl = weather(STONE * 1.45, 1), weather(BRICK * 1.8, 4, damp=.35), weather(PLASTER * 1.05, 7, damp=.4); i_ = .04
     for i, (L, o, u, look) in enumerate(((13, V(i_, 0, 0), Y, -X), (11, V(0, i_, 0), X, -Y), (11, V(0, 13 - i_, 0), X, Y), (13, V(11 - i_, 0, 0), Y, X))):
         for z0, z1, c in ((-.7, 3.3, lambda p: st(p) * V(.74, .82, .98)), (3.3, 6.36, br)): face(n, "plaster", o, u, Z, look, (0, L), (z0, z1), c=c, step=3.4)
@@ -396,6 +403,37 @@ def far():
     for o, L in (((0, 6, 0), 5.8), ((5.8, 4.3, 0), 5.2)): face(n, "plaster", o, X, Z, -Y, (0, L), (6.3, 8.9), c=lambda p: pl(p) * .8, step=2.)      # behind the terrace
     face(n, "plaster", (5.8, 4.3, 0), Y, Z, -X, (0, 1.7), (6.3, 8.9), c=pl, step=2.); boxes(n, "plaster", (3., 5.96, 6.3), (3.95, 6, 8.3), WOOD * 1.4); lathe(n, "plaster", (*DC[:2], 6.4), [(DR, 0), (DR, .7), (DR * .72, .7 + DR * .7), (0, .7 + DR)], [BRICK, V(.17, .3, .27), V(.17, .3, .27)], 8)
     beam(n, "plaster", (1.65, 10.05, RZ - .6), (1.65, 10.05, RZ + 1.6), .1, WOOD * 1.6); n.put((1.65, 10.05, RZ + 1.9), -90); star(n, "plaster", (0, 0, 0), .6, BRASS * 1.1, .06, 8, .45); n.put()
+
+@njit(cache=True)
+def _picture(P, both, size, near, seen):
+    """Paints triangles (x, y in pixels, z towards the eye) into one picture and keeps for each how many pixels it fills in its best picture."""
+    who = np.full(size, -1, np.int64); z = np.full(size, -1e9); n = np.zeros(len(P), np.int64)
+    for t in range(len(P)):
+        a, b, c = P[t]; k = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if k == 0 or (k < 0 and not both[t]): continue
+        for i in range(max(0, math.ceil(min(a[0], b[0], c[0]))), min(size[0] - 1, math.floor(max(a[0], b[0], c[0]))) + 1):
+            for j in range(max(0, math.ceil(min(a[1], b[1], c[1]))), min(size[1] - 1, math.floor(max(a[1], b[1], c[1]))) + 1):
+                u = ((b[0] - i) * (c[1] - j) - (b[1] - j) * (c[0] - i)) / k; v = ((c[0] - i) * (a[1] - j) - (c[1] - j) * (a[0] - i)) / k; w = 1 - u - v
+                if u < 0 or v < 0 or w < 0: continue
+                d = u * a[2] + v * b[2] + w * c[2]
+                if d > z[i, j] + near: z[i, j] = d; who[i, j] = t
+    for t in who.ravel():
+        if t >= 0: n[t] += 1
+    for t in range(len(P)): seen[t] = max(seen[t], n[t])
+def mid():
+    """The house from the yard and the road, 24 to 47 m away: the `plain` twins of all outer parts in one mesh, without what nobody can see from there:
+    painted from 120 sides with 2.5 cm to the pixel, a triangle that never fills more than six is left out."""
+    n = part("outside", "Mid", solid=False); n.plain = None; T, C, M, K = [], [], [], []; same = dict(paving="stone", earth="stone")
+    for p in FILES["outside"] + FILES["roof"]:
+        for m, q in (p.plain or {}).items() if p.name not in ("Far", "Shade", "Glass", "DomeGlass") else ():
+            for v, c, _, w in q: T.append(v + p.at - n.at); C.append(c); M.append(np.full(v.shape, np.nan) if w is None else w); K += [same.get(m, m)] * len(v)
+    T, C, M, K = np.concatenate(T).astype(float), np.concatenate(C), np.concatenate(M), np.array(K); seen = np.zeros(len(T), np.int64); lo, hi = T.min((0, 1)), T.max((0, 1)); half = np.linalg.norm(hi - lo) / 2; px = .025; size = (int(2 * half / px) + 2,) * 2
+    for e in np.radians((-25, -10, 5, 25, 50)):
+        for a in np.radians(np.arange(0, 360, 15)):
+            z = V(math.cos(e) * math.sin(a), math.sin(e), math.cos(e) * math.cos(a)); x = V(math.cos(a), 0, -math.sin(a)); y = np.cross(z, x); P = (T - (lo + hi) / 2) @ np.stack([x, y, z], 1); P[..., :2] = (P[..., :2] + half) / px; _picture(P, K == "leaf", size, .002, seen)
+    seen = seen > 6
+    for m in dict.fromkeys(K): k = seen & (K == m); n.parts[m] = [(T[k].astype(np.float32), C[k], None, M[k].astype(np.float32))]
+    print("mid:", len(T), "triangles,", seen.sum(), "of them seen")
 
 def shade():
     """The only thing of the house itself that throws shadows: walls with their windows, floors, roofs and posts as plain boxes."""

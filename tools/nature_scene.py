@@ -17,7 +17,7 @@ def material(name, shader, priority=0, **p):
 
 ground = material('ground', 'ground', 10, colour_map=tex('colour.png'), bump_map=tex('bumps.png'), way_map=tex('way.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'),
                   detail=ext('Texture2DArray', 'res://art/nature/ground_detail.webp'), noise=tex('noise.png'))
-sky = material('sky', 'sky', 100, noise=tex('noise.png'))
+sky = material('sky', 'sky', -100, noise=tex('noise.png'))
 water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('ripples.png'))
 falling = material('waterfall', 'fall', 1, noise=tex('noise.png')); spray = material('spray', 'puff', 2, noise=tex('noise.png')); mist = material('mist', 'puff', 3, noise=tex('noise.png'), strand=1.0)
 rain = material('rain', 'rain', 4); peaks = material('far_peaks', 'far', 90)

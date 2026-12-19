@@ -12,6 +12,7 @@ collision_mask = 0
 sync_to_physics = false
 script = ExtResource("1")
 who = "kanchha"
+broad = Vector3(2.2, 1.5, 3.2)
 [node name="Model" parent="." instance=ExtResource("2")]
 [node name="Shape" parent="Model/Skeleton3D" index="0"]
 material_override = ExtResource("3")

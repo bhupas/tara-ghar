@@ -1,0 +1,22 @@
+extends Node
+## The story can only be finished if everything it speaks of stands in the world: things to use, places on the map, people, lamps, big scenes.
+
+func _ready() -> void:
+	Game.save_path = "user://things_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
+	var main: Main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	for i in 5: await get_tree().process_frame
+	var there := {}; var lamps := {}; var missing: Array[String] = []
+	for node in main.find_children("*", "Interactable", true, false): there[(node as Interactable).id] = true
+	for node in main.find_children("*", "Lamp", true, false): lamps[(node as Lamp).id] = true
+	for id: String in Story.things: if id not in there and not id.begins_with("talk_") and id != "hang_door": missing.append("thing " + id)          # the fallen door makes hang_door itself
+	for lamp: String in Story.jobs: for n in range(1, int(Story.jobs[lamp].count) + 1): if "job_%s_%d" % [lamp, n] not in there: missing.append("job_%s_%d" % [lamp, n])
+	for lamp in range(1, 109): if lamp not in lamps: missing.append("lamp %d" % lamp)
+	for step: Dictionary in Story.steps + Story.asks: if UI.place(step.at) == Vector3.ZERO: missing.append("place %s of %s" % [step.at, step.id])
+	for id in ["rajan", "kamala", "anju", "lal", "tashi", "hajurba", "maya"]: if not get_tree().get_nodes_in_group("villagers").any(func(one: Node) -> bool: return one is Person and one.who == id): missing.append("person " + id)
+	if main.get_node("Moments/Bus").get_child_count() == 0: missing.append("the bus")
+	for what in ["Old_blanket"]: if not main.find_child(what, true, false): missing.append(what)
+	if not get_tree().get_nodes_in_group("seats").any(func(seat: Node) -> bool: return seat is Interactable and seat.id == "star_view"): missing.append("seat star_view")
+	for what in missing: print("WRONG: missing: ", what)
+	print("THINGS ", "PASS" if missing.is_empty() else "FAIL: %d missing" % missing.size(), ", %d things in the story" % Story.things.size())
+	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://things_save" + ending)
+	get_tree().quit(1 if missing else 0)

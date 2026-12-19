@@ -1,0 +1,27 @@
+{
+"about": "A New Year present. Everything here is about two real people: change any word you like, but keep each line shorter than 130 letters. letter: what is written in letter forty-four, about twelve short lines. page_1 to page_6: the notes she finds in the first six old star machines, in this order. b_comes and b_topi: what is said when he comes. b_1 to b_4: what he says afterwards, one after the other; the last one stays.",
+"to": "Num-num",
+"made_for": "Made for Namrata, by Bhupas.",
+"names": {"bhupas": "Buda"},
+"letter": ["Dear {to},", "", "our first year was only 216 days long,", "from 29 May to New Year's Eve.", "", "108 of them are yours.", "You have lit every single one.", "", "The other 108 are mine.", "Now look up.", "", "B."],
+"talks": {
+"page_1": {"lines": [["note", "Behind the last ring somebody has pushed a small piece of paper. It is not Kanchha's handwriting."], ["note", "\"29 May 2024. The first day. I said hello. I do not remember one other word I said. B.\""]]},
+"page_2": {"lines": [["note", "Another piece of paper, folded very small."], ["note", "\"I am in love. I told a goat first. The goat was not surprised. B.\""]]},
+"page_3": {"lines": [["note", "This one was written in one go."], ["note", "\"We have talked for sixty-three hours without stopping. And since today we both have a new name. B.\""]]},
+"page_4": {"lines": [["note", "\"I have two clocks. One of them is mine. I look at the other one first. B.\""]]},
+"page_5": {"lines": [["note", "\"She paints. She knits. She sews. I can do none of it. I have built a loom all the same. One never knows. B.\""]]},
+"page_6": {"lines": [["note", "The ink on this one is hardly dry."], ["note", "\"Everything is ready. The lamps, the garden, the goats, the bed for the cat. Now she only has to come. B.\""]]},
+"year_ends": {"lines": [["kanchha", "It has snowed on the high fields. And the post was here. We have no post."], ["kanchha", "I sent forty-three letters. This is number forty-four, and I did not write it. The stamp says Danmark."], ["kanchha", "It is for you. On the back it says: open on the roof, when it is dark. And a B."], ["kanchha", "In this valley the year ends in spring. In your letter it ends tonight. Good. Then we have two new years."]]},
+"year_count": {"lines": [["note", "People stand on every roof in the valley. They count together, from house to house."], ["hajurba", "Ten! Nine! Eight! Six! ... Do not help me!"], ["asha", "THREE!"], ["nima", "TWO!"], ["anju", "ONE!"]]},
+"b_light": {"lines": [["note", "One light has not gone up."], ["note", "It is coming up the road."]]},
+"b_comes": {"lines": [["kanchha", "That is B. B. built the machines, and the lamps, and me. B. is always late."], ["bhupas", "Hi, Budi. It is a long way from Horsens."], ["bhupas", "The Yaris gave up at the third bend. I walked the rest."], ["bhupas", "We said: one day, a farm in the mountains, with animals. I could not find the right one."], ["bhupas", "So I built it."], ["bhupas", "And I have brought you a topi."]], "do": ["flag:cat_topi"]},
+"b_topi": {"lines": [["note", "It is a beautiful topi. Kitler is already wearing it."], ["kanchha", "Every day I dusted one chair. I see now that it should have been two."], ["bhupas", "In Denmark it is only a quarter past seven. So we can do midnight twice."], ["bhupas", "Happy New Year, Num-num."]], "do": ["flag:b_came"]},
+"the_end": {"lines": [["note", "In the house the radio has begun to play. You know this song. It was the first one."], ["note", "216 lights. One star that is not alone any more. And a farm in the mountains, with animals."], ["note", "This is the end of the story, and the beginning of a year. Live here as long as you like. Both of you."]], "do": ["flag:new_year"]},
+"first_morning": {"lines": [["kanchha", "Good morning. It is spring. You both looked comfortable, so I did not wake you."], ["kanchha", "The cat has not taken off the topi. We do not talk about it."]]},
+"computer_knows": {"lines": [["kanchha", "I have asked it again who built it. This time it took one second."], ["note", "On the little glass stands: BUDA."]]},
+"b_1": {"lines": [["bhupas", "You paint, you knit, you sew. I write code. Together we can make everything except goats."]], "do": ["flag:b_1"]},
+"b_2": {"lines": [["bhupas", "I built a robot who dusts one chair for years and says that he feels nothing. I wonder where he has that from."]], "do": ["flag:b_2"]},
+"b_3": {"lines": [["bhupas", "Nima has put me in goal. We lost eleven to nothing. I may come again."]], "do": ["flag:b_3"]},
+"b_4": {"lines": [["bhupas", "Are you still there?"], ["bhupas", "Good. I only wanted to hear it."]]}
+}
+}

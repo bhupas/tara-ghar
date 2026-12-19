@@ -126,7 +126,7 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails()
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -239,17 +239,34 @@ func paws() -> void:
 		var paw := thing("paw_%d" % (i + 1), "", here, Vector3(3.2, 1.0, 3.2) if warm else Vector3(1.7, 1.0, 1.7), place, "res://scripts/village/take.gd"); paw.only_while = "paw_trail"; paw.get_node("Shape").position.y = 0.45
 		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.36 if warm else 0.24
 		for k in 4: prints.append(Transform3D(turn, Vector3(0, top_, 0) + turn * Vector3(0.05 * (1 if k % 2 else -1), 0, -0.24 + 0.16 * k)))
-		if i < 4:
-			var line: Array = [stops[i]] + ways_between[i] + [stops[i + 1]]; var left := 1.1; var foot := 1.0        # one print every 0.4 m, left and right of the line
-			for j in line.size() - 1:
-				var a: Vector2 = line[j]; var b: Vector2 = line[j + 1]; var long := a.distance_to(b); var ahead := (b - a) / long
-				while left < long:
-					var p := a + ahead * left + Vector2(-ahead.y, ahead.x) * 0.07 * foot; foot = -foot; left += 0.4
-					if (p - stops[i]).length() < 1.0 or (p - stops[i + 1]).length() < 1.0: continue
-					var up_ := Ground.normal(p.x, p.y); var right := up_.cross(Vector3(ahead.x, 0, ahead.y)).normalized()
-					prints.append(Transform3D(Basis(right, up_, right.cross(up_)).scaled(Vector3.ONE * 1.5), Ground.on(p.x, p.y) - here + up_ * 0.03))
-				left -= long
+		if i < 4: for print_ in prints_along(([stops[i]] + ways_between[i] + [stops[i + 1]]).map(func(p: Vector2) -> Array: return [p.x, p.y]), 1.0, 1.0): prints.append(Transform3D(print_.basis, print_.origin - here))
 		many("paw_print", "Prints", prints, paw)
+
+## one print every 0.4 m, left and right of a line of points: [x, z] on the ground or [x, z, y] on something built; null is a jump
+func prints_along(line: Array, from: float, until: float) -> Array[Transform3D]:
+	var prints: Array[Transform3D] = []; var left := 0.2; var foot := 1.0; var first := Vector2(line[0][0], line[0][1]); var last := Vector2(line[-1][0], line[-1][1])
+	for j in line.size() - 1:
+		if line[j] == null or line[j + 1] == null: left = 0.2; continue
+		var a := Vector2(line[j][0], line[j][1]); var b := Vector2(line[j + 1][0], line[j + 1][1]); var long := a.distance_to(b); var ahead := (b - a) / long
+		while left < long:
+			var p := a + ahead * left + Vector2(-ahead.y, ahead.x) * 0.07 * foot; var t := left / long; foot = -foot; left += 0.4
+			if p.distance_to(first) < from or p.distance_to(last) < until: continue
+			var built: bool = line[j].size() == 3; var up_ := Vector3.UP if built else Ground.normal(p.x, p.y); var right := up_.cross(Vector3(ahead.x, 0, ahead.y)).normalized(); var at := Vector3(p.x, lerpf(line[j][2], line[j + 1][2], t), p.y) if built else Ground.on(p.x, p.y)
+			prints.append(Transform3D(Basis(right, up_, right.cross(up_)).scaled(Vector3.ONE * 1.5), at + up_ * 0.03))
+		left -= long
+	return prints
+
+## where Kitler walked before he came home, and what he keeps there: scripts/village/trails.gd
+func trails() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trails.json")); var place := group("Paw_trails"); place.set_script(load("res://scripts/village/trails.gd"))
+	for n: String in data:
+		var line: Array = data[n].line; var end: Array = line[-1]; var steps := prints_along(line, 0.0, 0.7); many("paw_print", "Prints_" + n, steps, place); var prints: MultiMeshInstance3D = place.get_node("Prints_" + n); prints.material_override = load("res://art/models/village/print.tres")
+		var box := AABB(steps[0].origin, Vector3.ZERO); for step in steps: box = box.expand(step.origin)
+		prints.visibility_range_end = box.size.length() / 2 + 30.0
+		if not data[n].has("secret"): continue
+		var before: Array = line[-2]; var secret := thing("trail_" + n, "Look", Vector3(end[0], end[2], end[1]) if end.size() == 3 else Ground.on(end[0], end[1]), Vector3(1.2, 0.8, 1.2), place); var up_ := Ground.normal(end[0], end[1]) if end.size() == 2 else Vector3.UP; secret.basis = Basis(Quaternion(Vector3.UP, up_)) * Basis(Vector3.UP, atan2(before[0] - end[0], before[1] - end[1])); secret.get_node("Shape").position.y = 0.35
+		many("secret_" + data[n].secret, "Secret", [Transform3D.IDENTITY], secret)
+		if end.size() == 2 and secret.position.y < 420.0: clear.append("[%.2f, %.2f, 0, 0.3, 0.3]" % end)        # he has trodden the grass down
 
 ## wooden signposts where footpaths leave the road
 func signposts() -> void:
@@ -485,12 +502,19 @@ func stupa() -> void:
 	model("stupa", "Dome", Vector3.ZERO, 0.0, place)
 	lantern(88, "stone", ground(place, 7.4, 6.6), 0.0, place); lantern(89, "stone", ground(place, -6.0, -7.6), 0.0, place)
 
+const GLASSES := [[1, -4.1, 0.47], [-1, -3.3, 0.47], [1, -2.45, 0.62]]        ## side, how far down the tube, how far from its middle: as in tools/village_far.py
 func telescope() -> void:
 	var place := far_place("telescope", "Star_telescope", 7.0)        # it looks north, to where the star fell
 	place.scale = Vector3.ONE * 1.3
 	model("telescope", "Telescope", Vector3.ZERO, 0.0, place)
 	lamp(106, Vector3(0, 1.7, 5.4), place, 12.0, 1.4)
-	shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, place), {"lamps": [106]})
+	# the tube turns a little when it finds the empty place; its three glasses are under moss until somebody wipes them
+	var tube := thing("telescope_tube", "", Vector3(0, 5.2, 0), Vector3(0.4, 0.4, 0.4), place, "res://scripts/house/moves.gd"); tube.flag = "telescope_done"; tube.turn = Vector3(6, 0, 0); tube.seconds = 6.0; tube.prompt_back = ""
+	model("telescope_tube", "Tube", Vector3.ZERO, 0.0, tube); shown(model("telescope_awake", "Awake", Vector3.ZERO, 0.0, tube), {"lamps": [106]})
+	for i in 3:
+		var glass := thing("lens_%d" % (i + 1), "", Vector3.ZERO, Vector3(0.6, 0.6, 0.4), tube); glass.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-52)), Vector3.ZERO) * Transform3D(Basis(Vector3.UP, GLASSES[i][0] * PI / 2), Vector3(GLASSES[i][0] * GLASSES[i][2], GLASSES[i][1], 0)); glass.get_node("Shape").position.z = 0.1
+		shown(model("moss_pad", "Moss", Vector3(0, 0, 0.1), 0.0, glass), {"flag": "!lens_%d" % (i + 1)})
+	thing("eyepiece", "", Vector3(0, 1.6, 4.85), Vector3(1.0, 1.3, 1.1), place)
 
 func mine() -> void:
 	var place := far_place("mine", "Old_mine", 11.0, 0, -PI / 2)
@@ -510,14 +534,15 @@ func bench(place: Node3D, x: float, z: float, yaw: float) -> void:
 ## the same model many times: one MultiMesh for each part. Spots are in the holder's own metres.
 func many(file: String, title: String, spots: Array[Transform3D], parent: Node3D) -> void:
 	if spots.is_empty(): return
-	var middle := spots[spots.size() / 2].origin; var whole: Node = load(MODELS % file).instantiate(); var holder := group(title, middle, 0.0, parent)
-	for part: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+	var middle := spots[spots.size() / 2].origin; var whole: Node = load(MODELS % file).instantiate(); var parts := whole.find_children("*", "MeshInstance3D", true, false); var holder: Node3D = null if parts.size() == 1 else group(title, middle, 0.0, parent)
+	for part: MeshInstance3D in parts:
 		var mesh := MultiMesh.new(); mesh.transform_format = MultiMesh.TRANSFORM_3D; mesh.mesh = part.mesh; mesh.instance_count = spots.size(); var numbers := PackedFloat32Array()        # the buffer, because set_instance_transform is lost without a window
 		for t in spots:
 			var o := t.origin - middle; var b := t.basis
 			numbers.append_array([b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z])
 		mesh.buffer = numbers
-		var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), part.name, holder); node.multimesh = mesh; node.cast_shadow = part.cast_shadow
+		var node: MultiMeshInstance3D = add(MultiMeshInstance3D.new(), part.name if holder else title, holder if holder else parent); node.multimesh = mesh; if not holder: node.position = middle
+		node.cast_shadow = part.cast_shadow
 		for key: String in ["visibility_range_begin", "visibility_range_end", "visibility_range_begin_margin", "visibility_range_end_margin", "visibility_range_fade_mode"]: node.set(key, part.get(key))
 	whole.free()
 
@@ -556,9 +581,14 @@ func high_places() -> void:
 	var pasture := far_place("pasture", "Pasture", -20, 10); on(pasture, "buffalo_shed", "Yak_shed", 0, 0, PI / 2); on(pasture, "haystack", "Haystack", -1.0, 5.0); on(pasture, "cairn", "Cairn", 8.0, -4.0); lantern(96, "stone", ground(pasture, 3.4, 2.6), 0.0, pasture); lantern(97, "stone", ground(pasture, -3.4, -17.6), 0.0, pasture)
 	var top_ := far_place("pass", "The_pass")
 	for i in 3: on(top_, "cairn", "Cairn_%d" % (i + 1), [-5.0, 4.6, 7.0][i], [-3.0, -4.6, 2.4][i], i * 2.0, [1.7, 1.2, 0.9][i]); on(top_, "flag_line_10m", "Line_%d" % (i + 1), -1.0 + i, -4.0 + 2.6 * i, 0.35 * i - 0.2).position.y += 4.0
-	bench(top_, 3.0, 5.0, 0.6); lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
-	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); shown(model("star_core", "Lonely_star", Vector3.ZERO, 0.6, star, 2.0), {"lamps": [107]})
-	lamp(107, Vector3(0, 1.1, 0), star, 14.0, 1.4); lantern(94, "stone", ground(star, 7.4, 4.0), 0.0, star); lantern(95, "stone", ground(star, -7.0, -3.0), 0.0, star); bench(star, -5.4, 6.0, 2.5)
+	# he lies round the star in a hollow in the snow, near the edge: from the bench behind it you see both of them and the whole valley
+	on(top_, "stone_bench", "Bench", 4.0, 5.6, 0.741); seat("star_view", ground(top_, 4.0, 5.6) + Vector3(0, 0.6, 0), PI + 0.741, top_, Vector3(1.7, 0.4, 0.5))
+	var nest := group("Hollow", ground(top_, 5.06, 7.2), 0.0, top_); model("snow_hollow", "Snow", Vector3.ZERO, 0.0, nest, 0.55)
+	shown(model("star_core", "Lonely_star", Vector3(0, 0.0, 0), 0.0, nest, 0.1), {"flag": "!he_came"}); lamp(107, Vector3(0, 0.95, 0), nest, 14.0, 0.7)
+	thing("star_cat", "", Vector3(0, 0.45, 0), Vector3(1.6, 0.9, 1.6), nest); shown(model("old_blanket", "Old_blanket", Vector3(0.05, 0, 0.04), PI + 0.741, nest, 0.4), {"flag": "star_found"})
+	lantern(98, "stone", ground(top_, 6.2, -1.0), 0.0, top_); lantern(99, "stone", ground(top_, -6.5, 1.0), 0.0, top_)
+	var star := far_place("crater", "Crater", -1, -1); model("star_shell", "Shell_of_the_star", Vector3.ZERO, 0.6, star, 2.0); thing("star_shell", "", Vector3(0, 1.6, 0), Vector3(5.2, 3.6, 5.2), star)
+	lantern(94, "stone", ground(star, 7.4, 4.0), 0.0, star); lantern(95, "stone", ground(star, -7.0, -3.0), 0.0, star); bench(star, -5.4, 6.0, 2.5)
 	var yak := far_place("yak_hut", "Yak_hut"); smoke(on(yak, "hut_yak", "Hut", -1.0, -5.4, 0.0).position + Vector3(1.6, 3.9, -0.8), yak)
 	for i in 4: on(yak, "yard_wall", "Pen_%d" % (i + 1), [6.0, 8.0, 6.0, 4.0][i], [-5.6, -3.6, -1.6, -3.6][i], [0.0, PI / 2, PI, -PI / 2][i], 0.98)
 	on(yak, "woodpile", "Firewood", -5.0, -3.4, PI / 2); on(yak, "flag_pole", "Pole", -7.0, 3.0); on(yak, "haystack", "Haystack", 6.0, -3.6, 0.0, 0.7); bench(yak, -3.4, 4.4, 0.0); lantern(42, "stone", ground(yak, 1.6, -1.4), 0.0, yak); lantern(43, "post", ground(yak, -3.4, -2.2), 0.0, yak)
@@ -696,7 +726,82 @@ func farm() -> void:
 	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
-	mend_farm()
+	mend_farm(); tihar_farm()
+
+## ---- what the story asks for in places far apart ----
+
+## something small you pick up; only there while the flag is set
+func find(id: String, file: String, at: Vector3, yaw: float, parent: Node, only: String, size := Vector3(0.6, 0.5, 0.6), big := 1.0) -> Interactable:
+	var node := thing(id, "", at, size, parent, "res://scripts/village/take.gd"); node.rotation.y = yaw; node.only_while = only; node.get_node("Shape").position.y = size.y / 2
+	model(file, "Model", Vector3.ZERO, 0.0, node, big)
+	return node
+
+## a clay lamp on a low stone that burns once its flag is set
+func oil_lamp(id: String, at: Vector3, yaw: float, parent: Node, stone := true, light := true) -> void:
+	var node := thing(id, "", at, Vector3(0.6, 0.6, 0.6), parent); node.rotation.y = yaw; node.get_node("Shape").position.y = 0.25; var y := 0.2 if stone else 0.0
+	if stone: model("flat_stone", "Stone", Vector3.ZERO, 0.0, node)
+	model("diya", "Clay", Vector3(0, y, 0), 0.0, node, 1.7); var lit := shown(group("Lit", Vector3(0, y, 0), 0.0, node), {"flag": id}); model("diya_flame", "Flame", Vector3.ZERO, 0.0, lit, 1.7)
+	if light: lamp(0, Vector3(0, 0.3, 0.1), lit, 4.0, 0.9)
+
+func tales() -> void:
+	# flat stones over the ford at the end of the path to Gopal
+	var ford := group("Stepping_stones"); var a := Vector2(-40.9, 576.6); var b := Vector2(-24.2, 572.4)
+	for i in 11:
+		var p: Vector2 = a.lerp(b, i / 10.0) + (b - a).normalized().orthogonal() * [0.0, 0.2, -0.12, 0.18, 0.02, -0.22, 0.1, -0.08, 0.2, -0.1, 0.0][i]
+		model("ford_stone_%d" % (i % 2 + 1), "Stone_%d" % (i + 1), Vector3(p.x, Ground.height(p.x, p.y) + maxf(Ground.water_depth(p.x, p.y), 0.05) + 0.12, p.y), i * 1.9, ford)
+	# a map in three pieces, coal, honey, school books
+	var fort: Node3D = top.get_node("Old_fort"); find("map_piece_1", "map_scrap", ground(fort, 1.35, 1.28), 0.1, fort, "map_open")
+	var rock: Node3D = top.get_node("Great_boulder"); find("map_piece_2", "map_scrap", ground(rock, 4.4, 2.6), 0.2, rock, "map_open")
+	var glade: Node3D = top.get_node("Firefly_glade"); on(glade, "rock_1", "Stone", -2.4, -4.4, 0.6); find("map_piece_3", "map_scrap", ground(glade, -2.3, -3.7), 0.15, glade, "map_open")
+	var pit: Node3D = top.get_node("Old_mine")
+	for i in 5: var at: Vector2 = [Vector2(1.15, 4.7), Vector2(-1.25, 5.2), Vector2(1.3, 6.4), Vector2(-1.15, 6.9), Vector2(1.0, 7.8)][i]; find("coal_%d" % (i + 1), "coal_lump", ground(pit, at.x, at.y), i * 1.7, pit, "coal_open")
+	var cliff: Node3D = top.get_node("Honey_cliffs")        # on the back wall of the two ledges, tools/village_far.py
+	for i in 3: var at: Vector3 = [Vector3(-340.4, 299.14, -640.75), Vector3(-327.3, 296.65, -641.0), Vector3(-322.4, 296.65, -642.2)][i] + Vector3(0, 1.75, 0) - cliff.position; model("comb_lip", "Lip_%d" % (i + 1), at, 0.0, cliff); find("comb_%d" % (i + 1), "comb_wild", at, 0.0, cliff, "lal_ready", Vector3(0.8, 0.6, 0.5)).get_node("Shape").position.y = -0.2
+	# each on the bench by the wall of a porch, and one at Maya's
+	for i in 4: var house: Node3D = top.get_node(["Tea_shop", "Homes/Home_forge", "Homes/Home_hari", "Homes/Home_hajurba"][i]); find("book_%d" % (i + 1), "school_book", [Vector3(-2.2, 0.52, 1.15), Vector3(-1.38, 0.8, 2.95), Vector3(-1.65, 0.8, 3.05), Vector3(-1.92, 0.8, 3.15)][i], 0.3 - 0.2 * i, house, "books_open", Vector3(0.6, 0.4, 0.5), 1.15)
+	# Holi: bowls of colour beside the pole, and afterwards a wall on which somebody was in the way
+	var fest: Node3D = top.get_node("Festival_ground"); var bowls := shown(group("Colours", ground(fest, -1.7, -1.7), 0.8, fest), {"flag": "holi_day"}); model("colour_bowls", "Bowls", Vector3.ZERO, 0.0, bowls); thing("colour_bowl", "", Vector3(0, 0.5, 0), Vector3(1.3, 0.5, 0.7), bowls)
+	var wall := group("White_wall", ground(fest, -5.8, -2.6), 1.15, fest); model("white_wall", "Wall", Vector3.ZERO, 0.0, wall); shown(model("holi_wall", "Colours_and_a_clean_cat", Vector3.ZERO, 0.0, wall), {"flag": "holi_done"})
+	# three lamps for Pema, on the way home from the chautari
+	var way := group("Lamps_for_Pema")
+	for i in 3:
+		var line: Array = world.paths[2 if i == 0 else 3]; var n: int = [12, 9, 27][i]; var here := Vector2(line[n][0], line[n][2]); var ahead := (Vector2(line[n + 1][0], line[n + 1][2]) - here).normalized(); var beside: Vector2 = here + ahead.orthogonal() * (1.35 if i != 0 else -1.35)
+		oil_lamp("pema_lamp_%d" % (i + 1), Ground.on(beside.x, beside.y), atan2(here.x - beside.x, here.y - beside.y), way)
+	tihar()
+
+## how wide a home is, how deep, and its front: veranda, balcony, or a door that is not in the middle. As HOMES in tools/village_homes.py
+const FRONTS := {"hajurba": [8.4, 5.2, 1], "hari": [7.4, 5.0, 0], "dolma": [8.6, 5.2, 1], "gopal": [7.8, 5.2, 0], "sarita": [8.6, 5.2, 2], "rajan": [6.8, 4.9, 2], "ram": [8.0, 5.2, 0], "anju": [7.4, 5.2, 0], "empty1": [7.6, 5.2, 0], "empty2": [7.0, 5.2, 1], "empty3": [8.0, 5.2, 0], "n1": [7.6, 5.2, 0], "n2": [8.4, 5.2, 0], "n3": [7.4, 5.2, 1], "low1": [7.2, 5.2, 1], "low2": [7.8, 5.2, 0], "low3": [7.4, 4.7, 0], "low4": [7.2, 5.0, 0], "high1": [7.2, 5.2, 0], "high2": [6.8, 4.6, 0], "high3": [7.6, 5.2, 0], "high4": [7.0, 5.2, 0], "n4": [8.2, 5.2, 2], "n5": [8.4, 5.2, 1], "n6": [7.0, 4.6, 0], "n7": [7.8, 5.2, 0], "n8": [8.0, 5.0, 0], "n9": [6.6, 4.6, 0], "forge": [6.4, 4.8, 0], "mill": [7.4, 5.0, 0], "school": [11.0, 5.6, 2]}
+
+## Tihar: marigolds between the posts of every porch, oil lamps along its edge, a rangoli before the door. All of a home hangs on one hidden node and makes no light of its own.
+func tihar() -> void:
+	for id: String in FRONTS:
+		var home: Node3D = top.get_node("Homes/Home_" + id); var w: float = FRONTS[id][0]; var d: float = FRONTS[id][1]; var balcony: bool = FRONTS[id][2] == 1
+		var posts := 5 if w > 7.8 else 4; var line: Array[Vector3] = []; for i in posts: line.append(Vector3(lerpf(-w / 2 + 0.1, w / 2 - 0.1, i / (posts - 1.0)), 2.2, d / 2 + (1.42 if balcony else 1.76)))
+		var lamps_: Array[Vector3] = [Vector3(-0.82, 0.22, d / 2 + 2.25), Vector3(0.82, 0.22, d / 2 + 2.25)]; for i in 12: var x := lerpf(-w / 2 - 0.4, w / 2 + 0.4, i / 11.0); if absf(x) > 1.2: lamps_.append(Vector3(x, 0.4, d / 2 + 1.84))
+		dress(home, line, lamps_, Vector3(-0.14 * w if FRONTS[id][2] == 2 else 0.0, 0.41, d / 2 + 0.74))
+	var rest: Node3D = top.get_node("Chautari"); var ring: Array[Vector3] = []; for i in 11: ring.append(Vector3(sin(i * TAU / 10), 0, cos(i * TAU / 10)) * 2.08 + Vector3(0, 0.8, 0))
+	var lights: Array[Vector3] = []; for i in 20: lights.append(Vector3(sin(i * TAU / 20 + 0.1), 0, cos(i * TAU / 20 + 0.1)) * (2.7 if i % 2 else 1.85) + Vector3(0, 0.47 if i % 2 else 0.88, 0))
+	dress(rest, ring, lights)
+	var shop: Node3D = top.get_node("Tea_shop"); dress(shop, [Vector3(-4.2, 2.2, 1.9), Vector3(-1.4, 2.2, 1.9), Vector3(1.4, 2.2, 1.9), Vector3(4.2, 2.2, 1.9)], [Vector3(-3.9, 0.4, 1.62), Vector3(-3.3, 0.4, 1.62), Vector3(-1.2, 0.4, 1.62), Vector3(1.2, 0.4, 1.62), Vector3(3.9, 0.4, 1.62)], Vector3(0.0, 0.41, 0.6))
+
+## strings between the points of a line, lamps on their spots, and a rangoli on the floor before the door
+func dress(place: Node3D, line: Array[Vector3], lights: Array[Vector3], rangoli := Vector3.ZERO) -> void:
+	var all := shown(group("Tihar", Vector3.ZERO, 0.0, place), {"flag": "tihar"}); var strings: Array[Transform3D] = []; var small: Array[Transform3D] = []
+	for i in line.size() - 1: var along := line[i + 1] - line[i]; strings.append(Transform3D(Basis(Vector3.UP, atan2(-along.z, along.x)) * Basis.from_scale(Vector3(along.length() / 2, clampf(along.length() / 2, 0.6, 1.2), 1)), (line[i] + line[i + 1]) / 2))
+	for at in lights: small.append(Transform3D(Basis(Vector3.UP, at.x * 7.0).scaled(Vector3.ONE * 1.6), at))
+	many("garland_swag", "Marigolds", strings, all); many("diya_lit", "Oil_lamps", small, all)
+	if rangoli: many("rangoli", "Rangoli", [Transform3D(Basis.from_scale(Vector3.ONE * 0.6), rangoli)], all)
+
+## eight lamps on the steps and the path of Tara Ghar for the third evening, and its own marigolds. The house stands at x 324.5, y 80.91, z 116.5; its porch in tools/house_shell.py
+func tihar_farm() -> void:
+	var eight := shown(group("Eight_lamps"), {"flag": "tihar_night"}); var path: Array = world.paths[22]
+	for i in 4: oil_lamp("diya_%d" % (i + 1), Vector3([321.76, 321.76, 322.5, 322.5][i], [81.08, 81.08, 81.43, 81.43][i], [109.08, 110.92, 108.55, 111.45][i]), -PI / 2, eight, false, i > 1)
+	for i in 4:
+		var n := path.size() - 1 - i / 2 * 2; var here := Vector2(path[n][0], path[n][2]); var ahead := (here - Vector2(path[n - 1][0], path[n - 1][2])).normalized(); var beside: Vector2 = here + ahead.orthogonal() * (1.25 if i % 2 else -1.25)
+		oil_lamp("diya_%d" % (i + 5), Ground.on(beside.x, beside.y), atan2(here.x - beside.x, here.y - beside.y), eight, true, i % 3 == 0)
+	var line: Array[Vector3] = []; for y: float in [1.0, 5.15, 7.85, 9.9, 12.0]: line.append(Vector3(322.52, 83.15, 116.5 - y)); if y == 1.0: line.append(Vector3(322.52, 83.1, 116.5 - 3.1))
+	var lights: Array[Vector3] = []; for i in 13: var y := 0.9 + 0.93 * i; if y < 5.0 or y > 8.1: lights.append(Vector3(322.48, 81.43, 116.5 - y))
+	dress(top, line, lights); var gate: Node3D = top.get_node("Gate"); dress(gate, [Vector3(-1.5, 2.0, 0.2), Vector3(0, 2.0, 0.2), Vector3(1.5, 2.0, 0.2)], [])
 
 ## ---- repairs: the pieces of data/jobs.json, broken before and whole after ----
 
