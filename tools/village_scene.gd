@@ -126,7 +126,7 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails()
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -239,17 +239,34 @@ func paws() -> void:
 		var paw := thing("paw_%d" % (i + 1), "", here, Vector3(3.2, 1.0, 3.2) if warm else Vector3(1.7, 1.0, 1.7), place, "res://scripts/village/take.gd"); paw.only_while = "paw_trail"; paw.get_node("Shape").position.y = 0.45
 		var prints: Array[Transform3D] = []; var turn := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.5); var top_ := 0.36 if warm else 0.24
 		for k in 4: prints.append(Transform3D(turn, Vector3(0, top_, 0) + turn * Vector3(0.05 * (1 if k % 2 else -1), 0, -0.24 + 0.16 * k)))
-		if i < 4:
-			var line: Array = [stops[i]] + ways_between[i] + [stops[i + 1]]; var left := 1.1; var foot := 1.0        # one print every 0.4 m, left and right of the line
-			for j in line.size() - 1:
-				var a: Vector2 = line[j]; var b: Vector2 = line[j + 1]; var long := a.distance_to(b); var ahead := (b - a) / long
-				while left < long:
-					var p := a + ahead * left + Vector2(-ahead.y, ahead.x) * 0.07 * foot; foot = -foot; left += 0.4
-					if (p - stops[i]).length() < 1.0 or (p - stops[i + 1]).length() < 1.0: continue
-					var up_ := Ground.normal(p.x, p.y); var right := up_.cross(Vector3(ahead.x, 0, ahead.y)).normalized()
-					prints.append(Transform3D(Basis(right, up_, right.cross(up_)).scaled(Vector3.ONE * 1.5), Ground.on(p.x, p.y) - here + up_ * 0.03))
-				left -= long
+		if i < 4: for print_ in prints_along(([stops[i]] + ways_between[i] + [stops[i + 1]]).map(func(p: Vector2) -> Array: return [p.x, p.y]), 1.0, 1.0): prints.append(Transform3D(print_.basis, print_.origin - here))
 		many("paw_print", "Prints", prints, paw)
+
+## one print every 0.4 m, left and right of a line of points: [x, z] on the ground or [x, z, y] on something built; null is a jump
+func prints_along(line: Array, from: float, until: float) -> Array[Transform3D]:
+	var prints: Array[Transform3D] = []; var left := 0.2; var foot := 1.0; var first := Vector2(line[0][0], line[0][1]); var last := Vector2(line[-1][0], line[-1][1])
+	for j in line.size() - 1:
+		if line[j] == null or line[j + 1] == null: left = 0.2; continue
+		var a := Vector2(line[j][0], line[j][1]); var b := Vector2(line[j + 1][0], line[j + 1][1]); var long := a.distance_to(b); var ahead := (b - a) / long
+		while left < long:
+			var p := a + ahead * left + Vector2(-ahead.y, ahead.x) * 0.07 * foot; var t := left / long; foot = -foot; left += 0.4
+			if p.distance_to(first) < from or p.distance_to(last) < until: continue
+			var built: bool = line[j].size() == 3; var up_ := Vector3.UP if built else Ground.normal(p.x, p.y); var right := up_.cross(Vector3(ahead.x, 0, ahead.y)).normalized(); var at := Vector3(p.x, lerpf(line[j][2], line[j + 1][2], t), p.y) if built else Ground.on(p.x, p.y)
+			prints.append(Transform3D(Basis(right, up_, right.cross(up_)).scaled(Vector3.ONE * 1.5), at + up_ * 0.03))
+		left -= long
+	return prints
+
+## where Kitler walked before he came home, and what he keeps there: scripts/village/trails.gd
+func trails() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trails.json")); var place := group("Paw_trails"); place.set_script(load("res://scripts/village/trails.gd"))
+	for n: String in data:
+		var line: Array = data[n].line; var end: Array = line[-1]; var steps := prints_along(line, 0.0, 0.7); many("paw_print", "Prints_" + n, steps, place); var prints: MultiMeshInstance3D = place.get_node("Prints_" + n); prints.material_override = load("res://art/models/village/print.tres")
+		var box := AABB(steps[0].origin, Vector3.ZERO); for step in steps: box = box.expand(step.origin)
+		prints.visibility_range_end = box.size.length() / 2 + 30.0
+		if not data[n].has("secret"): continue
+		var before: Array = line[-2]; var secret := thing("trail_" + n, "Look", Vector3(end[0], end[2], end[1]) if end.size() == 3 else Ground.on(end[0], end[1]), Vector3(1.2, 0.8, 1.2), place); var up_ := Ground.normal(end[0], end[1]) if end.size() == 2 else Vector3.UP; secret.basis = Basis(Quaternion(Vector3.UP, up_)) * Basis(Vector3.UP, atan2(before[0] - end[0], before[1] - end[1])); secret.get_node("Shape").position.y = 0.35
+		many("secret_" + data[n].secret, "Secret", [Transform3D.IDENTITY], secret)
+		if end.size() == 2 and secret.position.y < 420.0: clear.append("[%.2f, %.2f, 0, 0.3, 0.3]" % end)        # he has trodden the grass down
 
 ## wooden signposts where footpaths leave the road
 func signposts() -> void:
@@ -773,7 +790,7 @@ func dress(place: Node3D, line: Array[Vector3], lights: Array[Vector3], rangoli 
 	for i in line.size() - 1: var along := line[i + 1] - line[i]; strings.append(Transform3D(Basis(Vector3.UP, atan2(-along.z, along.x)) * Basis.from_scale(Vector3(along.length() / 2, clampf(along.length() / 2, 0.6, 1.2), 1)), (line[i] + line[i + 1]) / 2))
 	for at in lights: small.append(Transform3D(Basis(Vector3.UP, at.x * 7.0).scaled(Vector3.ONE * 1.6), at))
 	many("garland_swag", "Marigolds", strings, all); many("diya_lit", "Oil_lamps", small, all)
-	if rangoli: many("rangoli", "Rangoli", [Transform3D(Basis.from_scale(Vector3.ONE * 0.68), rangoli)], all)
+	if rangoli: many("rangoli", "Rangoli", [Transform3D(Basis.from_scale(Vector3.ONE * 0.6), rangoli)], all)
 
 ## eight lamps on the steps and the path of Tara Ghar for the third evening, and its own marigolds. The house stands at x 324.5, y 80.91, z 116.5; its porch in tools/house_shell.py
 func tihar_farm() -> void:
