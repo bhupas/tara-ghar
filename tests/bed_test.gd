@@ -413,7 +413,7 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable 
 	return false
 
 ## the things of data/story.json that stand in places far apart, and the flag each kind waits for
-const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0}
+const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0, "trail": 11}
 const OPENS := ["map_open", "coal_open", "lal_ready", "books_open", "holi_day", "tihar_night", "rice_days", "bridge_open"]
 
 func test_every_thing_can_be_reached_on_foot() -> void:
@@ -441,6 +441,37 @@ func test_the_things_of_the_story_wait_for_it() -> void:
 	for path: String in ["Old_fort/map_piece_1", "Old_mine/coal_5", "Honey_cliffs/comb_2", "Homes/Home_hari/book_3", "Festival_ground/Colours", "Festival_ground/White_wall/Colours_and_a_clean_cat", "The_pass/Hollow/Old_blanket", "Chautari/Tihar", "Homes/Home_low3/Tihar"]: check(seen.call(village, path), path + " is there")
 	check(there(farm, "Eight_lamps/diya_3/Lit") and not there(farm, "Eight_lamps/diya_4/Lit") and not there(village, "Star_telescope/telescope_tube/lens_2/Moss"), "one oil lamp burns, one glass is clean")
 	Game.set_flag("he_came"); Game.set_flag("gone:coal_5"); Game.loaded.emit(); check(not there(village, "The_pass/Hollow/Lonely_star") and not seen.call(village, "Old_mine/coal_5"), "the star has gone home with him, and the coal is taken")
+
+## ---- the paw trails ----
+
+func test_the_paw_trails_lead_somewhere() -> void:
+	var trails: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trails.json")); var lamps := {}
+	for line: Array in JSON.parse_string(FileAccess.get_file_as_string("res://data/lamps.json")): lamps[int(line[0])] = Vector3(line[1], line[2], line[3])
+	var village := scene_of("village"); await get_tree().physics_frame; await get_tree().physics_frame; var space := village.get_world_3d().direct_space_state
+	check(trails.keys() == range(76, 100, 2).map(func(n: int) -> String: return str(n)), "twelve trails, for every second lamp from 76 to 98")
+	for n: String in trails:
+		var line: Array = trails[n].line; var long := 0.0; var start := Ground.on(line[0][0], line[0][1]); var end := Vector2(line[-1][0], line[-1][1]); var way := INF
+		for i in line.size() - 1:
+			if line[i] == null or line[i + 1] == null: continue
+			long += Vector2(line[i][0], line[i][1]).distance_to(Vector2(line[i + 1][0], line[i + 1][1]))
+			if line[i].size() == 2: check(Ground.water_depth(line[i][0], line[i][1]) <= 0.0, "trail %s runs through water at %s" % [n, line[i]])
+		check(long > 60.0 and long < 140.0, "trail %s is %.0f m long" % [n, long])
+		for road: Array in Ground.world.roads.values() + Ground.world.paths: for p: Array in road: way = minf(way, Vector2(p[0] - start.x, p[2] - start.z).length())
+		check(way < (12.0 if n == "90" else 3.0) or n == "80", "trail %s begins %.0f m from the nearest way" % [n, way])        # the fields have no way of their own
+		check(on_foot(space, start), "nobody finds the beginning of trail " + n)
+		check(end.distance_to(Vector2(lamps[int(n)].x, lamps[int(n)].z)) < 16.0, "trail %s ends far from its lamp" % n)
+		check(("trail_" + n in Story.talks) == (n != "78") and trails[n].has("secret") == (n != "78"), "words and a secret for trail " + n)
+
+func test_a_paw_trail_is_there_until_its_lamp_burns() -> void:
+	var village := scene_of("village"); var trails := village.get_node("Paw_trails"); var prints: MultiMeshInstance3D = trails.get_node("Prints_82"); var shows := func() -> int: return trails.find_children("Prints_*", "", false, false).filter(func(one: Node3D) -> bool: return one.visible).size()
+	check(prints.visibility_range_end > 60.0, "the whole trail is drawn from its beginning: %.0f m" % prints.visibility_range_end)
+	check(shows.call() == 0, "no prints before the race"); Game.set_flag("trails"); check(shows.call() == 12, "%d trails after it" % shows.call())
+	var secret: Interactable = trails.get_node("trail_82"); Story.use(secret)
+	check(82 in Game.lamps and Story.talk.get("lines", []) == Story.talks.trail_82.lines, "what lies at the end lights the lamp and has its words")
+	await get_tree().create_timer(1.7).timeout; check(not prints.visible and shows.call() == 11, "then its prints are gone, and only those")
+	Story.finish_talk(); Story.use(secret); check(not Story.talk.is_empty() and Game.lamps == [82], "one may look at it again"); Story.finish_talk()
+	Game.reset(); Game.loaded.emit(); check(shows.call() == 0, "a new story begins without them")
+	Game.set_flag("trails"); Game.light(98); Game.loaded.emit(); check(shows.call() == 11 and not trails.get_node("Prints_98").visible, "after loading they are as they were")
 
 ## ---- repairs ----
 
