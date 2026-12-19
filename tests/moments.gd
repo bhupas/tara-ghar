@@ -99,7 +99,8 @@ func _bus() -> void:
 
 func _star() -> void:
 	_step("pass"); Game.hour = 16.0; Game.set_flag("tashi_told"); Game.set_flag("season", "tihar"); Game.lamps = range(1, 107); Game.loaded.emit(); var there: Vector3 = main.get_node("Moments/Pass").global_position; main.player.put(there + Vector3(-1.4, 0.4, -2.0), 0.0)
-	await _wait(2.0); Story.moment.emit("star"); await _wait(4.0); await _shot("cat"); await _until_said(""); await _wait(6.0); await _shot("valley"); await _until_said("star_found"); _true(107 in Game.lamps, "lamp 107")
+	await _wait(2.0); Story.moment.emit("star"); await _wait(4.0); await _shot("cat"); await _until_said(""); await _wait(6.0); await _shot("seat"); main.ui._show_line(); await _wait(9.0); await _shot("valley"); while main.ui._lines: await _wait(2.0); main.ui._show_line()
+	await _wait(5.0); await _shot("warm"); await _until_said("star_found"); _true(107 in Game.lamps, "lamp 107")
 
 # ----
 

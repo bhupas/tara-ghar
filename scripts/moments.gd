@@ -216,18 +216,34 @@ static func _along(line: PackedVector3Array, far: float) -> Vector3:
 
 func _star() -> void:
 	await _begin(); Sound.mood("kitler"); Sound.purr(3.0)
+	var lonely: Node3D = $"../Village".find_child("Lonely_star", true, false)
+	_put_star(true, lonely.global_position + Vector3.UP * 0.095, 0.55); star.scale = Vector3.ONE * 0.238; _shine(0.6)          # as small as a mango, exactly where the lonely one lies
 	await main._look_at($Pass.global_position + Vector3.UP * 0.2, 48.0)
 	Story.say("star_cat"); await _said()
 	await ui.fade(1.0, 1.4)
 	$"../Village".find_child("Old_blanket", true, false)._put(true)
-	Game.hour = 19.4; player.camera.fov = 70.0
-	_seat("star_view", $"../House".global_position)
-	await ui.fade(0.0, 2.5); await _wait(2.0)
-	Story.say("star_warm"); await _said(); _over()
+	Game.hour = 20.6; Game.weather = "clear"; player.camera.fov = 46.0
+	_seat("star_view", $Pass.global_position)
+	await ui.fade(0.0, 2.5); await _wait(1.0)
+	var here := player._seat_eyes.origin; var valley := Vector3(0, 60, 0)
+	Story.say("star_warm"); create_tween().tween_method(_shine, 0.6, 2.6, 30.0)
+	while Story.talk and ui._lines.size() > 5: await get_tree().process_frame
+	_glide($Edge.global_position, valley, 70.0, 7.0)          # "down there is the whole valley": your eyes go to the edge
+	while Story.talk and ui._lines.size() > 1: await get_tree().process_frame
+	await _glide(here, lonely.global_position + Vector3.UP * 0.15, 40.0, 5.0)          # and back to him
+	await _said(); await _wait(2.0); star.scale = Vector3.ONE; _put_star(false); create_tween().tween_property(player.camera, "fov", 70.0, 1.5); _over()
+
+func _shine(level: float) -> void: $Star/Glow.set_instance_shader_parameter("level", level); $Star/Light.light_energy = level * 0.06
+
+## Your eyes float to a place and turn to a point, while you sit.
+func _glide(to: Vector3, look: Vector3, fov: float, seconds: float) -> void:
+	var way := to.direction_to(look); var move := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	move.tween_property(player, "_seat_eyes:origin", to, seconds); move.tween_property(player, "pitch", asin(way.y), seconds); move.tween_property(player.camera, "fov", fov, seconds)
+	move.tween_property(player, "yaw", player.yaw + angle_difference(player.yaw, atan2(-way.x, -way.z)), seconds); await move.finished
 
 ## Its place is over the house, from the evening he brings it back. big: metres its glow is wide at least, so that one sees it from the roof while it is far.
 func _put_star(on := Game.has_flag("he_came"), at: Vector3 = $Star_home.global_position, big := 1.5) -> void:
-	star.visible = on; star.global_position = at
+	star.visible = on; star.global_position = at; $Star/Light.light_energy = 2.2
 	var glow: MeshInstance3D = $Star/Glow; glow.mesh.material.set_shader_parameter("size", big)
 	glow.set_instance_shader_parameter("level", 1.0); glow.set_instance_shader_parameter("color", Color(0.72, 0.95, 0.9))
 

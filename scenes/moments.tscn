@@ -114,6 +114,9 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, 319.
 [node name="Pass" type="Marker3D" parent="."]
 transform = Transform3D(-0.7375, 0, -0.6753, 0, 1, 0, 0.6753, 0, -0.7375, -514.84, 472.02, -812.735)
 
+[node name="Edge" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -513.4, 474.3, -810.9)
+
 [node name="Star_home" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 330.000, 121.000, 108.000)
 
@@ -150,7 +153,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 321.400, 81.000, 110.600)
 visible = false
 
 [node name="Core" parent="Star" instance=ExtResource("2")]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0)
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, -0.4, 0)
 
 [node name="Glow" type="MeshInstance3D" parent="Star"]
 cast_shadow = 0
