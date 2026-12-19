@@ -71,7 +71,7 @@ def tihar():
     """a small clay lamp with its wick, its flame, a string of marigolds between two posts, and a rangoli of coloured powder"""
     clay = lambda m: (m.lathe('plaster', [(.045, 0), (.095, .035), (.105, .055), (.09, .055), (.06, .038), (0, .036)], (.42, .15, .07), 8), m.box('plaster', (-.02, .036, .08), (.02, .056, .135), (.42, .15, .07), skip='DB'), m.lathe('paint', [(.082, .049), (0, .049)], (.34, .20, .03), 7))
     def flame(m):
-        with m.pen(0, .058, .115): m.lathe('glow', [(0, 0), (.024, .025), (.019, .055), (0, .115)], (1., .50, .12), 6)
+        with m.pen(0, .058, .115): m.lathe('glow', [(0, 0), (.024, .025), (.019, .055), (0, .115)], (.80, .31, .05), 6)
     start(741); m = M('Clay_to60_noshadow'); clay(m); write('diya', [m], ao=False); m = M('Flame_to160_noshadow'); flame(m); write('diya_flame', [m], ground=None, ao=False); m = M('Lamp_to150_noshadow'); clay(m); flame(m); write('diya_lit', [m], ao=False)
     m = M('Moss_to90_noshadow'); m.clump((0, 0, .02), (.27, .27, .12), (.09, .16, .035), 9, 5, 14, .11); m.clump((.17, -.12, .03), (.14, .16, .09), (.12, .18, .04), 7, 4, 8, .09); write('moss_pad', [m], ground=None, ao=False)
     start(742); m = M('String_to130_noshadow'); q = np.linspace(-1, 1, 15); y = -.26 * (1 - q * q); [m.ball('paint', (x, h, 0), .058, MARI[i % 2], 5, 2, False) for i, (x, h) in enumerate(zip(q, y))]; [m.quads('leaf', [[[x - .05, h - .03, .02], [x, h - .24, .03], [x + .05, h - .03, .02], [x, h, .01]]], (.07, .16, .03), both=True) for x, h in list(zip(q, y))[1:-1:2]]; [m.ball('paint', (x, -.07 * k, 0), .05, MARI[k % 2], 5, 2, False) for x in (-1, 1) for k in range(1, 6)]; write('garland_swag', [m], ao=False)
