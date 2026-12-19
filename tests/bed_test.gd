@@ -465,13 +465,13 @@ func test_the_paw_trails_lead_somewhere() -> void:
 func test_a_paw_trail_is_there_until_its_lamp_burns() -> void:
 	var village := scene_of("village"); var trails := village.get_node("Paw_trails"); var prints: MultiMeshInstance3D = trails.get_node("Prints_82"); var shows := func() -> int: return trails.find_children("Prints_*", "", false, false).filter(func(one: Node3D) -> bool: return one.visible).size()
 	check(prints.visibility_range_end > 60.0, "the whole trail is drawn from its beginning: %.0f m" % prints.visibility_range_end)
-	check(shows.call() == 0, "no prints before the race"); Game.set_flag("trails"); check(shows.call() == 12, "%d trails after it" % shows.call())
+	check(shows.call() == 0, "no prints before the race"); Game.set_flag("has_rod"); check(shows.call() == 1 and trails.get_node("Prints_78").visible, "only the way to Gopal's stone, from the day he gives you the rod"); Game.set_flag("trails"); check(shows.call() == 12, "%d trails after it" % shows.call())
 	var secret: Interactable = trails.get_node("trail_82"); Story.use(secret)
 	check(82 in Game.lamps and Story.talk.get("lines", []) == Story.talks.trail_82.lines, "what lies at the end lights the lamp and has its words")
 	await get_tree().create_timer(1.7).timeout; check(not prints.visible and shows.call() == 11, "then its prints are gone, and only those")
 	Story.finish_talk(); Story.use(secret); check(not Story.talk.is_empty() and Game.lamps == [82], "one may look at it again"); Story.finish_talk()
 	Game.reset(); Game.loaded.emit(); check(shows.call() == 0, "a new story begins without them")
-	Game.set_flag("trails"); Game.light(98); Game.loaded.emit(); check(shows.call() == 11 and not trails.get_node("Prints_98").visible, "after loading they are as they were")
+	Game.set_flag("has_rod"); Game.set_flag("trails"); Game.light(98); Game.loaded.emit(); check(shows.call() == 11 and not trails.get_node("Prints_98").visible, "after loading they are as they were")
 
 ## ---- repairs ----
 
