@@ -431,7 +431,7 @@ def bhupas():
     b.add(blend(.012, scarf, end), '#b3262e', 620, KNIT, only=('chest', 'spine', 'neck', 'hips'), soft=.03, cell=.008, edge=lambda p: np.where(p[:, 1] < 1.0, .008 - np.abs((p[:, 1] - .93) % .036 - .018), -1), color2='#f4efe4')
     b.hairline = .08; b.cap(); b.add(topi((0, 1.566, .008), .0925, .11, lean=7), '#a8553e', 460, DHAKA, 'head', cell=.005)
     for i, (c, y) in enumerate((('#d8b23c', 0), ('#f2ead8', .007))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: box(c_ + A(.0, .03 + y, -.04), (.055 - .003 * i, .006, .08 - .003 * i), .002), c, 90, CLOTH, .006, grip=(0, -79, -110))
-    sack(b); b.done()
+    sack(b); hoe(b); b.done()
 
 def topi_small():
     """A topi, made for a person, on the head of a cat: down to the ears, a little to one side."""
