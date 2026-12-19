@@ -7,7 +7,9 @@ const STAND := {                           # where you stand, what you look at, 
 	"market": [Vector3(-72.5, 1.6, 119.5), Vector3(-69, 1.1, 115), 10.0],
 	"market from the road": [Vector3(-84, 1.7, 134), Vector3(-62, 1.5, 118), 10.0],
 	"chautari": [Vector3(-114.5, 1.7, 53), Vector3(-116, 1.2, 46), 17.5],
-	"tea shop": [Vector3(-117, 1.7, 22), Vector3(-123, 1.5, 18), 17.0]}
+	"tea shop": [Vector3(-117, 1.7, 22), Vector3(-123, 1.5, 18), 17.0],
+	"Holi": [Vector3(-66, 1.7, 131), Vector3(-65, 1.2, 136), 12.0, "holi_day"],
+	"the last lamp": [Vector3(324.6, 1.7, 111), Vector3(328, 1.2, 111.8), 17.6, "eve_ready"]}
 
 var people: Node3D
 var you := Node3D.new()
@@ -38,6 +40,7 @@ func _ready() -> void:
 	get_tree().quit(1 if slow else 0)
 
 func _stand(view: Array) -> Array:
+	for flag: String in ["holi_day", "eve_ready"]: Game.set_flag(flag, flag in view)
 	Game.hour = view[2]; Game.loaded.emit()
 	you.global_position = _spot(view[0]) - Vector3.UP * view[0].y
 	eye.position = Vector3.UP * view[0].y; eye.look_at(_spot(view[1]))

@@ -360,3 +360,12 @@ static func step(t: float, long: float, high: float, planted := 0.6) -> Vector3:
 	if t < planted: return Vector3(0, 0, lerpf(-0.5, 0.5, t / planted) * long)
 	var s := (t - planted) / (1.0 - planted)
 	return Vector3(0, sin(s * PI) * high, lerpf(0.5, -0.5, smoothstep(0.0, 1.0, s)) * long)
+
+## One of the things in art/models/people, tied to a bone.
+func _tie(title: String, bone: String) -> MeshInstance3D:
+	var knot := BoneAttachment3D.new(); knot.name = title; bones.add_child(knot); knot.bone_name = bone
+	var model: Node = load("res://art/models/people/%s.glb" % title).instantiate()
+	var thing := MeshInstance3D.new(); thing.mesh = model.find_child("Shape").mesh; model.free()
+	thing.material_override = _shape.material_override; thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; thing.visibility_range_end = 45.0
+	knot.add_child(thing)
+	return thing

@@ -24,11 +24,12 @@ const START := 226               ## and where that road leaves the market
 @onready var star: Node3D = $Star
 var _cat_at := ""
 var _busy := false
+var _carried_by: Person = null
 
 func _ready() -> void:
 	$Look.timeout.connect(_look)
-	Game.loaded.connect(func() -> void: _cat_at = ""; _put_star())
-	_put_star()
+	Game.loaded.connect(func() -> void: _cat_at = ""; _put_star(); _put_wishes())
+	_put_star(); _put_wishes(); set_process(false)
 
 func play(id: String, used: Interactable) -> void:
 	match id:
@@ -39,12 +40,12 @@ func play(id: String, used: Interactable) -> void:
 		"echo": _echo()
 		"last_lamp": _last_lamp()
 		"home": _home()
-		"end": _end()
+		"new_year": _new_year()
 
 ## Twice a second: does something begin by itself? And where should he be?
 func _look() -> void:
 	if _busy or ui.mode != "play": return
-	_cat()
+	_cat(); _put_wishes()
 	var home := player.global_position.distance_to($Doorstep.global_position) < 22.0
 	if Story.step.id == "storm" and Game.hour >= 17.0 and Game.hour < 23.5:
 		if Game.weather == "clear": Game.weather = "overcast"
@@ -272,11 +273,90 @@ func _home() -> void:
 	Game.set_flag("he_came"); Story.say("bowl_empty"); await _said()
 	player.stand_up(true); _over()
 
-## The last picture: the whole valley, every lamp, and the name of the game. Then the day goes on.
-func _end() -> void:
-	await _begin(); await ui.fade(1.0, 1.5); Game.hour = 19.3; Game.weather = "clear"
-	_seat("star_seat", $"../Village/Chautari".global_position)
-	Sound.mood("the_end"); await ui.fade(0.0, 3.0); $End.visible = true
-	await create_tween().tween_property($End/Words, "modulate:a", 1.0, 3.0).from(0.0).finished; await _wait(9.0)
-	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished
-	$End.visible = false; _over()
+# ---- the last night of the year
+
+## The forty-fourth letter, and what every lamp does at midnight. The names and the words of the letter: data/gift.json.
+func _new_year() -> void:
+	await _begin(); await ui.fade(1.0, 1.5)
+	Game.hour = 23.5; Game.set_flag("late"); Game.set_flag("b_came", false); Game.set_flag("cat_topi", false); Game.weather = "clear"
+	ui.show_letter(letter(Story.gift), "Look up"); await ui.closed
+	ui.mode = "play"; player.frozen = true
+	_seat("star_seat", _paw(0) - Vector3.UP * 195.0)
+	kitler.appear($Roof.global_position, $Roof.global_position + Vector3(-0.35, 0, 1), "sit"); kitler.look_at_point = _paw(0); _cat_at = "Roof"
+	await ui.fade(0.0, 3.0); await _wait(1.5)
+	Story.say("year_count"); await _said()
+	if Game.hour > 12.0: Game.pass_time(24.0 - Game.hour)
+	Sound.play("temple_bell", $"../Village/Temple/Great_bell".global_position); Sound.mood("the_end"); Sound.purr(2.0)
+	var from := get_tree().root.find_children("*", "Lamp", true, false).filter(func(lamp: Lamp) -> bool: return lamp.id > 0).map(func(lamp: Lamp) -> Vector3: return lamp.global_position + Vector3.UP * maxf(lamp.lift, 0.0))
+	$Wishes.set_instance_shader_parameter("level", 1.0); $Wishes.visible = true
+	create_tween().tween_method(_rise.bind(from), 0.0, 1.0, 20.0)
+	await _wait(5.0); await main._look_at(_paw(0) - Vector3.UP * 56.0, player.camera.fov); await _wait(13.0)
+	kitler.look_at_point = null; Story.say("b_light"); await _said(); await _b_comes()
+	var last := [$End/Words/Name.text, $End/Words/Thanks.text]
+	$End/Words/Name.label_settings.font_size = 100; await _card("Happy New Year, " + Story.gift.to, ""); $End/Words/Name.label_settings.font_size = 150
+	await _card(last[0], Story.gift.made_for + "\n" + last[1])
+	Story.say("the_end"); await _said(); _over()
+
+## One light has not gone up: he carries it. He sits down beside you, and from then on he lives here too.
+func _b_comes() -> void:
+	var him := _person("bhupas"); var way := $Way.get_children().map(func(one: Node3D) -> Vector3: return Ground.on(one.global_position.x, one.global_position.z))
+	await ui.fade(1.0, 1.2)
+	_seat("front_step", way[6] + Vector3.UP * 1.2); player._seat_eyes.origin = $You.global_position; player.rig.global_position = $You.global_position          # further back, or whoever sits beside you is not in the picture
+	him.borrowed = true; him._put(Transform3D(Basis(), way[5])); him.steps = PackedVector3Array(way.slice(6, 8) + [$Meets_you.global_position]); him._then = "stand"; him._face = $Meets_you.global_rotation.y; him.visible = true
+	kitler.appear($In_the_middle.global_position, $You.global_position, "sit"); _cat_at = "In_the_middle"
+	$Lantern.visible = true; _carried_by = him; set_process(true)
+	await ui.fade(0.0, 2.5)
+	while not him.steps.is_empty(): _follow(him.global_position + Vector3.UP * 1.25, 2.0); await get_tree().process_frame
+	him.look_at_player(true); him.act("namaste"); await _wait(2.4)
+	Story.say("b_comes"); await _said(); await main._look_at(kitler.global_position + Vector3.UP * 0.33, 46.0); await _wait(1.0)
+	Story.say("b_topi"); await _said()
+	await ui.fade(1.0, 1.0); set_process(false); _carried_by = null; $Lantern.global_position = $Lantern_stays.global_position
+	him.look_at_player(false); him.borrowed = false; him._be_there()
+	kitler.appear($In_the_middle.global_position, _paw(0), "sit"); kitler.look_at_point = _paw(0)
+	player._seat_eyes.origin = $Beside.global_position; player.rig.global_position = $Beside.global_position          # and forward again, or the roof hides the paw
+	var to := $Beside.global_position.direction_to(_paw(0) - Vector3.UP * 85.0) as Vector3; player.camera.fov = 70.0; player.yaw = atan2(-to.x, -to.z) + 0.38; player.pitch = asin(to.y)
+	await ui.fade(0.0, 2.0); await _wait(3.5)
+
+## Turns your eyes after somebody, softly. Call it every frame.
+func _follow(at: Vector3, quick: float) -> void:
+	var to := player.camera.global_position.direction_to(at); var much := 1.0 - exp(-quick * get_process_delta_time())
+	player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), much); player.pitch = lerpf(player.pitch, asin(clampf(to.y, -1.0, 1.0)), much)
+
+## The lantern hangs from the hand of whoever carries it.
+func _process(_delta: float) -> void:
+	if _carried_by: $Lantern.global_position = _carried_by.bones.global_transform * _carried_by.bones.get_bone_global_pose(_carried_by.part.paw_r).origin + Vector3.DOWN * 0.1
+
+func _card(big: String, small: String) -> void:
+	$End/Words/Name.text = big; $End/Words/Thanks.text = small; $End.visible = true
+	await create_tween().tween_property($End/Words, "modulate:a", 1.0, 2.5).from(0.0).finished; await _wait(6.0)
+	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished; $End.visible = false
+
+## The words of the letter. A line for a name that nobody has filled in is left out.
+static func letter(from: Dictionary) -> String:
+	return "\n".join(from.letter.filter(func(line: String) -> bool: return not ("{to}" in line and not from.to or "{from}" in line and not from.from))).strip_edges().format(from)
+
+## Where the light of lamp i hangs in the end: 108 of them draw a paw in the sky over the valley, and its pad is a heart.
+func _paw(i: int) -> Vector3:
+	var at: Vector2
+	if i < 48:
+		var turn := TAU * i / 48.0
+		at = Vector2(16.0 * pow(sin(turn), 3.0), 13.0 * cos(turn) - 5.0 * cos(2.0 * turn) - 2.0 * cos(3.0 * turn) - cos(4.0 * turn)) / 17.0
+	else:
+		var toe: Vector2 = [Vector2(-1.35, 0.95), Vector2(-0.5, 1.6), Vector2(0.5, 1.6), Vector2(1.35, 0.95)][(i - 48) / 15]; var turn := TAU * (i % 15) / 15.0
+		at = toe + Vector2(0.27 * sin(turn), 0.4 * cos(turn))
+	var seat: Array = Ground.world.star_seat; var eye := Vector3(seat[0], seat[1], seat[2]); var ahead := $"../Village/Chautari".global_position - eye as Vector3
+	ahead = Vector3(ahead.x, 0, ahead.z).normalized()
+	return eye + ahead * 350.0 + ahead.cross(Vector3.UP) * at.x * 70.0 + Vector3.UP * (163.0 + at.y * 70.0)          # nearer than the mountains, or they would hide half of it
+
+## 0: each light is still at its lamp. 1: all have arrived. They do not leave together.
+func _rise(how_far: float, from: Array) -> void:
+	for i in from.size():
+		var way := smoothstep(0.0, 1.0, clampf(how_far * 1.8 - 0.8 * fposmod(i * 0.618, 1.0), 0.0, 1.0))
+		$Wishes.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, from[i].lerp(_paw(i), way) + Vector3.UP * 35.0 * sin(PI * way)))
+
+## From then on the paw is there every night.
+func _put_wishes() -> void:
+	var dark := maxf(smoothstep(18.6, 19.8, Game.hour), smoothstep(5.4, 4.4, Game.hour))
+	if Game.has_flag("new_year") and dark > 0.0 and not $Wishes.visible: _rise(1.0, range(108).map(_paw))
+	$Lantern.visible = Game.has_flag("new_year"); $Lantern.global_position = $Lantern_stays.global_position
+	$Wishes.visible = Game.has_flag("new_year") and dark > 0.0; $Wishes.set_instance_shader_parameter("level", dark)
