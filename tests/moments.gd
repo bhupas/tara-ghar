@@ -83,7 +83,7 @@ func _race() -> void:
 func _bus() -> void:
 	_step("bus"); Game.hour = 15.2; main.player.get_off() if main.player.bike else null
 	var stop: Vector3 = main.get_node("Moments")._bus_stop(); main.player.put(stop + Vector3(5, 0.3, 5), 0.0); await _wait(4.0); await _shot("comes")
-	await _until(func() -> bool: return Game.has_flag("bus_here"), 60.0, "the bus arrives"); await _wait(4.5); await _shot("here"); await _until_said("bus_home")
+	await _until(func() -> bool: return Game.has_flag("bus_here"), 60.0, "the bus arrives"); await _wait(4.5); await _shot("here"); await _until(func() -> bool: return not Story.talk.is_empty(), 15.0, "they get out and talk"); await _until_said("bus_home")
 
 func _star() -> void:
 	_step("pass"); Game.hour = 16.0; Game.set_flag("tashi_told"); var there: Vector3 = main.get_node("Moments/Pass").global_position; main.player.put(there + Vector3(0, 0.5, 9), 0.0)
