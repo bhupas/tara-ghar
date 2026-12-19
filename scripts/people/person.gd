@@ -39,6 +39,8 @@ const POSES := {
 	"fish": {"like": "sit", "feet": Vector3(0, -0.05, -0.37), "hips": Vector3(-4, 0, 0), "chest": Vector3(-4, 0, 0), "head": Vector3(-11, 0, 0), "hand_l": Vector3(0.003, 1.104, -0.378), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.096, 1.019, -0.186), "turn_r": Vector3(84, 0, -47), "eyes": Vector3(46, 0, -2)},
 	"rope": {"like": "floor", "chest": Vector3(-9, 0, 0), "head": Vector3(-24, 0, 0), "hand_l": Vector3(-0.075, 1.15, -0.33), "turn_l": Vector3(84, 0, 47), "hand_r": Vector3(0.09, 1.12, -0.3), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(44, 0, -2)},
 	"write": {"chest": Vector3(-4, 0, 0), "head": Vector3(-24, 0, 0), "hand_l": Vector3(-0.09, 1.11, -0.27), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.05, 1.3, -0.3), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(50, 0, -4)},
+	"read": {"like": "floor", "chest": Vector3(-7, 0, 0), "head": Vector3(-27, 0, 0), "hand_l": Vector3(-0.07, 1.06, -0.29), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.09, 1.07, -0.3), "turn_r": Vector3(0, -79, -110), "eyes": Vector3(48, 0, 0)},
+	"read_sit": {"like": "sit", "chest": Vector3(-7, 0, 0), "head": Vector3(-27, 0, 0), "hand_l": Vector3(-0.07, 1.06, -0.29), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.09, 1.07, -0.3), "turn_r": Vector3(0, -79, -110), "eyes": Vector3(48, 0, 0)},
 	"gaze": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(38, 0, 0), "hand_l": Vector3(-0.12, 1.12, -0.26), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.232, 0.835, -0.04), "turn_r": HANG, "eyes": Vector3(62, 0, -5)},
 	"look_up": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(26, 0, 0), "hand_l": Vector3(-0.232, 0.835, -0.04), "turn_l": Vector3(0, 0, 25), "hand_r": Vector3(0.09, 1.66, -0.2), "turn_r": Vector3(150, -60, -40), "eyes": Vector3(46, 0, 5)},
 	"akimbo": {"hip_at": Vector3(0.02, -0.01, 0), "hips": Vector3(0, 0, -2), "chest": Vector3(2, 0, 2), "hands": Vector3(0.185, 0.985, -0.03), "turns": Vector3(20, -40, -72), "elbows": Vector3(1.6, 0.3, -0.7), "feet": Vector3(0.05, 0, 0), "eyes": Vector3(52, 0, 2)},
@@ -56,7 +58,7 @@ const POSES := {
 	"bag": {"spine": Vector3(0, 0, 3), "hand_r": Vector3(0.29, 0.83, -0.03), "turn_r": Vector3(0, 0, -12), "eyes": Vector3(54, 0, -4)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"], "bag": ["bag"]}
+const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "read": ["p_book"], "read_sit": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"], "bag": ["bag"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
 const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "bag": ["paw_r", Vector3(0, 0, -12), Vector3(0, -0.02, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
 const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0, "fling": 3.6, "laugh": 4.2, "dance": 2.2}      ## seconds from one stroke to the next
@@ -683,11 +685,7 @@ func _lay(title: String, size: float) -> void:
 	hand.visible = size > 0.0
 	hand.get_child(0).basis = _spin(LAID[title][1]).transposed().scaled(Vector3.ONE * maxf(size, 0.01))
 
-## One of the things in art/models/people, tied to a bone.
+## Things in the hand wear the colours of whoever holds them.
 func _tie(title: String, bone: String) -> MeshInstance3D:
-	var knot := BoneAttachment3D.new(); knot.name = title; bones.add_child(knot); knot.bone_name = bone
-	var model: Node = load("res://art/models/people/%s.glb" % title).instantiate()
-	var thing := MeshInstance3D.new(); thing.mesh = model.find_child("Shape").mesh; model.free()
-	thing.material_override = _shape.material_override; thing.set_instance_shader_parameter("dye", dye); thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; thing.visibility_range_end = 45.0
-	knot.add_child(thing)
+	var thing := super(title, bone); thing.set_instance_shader_parameter("dye", dye)
 	return thing

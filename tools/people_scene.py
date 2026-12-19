@@ -17,6 +17,7 @@ def put(n, x, z, look, y=None, doors=()): S[n] = (x, ground(x, z) if y is None e
 def room(n, x, z, look): put(n, hx + x, hz + z, (hx + look[0], hz + look[1]), floor, door)
 room('beside_front_door', 1.4, -5.2, (-1, -6.2)); room('by_the_stove', 3.1, -7.6, (2.6, -4.7)); room('dust_chair', 2.9, -5.6, (3., -4.7)); room('kanchha_guests', 1.5, -5.1, (3.6, -6.6))
 room('fire_maya', 2.5, -7.4, (4.2, -6.4)); room('fire_hajurba', 1.9, -6.2, (4.2, -6.4)); room('fire_bir', 1.7, -7.7, (4.2, -6.4)); room('fire_asha', 3.1, -8.2, (4.2, -6.4))
+put('b_step', hx - 2.1, hz - 6.35, 90, 80.885); put('b_field', 313.2, 128.4, 60)      # beside you on the front step; between the beds
 px, py, pz, pr, ps = W['pond']; put('pond_side', px - 3.2, pz - ps - .9, (px, pz)); put('yard', px + 3, pz - 14, (px, pz))
 rx, _, rz = W['places']['roadside_chautari']; a = min(W['roads']['arrival'], key=lambda p: math.dist((p[0], p[2]), (rx, rz))); d = math.dist((a[0], a[2]), (rx, rz)); k = max(0, d - 3.4) / d
 put('roadside_board', rx + (a[0] - rx) * k, rz + (a[2] - rz) * k, (a[0], a[2]))
@@ -98,7 +99,7 @@ x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)             
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
 WHO = [('Kitler', 'kitler', None), ('Kanchha', 'kanchha', 'beside_front_door'), ('Hajurba', 'hajurba', 'roadside_board'), ('Maya', 'maya', 'tea_shop'), ('Bir', 'bir', 'anvil'), ('Asha', 'asha', 'chautari_dust')] + \
-      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita', 'ram', 'gopal', 'rajan', 'kamala', 'anju', 'lal', 'tashi')]
+      [(n.capitalize(), n, None) for n in ('suntali', 'farmer', 'carrier', 'waterwoman', 'grandmother', 'buyer', 'nima', 'pema', 'sanu', 'hari', 'dolma', 'sarita', 'ram', 'gopal', 'rajan', 'kamala', 'anju', 'lal', 'tashi', 'bhupas')]
 LIKE = dict(seedman=('farmer', 1.2), herder=('buyer', 1.6), clothier=('waterwoman', 2.6), potwoman=('grandmother', 2.), fruiterer=('carrier', 1.9), cook=('waterwoman', 3.6), shopper=('carrier', .6), trader=('farmer', 2.9), idler=('buyer', -2.4), porter=('carrier', -.5), homecomer=('farmer', 2.1), aunt=('grandmother', 3.6), basketwoman=('carrier', 3.2), boy=('nima', 0), terracer=('farmer', -.55), girl=('pema', 0),
     kiran=('traveller', 0), pasang=('traveller', 2.2), sandeep=('nima', 1.9), suman=('nima', -1.3), sagar=('nima', 3.1), nirmala=('carrier', 2.4), sunita=('waterwoman', 1.2))      # who: somebody else's body, how far the clothes are dyed
 WHO += [(who.capitalize(), body, None) for who, (body, _) in LIKE.items()]

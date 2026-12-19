@@ -57,10 +57,14 @@ func _home() -> void:
 func _new_year() -> void:
 	Game.lamps = range(1, 109); Game.set_flag("he_came"); Game.set_flag("he_is_home"); Game.set_flag("season", "winter"); Game.set_flag("year_ends"); await _until_said(""); Game.loaded.emit(); Game.hour = 19.0; await _wait(1.0); await _until_said(""); _step("new_year"); var day := Game.day
 	Story.moment.emit("new_year"); await _until(func() -> bool: return main.ui.mode == "letter", 8.0, "the last letter opens"); await _wait(2.0); await _shot("letter")
-	var words: String = main.ui.get_node("Letter/Sheet/Words").text; _true("Happy New Year" in words and not "{" in words, "it says what it should: " + words)
+	var words: String = main.ui.get_node("Letter/Sheet/Words").text; _true("216 days" in words and not "{" in words, "it says what it should: " + words)
 	main.ui.closed.emit(); await _wait(4.0); await _shot("roof"); await _wait(1.0); await _until_said("")
 	for i in 4: await _wait(5.0); await _shot("rise_%d" % i)
-	await _wait(4.5); await _shot("card"); await _until(func() -> bool: return not Story.talk.is_empty(), 40.0, "the last words"); await _until_said("new_year"); await _wait(1.0)
+	await _until(func() -> bool: return Story.talk == Story.talks.b_light, 12.0, "one light is missing"); await _until_said(""); var him: Person = main.get_node("People/Bhupas"); await _wait(7.0); await _shot("lantern")
+	await _until(func() -> bool: return Story.talk == Story.talks.b_comes, 40.0, "he stands before you"); _true(him.visible and him.global_position.distance_to(main.player.global_position) < 4.0, "he is near: %s" % him.global_position); await _shot("comes"); await _until_said("cat_topi"); await _wait(3.6); await _shot("topi")
+	await _until(func() -> bool: return Story.talk == Story.talks.b_topi, 8.0, "whose topi it is"); await _until_said(""); await _wait(5.5); await _shot("beside"); await _wait(4.0); await _shot("card"); await _wait(10.5); await _shot("card_2")
+	await _until(func() -> bool: return Story.talk == Story.talks.the_end, 40.0, "the last words"); await _until_said("new_year"); await _wait(1.0)
+	_true(him.pose.begins_with("sit") and him.global_position.distance_to(main.get_node("People/Places/b_step").global_position) < 0.4, "he sits beside you: %s at %s" % [him.pose, him.global_position]); _true(not him.borrowed, "and has a day of his own")
 	_true(Game.day == day + 1 and Game.hour < 1.0, "it is after midnight, on day %d at %.1f" % [Game.day - day, Game.hour]); _true(Story.step.id == "live", "the story is over: " + Story.step.id)
 	var wishes: Node3D = main.get_node("Moments/Wishes"); _true(wishes.visible, "the paw stays in the sky"); Game.hour = 12.0; await _wait(1.0); _true(not wishes.visible, "but not at noon"); Game.hour = 22.0; await _wait(1.0); _true(wishes.visible, "and comes back at night"); await _shot("later")
 

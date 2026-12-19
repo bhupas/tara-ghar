@@ -7,6 +7,8 @@
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
 [ext_resource type="PackedScene" path="res://art/models/village/bus.glb" id="8"]
+[ext_resource type="PackedScene" path="res://art/models/village/lantern_hanging.glb" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/lamp.tscn" id="10"]
 
 [sub_resource type="ShaderMaterial" id="scope"]
 shader = ExtResource("3")
@@ -169,6 +171,28 @@ cast_shadow = 0
 multimesh = SubResource("wishes")
 instance_shader_parameters/level = 1.0
 
+[node name="Lantern" type="Node3D" parent="."]
+visible = false
+
+[node name="Model" parent="Lantern" instance=ExtResource("9")]
+
+[node name="Lamp" parent="Lantern" instance=ExtResource("10")]
+
+[node name="Lantern_stays" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 321.6, 81.06, 110.7)
+
+[node name="Meets_you" type="Marker3D" parent="."]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, 320.4, 80.85, 109.95)
+
+[node name="In_the_middle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.36, 81.41, 109.55)
+
+[node name="You" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 323.5, 82.06, 109.4)
+
+[node name="Beside" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 323, 82.03, 109.35)
+
 [node name="Roof" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.76, 93.355, 106.7)
 
@@ -225,7 +249,8 @@ layer = 2
 visible = false
 
 [node name="Words" type="Control" parent="End"]
-anchors_preset = 15
+anchors_preset = -1
+anchor_left = 0.2
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2

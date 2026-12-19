@@ -1,4 +1,7 @@
 {
+	"bhupas": {"story": [
+		{"when": ["!b_came"], "be": ["b_step", "home"]}, {"when": ["!first_morning"], "be": ["b_step", "sit"]}, {"when": ["hour>=22"], "be": ["b_step", "home"]}, {"when": ["!hour>=6.5"], "be": ["b_step", "home"]}, {"when": ["rain"], "be": ["fire_bir", "read"]},
+		{"when": ["hour>=17.5"], "be": ["b_step", "read_sit"]}, {"when": ["hour>=13"], "be": ["b_field", "hoe"]}, {"when": ["hour>=10"], "be": ["fire_bir", "read"]}, {"when": ["hour>=8"], "be": ["b_field", "look_up"]}, {"when": [], "be": ["b_step", "sip"]}]},
 	"kanchha": {"story": [
 		{"when": ["eve_ready", "hour>=17"], "be": ["eve_kanchha", "stand"]}, {"when": ["tihar_night", "hour>=17.5"], "be": ["open_kanchha", "stand"]}, {"when": ["sixth_ready", "hour>=7", "!hour>=19"], "be": ["sixth_kanchha", "proud"]},
 		{"when": ["!stove_lit"], "be": ["beside_front_door", "stand"]}, {"when": ["guests"], "be": ["kanchha_guests", "proud"]},
