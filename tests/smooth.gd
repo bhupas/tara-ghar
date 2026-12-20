@@ -38,7 +38,7 @@ func _ready() -> void:
 			times.append(ms)
 			scripts.append((pre - began) / 1000.0)
 			var made: float = NEW.reduce(func(sum: float, m: int) -> float: return sum + Performance.get_monitor(m), 0.0)
-			if ms > 20.0 and times.size() > 10: hitches.append("%.0f ms at %.0f,%.0f (scripts %.0f, drawing %.0f, rest %.0f, new shaders %d)" % [ms, camera.position.x, camera.position.z, (pre - began) / 1000.0, (post - pre) / 1000.0, (now - post) / 1000.0, made - shaders])
+			if ms > 20.0 and times.size() > 10: hitches.append("%.0f ms at %.0f,%.0f after %.1f s (scripts %.0f, drawing %.0f, rest %.0f, new shaders %d)" % [ms, camera.position.x, camera.position.z, Time.get_ticks_msec() / 1000.0, (pre - began) / 1000.0, (post - pre) / 1000.0, (now - post) / 1000.0, made - shaders])
 			began = now; shaders = made
 			into += 9.0 * minf(ms / 1000.0, 0.05)
 			var a := _at(road, i); var b := _at(road, i + 1)
