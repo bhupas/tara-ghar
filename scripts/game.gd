@@ -24,6 +24,10 @@ var where := {}             ## where things were left: "player", "bike"
 var clock_runs := false     ## the story starts the clock
 var save_path := "user://tara_ghar"
 
+## "TaraGhar.exe -- save=C:/somewhere/file" plays another save than your own.
+func _ready() -> void:
+	for word in OS.get_cmdline_user_args(): if word.begins_with("save="): save_path = word.trim_prefix("save=")
+
 func _process(delta: float) -> void:
 	if clock_runs:
 		pass_time(delta * 24.0 / (REAL_MINUTES_PER_DAY * 60.0))
