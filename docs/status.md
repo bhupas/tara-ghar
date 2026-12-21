@@ -1,6 +1,6 @@
 # Status
 
-**Now:** the first day and chapter 2 as far as the bell and the board (26 lamps) can be played. The village lives: minds, evening fire, a village that changes with the lamps (`docs/superpowers/plans/2026-11-02-living-village.md`). Update your row when you start and when you finish.
+**Now:** the whole story can be played to its end, the last night of the year (`data/gift.json`, `_new_year` in `scripts/moments.gd`). `build/See the ending.bat` opens that night from a ready save (`TaraGhar.exe -- save=file`). Still coming: pottery, weaving and momo (house), paragliding (world), Kitler's glimpses (people). Then all speed tests on a quiet computer and the last builds.
 
 | Phase | Branch | State | Notes |
 |---|---|---|---|
@@ -18,5 +18,4 @@
 - `smooth_speed` on the built-in chip may show one frame of about 30 ms a minute. It is this laptop, not the game: an empty scene beside it skips in the same second, and the NVIDIA chip has none. Fails count when they come more often or twice at the same spot.
 
 ## Left for later
-- Mini-games: bagh-chal, fishing, kite and swing are there; momo, pottery and weaving are not. Neighbours who do not exist yet: Rajan, Anju, Kamala, Lal, Tashi. Lamp 47 (Ram).
-- Lamps 104, 105 and 108; the rest of chapter 2 and chapters 3 to 5 in PLAN.md.
+- Photography, painting and carving as things to do.
