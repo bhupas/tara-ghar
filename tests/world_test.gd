@@ -90,3 +90,66 @@ func test_all_shapes_of_a_forest_are_stored_alike() -> void:
 		var model := (load("res://art/nature/%s.glb" % file) as PackedScene).instantiate(); var ways := {}
 		for one: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): ways[one.mesh.surface_get_format(0)] = one.name
 		check(ways.size() == 1, "%s in one format, not %s" % [file, ways]); model.free()
+
+# ---- flying: scripts/village/flying.gd, without pictures
+
+const HILL := Vector2(-643.0, 70.0)
+
+func _take_off() -> Flying:
+	var air := Flying.new(); air.start(Ground.on(HILL.x, HILL.y), -PI / 2)          # to the east, down the slope
+	return air
+
+## Flies on until something happens or the time is up. steer gives turn and push. Every step of the way must be a calm one.
+func _glide(air: Flying, steer: Callable, seconds: float) -> String:
+	var t := 0.0
+	while t < seconds:
+		var was := air.at; var wish: Vector2 = steer.call(t); var happened := air.step(1.0 / 30.0, wish.x, wish.y); t += 1.0 / 30.0
+		var low := air.at.y - Ground.height(air.at.x, air.at.z)
+		if low < -0.01 or absf(air.at.y - was.y) * 30.0 > 7.0 or air.at.distance_to(was) * 30.0 > 15.0 or absf(air.at.x) > 990.0 or absf(air.at.z) > 990.0:
+			check(false, "a calm step at %s, %.1f m over the ground, %.1f m/s up" % [air.at, low, (air.at.y - was.y) * 30.0]); return "wrong"
+		if happened: return happened
+	return ""
+
+func _soft(air: Flying, what: String) -> void:
+	check(air.lands(air.at.x, air.at.z) and Ground.water_depth(air.at.x, air.at.z) == 0.0, "%s: on good ground at %s" % [what, air.at])
+	check(air.rise > -1.3 and air.speed < 6.0, "%s: softly, not %.1f down and %.1f on" % [what, air.rise, air.speed])
+
+func test_you_run_and_fly_and_come_down_by_yourself() -> void:
+	var air := _take_off()
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2.ZERO, 5.0) == "" and not air.flying and air.at.distance_to(Ground.on(HILL.x, HILL.y)) < 0.1, "nothing happens until you run")
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2(0, 1), 6.0) == "up", "after a few steps the hill is gone")
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2.ZERO, 300.0) == "down", "it lands by itself"); _soft(air, "from the hill")
+	check(air.at.distance_to(Ground.on(HILL.x, HILL.y)) > 300.0, "and well down in the valley, at %s" % air.at)
+
+func test_faster_is_lower_and_braking_is_slower() -> void:
+	var far := {}
+	for push: float in [-1.0, 0.0, 1.0]:
+		var air := Flying.new(); air.fly(Vector3(-200, 330, 60), -PI / 2); air.sun = 0.0
+		_glide(air, func(_t: float) -> Vector2: return Vector2(0, push), 12.0); far[push] = Vector2(air.at.x + 200.0, 330.0 - air.at.y)
+	check(far[-1.0].x < far[0.0].x and far[0.0].x < far[1.0].x, "forward is faster: %s" % far)
+	check(far[1.0].y > far[0.0].y * 1.5, "and lower: %s" % far)
+
+func test_warm_air_and_the_slope_carry_you() -> void:
+	var air := Flying.new(); air.warm = PackedVector2Array([Vector2(-400, 80)]); air.fly(Vector3(-400, 215, 105), -PI / 2)
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2(-0.8, 0), 60.0) == "" and air.at.y > 250.0, "circles in warm air go up: %.0f" % air.at.y)
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2(-0.8, 0), 200.0) == "" and air.at.y < Flying.TOP + 5.0, "but not for ever: %.0f" % air.at.y)
+	air = Flying.new(); air.fly(Vector3(-400, 215, 105), -PI / 2); _glide(air, func(_t: float) -> Vector2: return Vector2(-0.8, 0), 20.0); check(air.at.y < 210.0, "without it they go down: %.0f" % air.at.y)
+	air = _take_off(); _glide(air, func(_t: float) -> Vector2: return Vector2(0, 1), 6.0); var high := air.at.y
+	_glide(air, func(t: float) -> Vector2: return Vector2(1.0 if t < 4.0 else 0.0, 0), 14.0); check(air.at.y > high - 3.0, "along the hillside you stay up: %.0f from %.0f" % [air.at.y, high])
+
+func test_nobody_gets_hurt() -> void:
+	var dice := RandomNumberGenerator.new(); dice.seed = 44
+	for i in 60:
+		var from := Vector2(dice.randf_range(-800, 800), dice.randf_range(-800, 800)); var air := Flying.new(); air.fly(Ground.on(from.x, from.y) + Vector3.UP * dice.randf_range(20.0, 120.0), dice.randf_range(-PI, PI))
+		if air.at.y > Flying.TOP: continue
+		var a := dice.randf_range(-1, 1); var b := dice.randf_range(0.05, 0.5); var push := dice.randf_range(-1, 1)
+		var happened := _glide(air, func(t: float) -> Vector2: return Vector2(clampf(a + sin(t * b), -1, 1), push), 600.0)
+		if happened == "": happened = _glide(air, func(_t: float) -> Vector2: return Vector2(0, -1), 200.0)          # still up after ten minutes: braking brings you down
+		check(happened == "down", "flight %d from %s lands (%s at %s)" % [i, from, happened, air.at])
+		if happened == "down": _soft(air, "flight %d" % i)
+
+func test_water_and_rock_carry_you_on() -> void:
+	var lake: Array = Ground.world.lake; var river: Array = Ground.world.river[330]; var cliffs: Array = Ground.world.places.cliffs
+	for spot: Array in [[lake[0], lake[2], "the lake"], [river[0], river[2], "the river"], [cliffs[0], cliffs[2], "the cliffs"]]:
+		var air := Flying.new(); air.fly(Ground.on(spot[0], spot[1]) + Vector3.UP * 14.0, 0.7)
+		check(_glide(air, func(_t: float) -> Vector2: return Vector2(0, -1), 200.0) == "down", "from %s to dry ground" % spot[2]); _soft(air, spot[2])
