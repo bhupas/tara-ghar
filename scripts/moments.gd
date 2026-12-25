@@ -10,7 +10,7 @@ const CAT := [
 	[["he_is_home", "hour>=10"], "Garden_wall", "sit"], [["he_is_home"], "Doorstep", "groom"],
 	[["he_came"], "Bowl", "sit"],
 	[["storm_on", "!after_storm"], "Nook", "sleep"],
-	[["tashi_told"], "Pass", "sleep"],
+	[["tashi_told"], "Pass", "round_star"],
 ]
 const BUS_FROM := 170.0          ## metres of road before the stop
 const FINISH := 133              ## the small bridge, in points of the valley road

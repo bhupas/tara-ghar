@@ -76,7 +76,7 @@ func _dream() -> void:
 	var kept: Dictionary = FileAccess.open(Game.save_path, FileAccess.READ).get_var(); _true(kept.flags.has("dreamt") and kept.lamps.size() == 23, "that is what is written down"); main.player.get_off()
 
 func _new_year() -> void:
-	await _end_of_the_year("")
+	Game.flags.erase("dreamt"); await _end_of_the_year("")
 
 ## As it is for whoever has dreamt it before: other words.
 func _new_year_true() -> void:
