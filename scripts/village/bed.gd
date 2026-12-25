@@ -14,6 +14,7 @@ var clock := Timer.new()    ## runs only while something grows here
 var raining := Game.weather == "rain"
 
 func _ready() -> void:
+	add_to_group("soil")
 	clock.wait_time = 2.0; clock.timeout.connect(tick); add_child(clock)
 	Game.weather_changed.connect(_weather)
 	Game.item_changed.connect(func(_i, _n) -> void: _show())
@@ -33,7 +34,17 @@ func grown(rain := Game.weather == "rain") -> float:
 static func pace(s: Dictionary, rain: bool) -> float:
 	var passed := maxf(now() - s.at, 0.0)
 	var wet := passed if rain else clampf(s.wet - s.at, 0.0, passed)
-	return minf(s.grown + (wet + (passed - wet) * DRY_PACE) / FARM.crops[s.crop].days, 1.0)
+	return minf(s.grown + (wet + (passed - wet) * DRY_PACE) / s.get("days", FARM.crops[s.crop].days), 1.0)
+
+## Days this crop needs at this time of the year: twice as many when it is not its season.
+static func days(crop: String) -> float: return FARM.crops[crop].days * (1.0 if Farm.grows_now(crop) else 2.0)
+
+static func plant_words(crop: String) -> String: return FARM.prompts["dug" if Farm.grows_now(crop) else "slow"] % [FARM.crops[crop].many, Game.count("seed_" + crop)]
+
+## Compost gives half as much again.
+static func harvest(s: Dictionary, usual: int) -> int:
+	var n := ceili(usual * 1.5) if s.get("fed", false) else usual
+	Farm.count(s.crop, n, "grew"); return n
 
 func _change(what: Dictionary) -> void:
 	var s := state().duplicate()
@@ -50,9 +61,11 @@ func tick() -> void:
 
 ## rain waters the bed when it starts, and again when it stops
 func _weather(weather: String) -> void:
-	if weather == "rain" or raining:
-		_change({"grown": grown(raining), "at": now(), "wet": now() + WET_FOR, "watered": true})
+	if weather == "rain" or raining: soak()
 	raining = weather == "rain"
+
+## Water from the sky, or in the morning from the bamboo channel.
+func soak() -> void: _change({"grown": grown(raining), "at": now(), "wet": now() + WET_FOR, "watered": true}.merged({"days": days(state().crop)} if state().crop else {}))
 
 static func seeds() -> Array: return FARM.crops.keys().filter(func(crop: String) -> bool: return Game.count("seed_" + crop) > 0)
 
@@ -77,8 +90,8 @@ func _show() -> void:
 		"wild", "bare": prompt = words[s.step]
 		"dug":
 			var crop := seed_in_pocket()
-			prompt = words.dug % [FARM.crops[crop].many, Game.count("seed_" + crop)] if crop else words.no_seeds
-		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else "" if s.watered else words.dry
+			prompt = plant_words(crop) if crop else words.no_seeds
+		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else words.dry if not s.watered else words.feed % Game.count("compost") if _hungry() else ""
 	if not has_node("Weeds"): return
 	$Weeds.visible = s.step == "wild"
 	$Bare.visible = s.step in ["wild", "bare"]
@@ -102,7 +115,7 @@ func chooses() -> bool: return state().step == "dug" and seeds().size() > 1
 
 func use() -> void:
 	var s := state()
-	var sound: String = {"wild": "sweep", "bare": "hoe", "dug": "plant" if seed_in_pocket() else "", "growing": "pick_crop" if grown() >= 1.0 else "" if s.watered else "water_plants"}[s.step]
+	var sound: String = {"wild": "sweep", "bare": "hoe", "dug": "plant" if seed_in_pocket() else "", "growing": "pick_crop" if grown() >= 1.0 else "water_plants" if not s.watered else "sweep" if _hungry() else ""}[s.step]
 	if sound: Sound.play(sound, global_position)
 	match s.step:
 		"wild": _change({"step": "bare"})
@@ -111,11 +124,14 @@ func use() -> void:
 			var crop := seed_in_pocket()
 			if crop:
 				Game.take("seed_" + crop)
-				_change({"step": "growing", "crop": crop, "grown": 0.0, "at": now()})
+				_change({"step": "growing", "crop": crop, "grown": 0.0, "at": now(), "days": days(crop), "fed": false})
 		"growing":
 			if grown() >= 1.0:
-				Game.give(s.crop, int(FARM.crops[s.crop].gives))
+				Game.give(s.crop, harvest(s, int(FARM.crops[s.crop].gives)))
 				_change({"step": "bare", "crop": "", "grown": 0.0})
 			elif not s.watered:
-				_change({"grown": grown(), "at": now(), "wet": now() + WET_FOR, "watered": true})
+				_change({"grown": grown(), "at": now(), "days": days(s.crop), "wet": now() + WET_FOR, "watered": true})
+			elif _hungry(): Game.take("compost"); Game.set_flag("composted"); _change({"fed": true})
 	super()
+
+func _hungry() -> bool: return not state().get("fed", false) and Game.count("compost") > 0

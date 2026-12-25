@@ -68,6 +68,7 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
+	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
 	elif mode == "play" and event.is_action_pressed("bell") and chooses_seed(): Bed.other_seed(); Sound.play("paper")
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply()
@@ -163,7 +164,7 @@ func _fill_book() -> void:
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
 	var bag := []
 	for item: String in Game.items:
-		if Game.items[item] > 0: bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
+		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 	$Book/Page/Bag.text = "In my bag: " + (", ".join(bag) if bag else "nothing but the letter")
 	var called := Story.cat_names()
 	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
@@ -175,10 +176,36 @@ func _fill_book() -> void:
 	$Book/Page/Map/Goal.visible = goal != Vector3.INF
 	if goal != Vector3.INF: _pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
+	_fill_farm(); _show_page($Book/Page/Farm.visible and Game.has_flag("has_seeds"))
+
+## The other side of the notebook: the farm, once you have seeds.
+func turn_page() -> void:
+	if not Game.has_flag("has_seeds"): return
+	_show_page(not $Book/Page/Farm.visible); Sound.play("page")
+
+func _show_page(farm: bool) -> void:
+	for part: Control in $Book/Page.get_children(): part.visible = part.name == "Turn" and Game.has_flag("has_seeds") or (part.name == "Farm") == farm and part.name != "Turn"
+	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Farm.data.words["to_map" if farm else "to_farm"]]).strip_edges()
+
+func _farms(item: String) -> bool: return item.begins_with("seed_") or item in Market.goods.sell or item in Farm.data.animals or item in ["compost", "hay"]
+
+func _fill_farm() -> void:
+	var words: Dictionary = Farm.data.words; var crops: Dictionary = Farm.data.crops; var tally: Dictionary = Game.flags.get("tally", {}); var head := "[font_size=38]%s[/font_size]\n"
+	var next := Story.asks.filter(func(ask: Dictionary) -> bool: return ask.has("farm") and Story.is_open(ask)).slice(0, 3).map(func(ask: Dictionary) -> String: return "• %s." % ask.today)
+	var beasts := []
+	for kind: String in Farm.data.animals: for n in range(1, Game.count(kind) + 1):
+		var love: int = Game.flags.get("pet_%s_%d" % [kind, n], {}).get("love", 0)
+		beasts.append(words.fond % [Farm.data.animals[kind].names[n - 1], words.love[0 if love < 1 else 1 if love < 8 else 2 if love < 20 else 3]])
+	var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
+	$Book/Page/Farm/Left.text = head % words.page + words.now % [words["is"][Farm.season()], ", ".join(crops.keys().filter(Farm.grows_now).map(func(crop: String) -> String: return crops[crop].many))] + ("\n\n" + head % words.next + "\n".join(next) if next else "") \
+		+ "\n\n" + head % words.animals + (", ".join(beasts) if beasts else words.nobody) + ".\n\n" + words.bag % (", ".join(bag) if bag else words.bag_empty) + ".\n" + words.earned % Game.flags.get("earned", 0)
+	var rows := "[table=5]" + "".join(words.head.map(func(title: String) -> String: return "[cell padding=0,0,18,0][color=#7a5c48]%s[/color][/cell]" % title))
+	for crop: String in crops: for cell: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += "[cell padding=0,0,18,0]%s[/cell]" % cell
+	$Book/Page/Farm/Right.text = head % words.kinds + rows + "[/table]\n" + head % words.makes + ("[font_size=22]%s[/font_size]" % "\n".join(Farm.data.makers.keys().map(func(place: String) -> String: return "[color=#7a5c48]%s%s:[/color] %s" % [Farm.data.makers[place].name.capitalize(), "" if Farm.owns(place) else " " + words.buy, "; ".join(Farm.data.makes.keys().filter(func(what: String) -> bool: return Farm.data.makes[what].maker == place).map(func(what: String) -> String: return "%s (%s), %d" % [Market.goods.sell[what].one, Farm.recipe(what), Farm.worth(what)]))])))
 
 ## What people would like, the nearest first.
 func _wishes() -> Array:
-	var open: Array = Story.asks.filter(Story.is_open); var at := player.rig.global_position
+	var open: Array = Story.asks.filter(func(ask: Dictionary) -> bool: return not ask.has("farm") and Story.is_open(ask)); var at := player.rig.global_position
 	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return at.distance_to(place(a.at)) < at.distance_to(place(b.at)))
 	return open
 
@@ -215,7 +242,8 @@ func nearest_open() -> Vector3:
 ## ponytail: a controller has no pointer, so it cannot set marks. Give it one if somebody misses it.
 func tap_book(at: Vector2) -> void:
 	var map: Control = $Book/Page/Map
-	if not map.get_global_rect().has_point(at):
+	if $Book/Page/Turn.visible and $Book/Page/Turn.get_global_rect().grow(16.0).has_point(at): turn_page(); return
+	if $Book/Page/Farm.visible or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return
 	var here := at - map.get_global_rect().position; var old: Array = Game.flags.get("mark", [])
@@ -261,6 +289,8 @@ func _load_seen() -> void:
 	_seen_texture.update(_seen)
 
 func _nice(item: String, amount: int) -> String:
+	if item == "compost": return "handful of compost" if amount == 1 else "handfuls of compost"
+	if item == "hay": return "armful of hay" if amount == 1 else "armfuls of hay"
 	if item.begins_with("seed_"): return Market.goods.sell[item.trim_prefix("seed_")].one + (" seeds" if amount > 1 else " seed")
 	if item in Market.goods.sell: return Market.goods.sell[item].one if amount == 1 else Market.goods.sell[item].many
 	var words: PackedStringArray = NICE.get(item, item).split("|")

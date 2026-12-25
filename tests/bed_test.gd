@@ -516,7 +516,7 @@ func test_things_are_big_enough_to_hit() -> void:
 			if box: check(box.size[box.size.min_axis_index()] >= 0.3 and box.size[box.size.max_axis_index()] >= 0.4, "%s is only %s" % [thing.id, box.size])
 
 func test_the_field_beside_the_house() -> void:
-	var field := Field.new(); field.position = Vector3(317, 80.9, 97); add_child(field); Game.weather = "clear"; Game.day = 3; Game.hour = 9.0
+	var field := Field.new(); field.position = Vector3(317, 80.9, 97); add_child(field); Game.weather = "clear"; Game.day = 3; Game.hour = 9.0; Game.flags.season = "spring"
 	var stand := func(i: int) -> void: field.here = i; field._look()
 	stand.call(5); check(field.prompt == "Dig" and field._frame.visible, "any square can be dug, not " + field.prompt)
 	field.use(); check(field.prompt == "Needs seeds" and field._drawn.dry.visible_instance_count == 1, "dug: " + field.prompt)
