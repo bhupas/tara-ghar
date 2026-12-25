@@ -1,5 +1,6 @@
 .godot/
 build/
+keys/
 __pycache__/
 *.log
 .claude/worktrees/

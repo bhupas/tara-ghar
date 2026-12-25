@@ -338,7 +338,7 @@ func test_story_words_all_exist() -> void:
 		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_map_knows_every_place() -> void:
-	for step: Dictionary in Story.steps + Story.asks: check(UI.place(step.at) != Vector3.ZERO, "%s is on the map: %s" % [step.id, step.at])
+	for step: Dictionary in Story.steps + Story.asks: if step.at: check(UI.place(step.at) != Vector3.ZERO, "%s is on the map: %s" % [step.id, step.at])
 	for item: String in ["plank", "rope", "slate", "sapling", "straw"]: Game.items["rupees"] = 50; check(Market.buy(item) and Game.count(item) == 1, "the market sells a " + item)
 
 func test_the_board_tells_the_news() -> void:

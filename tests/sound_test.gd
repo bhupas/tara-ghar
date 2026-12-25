@@ -148,14 +148,14 @@ func test_indoors() -> void:
 	var outside := AudioServer.get_bus_index("Outside")
 	camera.position.x += 20.0
 	wait(5.0)
-	check(AudioServer.get_bus_volume_db(outside) == 0.0 and strength("rain") > 0.9 and strength("rain_roof") == 0.0, "outdoors: rain on leaves, clear")
+	check(AudioServer.get_bus_volume_db(outside) == 0.0 and strength("rain") > 0.9 * sound.AMBIENT and strength("rain_roof") == 0.0, "outdoors: rain on leaves, clear")
 	camera.position.x -= 20.0
 	wait(0.2)
 	var part := AudioServer.get_bus_volume_db(outside)
 	check(part < 0.0 and part > -8.0, "the change is smooth")
 	wait(0.5)
 	check(AudioServer.get_bus_volume_db(outside) < -8.0 and AudioServer.get_bus_effect(outside, 0).cutoff_hz < 1000.0, "indoors: outside is dull and quiet")
-	check(strength("rain_roof") > 0.6, "indoors: rain on the roof")
+	check(strength("rain_roof") > 0.6 * sound.AMBIENT, "indoors: rain on the roof")
 	check(sound.find_child("rain_roof").bus == &"World" and sound.find_child("rain").bus == &"Outside", "the roof itself is not muffled")
 	check(sound._bus(Vector3(331, 82, 111)) == &"Effects" and sound._bus(Vector3(340, 82, 110)) == &"Outside", "a cup in the room is clear, a dog in the yard is not")
 	room.free()
@@ -222,7 +222,7 @@ func test_the_bus_carries_its_engine() -> void:
 func test_bike_and_purr_stop_by_themselves() -> void:
 	sound.bike(6.0, "gravel")
 	wait(0.2)
-	check(strength("tyre_gravel") > 0.5 and strength("freewheel") > 0.0 and strength("tyre_dirt") == 0.0, "tyres on gravel")
+	check(strength("tyre_gravel") > 0.2 and strength("freewheel") > 0.0 and strength("tyre_dirt") == 0.0, "tyres on gravel")
 	wait(1.0)
 	check(strength("tyre_gravel") == 0.0, "no bike, no tyres")
 	sound.purr(2.0)

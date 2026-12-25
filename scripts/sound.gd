@@ -20,6 +20,7 @@ const YEAR := {
 	"monsoon": {"insects": 1.4, "crickets": 1.2, "river": 1.6, "stream": 1.8, "falls": 1.5},
 	"dashain": {"stream": 1.3, "river": 1.2}}
 const MUSIC := 0.6
+const AMBIENT := 0.45         ## weather, water, insects and far-off life stay behind the music, the voices and your own hands
 const TICK := 0.1
 
 var _shots := {}
@@ -121,9 +122,9 @@ func step(surface: String, speed := 1.0) -> void:
 
 ## Call it every frame while riding; it stops by itself. metres per second.
 func bike(speed: float, surface: String, pedalling := false) -> void:
-	var pace := clampf(speed / 9.0, 0.0, 1.3)
+	var pace := clampf(speed / 7.0, 0.0, 1.2)
 	var tyre: String = "tyre_wet" if Game.weather == "rain" and not _under_roof else TYRES.get(surface, "tyre_dirt")
-	_ride = {tyre: sqrt(pace), "ride_wind": pace * pace * 0.8, "chain" if pedalling else "freewheel": minf(pace * 3.0, 1.0)}
+	_ride = {tyre: sqrt(pace) * 0.4, "ride_wind": pace * pace * 0.25, "chain" if pedalling else "freewheel": minf(pace, 0.35)}
 	_ride_left = 0.25
 	if not is_processing(): return
 	for player: AudioStreamPlayer in $Bike.get_children():
@@ -190,7 +191,7 @@ func _aims() -> void:
 		var id := player.name
 		if player.get_parent().name == "Bike": _aim[player] = _ride.get(id, 0.0) if _ride_left > 0.0 else 0.0
 		elif id == "purr": _aim[player] = _purr if _purr_left > 0.0 else 0.0
-		elif player.get_parent().name in ["Weather", "Roof", "Places"]: _aim[player] = _levels.get(id, 0.0)
+		elif player.get_parent().name in ["Weather", "Roof", "Places"]: _aim[player] = _levels.get(id, 0.0) * AMBIENT
 
 ## Outside, heard through the walls.
 func _walls() -> void:
@@ -318,7 +319,7 @@ func _life(ear: Vector3) -> void:
 
 ## About once in so many seconds, if it can be heard at all.
 func _maybe(id: String, every: float, at: Vector3, ear: Vector3) -> void:
-	if randf() < TICK / every and at.distance_to(ear) < REACH.get(id, 4.0) * 25.0: play(id, at)
+	if randf() < TICK / every and at.distance_to(ear) < REACH.get(id, 4.0) * 25.0: play(id, at, linear_to_db(AMBIENT))
 
 func _bus(at: Variant) -> StringName:
 	return &"Effects" if at == null or indoors(at, 0.4) else &"Outside"

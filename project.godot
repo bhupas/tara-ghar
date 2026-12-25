@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Tara Ghar"
+config/version="0.9"
 config/quit_on_go_back=false
 config/icon="res://art/ui/icon.png"
 run/main_scene="res://scenes/title.tscn"
@@ -447,7 +448,7 @@ notebook={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 78,
+"physical_keycode": 77,
 "key_label": 0,
 "unicode": 0,
 "location": 0,
@@ -476,7 +477,7 @@ minimap={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 77,
+"physical_keycode": 78,
 "key_label": 0,
 "unicode": 0,
 "location": 0,

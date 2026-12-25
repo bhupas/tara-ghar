@@ -8,6 +8,7 @@ signal used
 @export var enabled := true
 
 func _init() -> void:
+	add_to_group("things")
 	collision_layer = 4      # layer 3, "things to use"
 	collision_mask = 0
 	monitoring = false
