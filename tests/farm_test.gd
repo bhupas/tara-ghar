@@ -92,3 +92,12 @@ func test_long_lists_have_pages() -> void:
 	for what: String in Farm.data.crops: Game.give(what, 3)
 	var first := Farm.talk("crate"); check(first.choose.size() == Farm.PAGE + 2 and first.choose[-2].go == "farm_crate:7", "%s" % [first.choose]); check(Farm.talk("crate:7").choose[-2].go == "farm_crate:0", "and back to the first")
 	check(Market.talk("sell").choose.size() <= Farm.PAGE + 2 and Market.talk("buy:7").choose.size() <= Farm.PAGE + 4, "at the market too")
+
+## Her saved game must never be lost by an update. This file was written by version 0.9.
+func test_a_game_saved_by_version_0_9_goes_on() -> void:
+	var was := Game.save_path; Game.save_path = "res://tests/saves/version_0_9"; check(Game.load_save(), "it opens"); Game.save_path = was
+	var rupees := Game.count("rupees"); var step: String = Story.step.id; check(Game.day >= 2 and step != Story.steps[0].id, "in the middle of the story: day %d, %s" % [Game.day, step])
+	Game.flags.bed_7 = {"step": "growing", "crop": "radish", "watered": true, "grown": 0.9, "at": Bed.now(), "wet": Bed.now() + 0.5}; var b := Bed.new(); b.id = "bed_7"; add_child(b); var f := field()
+	for day in 3: Game.day += 1; Story.new_day()
+	b.tick(); check(b.prompt == "Pick radishes", "what stood in the beds is still there: " + b.prompt); b.use(); check(Game.count("radish") >= 5, "and can be picked"); look(f, 3); f.use(); check(Field.squares().size() == 1, "the new field can be dug")
+	check(Game.flags.wishes.size() == 3 and Game.count("rupees") == rupees and Story.step.id == step, "new wishes, the same money, the same step: %s" % Story.step.id)
