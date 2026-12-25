@@ -228,6 +228,7 @@ def carrier(): b = woman('carrier', '#b07a54', '#1a1412', '#c65a2e', '#3c6b4a', 
 def waterwoman(): b = woman('waterwoman', '#b88560', '#17110f', '#4a5fa8', '#c04a52', '#e8d9b0', '#f6d8a8', size=.99); pot(b); sack(b); b.done()
 def grandmother(): b = woman('grandmother', '#a06c4a', '#cfc9bd', '#6a2f3f', '#4a3f5c', '#a88a5c', '#c9a8b8', bun=False, size=.93, build=1.04); head_shawl(b, '#e6b8a8', '#b8503f', CHECK); beads(b); b.done()
 def buyer(): b = man('buyer', '#a87450', '#8a8580', '#b9c6c0', '#4a4a5c', '#7a4a3a', '#8a6a7a', belly=1, build=1.12); b.add(blend(.004, *[path([P(q, .003, 1.4735, -.0975), P(q, .019, 1.4685, -.0905), P(q, .032, 1.458, -.0755)], [.006, .006, .003]) for q in (-1, 1)]), '#8a8580', 120, HAIR, 'head', cell=.0034, shadow=False); sack(b); b.done()
+def traveller(): b = man('traveller', '#a56f4b', '#17110f', '#e9e2d2', '#3f5f8c', '#b8432f', None, smile=1.35, nose=1., brow=.0052, build=.96); b.done()      # a young man back from the city
 def nima(): b = pupil('nima', False, '#a56f4b', .8, head=1.55, fine=.5); b.cap(side=.006); b.done()
 def pema():
     b = pupil('pema', True, '#b98660', .72, head=1.62, fine=.5); b.cap(ball((0, 1.55, .11), (.03, .034, .03)), cone((0, 1.545, .125), (0, 1.43, .14), .024, .012), side=-.002)
@@ -278,7 +279,7 @@ def dolma():
 def sarita():
     """The teacher: glasses, a mustard cardigan, always a book."""
     b = Folk('sarita', '#a9714c', '#17110f', woman=True, build=.94, size=1.01, fine=.75, smile=1.4, brow=.0046, jaw=.92, nose=.95, eye='#2e180c')
-    b.shirt('#d99a2b', hem=.88, end=.89, cuff=.04, r=.004, kind=KNIT, edge=lambda p: np.where((np.abs(p[:, 0]) < .034 - .2 * np.minimum(1.2 - p[:, 1], 0)) & (p[:, 2] < 0), .5, 0.), color2='#1f7f86'); b.flare('#1f7f86', .99, .46, .128, .19, PRINT, 620, pleats=5, deep=.006, color2='#f0d9a8', move=('hips', 'thigh_l', 'thigh_r'))
+    b.shirt('#d99a2b', hem=.88, end=.89, cuff=.04, r=.004, kind=KNIT, edge=lambda p: np.where((np.abs(p[:, 0]) < .034 - .2 * np.minimum(1.2 - p[:, 1], 0)) & (p[:, 2] < 0), .5, 0.), color2='#1f7f86'); b.forearm(.97); b.flare('#1f7f86', .99, .46, .128, .19, PRINT, 620, pleats=5, deep=.006, color2='#f0d9a8', move=('hips', 'thigh_l', 'thigh_r'))
     b.legs('#efe6d2', 1.); b.feet('#34415f', '#e8e2d4', sock='#efe6d2'); checked_cloth(b, '#d8503f', '#f0b87a')
     b.cap(ball((0, 1.53, .09), (.04, .038, .03)), side=-.004); b.add(blend(.006, *[ball((0, 1.49 - .036 * i, .112 + .008 * np.sin(i * .7)), (.021 - .0012 * i, .023, .019 - .001 * i)) for i in range(7)]), b.hair, 300, HAIR, 'head', cell=.006); b.add(ball((0, 1.24, .108), (.014, .016, .014)), '#d8344a', 50, CLOTH, 'head', cell=.005)
     glass = lambda q: path([P(q, .0345 + .0265 * np.sin(t), 1.514 + .0215 * np.cos(t), -.0915 + .012 * abs(np.sin(t)) * (np.sin(t) > 0)) for t in np.linspace(0, 2 * np.pi, 15)], [.0024] * 15, k=.001)
@@ -289,7 +290,7 @@ def sarita():
 def ram():
     """The old priest of the temple: thin, all in white cotton, a plain shawl, a small red tika."""
     b = Folk('ram', '#a06a45', '#ece7dc', build=.86, fine=.75, thin=True, brow=.0066, smile=1.2, jaw=.92, nose=1.14, lips='#8c5641'); white = '#f1ece0'
-    b.shirt(white, hem=.9, end=.89, cuff=.042); b.collar(white, .024); b.flare(white, 1., .2, .122, .175, pleats=8, deep=.012, tris=700); b.feet(None, '#5a4432')
+    b.shirt(white, hem=.9, end=.89, cuff=.042); b.forearm(.97); b.collar(white, .024); b.flare(white, 1., .2, .122, .175, pleats=8, deep=.012, tris=700); b.feet(None, '#5a4432')
     b.hairline = .087; b.cap(side=.012); beard(b)
     fold = lambda p: np.abs(p[:, 0] * .8 + p[:, 1] - 1.2 + .035 * np.sign(p[:, 2])) - .052                                   # the shawl: round the shoulders, one end thrown across
     cape = both(grow(blend(.05, b.trunk(.018), b.sleeve(-1, .06, 1.13, .066), b.sleeve(1, .06, 1.13, .066)), .004), lambda p: 1.15 - .1 * np.clip(-p[:, 2], 0, .2) + .2 * np.abs(p[:, 0]) - p[:, 1], k=.012)
@@ -352,7 +353,7 @@ def kamala():
 def anju():
     """The teacher of the stars: very big round glasses, a shawl against the night, a pencil in her hair."""
     b = Folk('anju', '#b27a54', '#17110f', woman=True, build=.9, size=.97, head=1.46, fine=.75, smile=1.3, brow=.005, jaw=.9, nose=.88, eye='#2e180c')
-    b.shirt('#33447c', hem=.93, end=.89, cuff=.042); b.flare('#33447c', 1.02, .5, .122, .192, PRINT, 640, pleats=6, deep=.008, color2='#f2dc96', move=('hips', 'thigh_l', 'thigh_r')); b.trousers('#d8d2c4', .066, .036, .1, top=.68); b.feet('#7a4a3a', '#d8c8a8')
+    b.shirt('#33447c', hem=.93, end=.89, cuff=.042); b.forearm(.97); b.flare('#33447c', 1.02, .5, .122, .192, PRINT, 640, pleats=6, deep=.008, color2='#f2dc96', move=('hips', 'thigh_l', 'thigh_r')); b.trousers('#d8d2c4', .066, .036, .1, top=.68); b.feet('#7a4a3a', '#d8c8a8')
     b.cap(ball((.0, 1.603, .078), (.043, .037, .04)), side=-.006); b.add(blend(.004, *[path([(q * .074, 1.545, -.02), (q * .083, 1.5, -.012), (q * .08, 1.455, -.022)], [.0085, .007, .003]) for q in (-1, 1)]), b.hair, 160, HAIR, 'head', cell=.0045, shadow=False)
     b.spike((-.075, 1.632, .088), (.078, 1.585, .072), .0052, '#e0b04a', 'head', sides=5)      # the pencil she looks for every morning
     cape(b, '#8d5a86', edge=lambda p: 1.15 - .12 * np.clip(-p[:, 2], 0, .2) + .22 * np.abs(p[:, 0]) - p[:, 1], color2='#e8c9a0')
@@ -377,7 +378,7 @@ def lal():
 def tashi():
     """The shepherd of the high pasture: a coat to the knees, one arm out of it, felt boots, a fur cap."""
     b = Folk('tashi', '#a3623f', '#1b1512', build=1.16, size=1.04, fine=.75, jaw=1.1, nose=1.04, brow=.0062, smile=1.1, lips='#87493a')
-    b.shirt('#e3d6bb', hem=.97, end=.9, cuff=.045); b.collar('#e3d6bb', .022); b.trousers('#3d4048', .09, .07, .1, top=.68)
+    b.shirt('#e3d6bb', hem=.97, end=.9, cuff=.045); b.forearm(.97); b.collar('#e3d6bb', .022); b.trousers('#3d4048', .09, .07, .1, top=.68)
     coat = '#6d2f33'; fur = '#e9dcc2'
     b.flare(coat, 1.02, .5, .142, .225, CLOTH, 520, pleats=6, deep=.01, edge=lambda p: .548 - p[:, 1], color2=fur, move=('hips', 'thigh_l', 'thigh_r'))
     body = blend(.03, b.trunk(.034), b.sleeve(-1, .072, .9, .056)); neck = cone((0, 1.27, -.03), (0, 1.56, -.01), .062)
@@ -421,6 +422,22 @@ def loom():
     for i, (c, x) in enumerate((('#c23b4a', -.44), ('#2f7fb0', -.34), ('#f0c26a', -.24), ('#4aa06a', .42))): b.add(ball((x, .475, .1), .052), c, 60, KNIT, 'root', cell=.014, edge=lambda p: p[:, 1] * 60, color2=c)
     b.save(.2)
 
+def bhupas():
+    """Who built the machines. From far away and dressed for it: a winter jacket, a long knitted scarf, jeans, white shoes, and a topi. Always a manga in the pocket."""
+    b = Folk('bhupas', '#b07a54', '#14100e', build=1., size=1.03, fine=.85, smile=1.15, brow=.0062, nose=1.02, lips='#94533f')
+    b.shirt('#2c4058', hem=.845, r=.014, cuff=.046, edge=lambda p: .0035 - np.abs((p[:, 1] - .9) % .085 - .0425), color2='#1f2f43'); b.collar('#2c4058', .05, .058); b.trousers('#46597a', .08, .055, .1); b.feet('#f0ece2', '#ffffff', sock='#f0ece2')
+    scarf = blend(.02, *[cone((np.sin(t) * .08, 1.33 + .02 * np.cos(t + np.pi), .012 - np.cos(t) * .088), (np.sin(t + .63) * .08, 1.33 + .02 * np.cos(t + .63 + np.pi), .012 - np.cos(t + .63) * .088), .03) for t in np.arange(10) * .6283])
+    end = both(both(b.trunk(.048), lambda p: np.maximum(np.abs(p[:, 0] - .065) - .036, p[:, 2] + .02), k=.008), lambda p: np.abs(p[:, 1] - 1.12) - .2, k=.008)
+    b.add(blend(.012, scarf, end), '#b3262e', 620, KNIT, only=('chest', 'spine', 'neck', 'hips'), soft=.03, cell=.008, edge=lambda p: np.where(p[:, 1] < 1.0, .008 - np.abs((p[:, 1] - .93) % .036 - .018), -1), color2='#f4efe4')
+    b.hairline = .08; b.cap(); b.add(topi((0, 1.566, .008), .0925, .11, lean=7), '#a8553e', 460, DHAKA, 'head', cell=.005)
+    for i, (c, y) in enumerate((('#d8b23c', 0), ('#f2ead8', .007))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: box(c_ + A(.0, .03 + y, -.04), (.055 - .003 * i, .006, .08 - .003 * i), .002), c, 90, CLOTH, .006, grip=(0, -79, -110))
+    sack(b); hoe(b); b.done()
+
+def topi_small():
+    """A topi, made for a person, on the head of a cat: down to the ears, a little to one side."""
+    b = Body('topi_small', ((-.1, -.05, -.1), (.1, .12, .1))); b.bone('root', None, (0, 0, 0))
+    b.add(topi((0, 0, 0), .05, .062, lean=9), '#a8553e', 420, DHAKA, 'root', cell=.003); b.save(.05)
+
 def plate():
     """Dal bhat on a steel plate: rice, lentils, greens, something red. The middle of the plate is where the hand holds it."""
     b = Body('plate', ((-.2, -.05, -.2), (.2, .12, .2))); b.bone('root', None, (0, 0, 0)); food = dict(kind=LEATHER, shadow=False)
@@ -441,7 +458,29 @@ def seedlings():
     b.add(cone((0, -.12, 0), (0, -.07, 0), .024, .02), '#d8c89a', 40, HAIR, 'root', cell=.007); b.add(cone((0, .0, 0), (0, .014, 0), .026), '#c9a45a', 40, HAIR, 'root', cell=.007, shadow=False)
     b.save(.2)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, wheel, loom, plate, glass, seedlings]
+def colours():
+    """The plate of Holi: four heaps of powder."""
+    b = Body('colours', ((-.2, -.05, -.2), (.2, .12, .2))); b.bone('root', None, (0, 0, 0))
+    b.add(cut(lathe((0, 0, 0), [(0, .105), (.008, .125), (.026, .14)]), lathe((0, .009, 0), [(0, .112), (.03, .134)]), k=.003), '#c9a13f', 200, BRASS, 'root', cell=.008)
+    for i, c in enumerate(('#f0325f', '#ffb81c', '#3fae4c', '#7d46c0')): b.add(cone((.055 * np.cos(i * 1.571), .008, .055 * np.sin(i * 1.571)), (.055 * np.cos(i * 1.571), .036, .055 * np.sin(i * 1.571)), .05, .012), c, 40, HAIR, 'root', cell=.008, shadow=False)
+    b.save(.2)
+
+def bag():
+    """What one brings home from the city: a big travel bag, full to the zip. The fist holds its handles at the origin."""
+    b = Body('bag', ((-.3, -.55, -.45), (.3, .12, .45))); b.bone('root', None, (0, 0, 0))
+    b.add(blend(.05, *[ball((0, -.31 + .02 * (i == 1), .15 * (i - 1)), (.115, .13, .15)) for i in range(3)]), '#2f5fa8', 150, CLOTH, 'root', cell=.022)
+    for z in (-.12, .12): b.add(path([(-.118, -.42, z), (-.128, -.3, z), (-.09, -.18, z), (-.02, -.04, z * .5), (0, 0, 0), (.02, -.04, z * .5), (.09, -.18, z), (.128, -.3, z), (.118, -.42, z)], [.011] * 9), '#1f2a3c', 70, LEATHER, 'root', cell=.009, shadow=False)
+    b.save(.2)
+
+def garland():
+    """Marigolds on a string, as they hang round a neck: that neck is at the origin."""
+    b = Body('garland', ((-.25, -.45, -.3), (.25, .1, .25))); b.bone('root', None, (0, 0, 0)); way = []
+    for a in np.linspace(0, 2 * np.pi, 400, endpoint=False): h = (1 - np.cos(a)) / 2; way.append((.128 * np.sign(np.sin(a)) * abs(np.sin(a)) ** .85, .012 - .35 * h ** 2, .122 - .278 * h ** .8))
+    way = np.array(way); far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([way, way[:1]]), axis=0), axis=1))]); n = 26
+    for i in range(n): p = way[min(np.searchsorted(far, far[-1] * i / n), 399)]; b.add(ball(tuple(p), (.0245, .0245, .0245)), ('#f39a1c', '#f7b825', '#e5701a')[i % 3], 28, HAIR, 'root', cell=.011, shadow=i == 0)
+    b.save(.05)
+
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, traveller, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, bhupas, topi_small, wheel, loom, plate, glass, seedlings, colours, garland, bag]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

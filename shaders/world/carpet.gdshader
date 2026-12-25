@@ -17,6 +17,7 @@ uniform float reach = 40.0;
 uniform vec4 likes = vec4(1.0, 0.4, 1.0, 0.3);     // how much it grows on: meadow, forest floor, field, beside roads and paths
 uniform vec2 patches = vec2(0.0, 1.0);             // grows where the slow noise is between these
 uniform float patch_size = 0.02;
+uniform float top = 9999.0;                        // metres above the sea: higher up none grow
 uniform float ground_colour = 1.0;                 // 1: painted like the ground it stands on
 uniform float size = 1.0;
 uniform float room = 0.95;                         // metres its root keeps from a path; walls and floors count as .6 m nearer (tools/nature.py)
@@ -50,7 +51,8 @@ void vertex() {
 	float snow = way.b < 0.35 ? way.b * 4.0 : 0.0;                                       // under snow little looks out (scripts/world/season.gd)
 	grows *= 1.0 - max(kind.a, min(snow * 2.5, 1.0)) * (1.0 - ground_colour);            // only grass looks out of snow, and only grass grows up at the pass
 	grows *= 1.0 - snow; tall *= 1.0 - 0.3 * snow;
-	float d = distance(vec3(root.x, textureLod(height_map, uv, 0.0).r, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+	float ground = textureLod(height_map, uv, 0.0).r; grows *= smoothstep(top, top - 25.0, ground);
+	float d = distance(vec3(root.x, ground, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
 	float show = smoothstep(end, end * 0.75, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
 	if (show <= 0.0) VERTEX = MODEL_MATRIX[3].xyz;                                       // most places grow nothing: nothing more to work out

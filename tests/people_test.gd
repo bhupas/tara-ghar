@@ -418,7 +418,7 @@ func _at(day: int, hour: float) -> void: Game.day = day + int(hour / 24.0); Game
 func test_everybody_lives_a_whole_life() -> void:
 	Game.set_flag("met_ram")
 	for lit: int in [0, 5, 12, 24, 60, 108]:
-		Game.lamps = range(1, lit + 1)
+		Game.lamps = range(1, lit + 1); Game.set_flag("bus_here", lit >= 72); Game.set_flag("bus_home", lit >= 72)      # until it comes they wait for it every afternoon
 		var before := {}; var seen := 0                                      # how often Ram had company: he lives far up
 		for day in range(5, 12):
 			var least := {"sleep": 99.0, "work": 99.0, "eat": 99, "friend": 99}
@@ -504,7 +504,7 @@ func test_nobody_sees_gopal_jump() -> void:
 
 ## Five who live by themselves: a timetable, and the story in front of it. [flags, hour, who, where of, metres from there]
 func test_five_by_themselves() -> void:
-	for want: Array in [[[], 10, "rajan", Vector2(-90, 124), 4], [[], 18, "rajan", Vector2(-160, -40), 10], [["raced"], 10, "rajan", Vector2(-90, 124), 4], [["raced"], 18, "rajan", Vector2(640, 408), 6],
+	for want: Array in [[[], 10, "rajan", Vector2(-90, 121), 4], [[], 18, "rajan", Vector2(-160, -40), 10], [["raced"], 10, "rajan", Vector2(-90, 121), 4], [["raced"], 18, "rajan", Vector2(640, 408), 6],
 			[[], 10, "kamala", Vector2(-54, 176), 12], [["rice_days"], 10, "kamala", Vector2(-250, 340), 45], [["rice_days"], 18.5, "kamala", Vector2(-54, 176), 12],
 			[[], 11, "anju", Vector2(-356, -70), 12], [["lamp_62"], 20, "anju", Vector2(-356, -70), 12], [["map_done"], 11, "anju", Vector2(527, -463), 6], [["map_done", "telescope_done"], 11, "anju", Vector2(-252, 66), 14], [["map_done", "telescope_done"], 19, "anju", Vector2(-119, 47), 5], [["map_done", "telescope_done"], 21, "anju", Vector2(-650, 70), 12],
 			[[], 10, "lal", Vector2(-300, -560), 12], [["lal_ready"], 10, "lal", Vector2(-330, -640), 14], [["lal_ready", "lal_honey"], 10, "lal", Vector2(-300, -560), 12],
@@ -732,11 +732,17 @@ func test_the_same_day_gives_the_same_people_in_the_same_places() -> void:
 		for who: String in Mind.all: check(Day.plan(who)[0] == first[who][quarter - 16][1] and Mind.doing(who) == first[who][quarter - 16][0], "%s at %.2f is as before" % [who, quarter * 0.25])
 
 func test_a_whole_night_is_quick() -> void:
-	var all := []
+	const QUIET := 9.0                                                        # milliseconds for the fixed work below while nothing else runs
+	var all := []; var same := 1 << 40
 	for day in range(5, 25):
-		_at(day - 1, 21.0); Mind.doing("maya")
-		_at(day, 23.9)                                                        # more than any night: a whole day and evening
-		var t := Time.get_ticks_usec(); Mind.doing("maya"); all.append(Time.get_ticks_usec() - t)
+		var best := 1 << 40
+		for run in 3:                                                         # this computer does other things too
+			var s := Time.get_ticks_usec(); for i in 50000: hash([i, "maya"])
+			same = mini(same, Time.get_ticks_usec() - s)
+			_at(day - 1, 21.0); Mind.doing("maya")
+			_at(day, 23.9)                                                    # more than any night: a whole day and evening
+			var t := Time.get_ticks_usec(); Mind.doing("maya"); best = mini(best, Time.get_ticks_usec() - t)
+		all.append(best)
 	all.sort()
 	print("  a whole day at once: %.1f ms, at worst %.1f" % [all[10] / 1000.0, all[-1] / 1000.0])
 	var quarters := []; var again := []
@@ -747,7 +753,9 @@ func test_a_whole_night_is_quick() -> void:
 		again.append((Time.get_ticks_usec() - t) / 100.0)
 	quarters.sort(); again.sort()
 	print("  a quarter of an hour: %.2f ms, at worst %.2f; asked again: %.4f ms" % [quarters[40] / 1000.0, quarters[-1] / 1000.0, again[40] / 1000.0])
-	check(all[0] < 30000, "a whole day takes %.1f ms" % (all[0] / 1000.0))      # the best one: this computer does other things too
+	var busy := maxf(1.0, same / 1000.0 / QUIET)                              # how much slower than usual everything is just now
+	print("  the same work every time: %.2f ms" % (same / 1000.0))
+	check(all[0] < 30000 * busy, "a whole day takes %.1f ms, with everything %.1f times slower than usual" % [all[0] / 1000.0, busy])
 
 func test_what_others_ask_the_mind() -> void:
 	_at(5, 23.5)
@@ -847,3 +855,60 @@ func test_everybody_has_a_plan_in_every_weather() -> void:
 				if plan.size() < 2 or not plan[0] is String or not plan[1] is String:
 					return check(false, "%s has no plan at %.2f in %s: %s" % [who, Game.hour, weather, plan])
 	Game.weather = "clear"
+
+func test_the_village_comes_together() -> void:
+	for feast: Array in [["holi_day", 12.0, "holi_", 12], ["rice_days", 10.0, "rice_", 8], ["eve_ready", 17.5, "eve_", 17], ["tihar_night", 18.5, "open_", 17], ["sixth_ready", 10.0, "sixth_", 17]]:
+		Game.reset(); Game.day = 40; Game.lamps = range(1, 108); Game.set_flag(feast[0])
+		for hour: float in [6.0, 23.0]:
+			Game.hour = hour
+			for who: String in Day.people: check(feast[0] in ["eve_ready", "tihar_night"] and hour > 12.0 or not Day.plan(who)[0].begins_with(feast[2]), "%s is not at the feast at %d h: %s" % [who, hour, feast[0]])
+		Game.hour = feast[1]
+		var there := {}
+		for one: Person in people.villagers:
+			var plan := Day.plan(one.who)
+			if not plan[0].begins_with(feast[2]): continue
+			var spot := Day.spot(plan[0], people)
+			for other: String in there: check(there[other].distance_to(spot.origin) > 0.55, "%s and %s have room at %s: %.2f m" % [other, one.who, feast[0], there[other].distance_to(spot.origin)])
+			there[one.who] = spot.origin
+			check(one.poses.has(plan[1]), "%s knows how to %s" % [one.who, plan[1]])
+			if feast[2] in ["holi_", "sixth_"]: check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < 0.1, "%s stands on the ground" % one.who)
+			var doing := Mind.doing(one.who)
+			if one.who in Story.life: check(doing in Story.life[one.who], "%s has something to say while %s: %s" % [one.who, feast[0], doing])
+		check(there.size() == feast[3], "%d people come when %s: %s" % [there.size(), feast[0], there.keys()])
+	Game.reset()
+
+func test_colour_stays_until_the_next_morning() -> void:
+	var bir: Person = people.get_node("Bir"); var ram: Person = people.get_node("Ram")
+	var much := func(who: Person) -> float: return maxf(who._shape.get_instance_shader_parameter("powder_1").a, who._shape.get_instance_shader_parameter("powder_2").a) if who._coloured else 0.0
+	Game.day = 30; Game.set_flag("holi_day"); Game.hour = 12.0; bir._be_there(); ram._be_there()
+	check(bir._coloured == 0 and ram._coloured == 30, "the nine are clean when you come, the others are not")
+	Game.set_flag("painted_bir"); bir.splash(Color.RED); await get_tree().create_timer(0.4).timeout
+	check(much.call(bir) == 1.0 and much.call(ram) == 1.0, "one sees it: %s" % much.call(bir))
+	Game.set_flag("holi_day", false); Game.hour = 23.0; bir._wear(); check(bir._coloured == 30, "they go to bed with it")
+	Game.day = 31; Game.hour = 7.0; bir._be_there(); ram._be_there()
+	check(bir._coloured == 0 and ram._coloured == 0 and bir._shape.get_instance_shader_parameter("powder_1").a + bir._shape.get_instance_shader_parameter("powder_2").a == 0.0, "and the next morning it is gone")
+	Game.set_flag("tihar"); bir._wear(); check(bir.bones.get_node("garland").visible, "marigolds")
+	Game.set_flag("tihar", false); bir._wear(); check(not bir.bones.get_node("garland").visible, "and none after Tihar")
+
+## The bus: some wait, then it is there and those who come home get off, stand with their people, and go home with their bags.
+func test_the_bus_brings_them_home() -> void:
+	const HOME := ["kiran", "pasang", "sandeep", "suman", "sagar", "nirmala", "sunita"]
+	var you := _you(Vector3(-84, 52, 122), Vector3(-93, 53, 123)); var is_at := func(who: String) -> bool: var one: Person = people.get_node(who.capitalize()); return one.visible and one.place == "bus_" + who and one.steps.is_empty()
+	Game.day = 40; Game.lamps = range(1, 73); Game.hour = 15.2; Game.loaded.emit()
+	for who: String in HOME: check(not people.get_node(who.capitalize()).visible, who + " is not here yet")
+	for who: String in ["nima", "hari", "dolma", "maya"]: check(people.get_node(who.capitalize()).place == "stop_" + who, who + " waits at the stop")
+	check(not people.get_node("Gopal").visible, "Gopal is away with the bus")
+	Game.set_flag("bus_coming"); _think_all(3.0); Game.set_flag("bus_here"); var after := 0.0
+	while after < 60.0 and not (HOME + ["gopal", "nima", "maya", "hari", "dolma"]).all(is_at): _think_all(1.0); after += 1.0
+	print("  all twelve stand together after %d s" % after)
+	check(after < 25.0, "they get off quickly: %s" % [(HOME + ["gopal", "nima", "maya", "hari", "dolma"]).filter(func(w: String) -> bool: return not is_at.call(w))])
+	for who: String in HOME: check(people.get_node(who.capitalize()).pose == "bag", who + " has a bag")
+	Game.set_flag("bus_home"); _think_all(12.0);
+	for who: String in ["kiran", "pasang", "sandeep"]: check(people.get_node(who.capitalize()).carrying == "bag" and not people.get_node(who.capitalize()).steps.is_empty(), who + " carries it home")
+	Game.hour = 12.0; Game.loaded.emit(); check(people.get_node("Kiran").place == "kiran_wheel" and people.get_node("Nirmala").place == "road", "and from now on they live here")
+	Game.hour = 23.0; Game.loaded.emit(); for who: String in HOME: check(not people.get_node(who.capitalize()).visible, who + " sleeps")
+	you.free(); Game.reset(); Game.loaded.emit()
+
+func _think_all(seconds: float) -> void:
+	for i in int(seconds * 10.0):
+		for one: Person in people.villagers: one._think(0.1)

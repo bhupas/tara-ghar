@@ -8,6 +8,8 @@ uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 instance uniform float clear_air = 0.0;      // 1: the haze does not hide it (Kitler on a far roof)
 instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform float dye = 0.0;          // turns the colours of the clothes round the wheel (radians): another person in the same body
+instance uniform vec4 powder_1 : source_color = vec4(0.0);      // Holi: a handful of colour, and how much of it is on them
+instance uniform vec4 powder_2 : source_color = vec4(0.0);
 instance uniform float shine = 0.0;        // eyes in the dark, robot lamps
 varying vec3 rest;
 varying float kind;
@@ -22,6 +24,7 @@ void vertex() {
 }
 float line(float v, float w) { float f = fwidth(v); return smoothstep(w + f, w - f, abs(v)) * smoothstep(1.2, 0.3, f); }
 vec3 dyed(vec3 c) { vec3 g = vec3(0.57735); return max(c * cos(dye) + cross(g, c) * sin(dye) + g * dot(g, c) * (1.0 - cos(dye)), 0.0); }
+float blots(vec3 p) { return sin(p.x * 15.0 + 2.0 * sin(p.y * 9.0)) * sin(p.y * 14.0 + p.z * 11.0 + 1.6 * sin(p.x * 10.0)); }
 vec3 paint(vec3 a, vec3 b, float m) { return mix(a, b, clamp(m, 0.0, 1.0)); }
 
 void fragment() {
@@ -98,6 +101,11 @@ void fragment() {
 		}
 	}
 	if (k >= 1 && k <= 4 || k == 11) c = dyed(c);
+	if (powder_1.a + powder_2.a > 0.0 && k != 6) {
+		float dust = (g - 0.353) * 18.0 + 0.22 * smoothstep(0.3, 1.2, rest.y) - 0.32;      // thin at the edges, and less of it on the legs
+		c = mix(c, powder_1.rgb, powder_1.a * smoothstep(0.0, 0.45, blots(rest) + dust) * 0.92);
+		c = mix(c, powder_2.rgb, powder_2.a * smoothstep(0.0, 0.45, blots(rest.zyx * 1.2 + 3.1) + dust) * 0.92);
+	}
 	float w = k == 6 || k == 8 ? 0.0 : wet * 0.6 * smoothstep(0.4, 0.9, ao);
 	vec3 paintlight = k == 6 ? vec3(1.0) : mix(vec3(0.80, 0.80, 1.0), vec3(1.08, 1.05, 0.98), up) * mix(vec3(0.52, 0.50, 0.74), vec3(1.0), ao);   // warm on top, blue-violet below and in corners
 	ALBEDO = c * tint.rgb * paintlight * mix(1.0, 0.62, w);

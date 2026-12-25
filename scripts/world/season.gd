@@ -85,7 +85,7 @@ func _paint(row: Dictionary) -> void:
 	for what: String in ["Flowers", "Violets"]:
 		var some: ShaderMaterial = plants.get_node(what).material; var f: Array = row[what.to_lower()]
 		some.set_shader_parameter("likes", Vector4(f[1], f[1] * (0.15 if what == "Flowers" else 2.0), 0.0, f[0])); some.set_shader_parameter("patches", Vector2(f[2], 1.0)); some.set_shader_parameter("size", f[3])
-		some.set_shader_parameter("petal_a", Color(f[4])); some.set_shader_parameter("petal_b", Color(f[5]))
+		some.set_shader_parameter("petal_a", Color(f[4])); some.set_shader_parameter("petal_b", Color(f[5])); some.set_shader_parameter("top", f[6] if f.size() > 6 else 9999.0)
 	_maps(row)
 
 static func _linear(row: Array) -> Vector4:
