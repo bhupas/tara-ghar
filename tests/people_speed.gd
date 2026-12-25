@@ -9,7 +9,8 @@ const STAND := {                           # where you stand, what you look at, 
 	"chautari": [Vector3(-114.5, 1.7, 53), Vector3(-116, 1.2, 46), 17.5],
 	"tea shop": [Vector3(-117, 1.7, 22), Vector3(-123, 1.5, 18), 17.0],
 	"Holi": [Vector3(-66, 1.7, 131), Vector3(-65, 1.2, 136), 12.0, "holi_day"],
-	"the last lamp": [Vector3(324.6, 1.7, 111), Vector3(328, 1.2, 111.8), 17.6, "eve_ready"]}
+	"the last lamp": [Vector3(324.6, 1.7, 111), Vector3(328, 1.2, 111.8), 17.6, "eve_ready"],
+	"the farm, everything bought": [Vector3(341.5, 1.7, 107), Vector3(342.5, 0.6, 98), 10.0]}
 
 var people: Node3D
 var you := Node3D.new()
@@ -19,6 +20,7 @@ func _ready() -> void:
 	Game.save_path = "user://people_speed"
 	Game.day = 3
 	Game.set_flag("dog_friend")
+	for kind: String in Bed.FARM.animals: Game.items[kind] = Market.goods.animals[kind].most; Game.flags["born_" + kind] = 1
 	you.add_to_group("player"); add_child(you)
 	you.add_child(eye); eye.fov = 70.0; eye.make_current()
 	people = load("res://scenes/people.tscn").instantiate()

@@ -27,7 +27,7 @@ func _ready() -> void:
 	for place: String in ["farm_compost", "farm_hay", "farm_hives", "farm_trees_1"]: await _at(place); await _shot("at_" + place.trim_prefix("farm_")); await _tap("use")
 	_true(Game.count("compost") >= 4 and Game.count("hay") == 5 and Game.count("own_honey") == 2, "compost, hay and honey: %s" % Game.items)
 	await _tap("notebook"); await _wait(0.4); await _shot("map"); await _tap("bell"); await _wait(0.4); _true(main.ui.get_node("Book/Page/Farm").visible, "the notebook has a farm page"); await _shot("page"); await _tap("bell"); await _wait(0.4); await _shot("makes"); await _tap("bell"); await _tap("notebook")
-	had = Game.count("rupees"); var crate := Farm.value(Farm.crate()); Game.hour = 21.0; await main._sleep(); _true(Game.count("rupees") == had + crate and crate > 0, "the crate was fetched: %d rupees" % crate); _true(Farm.rule("farm_jars").prompt.begins_with("Take") or Bed.now() < Game.flags.make_jars.ready, "the jars take a day")
+	had = Game.count("rupees"); var earned: int = Game.flags.earned; var crate := Farm.value(Farm.crate()); Game.hour = 21.0; await main._sleep(); _true(Game.flags.earned == earned + crate and Game.count("rupees") >= had + crate and crate > 0, "the crate was fetched: %d rupees" % crate); _true(Farm.rule("farm_jars").prompt.begins_with("Take") or Bed.now() < Game.flags.make_jars.ready, "the jars take a day")
 	print("FARM ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -48,13 +48,13 @@ func _at(id: String) -> void:
 ## Reads until the last line, where one may have to choose.
 func _read() -> void:
 	for i in 12:
-		if main.ui.answers.get_child_count(): return
+		if main.ui.answers.get_child_count(): await _wait(0.3); main.ui.line.visible_ratio = 1.0; return
 		await _tap("use")
 	_true(false, "nothing to choose")
 func _close() -> void:
 	for i in 30:
 		if main.ui.mode == "play": return
-		if main.ui.answers.get_child_count(): main.ui._choose(-1)
+		for n in main.ui.answers.get_child_count(): if main.ui.answers.get_child(n).get_meta("text") == Farm.data.words.done: main.ui.line.visible_ratio = 1.0; main.ui._choose(n)
 		await _tap("use")
 func _tap(action: String) -> void:
 	for down: bool in [true, false]: var e := InputEventAction.new(); e.action = action; e.pressed = down; Input.parse_input_event(e); await _wait(0.2)

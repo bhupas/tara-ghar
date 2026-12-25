@@ -246,16 +246,78 @@ func test_his_own_hand_moves_the_pieces() -> void:
 	print("  at worst %.3f m from the point" % worst)
 	him.borrowed = false
 
-func test_bought_animals_arrive() -> void:
+func test_bought_animals_arrive_and_are_looked_after() -> void:
+	Game.flags.done_farm_stroke = true          # or the farm would give you maize for her
+	Game.flags.gave_hen_1 = Game.day                                       # as in a save from before they had names
 	var hen: Beast = people.get_node("Bought_hen1")
 	hen._think(0.1)
-	check(not hen.visible, "no hen before you buy one")
-	Game.give("hen")
-	hen._think(0.1)
-	check(hen.visible, "she is in the yard")
-	check(Story.prompt(hen.gives) == "Take the eggs", "with eggs under her")
-	Story.use(hen.gives); hen._think(0.1); check(Game.count("egg") == 2 and Story.prompt(hen.gives) == "", "two of them, and no more today")
-	Game.day += 1; hen._think(0.1); check(Story.prompt(hen.gives) == "Take the eggs", "and again tomorrow")
+	check(not hen.visible and Story.prompt(hen.care) == "" and not Game.flags.has("pet_hen_1"), "no hen before you buy one, and nothing about her in the save")
+	Game.give("hen"); hen._think(0.1)
+	check(hen.visible and Story.prompt(hen.care) == "Stroke Phuli", "she is in the yard: " + Story.prompt(hen.care))
+	Story.use(hen.care)
+	check(hen.memory().love == 1 and Game.has_flag("stroked") and Story.prompt(hen.care) == "Take the eggs of Phuli", "stroked, and she has eggs: " + Story.prompt(hen.care))
+	Game.give("buckwheat", 2); hen._think(0.1)
+	check(Story.prompt(hen.care) == "Give Phuli something to eat", "but first what you carry: " + Story.prompt(hen.care))
+	Story.use(hen.care)
+	check(hen.memory().love == 2 and Game.count("buckwheat") == 1 and Game.has_flag("fed_animal") and hen.pose == "peck", "she pecks at it")
+	Story.use(hen.care); check(Game.count("egg") == 3 and Story.prompt(hen.care) == "", "two eggs, one more because she ate, and that is all for today")
+	Story.use(hen.care); check(Game.count("egg") == 3 and hen.memory().love == 2, "nothing twice")
+	for love: Array in [[9, 2], [10, 3], [24, 4]]:
+		Game.day += 1; hen.memory().love = love[0]; hen.memory().stroked = Game.day; hen.memory().fed = 0; Game.items = {"hen": 1}; hen._think(0.1)
+		Story.use(hen.care); check(Game.count("egg") == love[1], "%d eggs from one who likes you %d" % [Game.count("egg"), love[0]])
+	Game.day += 1; hen._think(0.1); check(Story.prompt(hen.care) == "Stroke Phuli", "and again tomorrow")
+	Game.items = {"goat": 1, "mustard": 1, "hay": 1}; var goat: Beast = people.get_node("Bought_goat1"); goat._think(0.1); Story.use(goat.care); Story.use(goat.care)
+	check(Game.count("hay") == 0 and Game.count("mustard") == 1 and goat.pose == "graze", "the goat takes the hay first")
+
+func test_it_walks_after_you_on_its_own_ground() -> void:
+	Game.items = {"goat": 1, "duck": 1}
+	for title: String in ["Bought_goat1", "Bought_duck1"]:
+		var one: Beast = people.get_node(title); one._think(0.1); one.global_position = one.home; one.to = null
+		var you := _you(one.home + Vector3(1.0, 0, 0), one.home); one._think(0.1); Story.use(one.care)
+		you.global_position = one.home + Vector3(one.roams + 6.0, 0, 0)
+		var nearest := 99.0; var farthest := 0.0
+		for i in 200:
+			one._think(0.1); nearest = minf(nearest, one.global_position.distance_to(you.global_position)); farthest = maxf(farthest, Vector2(one.global_position.x - one.home.x, one.global_position.z - one.home.z).length())
+		check(nearest < 6.6 and farthest <= one.roams + 0.01, "%s comes to the edge of its ground: %.1f m from you, %.1f m from home" % [title, nearest, farthest])
+		you.global_position = one.global_position + Vector3(0.5, 0, 0); one._follows = 5.0; var here := one.global_position
+		for i in 20: one._think(0.1)
+		check(one.global_position.distance_to(here) < 0.2, "and does not walk away when you come to it")
+		for i in 60: one._think(0.1)
+		check(one._follows <= 0.0, "after a while it has other things to do"); you.free()
+
+func test_it_turns_round_to_whoever_strokes_it() -> void:
+	Game.items = {"goat": 1}; var one: Beast = people.get_node("Bought_goat1"); one._think(0.1)
+	one.global_position = one.home; one.to = null; one.pose = "stand"; one._follows = 0.0
+	var you := _you(one.home + one.global_basis.z * 1.5, one.home); Story.use(one.care)
+	for i in 24: one._think(0.1)
+	check(absf(rad_to_deg((-one.global_basis.z).signed_angle_to(you.global_position - one.global_position, Vector3.UP))) < 70.0, "it looks at you, and not away"); you.free()
+
+func test_a_young_one_is_born_and_grows_up() -> void:
+	check(Beast.morning() == "", "nothing in an old save")
+	var small: Beast = people.get_node("Young_goat"); var third: Beast = people.get_node("Bought_goat3")
+	Game.day = 9; Game.items = {"goat": 2}; Beast.state("goat", 1).love = 8; Beast.state("goat", 2).love = 7
+	check(Beast.morning() == "" and not Game.has_flag("born_goat"), "one alone has none")
+	Beast.state("goat", 2).love = 8
+	for one: Beast in [small, third, people.get_node("Bought_goat1")]: one._think(0.1)
+	check(not small.visible, "not before the morning"); var words := Beast.morning(); print("  ", words)
+	check("kid" in words and "Bulbul" in words and Game.flags.born_goat == 9, "a kid beside Bulbul: " + words)
+	small._think(0.1); check(small.visible and small.size < 0.7 and small.global_position.distance_to(people.get_node("Bought_goat1").global_position) < 2.5, "it stands beside its mother")
+	check(Story.prompt(small.care) == "Stroke the kid", Story.prompt(small.care)); Game.give("hay", 3); Story.use(small.care); small._think(0.1)
+	check(small.memory().love == 1 and Story.prompt(small.care) == "", "it gives nothing, and only wants to be stroked")
+	var fresh: Beast = small.duplicate(); fresh.show(); people.add_child(fresh); fresh._think(0.1); check(fresh._mother == people.get_node("Bought_goat1"), "and finds her in a game that has just been loaded"); fresh.free()
+	Game.day = 14; check(Beast.morning() == "" and Game.count("goat") == 2, "small for six days")
+	Game.day = 15; words = Beast.morning(); print("  ", words); small._think(0.1); third._think(0.1)
+	check("kid" in words and Game.count("goat") == 3 and not small.visible and third.visible and third.memory().love == 1, "then it is the third goat, and knows you")
+	Game.day = 40; check(Beast.morning() == "" and Game.count("goat") == 3, "one for each kind")
+	Game.give("buffalo"); Beast.state("buffalo", 1).love = 8; check("calf" in Beast.morning(), "a buffalo needs no other")
+
+func test_the_cow_of_dolma_spends_the_winter_with_you() -> void:
+	var cow: Beast = people.get_node("Cow"); var shed := Day.spot("cow_shed", people).origin
+	cow._think(0.1); check(cow.visible and cow.global_position.distance_to(shed) > 300.0 and Story.prompt(cow.care) == "", "she is in the village, and Dolma milks her")
+	Game.light(16); cow._think(0.1); check(cow.global_position.distance_to(shed) < 0.1 and Story.prompt(cow.care) == "Stroke Dolma's cow", "she stands in your shed: " + Story.prompt(cow.care))
+	Story.use(cow.care); Story.use(cow.care); check(Game.count("milk") == 3, "three jugs, not %d" % Game.count("milk"))
+	for i in 300: cow._think(0.2)
+	check(cow.global_position.distance_to(shed) < 0.1, "and there she stays"); Game.lamps = []; cow._think(0.1); check(cow.global_position.distance_to(shed) > 300.0, "another story: she is with Dolma")
 
 func test_a_talk_moves_the_right_mouth() -> void:
 	Game.day = 1; Game.hour = 17.6
@@ -1020,3 +1082,21 @@ func test_the_bus_brings_them_home() -> void:
 func _think_all(seconds: float) -> void:
 	for i in int(seconds * 10.0):
 		for one: Person in people.villagers: one._think(0.1)
+
+## Round everything that is yours there is room to walk: no wall, no bench, no fence, and for the ducks water. Last, because it lets the physics run, and test_the_road_is_alive wants none.
+func test_your_animals_walk_through_nothing() -> void:
+	var farm: Node3D = load("res://scenes/farm.tscn").instantiate(); farm.get_node("field").free(); add_child(farm)
+	var house: Node3D = load("res://scenes/house.tscn").instantiate(); house.position = Vector3(324.5, 80.91, 116.5); add_child(house)
+	for i in 3: await get_tree().physics_frame
+	var space := people.get_world_3d().direct_space_state; var ball := SphereShape3D.new(); ball.radius = 0.3; var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = ball; ask.collision_mask = 1
+	var many := 0
+	for one: Node in people.get_children():
+		if one is not Beast or one.owned == "" or one.lamp or one.young: continue
+		many += 1
+		for ring in 5: for i in 16:
+			var at: Vector3 = one.home + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16) * (one.roams + (0.0 if one.swims else one._room())) * ring / 4.0
+			if one.swims: check(Ground.water_depth(at.x, at.z) > 0.1, "%s swims on land at %s" % [one.name, at]); continue
+			ask.transform.origin = Vector3(at.x, Ground.height(at.x, at.z) + 0.5, at.z)
+			var hit := space.intersect_shape(ask, 1); check(hit.is_empty(), "%s would walk through %s at %s" % [one.name, hit[0].collider.get_path() if hit else "", at])
+			check(at.x > 324.0 or at.z > 103.0, "%s eats your field at %s" % [one.name, at])
+	check(many == 15, "%d animals can be yours" % many); farm.free(); house.free()
