@@ -47,7 +47,7 @@ func test_the_steps_of_a_bed() -> void:
 	check(b.prompt.begins_with("Plant radishes"), "the prompt notices new seeds, not " + b.prompt)
 	b.use(); check(b.state().crop == "radish" and Game.count("seed_radish") == 1, "one seed is used")
 	check(b.prompt == "Water", "a planted bed is thirsty, not " + b.prompt)
-	b.use(); check(b.state().watered and b.prompt == "", "a wet bed asks for nothing, not " + b.prompt)
+	b.use(); check(b.state().watered and b.rests() and b.prompt == "Radishes, ripe in 2 days", "a wet bed asks for nothing, not " + b.prompt)
 
 func test_the_story_can_count_it() -> void:
 	var b := planted("potato"); b.use()
@@ -79,7 +79,7 @@ func test_it_can_wait_for_you() -> void:
 
 func test_rain_waters_everything() -> void:
 	var b := planted("radish"); Game.weather = "rain"
-	check(b.state().watered and b.prompt == "", "rain waters a dry bed")
+	check(b.state().watered and b.rests(), "rain waters a dry bed")
 	Game.pass_time(36.0); b.tick()
 	check(b.state().watered and is_equal_approx(b.grown(), 0.75), "it grows all through a long rain, not %s" % b.grown())
 	Game.weather = "clear"; Game.pass_time(23.0); b.tick(); check(b.state().watered, "still damp a day later")
@@ -539,7 +539,7 @@ func test_the_field_beside_the_house() -> void:
 	check(field.prompt == "Plant radishes (3)" and field.chooses(), "the seed you have most of: " + field.prompt)
 	Bed.other_seed(); check(field.prompt == "Plant maize (1)", "or the one you choose: " + field.prompt)
 	field.use(); check(Game.count("seed_maize") == 0 and field.prompt == "Water" and field._drawn.maize1.visible_instance_count == 1, "planted: " + field.prompt)
-	check(Field.well_kept() == 0, "dry does not count"); field.use(); check(field.prompt == "" and Field.well_kept() == 1 and field._drawn.soaked.visible_instance_count == 1, "watered")
+	check(Field.well_kept() == 0, "dry does not count"); field.use(); check(field.rests() and field.prompt == "Maize, ripe in 4 days" and Field.well_kept() == 1 and field._drawn.soaked.visible_instance_count == 1, "watered")
 	Game.pass_time(2.0); field.use(); check(Game.count("maize") == 0, "nothing to do before it is ripe")
 	for day in 5: Game.weather = "rain"; Game.pass_time(24.0); Game.weather = "clear"
 	stand.call(5); check(field.prompt == "Pick maize", "rain waters it: " + field.prompt); field.use()

@@ -123,7 +123,7 @@ static func _label(things: Dictionary) -> String: return ", ".join(things.keys()
 
 static func talk(about: String) -> Dictionary:
 	var words: Dictionary = data.words; var place := about.get_slice(":", 0); var from := int(about.get_slice(":", 1)) if ":" in about else 0
-	var ask := func(line: String, answers: Array, last := []) -> Dictionary: return {"lines": [["note", line]], "choose": page(answers, "farm_" + place, from) + last + [{"text": words.done}]}
+	var ask := func(line: String, answers: Array, last := []) -> Dictionary: return {"lines": [["note", line]], "choose": page(answers, "farm_" + place, from) + [{"text": words.done}] + last}
 	if place == "crate":
 		var answers := mine().map(func(what: String) -> Dictionary: return {"text": words.put % [Game.count(what), nice(what, Game.count(what)), Game.count(what) * worth(what)], "do": ["farm:put:" + what], "go": "farm_crate"})
 		if answers.size() > 1: answers.push_front({"text": words.put_all % mine().reduce(func(sum: int, what: String) -> int: return sum + Game.count(what) * worth(what), 0), "do": ["farm:put:all"], "go": "farm_crate"})
@@ -142,7 +142,7 @@ static func talk(about: String) -> Dictionary:
 
 static func recipe(what: String, times := 1) -> String:
 	var of: Dictionary = data.makes[what].of
-	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else part]))
+	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
 
 ## Long lists come in pages.
 static func page(answers: Array, go: String, from: int) -> Array:

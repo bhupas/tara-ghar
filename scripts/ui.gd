@@ -34,7 +34,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
-	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
+	if player: player.aim_changed.connect(func(thing: Interactable, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt or not Story.acts(thing) else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
@@ -46,7 +46,7 @@ func chooses_seed() -> bool: return player.bike == null and player.aim and playe
 func _set_mode(value: String) -> void:
 	mode = value
 	$Hud.visible = value in ["play", "talk"]
-	$Hud/Dot.visible = value == "play"
+	$Hud/Dot.visible = value == "play"; $Hud/Guide/Hint.visible = value == "play"
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
@@ -176,32 +176,43 @@ func _fill_book() -> void:
 	$Book/Page/Map/Goal.visible = goal != Vector3.INF
 	if goal != Vector3.INF: _pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
-	_fill_farm(); _show_page($Book/Page/Farm.visible and Game.has_flag("has_seeds"))
+	_show_page(_page)
 
-## The other side of the notebook: the farm, once you have seeds.
+## The pages after the map, once you have seeds: the farm, and what one can make.
 func turn_page() -> void:
 	if not Game.has_flag("has_seeds"): return
-	_show_page(not $Book/Page/Farm.visible); Sound.play("page")
+	_show_page((_page + 1) % 3); Sound.play("page")
 
-func _show_page(farm: bool) -> void:
-	for part: Control in $Book/Page.get_children(): part.visible = part.name == "Turn" and Game.has_flag("has_seeds") or (part.name == "Farm") == farm and part.name != "Turn"
-	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Farm.data.words["to_map" if farm else "to_farm"]]).strip_edges()
+var _page := 0
+func _show_page(page: int) -> void:
+	_page = page
+	for part: Control in $Book/Page.get_children(): part.visible = Game.has_flag("has_seeds") if part.name == "Turn" else (part.name == "Farm") == (page > 0)
+	if page: _fill_farm()
+	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Farm.data.words.pages[(page + 1) % 3]]).strip_edges()
 
 func _farms(item: String) -> bool: return item.begins_with("seed_") or item in Market.goods.sell or item in Farm.data.animals or item in ["compost", "hay"]
 
 func _fill_farm() -> void:
-	var words: Dictionary = Farm.data.words; var crops: Dictionary = Farm.data.crops; var tally: Dictionary = Game.flags.get("tally", {}); var head := "[font_size=38]%s[/font_size]\n"
-	var next := Story.asks.filter(func(ask: Dictionary) -> bool: return ask.has("farm") and Story.is_open(ask)).slice(0, 3).map(func(ask: Dictionary) -> String: return "• %s." % ask.today)
-	var beasts := []
-	for kind: String in Farm.data.animals: for n in range(1, Game.count(kind) + 1):
-		var love: int = Game.flags.get("pet_%s_%d" % [kind, n], {}).get("love", 0)
-		beasts.append(words.fond % [Farm.data.animals[kind].names[n - 1], words.love[0 if love < 1 else 1 if love < 8 else 2 if love < 20 else 3]])
-	var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
-	$Book/Page/Farm/Left.text = head % words.page + words.now % [words["is"][Farm.season()], ", ".join(crops.keys().filter(Farm.grows_now).map(func(crop: String) -> String: return crops[crop].many))] + ("\n\n" + head % words.next + "\n".join(next) if next else "") \
-		+ "\n\n" + head % words.animals + (", ".join(beasts) if beasts else words.nobody) + ".\n\n" + words.bag % (", ".join(bag) if bag else words.bag_empty) + ".\n" + words.earned % Game.flags.get("earned", 0)
-	var rows := "[table=5]" + "".join(words.head.map(func(title: String) -> String: return "[cell padding=0,0,18,0][color=#7a5c48]%s[/color][/cell]" % title))
-	for crop: String in crops: for cell: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += "[cell padding=0,0,18,0]%s[/cell]" % cell
-	$Book/Page/Farm/Right.text = head % words.kinds + rows + "[/table]\n" + head % words.makes + ("[font_size=22]%s[/font_size]" % "\n".join(Farm.data.makers.keys().map(func(place: String) -> String: return "[color=#7a5c48]%s%s:[/color] %s" % [Farm.data.makers[place].name.capitalize(), "" if Farm.owns(place) else " " + words.buy, "; ".join(Farm.data.makes.keys().filter(func(what: String) -> bool: return Farm.data.makes[what].maker == place).map(func(what: String) -> String: return "%s (%s), %d" % [Market.goods.sell[what].one, Farm.recipe(what), Farm.worth(what)]))])))
+	var words: Dictionary = Farm.data.words; var crops: Dictionary = Farm.data.crops; var head := "[font_size=38]%s[/font_size]\n"; var cell := "[cell padding=0,0,18,0]%s[/cell]"; var pale := "[color=#7a5c48]%s[/color]"
+	if _page == 1:
+		var next := Story.asks.filter(func(ask: Dictionary) -> bool: return ask.has("farm") and Story.is_open(ask)).slice(0, 3).map(func(ask: Dictionary) -> String: return "• %s." % ask.today)
+		var beasts := []
+		for kind: String in Farm.data.animals: for n in range(1, Game.count(kind) + 1):
+			var love: int = Game.flags.get("pet_%s_%d" % [kind, n], {}).get("love", 0)
+			beasts.append(words.fond % [Farm.data.animals[kind].names[n - 1], words.love[0 if love < 1 else 1 if love < 8 else 2 if love < 20 else 3]])
+		$Book/Page/Farm/Left.text = head % words.page + words.now % [words["is"][Farm.season()], ", ".join(crops.keys().filter(Farm.grows_now).map(func(crop: String) -> String: return crops[crop].many))] + ("\n\n" + head % words.next + "\n".join(next) if next else "") \
+			+ "\n\n" + head % words.animals + (", ".join(beasts) if beasts else words.nobody) + ".\n\n" + words.earned % Game.flags.get("earned", 0)
+		var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
+		var rows := "".join(words.head.map(func(title: String) -> String: return cell % (pale % title))); var tally: Dictionary = Game.flags.get("tally", {})
+		for crop: String in crops: for it: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += cell % it
+		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=24][table=5]" + rows + "[/table][/font_size]\n" + head % words.bag + "[font_size=22]%s[/font_size]" % ", ".join(bag if bag else [words.bag_empty])
+	else:
+		var sides := ["", ""]
+		for place: String in Farm.data.makers:
+			var side := int(place in ["needles", "hearth"]); sides[side] += head % (Farm.data.makers[place].name.capitalize() + ("" if Farm.owns(place) else "  [font_size=24]%s[/font_size]" % (pale % words.buy)))
+			for what: String in Farm.data.makes: if Farm.data.makes[what].maker == place: sides[side] += "%s, %d\n   %s\n" % [Market.goods.sell[what].one, Farm.worth(what), pale % Farm.recipe(what)]
+			sides[side] += "\n"
+		$Book/Page/Farm/Left.text = sides[0]; $Book/Page/Farm/Right.text = sides[1]
 
 ## What people would like, the nearest first.
 func _wishes() -> Array:
@@ -291,7 +302,7 @@ func _load_seen() -> void:
 func _nice(item: String, amount: int) -> String:
 	if item == "compost": return "handful of compost" if amount == 1 else "handfuls of compost"
 	if item == "hay": return "armful of hay" if amount == 1 else "armfuls of hay"
-	if item.begins_with("seed_"): return Market.goods.sell[item.trim_prefix("seed_")].one + (" seeds" if amount > 1 else " seed")
+	if item.begins_with("seed_"): return item.trim_prefix("seed_") + (" seeds" if amount > 1 else " seed")
 	if item in Market.goods.sell: return Market.goods.sell[item].one if amount == 1 else Market.goods.sell[item].many
 	var words: PackedStringArray = NICE.get(item, item).split("|")
 	return words[0 if amount == 1 else words.size() - 1]
@@ -314,6 +325,7 @@ func toast(text: String) -> void:
 	label.label_settings = $Hud/Goal.label_settings
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	$Hud/Toasts.add_child(label)
+	if $Hud/Toasts.get_child_count() > 9: $Hud/Toasts.get_child(0).free()
 	var tween := label.create_tween()
 	tween.tween_property(label, "modulate:a", 0.0, 1.0).set_delay(3.0)
 	tween.tween_callback(label.queue_free)

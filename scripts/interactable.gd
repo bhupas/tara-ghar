@@ -13,5 +13,8 @@ func _init() -> void:
 	collision_mask = 0
 	monitoring = false
 
+## true while its prompt only tells you something and there is nothing to do
+func rests() -> bool: return false
+
 func use() -> void:
 	used.emit()

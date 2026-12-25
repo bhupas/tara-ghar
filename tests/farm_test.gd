@@ -34,7 +34,7 @@ func test_everything_written_down_exists() -> void:
 
 func test_the_crate_is_fetched_in_the_night() -> void:
 	check(Farm.rule("farm_crate").do == [], "nothing to sell"); Game.give("radish", 12); Game.give("egg", 2); Game.give("asala", 1); does("farm_crate")
-	check(Story.talk.choose.size() == 4, "all, radishes, eggs, done, but no fish: %s" % [Story.talk.choose]); Farm.act(["put", "all"])
+	check(Story.talk.choose.size() == 4 and Story.talk.choose[-1].text == Farm.data.words.done, "all, radishes, eggs, done, but no fish: %s" % [Story.talk.choose]); Farm.act(["put", "all"])
 	check(Game.count("radish") == 0 and Game.count("asala") == 1 and Farm.crate() == {"radish": 12, "egg": 2} and Game.has_flag("crate_full"), "in the crate")
 	Farm.act(["back"]); check(Game.count("radish") == 12 and Farm.crate() == {} and not Game.has_flag("crate_full"), "and out again"); Farm.act(["put", "radish"]); Farm.morning()
 	check(Game.count("rupees") == 180 and Game.flags.earned == 180 and Farm.crate() == {} and Game.has_flag("sold_by_night"), "paid: %d" % Game.count("rupees")); Farm.morning(); check(Game.count("rupees") == 180, "once")
@@ -92,3 +92,12 @@ func test_long_lists_have_pages() -> void:
 	for what: String in Farm.data.crops: Game.give(what, 3)
 	var first := Farm.talk("crate"); check(first.choose.size() == Farm.PAGE + 2 and first.choose[-2].go == "farm_crate:7", "%s" % [first.choose]); check(Farm.talk("crate:7").choose[-2].go == "farm_crate:0", "and back to the first")
 	check(Market.talk("sell").choose.size() <= Farm.PAGE + 2 and Market.talk("buy:7").choose.size() <= Farm.PAGE + 4, "at the market too")
+
+## Her saved game must never be lost by an update. This file was written by version 0.9.
+func test_a_game_saved_by_version_0_9_goes_on() -> void:
+	var was := Game.save_path; Game.save_path = "res://tests/saves/version_0_9"; check(Game.load_save(), "it opens"); Game.save_path = was
+	var rupees := Game.count("rupees"); var step: String = Story.step.id; check(Game.day >= 2 and step != Story.steps[0].id, "in the middle of the story: day %d, %s" % [Game.day, step])
+	Game.flags.bed_7 = {"step": "growing", "crop": "radish", "watered": true, "grown": 0.9, "at": Bed.now(), "wet": Bed.now() + 0.5}; var b := Bed.new(); b.id = "bed_7"; add_child(b); var f := field()
+	for day in 3: Game.day += 1; Story.new_day()
+	b.tick(); check(b.prompt == "Pick radishes", "what stood in the beds is still there: " + b.prompt); b.use(); check(Game.count("radish") >= 5, "and can be picked"); look(f, 3); f.use(); check(Field.squares().size() == 1, "the new field can be dug")
+	check(Game.flags.wishes.size() == 3 and Game.count("rupees") == rupees and Story.step.id == step, "new wishes, the same money, the same step: %s" % Story.step.id)
