@@ -7,7 +7,7 @@ art/nature/bumps.png   ground normal x z
 art/nature/way.png     r signed metres from the middle of a road / 12 + .5, g metres from a footpath / 6, b gravel over .35, snow under .25, a crop height
 art/nature/crops.png   which of five crops grows on a terrace, 0 none: the seasons paint and grow them (data/seasons.json "fields")
 art/nature/horizon.png how high the mountains stand (sine) looking to compass 105, 150, 190 and 215 (the sun's path): the sun hides behind them"""
-import json, os, sys, numpy as np
+import json, os, re, sys, numpy as np
 from numba import njit, prange
 from scipy.ndimage import gaussian_filter, zoom
 from PIL import Image
@@ -44,9 +44,10 @@ def keep_clear(x, z, world, homes=11., places=13., yard=27., road=5.2, path=2.4)
     return ok
 
 def from_boxes(x, z, world):
-    """metres to the nearest floor or wall, minus inside, 6 at most. data/clear.json (village) plus the house with its porch"""
+    """metres to the nearest floor or wall, minus inside, 6 at most. data/clear.json (village) plus the house with its porch, and a metre round Hari's wheel and Dolma's loom, where people sit and work"""
+    work = [[float(v) for v in re.search(rf'name="{n}" type="Marker3D".*\n.*, (\S+), \S+, (\S+)\)', open('scenes/people.tscn', encoding='utf8').read()).groups()] + [0, 1., 1.] for n in ('potters_wheel', 'loom')]
     a, _, b = world['house'][:3]; best = np.full(np.shape(x), 6.); X, Z = np.ravel(x), np.ravel(z); out = best.ravel()
-    for cx, cz, yaw, w, d in json.load(open('data/clear.json')) + [[a + 4.3, b - 6.5, 0, 6.7, 6.5]]:
+    for cx, cz, yaw, w, d in json.load(open('data/clear.json')) + [[a + 4.3, b - 6.5, 0, 6.7, 6.5]] + work:
         i = np.flatnonzero((abs(X - cx) < w + d + 6) & (abs(Z - cz) < w + d + 6)); p, q, c, s = X[i] - cx, Z[i] - cz, np.cos(yaw), np.sin(yaw); u, v = abs(p * c - q * s) - w, abs(p * s + q * c) - d
         out[i] = np.minimum(out[i], np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0))
     return out.reshape(np.shape(x))
