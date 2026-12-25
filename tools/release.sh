@@ -10,8 +10,8 @@ set -e; cd "$(dirname "$0")/.."; page=bhupas/tara-ghar
 bash tools/test.sh
 code=$(($(grep -oP '^version/code=\K[0-9]+' export_presets.cfg) + 1))          # a phone refuses a lower number than it has
 sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"$1\"/" project.godot
-git commit -qam "chore: version $1"
 bash tools/export.sh windows; bash tools/export.sh android
+git commit -qam "chore: version $1"          # after the export: that also writes down which files stay out
 rm -f build/TaraGhar-Windows.zip; (cd build && /c/Windows/System32/tar.exe -a -cf TaraGhar-Windows.zip TaraGhar)
 git push origin HEAD:main
 gh release create "v$1" build/TaraGhar.apk build/TaraGhar-Windows.zip --repo $page --target main --title "Tara Ghar $1" --notes "$2"

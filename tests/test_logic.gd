@@ -415,6 +415,16 @@ func test_nothing_is_left_out_of_the_finished_game() -> void:
 			if file.get_extension() in ["import", "txt", "uid", "md"] or FileAccess.file_exists(path + ".import") or ResourceLoader.exists(path): continue
 			for preset in ["preset.0", "preset.1"]: check("*." + file.get_extension() in plan.get_value(preset, "include_filter").split(","), "%s goes into the %s game" % [path, plan.get_value(preset, "name")])
 
+## Godot 4.8 forgets on export what a scene says for a packed list whose default is a plain [...]. Hens grazed like cows. Scripts with @tool are safe.
+func test_packed_lists_survive_the_export() -> void:
+	var todo := ["res://scripts"]; var risky := RegEx.create_from_string("@export var \\w+: *Packed\\w+ *= *\\[")
+	while todo:
+		var dir: String = todo.pop_back()
+		for sub in DirAccess.get_directories_at(dir): todo.append(dir.path_join(sub))
+		for file in DirAccess.get_files_at(dir):
+			var text := FileAccess.get_file_as_string(dir.path_join(file)) if file.ends_with(".gd") else ""
+			check(text.begins_with("@tool") or not risky.search(text), file + ": write := PackedStringArray([...]) instead")
+
 func test_the_picture_suits_the_computer() -> void:
 	check(Settings.suits(3.0) == 2, "a fast computer gets Beautiful")
 	check(Settings.suits(8.0) == 1, "a good one gets Normal")
