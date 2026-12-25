@@ -84,3 +84,27 @@ def story():
     n = new("SixthDay", "outside", (-4.7, 5.4, .3), flag="sixth_ready"); box(n, "wood", (-4.99, 2.9, .3), (-4.41, 7.9, .345), HONEY * .8, .012); [box(n, "stone", (-4.9, y, -.2), (-4.5, y + .3, .3), one(STONE * 1.25, .12), .02) for y in (3.1, 5.25, 7.4)]
     cloth(n, -4.95, 2.95, -4.45, 7.85, .349, HONEY, .004, 4, .012, pattern=lambda u, v: np.where((np.abs(u - .5) > .4)[..., None], RED, V(.36, .27, .12) * (1 + .12 * ((v * 60).astype(int) % 2))[..., None]), k=.08); [garland(n, (-5.0, y, .33), (-5.0, y + 1.25, .33), .13, (-1, 0, .2)) for y in (2.9, 4.15, 5.4, 6.65)]
     sixteen(n, lambda i: ((-4.7 + .05 * math.sin(i * 2.1), 3.2 + .292 * i, .362), 40 * i), True)
+
+def crafts():
+    """Tools for the three crafts (scenes/house/pottery.tscn, weaving.tscn, momo.tscn). They are made far from the house, where the light is even."""
+    o = V(-30, -30, .4); hexa = lambda h: (V(*(int(h[i:i + 2], 16) for i in (0, 2, 4))) / 255) ** 2.2; tin = V(.5, .51, .53)
+    def new_(file, name=None): n = part("things/" + file, name or file, o, False); n.put(o); return n
+    n = new_("Bat"); lathe(n, "wood", (0, 0, 0), [(.2, 0), (.2, .012), (0, .012)], V(.17, .13, .1), 20); clay = V(.36, .17, .095)
+    for i in range(7): a = i * 2.4; r = .12 + .01 * i; t = np.linspace(a, a + .9, 5); tube(n, "plaster", np.stack([r * np.cos(t), r * np.sin(t), 0 * t + .012], 1), .006, one(clay, .1), 4, .003)
+    for i, h in enumerate(("c23b4a", "2f7fb0", "f0c26a", "4aa06a")):
+        n = new_("Shuttles", "Shuttle%d" % i); ball(n, "wood", (0, 0, 0), (.085, .019, .011), HONEY * 1.2, 10, 4); tube(n, "cloth", [(-.036, 0, .007), (0, 0, .009), (.036, 0, .007)], .0105, hexa(h), 7)
+    n = new_("Shuttles", "Tray"); box(n, "wood", (-.4, .21, .79), (.4, .32, .81), HONEY * .8, .006); [box(n, "wood", (-.4, y, .81), (.4, y + .012, .822), HONEY * .7) for y in (.21, .308)]
+    n = new_("Beater"); box(n, "wood", (-.42, -.012, .012), (.42, .012, .06), HONEY, .005); k = np.linspace(-.35, .35, 71)[:, None]; e = np.ones_like(k); boxes(n, "wood", np.hstack([k - .0016, -.003 * e, -.012 * e]), np.hstack([k + .0016, .003 * e, .014 * e]), WOOD * 2.4)
+    n = new_("Steamer"); lathe(n, "metal", (0, 0, 0), [(.12, 0), (.135, .012), (.137, .052), (.147, .058), (.147, .064), (.132, .064), (.13, .046), (0, .046)], [tin * .7, tin, tin * 1.15, tin * 1.2, tin * 1.1, tin * .7, tin * .9], 24)
+    for r, m in ((.0, 1), (.035, 6), (.07, 11), (.105, 17)): [boxes(n, "paint", V(r * math.cos(a) - .003, r * math.sin(a) - .003, .0462), V(r * math.cos(a) + .003, r * math.sin(a) + .003, .0466), V(.03, .03, .035)) for a in np.arange(m) * 2 * math.pi / m]
+    for s in (-1, 1): tube(n, "metal", [(s * .137, -.03, .035), (s * .165, -.028, .038), (s * .165, .028, .038), (s * .137, .03, .035)], .005, tin * .8)
+    n = new_("SteamerLid"); lathe(n, "paint", (0, 0, 0), [(.144, 0), (.146, .008), (.13, .02), (.07, .046), (0, .056)], [tin, tin * 1.2, tin * 1.1, tin * 1.2], 24); ball(n, "wood", (0, 0, .068), (.014, .014, .013), HONEY)
+    n = new_("MomoBoard"); lathe(n, "wood", (0, 0, -.022), [(.165, 0), (.17, .006), (.17, .016), (.165, .022), (0, .022)], [HONEY * .7, HONEY, HONEY * 1.1, HONEY * 1.15], 24)
+    for i in range(5): a = i * 2.2; lathe(n, "plaster", (.1 * math.cos(a), .1 * math.sin(a), .0002 * i), [(.02 + .009 * (i % 3), .0002), (0, .0006)], CREAM * .5 + HONEY * .6, 9)                  # flour
+    for i in range(6): lathe(n, "plaster", (-.2 + .004 * (i % 3), .23 - .003 * (i % 2), -.022 + .007 * i), [(.055, 0), (.058, .004), (.05, .007), (0, .007)], V(.8, .7, .53) * (1 - .03 * (i % 2)), 14)
+    lathe(n, "brass", (-.27, 0, -.022), [(.04, 0), (.075, .03), (.082, .05), (.077, .05), (.07, .03), (0, .028)], BRASS, 16); ball(n, "earth", (-.27, 0, .012), (.07, .07, .026), V(.13, .14, .05), 9, 5); r = .055 * G.random(26) ** .5; a = G.uniform(0, 6.28, 26); p = np.stack([-.27 + r * np.cos(a), r * np.sin(a), .035 - r * r * 5], 1); boxes(n, "paint", p - .004, p + .004, np.where(np.arange(26)[:, None] % 3 == 0, V(.7, .2, .06), np.where(np.arange(26)[:, None] % 3 == 1, V(.6, .58, .42), V(.12, .25, .05))))
+    f = F[0]; n = new("ClothRod", "living", (2.05, .53, 2.36), flag="woven"); beam(n, "wood", (1.25, .55, 2.36), (2.85, .55, 2.36), .026, WOOD * 2.8, sides=8)
+    for x in (1.25, 2.85): ball(n, "brass", (x, .55, 2.36), .024, BRASS, 8, 5)
+    for x in (1.45, 2.65): tube(n, "cloth", [(x, .55, 2.36), (2.05, .515, 2.52)], .004, RED, 4)
+    ball(n, "metal", (2.05, .51, 2.52), .012, IRON, 6, 4)
+    n = new("MomoPlate", "kitchen", (2.3, 9.76, F[2] + .401), flag="momo_folded"); lathe(n, "brass", (2.3, 9.76, F[2] + .401), [(.075, 0), (.12, .012), (.125, .018), (.118, .018), (.075, .007), (0, .007)], BRASS, 20)
