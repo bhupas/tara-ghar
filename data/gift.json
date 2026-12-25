@@ -5,7 +5,7 @@
 "names": {"bhupas": "Buda"},
 "letter": ["Dear {to},", "", "our first year was only 216 days long,", "from 29 May to New Year's Eve.", "", "108 of them are yours.", "You have lit every single one.", "", "The other 108 are mine.", "Now look up.", "", "B."],
 "letter_true": ["Dear {to},", "", "you know this letter.", "You have read it once, asleep.", "", "108 of them are yours.", "You have lit every single one.", "The other 108 are mine.", "", "This time it is real. Look up.", "", "B."],
-"letter_dreamt": ["Happy New Year, {to}.", "", "That was only a dream.", "It comes true when the last lamp burns.", "Then I walk up the road, and I stay.", "", "I had the same dream.", "", "B."],
+"letter_dreamt": ["Happy New Year, {to}.", "", "That was only a dream.", "It comes true when all lamps burn.", "Then I walk up the road, and I stay.", "", "I had the same dream.", "", "B."],
 "talks": {
 "page_1": {"lines": [["note", "Behind the last ring somebody has pushed a small piece of paper. It is not Kanchha's handwriting."], ["note", "\"29 May 2024. The first day. I said hello. I do not remember one other word I said. B.\""]]},
 "page_2": {"lines": [["note", "Another piece of paper, folded very small."], ["note", "\"I am in love. I told a goat first. The goat was not surprised. B.\""]]},
