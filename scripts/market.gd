@@ -7,7 +7,7 @@ static func open() -> bool:
 	return Game.hour >= 7.0 and Game.hour < 18.0
 
 static func wanted() -> String:
-	var grows: Array = goods.sell.keys().filter(func(crop: String) -> bool: return not goods.sell[crop].has("fish"))        # not everybody has a rod
+	var grows: Array = goods.sell.keys().filter(func(crop: String) -> bool: return not goods.sell[crop].has("fish") and Farm.can(crop))        # not everybody has a rod
 	return grows[hash("wish%d" % Game.day) % grows.size()]
 
 static func price(crop: String) -> int:
@@ -17,23 +17,24 @@ static func price(crop: String) -> int:
 static func sell(crop: String, amount: int) -> bool:
 	if not Game.take(crop, amount):
 		return false
-	Game.give("rupees", price(crop) * amount)
+	Farm.earn(price(crop) * amount)
 	Game.set_flag("sold_" + crop, Game.day)
 	return true
 
 static func buy(item: String) -> bool:
-	var stall: Dictionary = [goods.animals, goods.timber, goods.buy].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
+	var stall: Dictionary = [goods.animals, goods.timber, goods.farm, goods.buy].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
 		if item not in ["rice", "lentils"] or Game.count(item) > 0:
 			return false
 		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach
-	Game.give(item, stall[item].get("amount", 1))
+	if stall == goods.farm: Game.set_flag(item); Story.toast.emit(Farm.data.words.bought)
+	else: Game.give(item, stall[item].get("amount", 1))
 	return true
 
 ## The answers to choose from at a stall, in the same form as any other talk.
-static func talk(stall: String) -> Dictionary:
-	var answers := []
+static func talk(about: String) -> Dictionary:
+	var answers := []; var more := []; var stall := about.get_slice(":", 0); var from := int(about.get_slice(":", 1)) if ":" in about else 0
 	match stall:
 		"sell":
 			for crop: String in goods.sell:
@@ -41,16 +42,16 @@ static func talk(stall: String) -> Dictionary:
 				if have:
 					var it: Dictionary = goods.sell[crop]
 					answers.append({"text": "Sell %d %s for %d rupees" % [have, it.one if have == 1 else it.many, have * price(crop)], "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
-		"buy", "animals", "timber":
+		"buy", "animals", "timber", "farm":
 			var shelf: Dictionary = goods[stall]
 			for item: String in shelf:
+				if Game.has_flag(item) or Game.count(item) >= shelf[item].get("most", 1e9): continue
 				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
-			if stall == "buy": answers.append({"text": "Planks, rope, slates ...", "go": "market_timber"})
+			if stall == "buy": more = [{"text": "Planks, rope, slates ...", "go": "market_timber"}, {"text": "Tools and things for the farm ...", "go": "market_farm"}]
 		"board":
 			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],
 				["note", goods.news[goods.news.keys().filter(func(lamps: String) -> bool: return Game.lamps.size() >= int(lamps)).back()]]]}        # the last thing that changed, see scripts/village/shown.gd
 	var line := "You have %d rupees." % Game.count("rupees")
 	if stall == "sell" and answers.is_empty():
 		return {"lines": [["market", "Nothing to sell? Then sit. Sitting is free."]]}
-	answers.append({"text": "That is all, thank you"})
-	return {"lines": [["market", line]], "choose": answers}
+	return {"lines": [["market", line]], "choose": Farm.page(answers, "market_" + stall, from) + more + [{"text": "That is all, thank you"}]}

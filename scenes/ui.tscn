@@ -457,6 +457,54 @@ offset_bottom = 66
 label_settings = SubResource("inksmall")
 horizontal_alignment = 1
 
+[node name="Farm" type="Control" parent="Book/Page"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Left" type="RichTextLabel" parent="Book/Page/Farm"]
+layout_mode = 0
+offset_left = 90
+offset_top = 60
+offset_right = 650
+offset_bottom = 860
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.24, 0.14, 0.09, 1)
+theme_override_constants/line_separation = -8
+theme_override_fonts/normal_font = ExtResource("8")
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Right" type="RichTextLabel" parent="Book/Page/Farm"]
+layout_mode = 0
+offset_left = 720
+offset_top = 60
+offset_right = 1430
+offset_bottom = 880
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.24, 0.14, 0.09, 1)
+theme_override_constants/line_separation = -8
+theme_override_fonts/normal_font = ExtResource("8")
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Turn" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 90
+offset_top = -62
+offset_right = 400
+offset_bottom = -24
+label_settings = SubResource("inksmall")
+
 [node name="Letter" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
