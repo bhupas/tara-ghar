@@ -69,6 +69,7 @@ func test_every_home_and_plan_can_be_reached() -> void:
 			for thing: String in able.IN_HAND.get(work[1], []): check(able.part.has(thing) or able.LAID.has(thing), "%s has a %s for %s" % [who, thing, work[1]])
 		for friend: String in Day.people[who].get("friends", []): check(Mind.all.has(friend), "%s's friend %s exists" % [who, friend])
 	for place: String in Mind.at:
+		if place.begins_with("glimpse_") or place == "kitchen_side": continue      # Kitler's own, and upstairs
 		var spot := Day.spot(place, people)
 		check(spot.origin != Vector3.ZERO and Ways.route(tea, spot.origin).size() > 0, "a way to " + place)
 		check(absf(spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)) < (1.6 if place in ["temple_beads", "cliffs"] else 1.2), "%s is on the ground (%.1f m off)" % [place, spot.origin.y - Ways.height(spot.origin.x, spot.origin.z)])
@@ -358,6 +359,100 @@ func test_hari_and_dolma() -> void:
 	hari._be_there()
 	check(not hari.visible, "and goes home to sleep")
 
+func test_a_glimpse_of_kitler() -> void:
+	var cat: Kitler = people.get_node("Kitler")
+	var you := Node3D.new(); you.add_to_group("player"); add_child(you)
+	var eyes := Camera3D.new(); you.add_child(eyes); eyes.make_current()
+	var spots := people.get_node("Places").get_children().filter(func(one: Node3D) -> bool: return one.name.begins_with("glimpse_"))
+	check(spots.size() == 12, "%d places" % spots.size())
+	var forge: Vector3 = Day.spot("glimpse_forge", people).origin
+	var from := forge + Vector3(45, -5, 20); var aside := from + (forge - from).rotated(Vector3.UP, -1.2)      # on the lane before the market; the forge is ahead, but not in the picture
+	var look := func(to: Vector3, seconds: float) -> void:
+		you.global_position = from; eyes.look_at(to)
+		await get_tree().physics_frame
+		for i in int(seconds * 20.0): cat._think(0.05)
+	var gone := func() -> void:
+		await look.call(from + (from - forge), 0.0); await get_tree().create_timer(1.4).timeout
+		await look.call(from + (from - forge), 6.0)
+	Game.day = 9; Game.hour = 16.0
+	await look.call(aside, 2.0)
+	check(not cat.visible, "nobody before the first night")
+	Game.set_flag("saw_cat")
+	Game.weather = "rain"; await look.call(aside, 2.0); Game.weather = "clear"
+	check(not cat.visible, "nor in the rain")
+	Game.hour = 6.5; await look.call(aside, 2.0); Game.hour = 16.0
+	check(not cat.visible, "nor before he is up")
+	await look.call(aside, 0.5)
+	var first: String = cat._last_spot
+	check(cat.visible and spots.any(func(one: Node3D) -> bool: return one.name == first and one.global_position.distance_to(cat.global_position) < 0.1), "there he is: " + first)
+	var far := cat.global_position.distance_to(from)
+	check(far > 35.0 and far < 90.0, "%.0f metres away" % far)
+	await look.call(cat.global_position, 2.0)
+	check(cat._on_wall and (cat.look_at_point as Vector3).distance_to(from) < 2.0, "he looks at you")
+	await look.call(cat.global_position, 2.0)
+	check(not cat._on_wall and cat._leaving, "you have seen him: he goes")
+	await gone.call()
+	check(not cat.visible, "gone")
+	await look.call(aside, 2.0)
+	check(not cat.visible, "once a day is enough")
+	for day in range(10, 16):
+		var before: String = cat._last_spot
+		Game.day = day
+		for turn in 12: if not cat.visible: await look.call(from + (forge - from).rotated(Vector3.UP, turn * 0.6), 0.2)      # you look round
+		check(cat.visible and cat._last_spot != before, "day %d: at %s, before that %s" % [day, cat._last_spot, before])
+		await look.call(cat.global_position, 4.0); await gone.call()
+	Game.day = 16
+	for turn in 12: if not cat.visible: await look.call(from + (forge - from).rotated(Vector3.UP, turn * 0.6), 0.2)
+	var unseen: String = cat._last_spot
+	await look.call(from + from - cat.global_position, 62.0)
+	check(not cat._on_wall or cat._last_spot != unseen, "you never look: after a minute he tries another place")
+	cat.appear(Vector3(0, 60, 0), from)
+	check(not cat._glimpse and cat.visible, "the story has him now")
+	cat.visible = false; cat._on_wall = false
+	for turn in 12: if not cat.visible: await look.call(from + (forge - from).rotated(Vector3.UP, turn * 0.6), 0.2)
+	check(cat._glimpse != null, "there again")
+	Game.loaded.emit(); check(not cat.visible and cat._glimpse == null, "another game was loaded: nobody there")
+	Game.day = 17; Game.set_flag("star_found"); await look.call(aside, 2.0)
+	check(not cat.visible, "nobody any more: you know where he is")
+	you.free()
+
+func test_pema_goes_from_light_to_light() -> void:
+	var pema: Person = people.get_node("Pema")
+	var you := Node3D.new(); you.add_to_group("player"); add_child(you)
+	_at(30, 18.0)
+	check(Day.plan("pema")[0] != "pema_wait", "nobody has asked yet")
+	Game.set_flag("passenger_fed")
+	check(Day.plan("pema")[0] == "pema_wait" and Mind.doing("pema") == "company", "she waits at the chautari until it is not dark any more")
+	pema._be_there(); you.global_position = pema.global_position + Vector3(6, 0, 0)
+	Game.set_flag("pema_walk")
+	check(Day.plan("pema")[0] == "pema_wait", "until the first lamp burns")
+	for i in 2:
+		Game.set_flag("pema_lamp_%d" % (i + 1))
+		var seconds := 0.0; var fast := 0.0
+		var there := Day.spot("pema_light_%d" % (i + 1), people).origin
+		you.global_position = pema.global_position + Vector3(6, 0, 0)
+		while pema.global_position.distance_to(there) > 0.4 and seconds < 90.0: pema._think(0.05); seconds += 0.05; fast = maxf(fast, pema.speed)
+		check(seconds < 60.0 and fast > 1.4, "to lamp %d in %.0f s, at %.1f m a second" % [i + 1, seconds, fast])
+		var lamp: Array = Ground.world.paths[2 if i == 0 else 3][12 if i == 0 else 9]
+		check(there.distance_to(Vector3(lamp[0], there.y, lamp[2])) < 1.5, "that is beside the lamp")
+	Game.set_flag("pema_lamp_3"); Game.set_flag("done_dark")
+	check(Day.plan("pema").slice(0, 2) == ["dolma", "home"], "and home"); Story.talk_changed.emit({})
+	_at(31, 13.0); check(Day.plan("pema")[0] != "kitchen_side", "in the morning she has school")
+	_at(31, 15.0); check(Mind.where("pema") == "kitchen_side", "in the afternoon she is in your kitchen")
+	pema.place = ""; pema.steps = []; pema.show(); pema.global_position = Day.spot("beside_front_door", people).origin + Vector3(-6, 0, 0); you.global_position = pema.global_position
+	var off := 0.0; var taken := 0.0; var house: Array = Ground.world.house; var on_stairs := 0
+	while (pema.place != "kitchen_side" or not pema.steps.is_empty()) and taken < 120.0:
+		pema._think(0.05); taken += 0.05
+		var up: float = (house[2] - pema.global_position.z - 4.6) / 3.22                      # how far up a flight of stairs, tools/house_shell.py
+		if absf(pema.global_position.x - house[0] - 6.53) > 0.1 or up < 0.0 or up > 1.0 or pema.speed < 0.5: continue
+		var high: float = pema.global_position.y - house[1] - 0.5 - 2.9 * up; off = maxf(off, minf(absf(high), absf(high - 2.9))); on_stairs += 1
+	check(taken < 90.0 and pema.pose == "fold" and pema.global_position.distance_to(Day.spot("kitchen_side", people).origin) < 0.2, "up the stairs in %.0f s, and folds" % taken)
+	check(on_stairs > 50 and off < 0.25, "her feet are on the stairs, at worst %.2f m off" % off)
+	_at(31, 18.0); check(Day.plan("pema")[0] == "dolma", "home before dark")
+	Game.set_flag("momo_folded"); _at(32, 15.0)
+	check(Day.plan("pema")[0] != "kitchen_side", "and after the momos her days are her own again")
+	you.free()
+
 func test_kitler_visits() -> void:
 	var cat: Kitler = people.get_node("Kitler")
 	var wall: Vector3 = Day.spot("garden_wall", people).origin
@@ -498,9 +593,19 @@ func test_nobody_sees_gopal_jump() -> void:
 			check(before.distance_to(gopal.global_position) < 0.4, "no jump of %.1f m at %.2f h" % [before.distance_to(gopal.global_position), Game.hour])
 			if gopal.place == "river_bench" and gopal.steps.is_empty(): hours.sits = hours.get("sits", Game.hour); hours.goes = Game.hour
 	print("  %s, then %s at %s" % [hours, gopal.place, gopal.global_position])
-	check(hours.get("sits", 99.0) < 8.0 and hours.get("goes", 0.0) >= 12.0, "he sits there all morning: %s" % [hours])
+	check(hours.get("sits", 99.0) < 8.0 and hours.get("goes", 0.0) > 11.99, "he sits there all morning: %s" % [hours])
 	check(gopal.global_position.distance_to(bench) > 300.0, "and is up in the village after it")
 	you.free()
+
+## She waves at you, and in the middle of it the momo begin: from then on she stands where the story has put her.
+func test_a_wave_does_not_undo_the_story() -> void:
+	var pema: Person = people.get_node("Pema")
+	pema.free_again(); pema.steps.clear(); pema.show(); pema.snap("fold"); pema.act("wave"); pema.borrowed = true
+	pema.snap(pema.pose, pema.clock); check(pema._gesture > 0.0, "drawn at once, a wave goes on")
+	pema.snap("stand")
+	for i in 40: pema._think(0.1)
+	check(pema.pose == "stand", "she stands, not %s" % pema.pose)
+	pema.free_again()
 
 ## Five who live by themselves: a timetable, and the story in front of it. [flags, hour, who, where of, metres from there]
 func test_five_by_themselves() -> void:

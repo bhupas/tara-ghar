@@ -8,19 +8,20 @@ var shots := false
 var _name := ""
 
 func _ready() -> void:
-	Game.save_path = "user://moments_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
+	Game.save_path = "user://moments_save_%d" % OS.get_process_id();          # several run side by side
+	Settings.path = Game.save_path + ".cfg"; Main.fresh = true
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
 	main.ui.closed.emit(); await _wait(1.0); main.player.get_off(); Game.weather = "clear"
 	for flag: String in ["door_fell", "stove_lit", "room_living", "room_kitchen", "room_bedroom", "room_nook", "met_hajurba", "met_maya", "saw_gift", "saw_clapper", "saw_cat_wall"]: Game.flags[flag] = true
 	var only: Array = Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word != "moments"); shots = "shots" in only
-	for scene: String in ["telescope", "echo", "storm", "colour", "last_lamp", "home", "new_year", "cat", "race", "bus", "star"]:
+	for scene: String in ["telescope", "echo", "storm", "colour", "last_lamp", "home", "dream", "new_year", "new_year_true", "cat", "race", "bus", "star"]:
 		if only.size() > (1 if shots else 0) and scene not in only: continue
 		_name = scene; print(scene); await _until_said(""); await call("_" + scene)
 		await _until(func() -> bool: return not main.get_node("Moments")._busy and main.ui.mode == "play" and not main.player.frozen, 20.0, scene + " ends and you are free")
 	print("MOMENTS ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
-	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://moments_save" + ending)
+	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
 
 func _telescope() -> void:
@@ -54,14 +55,41 @@ func _home() -> void:
 	await _wait(6.0); var cat: Kitler = main.get_node("People/Kitler"); _true(cat.visible and cat.global_position.distance_to(main.get_node("Moments/Bowl").global_position) < 1.0, "he sits at his empty bowl, at %s" % cat.global_position)
 	_true(main.get_node("Moments/Star").global_position.y > 100.0, "the star hangs over the house")
 
+## On New Year's Day she dreams the end, in the middle of the story and on her bicycle, and everything is as it was afterwards, also in the file.
+func _dream() -> void:
+	_true(Moments.is_new_year({"month": 1, "day": 1}) and not Moments.is_new_year({"month": 12, "day": 31}) and not Moments.is_new_year({"month": 1, "day": 8}), "only in the first week of January")
+	_step("race"); Game.lamps = range(1, 24); Game.day = 5; Game.hour = 10.0; for flag: String in ["he_came", "he_is_home", "new_year", "year_ends", "cat_topi", "b_came"]: Game.flags.erase(flag)
+	Game.set_flag("season", "autumn"); Game.items = {"log": 2}; Game.loaded.emit(); main.player.put(Ground.on(-84.0, 134.0) + Vector3.UP * 0.1, 0.4); main.place_bike(main.player.global_position, 0.4); main.player.get_on(main.bike); await _wait(1.0); await _until_said("")
+	var there := main.bike.global_position; var kitler: Kitler = main.get_node("Moments").kitler; var him: Person = main.get_node("People/Bhupas"); var saw_cat := kitler.visible
+	Story.moment.emit("dream"); await _until(func() -> bool: return Story.talk == Story.talks.dream, 5.0, "her eyes fall shut"); await _shot("sleepy"); await _until_said("")
+	await _until(func() -> bool: return main.ui.mode == "letter", 12.0, "the letter of the dream"); _true(Game.lamps.size() == 108 and Game.flags.season == "winter", "every lamp burns in the dream"); main.ui.closed.emit(); await _wait(6.0); await _shot("roof"); await _until_said("")
+	_true(FileAccess.open(Game.save_path, FileAccess.READ).get_var().lamps.size() == 23 and Game.save() == OK and FileAccess.open(Game.save_path, FileAccess.READ).get_var().lamps.size() == 23, "nothing of it is written down")
+	for id: String in ["b_light", "b_comes", "b_topi"]:
+		await _until(func() -> bool: return Story.talk == Story.talks[id], 45.0, "in the dream: " + id)
+		if id == "b_comes": await _shot("comes"); _true(him.visible, "he is there")
+		await _until_said("")
+	await _wait(9.5); await _shot("card"); await _until(func() -> bool: return Story.talk == Story.talks.dream_over, 30.0, "she wakes up"); await _shot("awake"); await _until_said("")
+	await _until(func() -> bool: return main.ui.mode == "letter", 5.0, "paper in her hand"); await _wait(2.0); _true("only a dream" in main.ui.get_node("Letter/Sheet/Words").text, "and what it says"); await _shot("paper"); main.ui.closed.emit(); await _wait(1.0)
+	_true(Game.lamps.size() == 23 and Story.step.id == "race" and Game.day == 5 and Game.items == {"log": 2} and Game.flags.season == "autumn" and absf(Game.hour - 10.0) < 0.5, "the story stands where it stood: %d lamps, %s, day %d, %.1f h" % [Game.lamps.size(), Story.step.id, Game.day, Game.hour])
+	_true(main.player.bike != null and main.bike.global_position.distance_to(there) < 2.0, "she sits on her bicycle where she was"); _true(not Game.has_flag("new_year") and not Game.has_flag("b_came") and Game.has_flag("dreamt"), "only the dream is remembered")
+	_true(not main.get_node("Moments/Wishes").visible and not main.get_node("Moments/Lantern").visible and not him.visible and not kitler._topi.visible and kitler.visible == saw_cat, "no paw, no lantern, nobody on the step, no topi")
+	var kept: Dictionary = FileAccess.open(Game.save_path, FileAccess.READ).get_var(); _true(kept.flags.has("dreamt") and kept.lamps.size() == 23, "that is what is written down"); main.player.get_off()
+
 func _new_year() -> void:
-	Game.lamps = range(1, 109); Game.set_flag("he_came"); Game.set_flag("he_is_home"); Game.set_flag("season", "winter"); Game.set_flag("year_ends"); await _until_said(""); Game.loaded.emit(); Game.hour = 19.0; await _wait(1.0); await _until_said(""); _step("new_year"); var day := Game.day
+	await _end_of_the_year("")
+
+## As it is for whoever has dreamt it before: other words.
+func _new_year_true() -> void:
+	Game.set_flag("dreamt"); await _end_of_the_year("_true")
+
+func _end_of_the_year(dreamt: String) -> void:
+	Game.lamps = range(1, 109); Game.set_flag("new_year", false); Game.set_flag("he_came"); Game.set_flag("he_is_home"); Game.set_flag("season", "winter"); Game.set_flag("year_ends"); await _until_said(""); Game.loaded.emit(); Game.hour = 19.0; await _wait(1.0); await _until_said(""); _step("new_year"); var day := Game.day
 	Story.moment.emit("new_year"); await _until(func() -> bool: return main.ui.mode == "letter", 8.0, "the last letter opens"); await _wait(2.0); await _shot("letter")
-	var words: String = main.ui.get_node("Letter/Sheet/Words").text; _true("216 days" in words and not "{" in words, "it says what it should: " + words)
-	main.ui.closed.emit(); await _wait(4.0); await _shot("roof"); await _wait(1.0); await _until_said("")
+	var words: String = main.ui.get_node("Letter/Sheet/Words").text; _true(("asleep" if dreamt else "216 days") in words and not "{" in words, "it says what it should: " + words)
+	main.ui.closed.emit(); await _wait(4.0); await _shot("roof"); var hat: Node3D = main.get_node("Moments").kitler._topi; _true(not hat.visible, "he has no topi yet"); await _wait(1.0); await _until_said("")
 	for i in 4: await _wait(5.0); await _shot("rise_%d" % i)
-	await _until(func() -> bool: return Story.talk == Story.talks.b_light, 12.0, "one light is missing"); await _until_said(""); var him: Person = main.get_node("People/Bhupas"); await _wait(7.0); await _shot("lantern")
-	await _until(func() -> bool: return Story.talk == Story.talks.b_comes, 40.0, "he stands before you"); _true(him.visible and him.global_position.distance_to(main.player.global_position) < 4.0, "he is near: %s" % him.global_position); await _shot("comes"); await _until_said("cat_topi"); await _wait(3.6); await _shot("topi")
+	await _until(func() -> bool: return Story.talk == Story.talks["b_light" + dreamt], 12.0, "one light is missing"); await _until_said(""); var him: Person = main.get_node("People/Bhupas"); await _wait(7.0); await _shot("lantern")
+	await _until(func() -> bool: return Story.talk == Story.talks["b_comes" + dreamt], 40.0, "he stands before you"); _true(him.visible and him.global_position.distance_to(main.player.global_position) < 4.0, "he is near: %s" % him.global_position); await _shot("comes"); await _until_said("cat_topi"); _true(hat.visible, "now he has"); await _wait(3.6); await _shot("topi")
 	await _until(func() -> bool: return Story.talk == Story.talks.b_topi, 8.0, "whose topi it is"); await _until_said(""); await _wait(5.5); await _shot("beside"); await _wait(4.0); await _shot("card"); await _wait(10.5); await _shot("card_2")
 	await _until(func() -> bool: return Story.talk == Story.talks.the_end, 40.0, "the last words"); await _until_said("new_year"); await _wait(1.0)
 	_true(him.pose.begins_with("sit") and him.global_position.distance_to(main.get_node("People/Places/b_step").global_position) < 0.4, "he sits beside you: %s at %s" % [him.pose, him.global_position]); _true(not him.borrowed, "and has a day of his own")

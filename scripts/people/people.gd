@@ -119,7 +119,7 @@ func _weigh(one: Puppet) -> void:
 	one.far = metres * _high / 0.7                             # 0.7: the ordinary lens
 	one.near = one.far < 12.0
 	var in_picture := one.visible and (metres < 3.0 or (front > 0.0 and absf(to.dot(_right)) < front * _wide + 1.5 and absf(to.dot(_up)) < front * _high + 2.5))
-	if in_picture and one.far < (MOVES if one.speed > 0.05 else STANDS):
+	if in_picture and one.far < (Puppet.FAR if one is Kitler else MOVES if one.speed > 0.05 else STANDS):
 		var still := one._still()
 		one.worth = (1.0 if still else 2.5) / maxf(one.far, 4.0)
 	else: one.worth = 0.0

@@ -12,6 +12,8 @@ const POSES := {
 		"foot_l": Vector3(-0.012, -0.045, -0.045), "foot_r": Vector3(0.012, -0.045, -0.045), "toes": Vector3(62, 0, 0.2), "tail": Vector3(58, 92, 0), "curl": Vector3(0, 20, -58), "head": Vector3(-4, 0, 0), "eyes": Vector3(13, 24, 7)},
 	"sleep": {"hip_at": Vector3(-0.05, -0.147, -0.03), "hips": Vector3(0, 0, 74), "spine": Vector3(-50, 0, 0), "chest": Vector3(-52, 0, 0), "neck": Vector3(-34, 0, 0), "head": Vector3(-12, -172, 0), "hand_l": Vector3(0.05, -0.008, 0.1), "hand_r": Vector3(0.0, 0.0, 0.09),
 		"foot_l": Vector3(0.09, -0.045, -0.09), "foot_r": Vector3(0.02, -0.03, -0.08), "toes": Vector3(70, 0, 0), "tail": Vector3(38, 48, 0), "curl": Vector3(0, 27, -38), "eyes": Vector3(0, 0, 4)},
+	"round_star": {"hip_at": Vector3(-0.105, -0.147, 0.075), "hips": Vector3(0, 26, 74), "spine": Vector3(-44, 0, 0), "chest": Vector3(-50, 0, 0), "neck": Vector3(-40, 0, 0), "head": Vector3(-20, -172, -10), "hand_l": Vector3(0.15, 0.06, 0.17), "hand_r": Vector3(0.085, -0.01, 0.13),
+		"foot_l": Vector3(0.04, -0.045, 0.09), "foot_r": Vector3(-0.02, -0.03, 0.09), "toes": Vector3(70, 0, 0), "tail": Vector3(38, 66, 0), "curl": Vector3(0, 22, -38), "eyes": Vector3(0, 0, 4)},      # curled round a ball 0.15 m wide that lies 0.03 m to his right and 0.115 m behind him
 	"crouch": {"hip_at": Vector3(0, -0.075, 0.02), "hips": Vector3(9, 0, 0), "chest": Vector3(6, 0, 0), "head": Vector3(22, 0, 0), "tail": Vector3(16, 0, 0), "curl": Vector3(-4, 0, 0), "eyes": Vector3(34, 40, 6)},
 	"leap": {"hip_at": Vector3(0, 0.05, 0), "hips": Vector3(30, 0, 0), "spine": Vector3(-6, 0, 0), "chest": Vector3(-8, 0, 0), "hand_l": Vector3(0, 0.15, -0.1), "hand_r": Vector3(0, 0.14, -0.09), "turn_l": Vector3(40, 0, 0), "turn_r": Vector3(40, 0, 0),
 		"foot_l": Vector3(0, -0.04, 0.09), "foot_r": Vector3(0, -0.035, 0.1), "toes": Vector3(-70, 0, 0), "tail": Vector3(10, 0, 0), "curl": Vector3(-5, 0, 0), "head": Vector3(12, 0, 0), "eyes": Vector3(36, 40, 6)},
@@ -32,10 +34,15 @@ var _leaving := false
 var _leaving_for := 0.0
 var _low := false                ## he leaves over the ground, not over a roof
 var _size := 1.0
-var _on_wall := false            ## he visits Tara Ghar
+var _on_wall := false            ## he is somewhere of his own accord: on your garden wall, or for a glimpse
 var _topi: MeshInstance3D          ## it was meant for somebody else
 var _seen_for := 0.0             ## seconds you have had him in the picture there
 var _gone_on := -1               ## the day he left again
+var _glimpse: Node3D = null      ## the place where you may catch a glimpse of him just now
+var _last_spot := ""             ## and the one before: never the same twice in a row
+var _glimpsed := -1              ## the day you last did
+var _there_for := 0.0            ## seconds he has been there
+var _spots: Array = []           ## the twelve places for that
 
 func _poses() -> Dictionary:
 	return POSES.merged({"groom": SAT.merged({"spine": Vector3(2, 0, 0), "chest": Vector3(-6, 0, 0), "hand_r": Vector3(-0.022, 0.172, -0.105), "turn_r": Vector3(-60, 0, 0), "head": Vector3(-30, -8, 0), "eyes": Vector3(6, 14, 6)}, true)})
@@ -47,27 +54,28 @@ func _ready() -> void:
 	super()
 	if get_tree().current_scene != self and not at_home: visible = false
 	Game.loaded.connect(func() -> void:
-		if _on_wall: _on_wall = false; visible = false
+		if _on_wall: _on_wall = false; _glimpse = null; visible = false
 		_gone_on = -1; _topi.visible = Game.has_flag("cat_topi"))
 	_topi = _tie("topi_small", "head"); _topi.position = Vector3(0, 0.052, -0.018); _topi.visible = Game.has_flag("cat_topi")
-	Game.flag_set.connect(func(flag: String, _v: Variant) -> void: if flag == "cat_topi": _topi.show(); create_tween().tween_property(_topi, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.01).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	Game.flag_set.connect(func(flag: String, on: Variant) -> void: if flag == "cat_topi": _topi.visible = on; if on: create_tween().tween_property(_topi, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.01).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 ## He is there: on a wall, a roof, a cushion. facing is a point he looks towards, pose one of POSES.
 func appear(place: Vector3, facing: Vector3, how := "sit") -> void:
 	global_position = place
 	var way := facing - place
 	rotation = Vector3(0, atan2(-way.x, -way.z), 0)
-	_leaving = false; _path = []; speed = 0.0; walking = 0.0; visible = true
+	_leaving = false; _path = []; speed = 0.0; walking = 0.0; visible = true; _glimpse = null; look_at_point = null
 	snap(how, randf() * 20.0)
 	_until = 3.0; _mood = 0
 
-## He gets up, walks away from you and is gone once something hides him. He never just vanishes.
-func leave() -> void:
+## He gets up, walks away from you (or to this point) and is gone once something hides him. He never just vanishes.
+func leave(along: Variant = null) -> void:
 	if not visible or _leaving: return
 	_leaving = true; _leaving_for = 0.0; look_at_point = null
 	var player := _player()
 	var away := (global_position - player.global_position) if player else global_basis.z * -1.0
 	away.y = 0.0
+	if along: _low = true; return walk([along], TROT, "stand")
 	var on_roof := global_position.y > Ground.height(global_position.x, global_position.z) + 1.5
 	var to := global_position + away.normalized() * (6.0 if on_roof else 40.0)
 	to.y = global_position.y - 4.0 if on_roof else Ground.height(to.x, to.z)   # over the ridge and down the other side
@@ -114,14 +122,57 @@ func _visit(delta: float) -> void:
 		if before < 3.0 and _seen_for >= 3.0: Story.moment.emit("cat_wall")
 	elif _seen_for >= 3.0: _seen_for += delta
 	if evening and _seen_for < 9.0 and player.global_position.distance_to(global_position) > 5.0: return
-	_on_wall = false; _gone_on = Game.day
-	var down := global_position - place.global_basis.z * 1.0
-	jump_to(Vector3(down.x, Ground.height(down.x, down.z), down.z), "stand")
+	_gone_on = Game.day
+	_go_down(global_position - place.global_basis.z)
+
+## About once a day he is somewhere ahead, on a ridge, a wall, a rail or a stone. He was there before you looked, he looks at
+## you, and he goes when you have seen him for a few seconds or come too near. If you never notice him he tries another place.
+func _show_himself(delta: float) -> void:
+	var player := _player()
+	if player == null: return
+	if _glimpse == null:
+		if visible or Game.day == _glimpsed or Game.hour < 7.0 + absi(hash(["glimpse", Game.day])) % 8 or Game.hour > 17.0 or Game.weather == "rain": return
+		if not Story.holds("saw_cat") or Story.holds("star_found") or Story.holds("he_is_home") or not Story.talk.is_empty(): return
+		var story := get_node_or_null("../../Moments")
+		if story and (story._busy or story._cat_at != ""): return
+		var eye := get_viewport().get_camera_3d(); var here := player.global_position
+		if eye == null or Sound.indoors(here): return
+		if _spots.is_empty(): _spots = get_node("../Places").get_children().filter(func(spot: Node3D) -> bool: return spot.name.begins_with("glimpse_"))
+		var free := _spots.filter(func(spot: Node3D) -> bool:
+			var way := spot.global_position - here
+			return spot.name != _last_spot and way.length() > 35.0 and way.length() < 90.0 and way.normalized().dot(-eye.global_basis.z) > 0.2 and not seen(spot.global_position - Vector3.UP * 0.7))
+		if free.is_empty(): return
+		var place: Node3D = free.pick_random()
+		appear(place.global_position, here); far_size = 0.014
+		_glimpse = place; _last_spot = place.name; _on_wall = true; _seen_for = 0.0; _there_for = 0.0
+		return
+	_there_for += delta
+	look_at_point = player.global_position + Vector3(0, 1.6, 0)
+	var metres := player.global_position.distance_to(global_position)
+	var in_sight := seen(global_position - Vector3.UP * 0.7)
+	if in_sight:
+		var middle := -get_viewport().get_camera_3d().global_basis.z
+		_seen_for += delta * (1.0 if middle.dot((global_position - player.global_position).normalized()) > 0.9 else 0.3)      # at the edge of the picture he is easily missed
+	elif _there_for > 60.0 or metres > 110.0: _glimpse = null; _on_wall = false; visible = false; return
+	if _seen_for < 3.5 and metres > 20.0: return
+	_glimpsed = Game.day
+	var ways := _glimpse.get_children(); _glimpse = null           # a bridge has two ends: he takes the one that is farther from you
+	ways.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(player.global_position) > b.global_position.distance_to(player.global_position))
+	if global_position.y > Ways.height(global_position.x, global_position.z) + 2.6: _on_wall = false; return leave()      # over the roof
+	var off: Vector3 = (ways[0].global_position if ways else global_position * 2.0 - player.global_position) - global_position
+	off.y = 0.0
+	_go_down(global_position + off.normalized() * 1.6, ways[0].global_position if ways else null)
+
+## Down from where he sits, and off.
+func _go_down(to: Vector3, along: Variant = null) -> void:
+	_on_wall = false; _leaving = true; _leaving_for = 0.0; look_at_point = null
+	jump_to(Vector3(to.x, Ways.height(to.x, to.z), to.z), "stand")
 	await get_tree().create_timer(1.2).timeout
-	leave()
+	if _leaving: _leaving = false; leave(along)                  # else he is needed somewhere already
 
 func _think(delta: float) -> void:
-	_visit(delta)
+	if not _glimpse: _visit(delta)
+	if _glimpse or not _on_wall: _show_himself(delta)
 	if not visible: return
 	if at_home and _path.is_empty() and clock > _until and _mood == 0: _live()
 	if _path.is_empty(): speed = move_toward(speed, 0.0, delta * 3.0)
@@ -136,7 +187,7 @@ func _think(delta: float) -> void:
 			rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), delta * 4.0)
 			if absf(angle_difference(rotation.y, atan2(-way.x, -way.z))) < 0.8:
 				global_position += way * minf(1.0, speed * delta / flat)
-				if _leaving and _low: global_position.y = Ground.height(global_position.x, global_position.z)
+				if _leaving and _low: global_position.y = Ways.height(global_position.x, global_position.z)
 	walking = move_toward(walking, 1.0 if speed > 0.1 else 0.0, delta * 4.0)
 	stride += speed * delta / lerpf(0.24, 0.42, clampf((speed - WALK) / (TROT - WALK), 0.0, 1.0))
 	var eye := get_viewport().get_camera_3d()
@@ -151,11 +202,11 @@ func _think(delta: float) -> void:
 		if _leaving_for > 0.8 and not seen(global_position + Vector3(0, 0.2 * _size, 0), 400.0):
 			_leaving = false; visible = false; _path = []
 			gone.emit()
-	else: _attention(delta)
+	elif _glimpse == null: _attention(delta)
 
 ## Looks at you. Then finds something better to look at.
 func _attention(_delta: float) -> void:
-	if clock < _until or pose == "sleep": return
+	if clock < _until or pose in ["sleep", "round_star"]: return
 	var player := _player()
 	var near := player != null and player.global_position.distance_to(global_position) < 40.0
 	_mood = (_mood + 1) % 2

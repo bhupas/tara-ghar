@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/house/pottery.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="seat"]
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="font"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Bat.glb" id="bat"]
+[ext_resource type="Material" path="res://art/models/house/clay.tres" id="clay"]
+
+[sub_resource type="LabelSettings" id="keys"]
+font = ExtResource("font")
+font_size = 26
+font_color = Color(1, 0.96, 0.88, 0.9)
+outline_size = 6
+outline_color = Color(0.05, 0.03, 0.04, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="wet"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.62, 0.35)
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.985
+outer_radius = 1.03
+rings = 28
+ring_segments = 4
+material = SubResource("wet")
+
+[node name="Pottery" type="Node3D" groups=["tapped"]]
+script = ExtResource("script")
+id = "pottery"
+who = "hari"
+place = "potters_wheel"
+talk = "pot_done"
+lens = 42.0
+
+[node name="Turning" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.58)
+
+[node name="Bat" parent="Turning" instance=ExtResource("bat")]
+
+[node name="Pot" type="MeshInstance3D" parent="Turning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+material_override = ExtResource("clay")
+
+[node name="Finger" type="MeshInstance3D" parent="Turning"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Warm" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.9, -0.2)
+light_color = Color(1, 0.84, 0.6, 1)
+light_energy = 0.5
+light_specular = 0.4
+omni_range = 1.4
+omni_attenuation = 0.8
+
+[node name="Beside" type="Marker3D" parent="."]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, -1.0000, 0.42, 0, -1.35)
+
+[node name="Seat" type="Area3D" parent="."]
+script = ExtResource("seat")
+id = "pottery_seat"
+enabled = false
+
+[node name="Eyes" type="Marker3D" parent="Seat"]
+transform = Transform3D(1, 0, 0, 0, 0.7660, 0.6428, 0, -0.6428, 0.7660, 0, 0.84, 0.06)
+
+[node name="Words" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Keys" type="Label" parent="Words"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -84.0
+offset_bottom = -36.0
+horizontal_alignment = 1
+label_settings = SubResource("keys")
