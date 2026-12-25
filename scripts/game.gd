@@ -23,6 +23,7 @@ var lamps: Array = []       ## numbers of the lit lamps, in the order they were 
 var where := {}             ## where things were left: "player", "bike"
 var clock_runs := false     ## the story starts the clock
 var save_path := "user://tara_ghar"
+var dreaming := false       ## nothing of a dream is written down: it was saved when you fell asleep
 
 ## "TaraGhar.exe -- save=C:/somewhere/file" plays another save than your own.
 func _ready() -> void:
@@ -67,15 +68,22 @@ func light(id: int) -> void:
 func reset() -> void:
 	hour = 17.4; day = 1; weather = "clear"; flags = {}; items = {}; lamps = []; where = {}; clock_runs = false
 
+func now() -> Dictionary:
+	var state := {}
+	for key: String in KEPT: state[key] = get(key)
+	return state.duplicate(true)
+
+func be(state: Dictionary) -> void:
+	for key: String in KEPT: set(key, state[key])
+	loaded.emit()
+
 ## Writes beside the old save first, so a power cut can never lose more than the last save.
 func save() -> Error:
+	if dreaming: return OK
 	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	var state := {}
-	for key: String in KEPT:
-		state[key] = get(key)
-	file.store_var(state)
+	file.store_var(now())
 	file.close()
 	if FileAccess.file_exists(save_path):
 		DirAccess.rename_absolute(save_path, save_path + ".bak")
@@ -89,8 +97,6 @@ func load_save() -> bool:
 		file.seek(0)
 		var state: Variant = file.get_var()
 		if state is Dictionary and state.has_all(KEPT):
-			for key: String in KEPT:
-				set(key, state[key])
-			loaded.emit()
+			be(state)
 			return true
 	return false

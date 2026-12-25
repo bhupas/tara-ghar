@@ -105,12 +105,16 @@ func _new_story() -> void:
 
 func _go_on() -> void:
 	if not Game.load_save(): _new_story(); return
+	put_back()
+	_play()
+	Sound.mood("home")
+
+## You and the bicycle, as they were when it was written down.
+func put_back() -> void:
 	var w := Game.where
 	place_bike(w.get("bike", bike.global_position), w.get("bike_yaw", 0.0))
 	player.put(w.get("player", player.global_position), w.get("yaw", 0.0))
 	if w.get("riding", false): player.get_on(bike)
-	_play()
-	Sound.mood("home")
 
 func _play() -> void:
 	_playing = true

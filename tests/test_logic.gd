@@ -250,6 +250,8 @@ func test_the_last_letter() -> void:
 	var with := Moments.letter({"to": "Maya", "from": "Bir", "letter": ["Dear {to},", "", "look up.", "{from}"]}); check(with == "Dear Maya,\n\nlook up.\nBir", "with names: " + with)
 	var without := Moments.letter({"to": "", "from": "", "letter": ["Dear {to},", "", "look up.", "{from}"]}); check(without == "look up.", "without names: " + without)
 	var real := Moments.letter(Story._read("gift")); check("New Year" in real and "{" not in real and real.count("\n") < 13, "the real one fits its sheet: " + real)
+	for which: String in ["letter_true", "letter_dreamt"]: check(Moments.letter(Story.gift, which).count("\n") < 13, which + " fits its sheet")
+	Game.be(FileAccess.open("res://data/last_night.bin", FileAccess.READ).get_var()); check(Story.step.id == "new_year" and Game.lamps.size() == 108, "the dream begins on the last night (else run tools/last_night.tscn): " + Story.step.id)
 
 ## Whoever tries everything again and again, with money and a good farm, lights all 108 lamps by the rules of the story, and sees its end.
 func test_the_whole_story() -> void:

@@ -57,7 +57,7 @@ func appear(place: Vector3, facing: Vector3, how := "sit") -> void:
 	global_position = place
 	var way := facing - place
 	rotation = Vector3(0, atan2(-way.x, -way.z), 0)
-	_leaving = false; _path = []; speed = 0.0; walking = 0.0; visible = true
+	_leaving = false; _path = []; speed = 0.0; walking = 0.0; visible = true; look_at_point = null
 	snap(how, randf() * 20.0)
 	_until = 3.0; _mood = 0
 

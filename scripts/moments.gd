@@ -24,11 +24,12 @@ const START := 226               ## and where that road leaves the market
 @onready var star: Node3D = $Star
 var _cat_at := ""
 var _busy := false
+var _calm := 0                   ## how long nothing has been going on, in halves of a second
 var _carried_by: Person = null
 
 func _ready() -> void:
 	$Look.timeout.connect(_look)
-	Game.loaded.connect(func() -> void: _cat_at = ""; _put_star(); _put_wishes())
+	Game.loaded.connect(func() -> void: _cat_at = ""; kitler.visible = false; _put_star(); _put_wishes())          # _cat() puts him where he belongs
 	_put_star(); _put_wishes(); set_process(false)
 
 func play(id: String, used: Interactable) -> void:
@@ -41,11 +42,14 @@ func play(id: String, used: Interactable) -> void:
 		"last_lamp": _last_lamp()
 		"home": _home()
 		"new_year": _new_year()
+		"dream": _dream()
 
 ## Twice a second: does something begin by itself? And where should he be?
 func _look() -> void:
-	if _busy or ui.mode != "play": return
+	_calm = 0 if _busy or ui.mode != "play" else _calm + 1
+	if not _calm: return
 	_cat(); _put_wishes()
+	if _calm > 20 and Game.day > 1 and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
 	var home := player.global_position.distance_to($Doorstep.global_position) < 22.0
 	if Story.step.id == "storm" and Game.hour >= 17.0 and Game.hour < 23.5:
 		if Game.weather == "clear": Game.weather = "overcast"
@@ -292,10 +296,10 @@ func _home() -> void:
 # ---- the last night of the year
 
 ## The forty-fourth letter, and what every lamp does at midnight. The names and the words of the letter: data/gift.json.
-func _new_year() -> void:
+func _new_year(dream := false) -> void:
 	await _begin(); await ui.fade(1.0, 1.5)
 	Game.hour = 23.5; Game.set_flag("late"); Game.set_flag("b_came", false); Game.set_flag("cat_topi", false); Game.weather = "clear"
-	ui.show_letter(letter(Story.gift), "Look up"); await ui.closed
+	ui.show_letter(letter(Story.gift, "letter_true" if Game.has_flag("dreamt") else "letter"), "Look up"); await ui.closed
 	ui.mode = "play"; player.frozen = true
 	_seat("star_seat", _paw(0) - Vector3.UP * 195.0)
 	kitler.appear($Roof.global_position, $Roof.global_position + Vector3(-0.35, 0, 1), "sit"); kitler.look_at_point = _paw(0); _cat_at = "Roof"
@@ -307,11 +311,32 @@ func _new_year() -> void:
 	$Wishes.set_instance_shader_parameter("level", 1.0); $Wishes.visible = true
 	create_tween().tween_method(_rise.bind(from), 0.0, 1.0, 20.0)
 	await _wait(5.0); await main._look_at(_paw(0) - Vector3.UP * 56.0, player.camera.fov); await _wait(13.0)
-	kitler.look_at_point = null; Story.say("b_light"); await _said(); await _b_comes()
+	kitler.look_at_point = null; _tell("b_light"); await _said(); await _b_comes()
 	var last := [$End/Words/Name.text, $End/Words/Thanks.text]
-	$End/Words/Name.label_settings.font_size = 100; await _card("Happy New Year, " + Story.gift.to, ""); $End/Words/Name.label_settings.font_size = 150
+	$End/Words/Name.label_settings.font_size = 100; await _card("Happy New Year, " + Story.gift.to, Story.gift.made_for if dream else ""); $End/Words/Name.label_settings.font_size = 150
+	if dream: return
 	await _card(last[0], Story.gift.made_for + "\n" + last[1])
 	Story.say("the_end"); await _said(); _over()
+
+## Whoever has dreamt it hears other words when it comes true.
+func _tell(id: String) -> void: Story.say(id + "_true" if Game.has_flag("dreamt") else id)
+
+## From the first of January on, by the clock of the computer or phone. A week long, so that nobody misses it.
+static func is_new_year(today := Time.get_date_dict_from_system()) -> bool: return today.month == 1 and today.day <= 7
+
+## On New Year's Day you dream the last night of the story (data/last_night.bin, made by tools/last_night.gd), wherever you are in it,
+## and wake up exactly where you were.
+func _dream() -> void:
+	_busy = true; player.frozen = true; main.keep(); var awake: Dictionary = Game.now(); Game.dreaming = true
+	Story.say("dream"); await _said(); Sound.play("sleep"); await ui.fade(1.0, 3.0)
+	Game.be(FileAccess.open("res://data/last_night.bin", FileAccess.READ).get_var())
+	await _new_year(true)
+	await ui.fade(1.0, 3.0)
+	awake.flags.dreamt = true; Game.be(awake); main.put_back(); player.camera.fov = 70.0; Game.dreaming = false; main.keep()
+	await _wait(1.0); Sound.play("wake"); Sound.mood("home"); await ui.fade(0.0, 3.0)
+	Story.say("dream_over"); await _said()
+	ui.show_letter(letter(Story.gift, "letter_dreamt"), "Keep it"); await ui.closed
+	ui.mode = "play"; _over()
 
 ## One light has not gone up: he carries it. He sits down beside you, and from then on he lives here too.
 func _b_comes() -> void:
@@ -324,7 +349,7 @@ func _b_comes() -> void:
 	await ui.fade(0.0, 2.5)
 	while not him.steps.is_empty(): _follow(him.global_position + Vector3.UP * 1.25, 2.0); await get_tree().process_frame
 	him.look_at_player(true); him.act("namaste"); await _wait(2.4)
-	Story.say("b_comes"); await _said(); await main._look_at(kitler.global_position + Vector3.UP * 0.33, 46.0); await _wait(1.0)
+	_tell("b_comes"); await _said(); await main._look_at(kitler.global_position + Vector3.UP * 0.33, 46.0); await _wait(1.0)
 	Story.say("b_topi"); await _said()
 	await ui.fade(1.0, 1.0); set_process(false); _carried_by = null; $Lantern.global_position = $Lantern_stays.global_position
 	him.look_at_player(false); him.borrowed = false; him._be_there()
@@ -348,8 +373,8 @@ func _card(big: String, small: String) -> void:
 	await create_tween().tween_property($End/Words, "modulate:a", 0.0, 2.0).finished; $End.visible = false
 
 ## The words of the letter. A line for a name that nobody has filled in is left out.
-static func letter(from: Dictionary) -> String:
-	return "\n".join(from.letter.filter(func(line: String) -> bool: return not ("{to}" in line and not from.to or "{from}" in line and not from.from))).strip_edges().format(from)
+static func letter(from: Dictionary, which := "letter") -> String:
+	return "\n".join(from[which].filter(func(line: String) -> bool: return not ("{to}" in line and not from.to or "{from}" in line and not from.from))).strip_edges().format(from)
 
 ## Where the light of lamp i hangs in the end: 108 of them draw a paw in the sky over the valley, and its pad is a heart.
 func _paw(i: int) -> Vector3:
