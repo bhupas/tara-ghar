@@ -14,6 +14,9 @@ const VIEWS := {                          # eye, what it looks at (height as met
 	"market": [Vector3(-84, 1.7, 134), Vector3(-62, 1.5, 118), 10.0],
 	"village": [Vector3(-150, 14, 70), Vector3(-60, 5, 20), 8.0],
 	"bridge": [Vector3(66, 1.7, 62), Vector3(-20, 3, 40), 15.0],
+	"pass": [Vector3(-404, 2.2, -748), Vector3(-505, 5, -816), 10.0],
+	"pasture": [Vector3(-204, 2.6, -772), Vector3(-184, 1, -798), 10.0],
+	"crater": [Vector3(562, 2.2, -748), Vector3(512, 3, -812), 10.0],
 	"night": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 21.0]}
 const PARTS := ["Moments", "shadows", "World/Plants/Grass", "World/Plants", "World/Trees", "World/Stones", "World/Water", "Village", "Farm", "People", "UI", "House", "World/Sky/Dome", "World/Ground", "World", "Player", "Bike", "."]
 

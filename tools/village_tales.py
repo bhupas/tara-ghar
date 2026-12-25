@@ -80,4 +80,49 @@ def tihar():
     ring(.74, .80, (.76, .72, .66)); ring(.0001, .74, (.62, .06, .20)); [petal(i * .7854, .20, .72, .30, DYES[1], .017) for i in range(8)]; [petal(i * .7854, .30, .60, .17, (.76, .72, .66), .021) for i in range(8)]; [petal((i + .5) * .7854, .44, .73, .16, DYES[2], .022) for i in range(8)]; [petal(i * .7854, .02, .30, .5, DYES[4], .025) for i in range(8)]
     [m.slab('paint', (math.cos(a) * .88, .016, math.sin(a) * .88), .04, .04, .004, (.76, .72, .66), 0, 7, .1) for a in np.arange(16) * .3927]; write('rangoli', [m], ao=False)
 
-TALES = {'tale_ford': ford, 'tale_finds': finds, 'tale_star': hollow, 'tale_holi': holi, 'tale_tihar': tihar}
+def secrets():
+    """what lies at the ends of the paw trails (data/trails.json): eleven small odd things, each on a stone of its own or in a hollow. 0 is the ground, +z is where one comes from"""
+    stone = lambda m, top=.15, r=(.42, .34), c=(.36, .33, .29), at=(0, 0): m.slab('stone', (at[0], top, at[1]), *r, top + .25, c, G.uniform(0, 1), 8, .12); new = lambda n: (start(750 + n), M('Secret_to70_noshadow'))[1]; end = lambda name, m: write('secret_' + name, [m], reach=.6, cell=.04)
+    m = new(1); stone(m, .16, c=(.46, .36, .26)); t = np.linspace(0, 1, 7); w = .055 * np.sin(np.pi * np.clip(t * .92 + .06, 0, 1)) ** .7; mid = np.stack([-.17 + .34 * t, .195 + .035 * (t - .4) ** 2 * 4, .05 * np.sin(t * 2.6)], 1); side = np.array([.1, .12, 1.])      # a white feather
+    for s_, k in ((1, 1.), (-1, .86)): A, B = mid[:, None], (mid + s_ * side * w[:, None] + [-.02, 0, 0])[:, None]; m.quads('paint', np.concatenate([A[:-1], A[1:], B[1:], B[:-1]], 1), np.array((.80, .78, .72)) * k, both=True)
+    m.beam('paint', (-.25, .205, -.01), mid[5] + [0, .004, 0], .008, (.62, .58, .48), sides=4); end('feather', m)
+    m = new(2); stone(m, .20, (.36, .30)); w, h = np.array((.80, .74, .62)), (.16, .10, .06)                                                        # a goat for bagh chal, of white clay
+    with m.pen(0, .215, 0, .5, k=5.6):
+        m.ball('paint', (0, .0175, -.003), (.0088, .0092, .0145), w, 9, 5); m.beam('paint', (0, .0205, .0075), (0, .0305, .0125), .0098, w, sides=7, w2=.72); m.beam('paint', (0, .0240, .0088), (0, .0262, .0101), .0112, (.55, .04, .03), sides=7); m.beam('paint', (0, .0335, .0110), (0, .0290, .0245), .0092, w * 1.04, sides=7, w2=.58)
+        for x in (-1, 1): m.beam('paint', (x * .0028, .0365, .0125), (x * .0045, .0440, .0050), .0034, h, sides=5, w2=.5); m.beam('paint', (x * .0036, .0340, .0118), (x * .0125, .0300, .0100), .0042, w * .82, sides=4, w2=.45); [m.beam('paint', (x * .0055, .0150, z), (x * .0058, 0, z), .0046, w * .82, sides=5, w2=.8) for z in (-.0125, .0055)]
+    end('goat', m)
+    m = new(3); red = np.array((.50, .035, .03)); m.ball('cloth', (0, .13, 0), .13, red, 10, 6)                                                        # a ball of wool, and its thread that goes away
+    for k in range(7): a = np.linspace(0, 2 * math.pi, 11); u, v = G.normal(size=(2, 3)); u /= np.linalg.norm(u); v = np.cross(u, v); v /= np.linalg.norm(v); P = np.outer(np.cos(a), u) * .134 + np.outer(np.sin(a), v) * .134 + [0, .13, 0]; [m.beam('cloth', p, q, .016, red * (1.35 if k % 2 else .75), sides=3, caps=False) for p, q in zip(P[:-1], P[1:])]
+    t = np.linspace(0, 1, 26); P = np.stack([.12 + 1.5 * t + .10 * np.sin(t * 13), .035 + .012 * np.sin(t * 9), .06 - .9 * t ** 2 + .22 * np.sin(t * 10)], 1); [m.beam('cloth', p, q, .018, red * 1.2, sides=3, caps=False) for p, q in zip(P[:-1], P[1:])]; end('wool', m)
+    m = new(4); m.rock('stone', (0, .16, -.10), (.34, .30, .24), (.30, .28, .26), 0, 7, 4)                                                               # the tag of miner 17, against a stone
+    with m.pen(.02, .22, .21, .12, -.55, 0, 1.3):
+        for z, k in ((0, .62), (.008, 1.)): a = np.arange(16) * math.pi / 8; r = .115 if z == 0 else .100; P = np.stack([np.cos(a) * r, np.sin(a) * r, 0 * a + z], 1); m.tris('paint', np.stack([np.broadcast_to([0, 0, z], P.shape), P, np.roll(P, -1, 0)], 1), np.array((.86, .56, .13)) * k)
+        [m.beam('paint', (*p, .012), (*q, .012), .016, (.12, .07, .02), h=.006) for p, q in (((-.036, .046), (-.036, -.05)), ((-.036, .046), (-.054, .028)), ((-.004, .044), (.052, .044)), ((.052, .044), (.012, -.05)))]; m.beam('paint', (0, .082, .010), (0, .082, .014), .022, (.05, .03, .02), sides=6)
+    end('tag', m)
+    m = new(5); m.slab('stone', (0, .17, 0), .66, .22, .4, (.37, .35, .32), 0, 9, .08)                                                                     # seven evenings, in marigolds
+    for i in range(7): k = i / 6; c = np.array((.86, .42, .02)) * (1 - k) + np.array((.13, .075, .04)) * k; r = .062 - .016 * k; x = -.48 + .16 * i; m.ball('paint', (x, .20 + r * .4, .015 * (-1) ** i), (r, r * .62, r), c * .8, 7, 3, False); m.bloom((x, .20 + r * .75, .015 * (-1) ** i), r * .95, c); m.bloom((x, .20 + r * .95, .015 * (-1) ** i), r * .6, c * 1.15)
+    end('calendar', m)
+    m = new(6); stone(m, .22, (.50, .38), (.40, .38, .35)); u, v = np.meshgrid(np.linspace(0, 1, 6), np.linspace(0, 1, 5)); x = -.30 + .62 * u - .10 * v * v; z = -.18 + .40 * v + .05 * np.sin(u * 5); y = .25 + .018 * np.sin(u * 11 + v * 4) + .03 * (u > .9)       # a torn piece of prayer flag with a stone on it, not on the ground
+    P = np.stack([np.where((u > .7) & (v > .6), x - .12, x), y, z], -1); m.quads('cloth', np.stack([P[1:, :-1], P[1:, 1:], P[:-1, 1:], P[:-1, :-1]], 2).reshape(-1, 4, 3), (.07, .17, .46), both=True)
+    for k in range(3): m.quads('paint', [[[-.18, .278, -.05 + .08 * k], [.14, .278, -.05 + .08 * k], [.14, .278, -.065 + .08 * k], [-.18, .278, -.065 + .08 * k]]], (.03, .05, .14))
+    m.rock('stone', (-.17, .30, -.08), (.10, .065, .085), (.42, .37, .31), 0, 7, 4); end('flag', m)
+    m = new(7); stone(m, .13, (.36, .27), (.40, .34, .27)); c = np.array((.50, .29, .11))                                                                   # a honey spoon
+    with m.pen(0, .165, 0, 1.2, .06): m.beam('wood', (0, .022, -.26), (0, .022, .10), .026, c * 1.5, sides=6, w2=.8); m.ball('paint', (0, .036, .17), (.062, .036, .085), c * 1.3, 8, 4); [m.beam('paint', (-.055, .052 + .004 * i, .13 + .035 * i), (.055, .052 + .004 * i, .13 + .035 * i), .010, c * .6, sides=4) for i in range(3)]
+    end('spoon', m)
+    m = new(8); m.rock('stone', (0, .22, -.22), (.46, .42, .24), (.31, .29, .26), .35, 8, 5); glass = np.array([(-.17, .0), (-.02, -.02), (.16, .03), (.20, .22), (.09, .39), (-.05, .33), (-.16, .27)])                # a piece of mirror; somebody sits in it
+    with m.pen(0, .05, .10, 0, -.30):
+        tri = lambda P, z, c: m.tris('paint', [[[*p, z] for p in t_] for t_ in ears(P)], c); tri(glass * 1.07 + [0, -.008], 0, (.10, .09, .09)); tri(glass, .006, lambda p: np.array((.30, .44, .52)) * (.8 + 1.2 * np.clip(p[:, 1:2] / .4, 0, 1)))
+        tri([(-.075, .012), (.075, .012), (.07, .10), (.045, .15), (.06, .20), (.052, .265), (.02, .225), (-.02, .225), (-.052, .265), (-.06, .20), (-.045, .15), (-.07, .10)], .010, (.022, .02, .026)); [m.quads('paint', [[[x - .012, .196, .013], [x, .186, .013], [x + .012, .196, .013], [x, .206, .013]]], (.70, .62, .12)) for x in (-.024, .024)]; tri([(-.026, .06), (.026, .06), (.018, .14), (-.018, .14)], .012, (.62, .60, .56))
+    m.clump((0, .0, .64), (.33, .055, .29), (.12, .17, .04), 10, 4, 30, .075); end('mirror', m)
+    m = new(9); ash = np.array((.12, .11, .125)); m.lathe('paint', [(0, .035), (.24, .04), (.36, .085), (.52, .08), (.76, -.02)][::-1], ash, 14, True)          # splinters of the star round a place to sleep
+    for i in range(9):
+        a = i * .698 + .2; p = np.array((math.sin(a) * .50, .09, math.cos(a) * .50)); d = np.array((math.sin(a + .5) * .05, .15 + .05 * (i % 3), math.cos(a + .5) * .05)); m.beam('brass', p - d * .3, p + d, .075, (.46, .30, .12), h=.035, sides=4, w2=.12); m.beam('glow', p - d * .1 + [0, .004, 0], p + d * .62, .022, (.03, .30, .27), h=.048, sides=4, w2=.3)
+    end('ring', m)
+    m = new(10); m.lathe('cloth', [(0, .06), (.16, .07), (.26, .15), (.36, .10), (.44, -.06)][::-1], (.60, .54, .43), 14); tones = ((.60, .55, .46), (.54, .47, .37), (.30, .255, .22), (.58, .52, .42), (.22, .14, .085))                  # a nest of wool
+    for i in range(17): a = i * .7392; m.clump((math.sin(a) * .31, .11 + .025 * (i % 2), math.cos(a) * .31), (.115, .075, .10), tones[i * 3 % 5], 7, 4, 14, .055)
+    end('nest', m)
+    m = new(11); y = 0.                                                                                                                                       # a pile no higher than a cat
+    for i, (r, h) in enumerate(((.30, .11), (.25, .09), (.20, .085), (.16, .07), (.115, .06), (.07, .045))): y += h; m.slab('stone', (G.normal(0, .014), y, G.normal(0, .014)), r, r * .82, h * .92, vary((.36, .345, .33) if i % 2 else (.42, .37, .31), 1, .07)[0], i * 1.3, 8, .10)
+    end('cairn', m)
+
+TALES = {'tale_ford': ford, 'tale_finds': finds, 'tale_star': hollow, 'tale_holi': holi, 'tale_tihar': tihar, 'tale_trails': secrets}

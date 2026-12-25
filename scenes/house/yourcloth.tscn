@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/house/kept.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+resource_local_to_scene = true
+roughness = 1.0
+texture_filter = 2
+metallic_specular = 0.1
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.8, 1.4)
+
+[node name="YourCloth" type="Node3D"]
+script = ExtResource("script")
+what = "cloth"
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("cloth")
+mesh = SubResource("quad")

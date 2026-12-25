@@ -66,7 +66,7 @@ func _story_things() -> String:
 		for flag: String in row[2]: Game.set_flag(flag)
 		var on := quiet.filter(func(one: Interactable) -> bool: return one.collision_layer == 4).map(func(one: Interactable) -> String: return one.id)
 		if on != [row[0]]: return "with %s %s you can use %s" % [row[1], row[2], on]
-	Game.flags = {"room_curtain": true, "he_is_home": true, "tihar": true, "crows_fed": true, "sixth_ready": true, "tomorrow:letter_back": true}; Game.lamps = [105]; Game.loaded.emit()
+	Game.flags = {"room_curtain": true, "he_is_home": true, "tihar": true, "crows_fed": true, "sixth_ready": true, "woven": true, "momo_folded": true, "tomorrow:letter_back": true}; Game.lamps = [105]; Game.loaded.emit()
 	for one: Node3D in later: if one.is_visible_in_tree() == one.name.begins_with("LetterStoneMoved"): return "%s is wrong" % one.name
 	for crow: Bird in house.get_node("Terrace/Crows").get_children(): if not crow.visible: return "no crows"
 	Game.flags = {"letter_back": true}; Game.loaded.emit()

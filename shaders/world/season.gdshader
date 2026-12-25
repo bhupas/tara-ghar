@@ -15,6 +15,7 @@ uniform float snow;             // metres
 uniform float blown;            // 0 deep and soft, 1 most of it is gone with the wind
 uniform vec4 fields[5];         // linear colour, height
 uniform float water;
+const vec2 STAR = vec2(509.16, 211.27);          // the hollow of the star at the pass ("Hollow" in tools/village_scene.gd), on this map
 
 // how much of the ground round here is rice on level ground, 0 to 1: water gets a round shore instead of the steps of a map with one pixel a metre
 float paddy(sampler2D crops, sampler2D bumps, vec2 uv) {
@@ -58,7 +59,10 @@ void fragment() {
 	c = mix(c, bare, smoothstep(0.50, 0.60, c.b) * max(smoothstep(60.0, 20.0, y - snow), smoothstep(0.3, 0.7, kind.a) * step(0.01, blown)));
 	float above = y + drift - 12.0 * kind.b - snow; float hold = mix(0.52, 0.20, smoothstep(30.0, 240.0, above)) - 0.22 * (1.0 - blown) * smoothstep(20.0, 60.0, above);
 	float lies = smoothstep(0.0, 7.0, above) * smoothstep(hold, hold + 0.10, flat_) * stays;
+	// where the star fell all is deep snow, and on along the way you look from there: to the house
+	vec2 far = at - STAR; far -= vec2(0.67, 0.74) * clamp(dot(far, vec2(0.67, 0.74)), 0.0, 5.0);
+	float nest = smoothstep(7.0, 4.0, length(far)) * step(snow, 460.0); lies = max(lies, nest);
 	vec3 white = vec3(0.57, 0.64, 0.80) * mix(0.86 + 0.26 * texture(noise, at * 0.012).r, 0.74 + 0.5 * comb, 0.3 + 0.7 * blown);
 	c = mix(c, mix(white, vec3(0.47, 0.48, 0.55), smoothstep(1.3, 0.7, way.g * 6.0)), lies * (1.0 - 0.35 * smoothstep(1.3, 0.7, way.g * 6.0)));
-	COLOR = ways ? vec4(way.rg, way.b > 0.35 ? way.b : 0.10 * lies + 0.15 * lies * smoothstep(0.0, 45.0, above), tall) : vec4(paint(c), open);
+	COLOR = ways ? vec4(way.rg, way.b > 0.35 ? way.b : max(0.10 * lies + 0.15 * lies * smoothstep(0.0, 45.0, above), 0.25 * nest), tall) : vec4(paint(c), open);
 }

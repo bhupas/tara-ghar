@@ -368,16 +368,16 @@ size = Vector3(0.4, 0.8, 0.62)
 [sub_resource type="BoxShape3D" id="BoxShape3D_uipmg"]
 size = Vector3(0.4, 0.8, 0.62)
 
-[node name="Farm" type="Node3D" unique_id=1584309313]
+[node name="Farm" type="Node3D" unique_id=1279661143]
 
-[node name="Lamp_22" parent="." unique_id=133302961 instance=ExtResource("1_88g58")]
+[node name="Lamp_22" parent="." unique_id=414062484 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 347.7881, 83.35188, 133.11751)
 id = 22
 reach = 9.0
 
-[node name="Beds" type="Node3D" parent="." unique_id=1608141380]
+[node name="Beds" type="Node3D" parent="." unique_id=2131540116]
 
-[node name="bed_1" type="Area3D" parent="Beds" unique_id=1621018810]
+[node name="bed_1" type="Area3D" parent="Beds" unique_id=904584521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.4, 80.763794, 128.4)
 collision_layer = 4
 collision_mask = 0
@@ -385,7 +385,7 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_1"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_1" unique_id=1719984940]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_1" unique_id=94998157]
 shape = SubResource("BoxShape3D_dff0u")
 
 [node name="Weeds" parent="Beds/bed_1" unique_id=393901541 instance=ExtResource("3_g2drf")]
@@ -395,7 +395,7 @@ shape = SubResource("BoxShape3D_dff0u")
 [node name="Dug" parent="Beds/bed_1" unique_id=1179292873 instance=ExtResource("5_n1eho")]
 visible = false
 
-[node name="bed_2" type="Area3D" parent="Beds" unique_id=1049561216]
+[node name="bed_2" type="Area3D" parent="Beds" unique_id=1760800281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.6, 80.763794, 128.4)
 collision_layer = 4
 collision_mask = 0
@@ -403,20 +403,20 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_2"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_2" unique_id=747672823]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_2" unique_id=2020663980]
 shape = SubResource("BoxShape3D_iuy25")
 
-[node name="Weeds" parent="Beds/bed_2" unique_id=419147481 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_2" unique_id=1590424092 instance=ExtResource("3_g2drf")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Bare" parent="Beds/bed_2" unique_id=1183436248 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_2" unique_id=1960330574 instance=ExtResource("4_lo2lc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Dug" parent="Beds/bed_2" unique_id=797422910 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_2" unique_id=1454075870 instance=ExtResource("5_n1eho")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 visible = false
 
-[node name="bed_3" type="Area3D" parent="Beds" unique_id=1488791050]
+[node name="bed_3" type="Area3D" parent="Beds" unique_id=1087587761]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.4, 80.763794, 130.35)
 collision_layer = 4
 collision_mask = 0
@@ -424,17 +424,17 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_3"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_3" unique_id=1531417833]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_3" unique_id=493006865]
 shape = SubResource("BoxShape3D_ysube")
 
-[node name="Weeds" parent="Beds/bed_3" unique_id=1416576374 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_3" unique_id=7031592 instance=ExtResource("3_g2drf")]
 
-[node name="Bare" parent="Beds/bed_3" unique_id=1753793000 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_3" unique_id=236989567 instance=ExtResource("4_lo2lc")]
 
-[node name="Dug" parent="Beds/bed_3" unique_id=1550211744 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_3" unique_id=694885630 instance=ExtResource("5_n1eho")]
 visible = false
 
-[node name="bed_4" type="Area3D" parent="Beds" unique_id=79978236]
+[node name="bed_4" type="Area3D" parent="Beds" unique_id=2145466286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.6, 80.763794, 130.35)
 collision_layer = 4
 collision_mask = 0
@@ -442,17 +442,17 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_4"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_4" unique_id=581863925]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_4" unique_id=1346240656]
 shape = SubResource("BoxShape3D_8kkm3")
 
-[node name="Weeds" parent="Beds/bed_4" unique_id=370556901 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_4" unique_id=481299604 instance=ExtResource("3_g2drf")]
 
-[node name="Bare" parent="Beds/bed_4" unique_id=2016942984 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_4" unique_id=387028285 instance=ExtResource("4_lo2lc")]
 
-[node name="Dug" parent="Beds/bed_4" unique_id=468837652 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_4" unique_id=608518227 instance=ExtResource("5_n1eho")]
 visible = false
 
-[node name="bed_5" type="Area3D" parent="Beds" unique_id=1159465838]
+[node name="bed_5" type="Area3D" parent="Beds" unique_id=1123173660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.4, 80.763794, 132.3)
 collision_layer = 4
 collision_mask = 0
@@ -460,20 +460,20 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_5"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_5" unique_id=533933800]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_5" unique_id=911792666]
 shape = SubResource("BoxShape3D_nox1i")
 
-[node name="Weeds" parent="Beds/bed_5" unique_id=1234197656 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_5" unique_id=1129214727 instance=ExtResource("3_g2drf")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Bare" parent="Beds/bed_5" unique_id=1594332898 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_5" unique_id=851102356 instance=ExtResource("4_lo2lc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Dug" parent="Beds/bed_5" unique_id=789183252 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_5" unique_id=2146316055 instance=ExtResource("5_n1eho")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 visible = false
 
-[node name="bed_6" type="Area3D" parent="Beds" unique_id=1949921014]
+[node name="bed_6" type="Area3D" parent="Beds" unique_id=596170098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.6, 80.763794, 132.3)
 collision_layer = 4
 collision_mask = 0
@@ -481,17 +481,17 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_6"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_6" unique_id=289427020]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_6" unique_id=413653731]
 shape = SubResource("BoxShape3D_bjb3j")
 
-[node name="Weeds" parent="Beds/bed_6" unique_id=744758133 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_6" unique_id=836328591 instance=ExtResource("3_g2drf")]
 
-[node name="Bare" parent="Beds/bed_6" unique_id=436194730 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_6" unique_id=1237100387 instance=ExtResource("4_lo2lc")]
 
-[node name="Dug" parent="Beds/bed_6" unique_id=1737793874 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_6" unique_id=1285217755 instance=ExtResource("5_n1eho")]
 visible = false
 
-[node name="bed_7" type="Area3D" parent="Beds" unique_id=1770094375]
+[node name="bed_7" type="Area3D" parent="Beds" unique_id=41821172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.4, 80.763794, 134.25)
 collision_layer = 4
 collision_mask = 0
@@ -499,17 +499,17 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_7"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_7" unique_id=1338902552]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_7" unique_id=356490355]
 shape = SubResource("BoxShape3D_3so4h")
 
-[node name="Weeds" parent="Beds/bed_7" unique_id=1992761280 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_7" unique_id=1493818811 instance=ExtResource("3_g2drf")]
 
-[node name="Bare" parent="Beds/bed_7" unique_id=1330978170 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_7" unique_id=397233446 instance=ExtResource("4_lo2lc")]
 
-[node name="Dug" parent="Beds/bed_7" unique_id=1727902788 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_7" unique_id=1205482787 instance=ExtResource("5_n1eho")]
 visible = false
 
-[node name="bed_8" type="Area3D" parent="Beds" unique_id=1606460292]
+[node name="bed_8" type="Area3D" parent="Beds" unique_id=662909539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 333.6, 80.763794, 134.25)
 collision_layer = 4
 collision_mask = 0
@@ -517,33 +517,33 @@ monitoring = false
 script = ExtResource("2_7xcw3")
 id = "bed_8"
 
-[node name="Shape" type="CollisionShape3D" parent="Beds/bed_8" unique_id=363651841]
+[node name="Shape" type="CollisionShape3D" parent="Beds/bed_8" unique_id=1270676243]
 shape = SubResource("BoxShape3D_so3n7")
 
-[node name="Weeds" parent="Beds/bed_8" unique_id=783395313 instance=ExtResource("3_g2drf")]
+[node name="Weeds" parent="Beds/bed_8" unique_id=1645095436 instance=ExtResource("3_g2drf")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Bare" parent="Beds/bed_8" unique_id=2050092379 instance=ExtResource("4_lo2lc")]
+[node name="Bare" parent="Beds/bed_8" unique_id=589223300 instance=ExtResource("4_lo2lc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="Dug" parent="Beds/bed_8" unique_id=1890511408 instance=ExtResource("5_n1eho")]
+[node name="Dug" parent="Beds/bed_8" unique_id=1438280792 instance=ExtResource("5_n1eho")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 visible = false
 
-[node name="First_field" type="Node3D" parent="." unique_id=1093634194]
+[node name="First_field" type="Node3D" parent="." unique_id=1551648276]
 
-[node name="Lamp_3" parent="First_field" unique_id=241072485 instance=ExtResource("1_88g58")]
+[node name="Lamp_3" parent="First_field" unique_id=123560618 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.17426, 81.93379, 130.97168)
 id = 3
 energy = 1.8
 reach = 9.0
 
-[node name="Lamp_23" parent="First_field" unique_id=1383246795 instance=ExtResource("1_88g58")]
+[node name="Lamp_23" parent="First_field" unique_id=532073769 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 331, 81.843796, 126.6)
 id = 23
 reach = 9.0
 
-[node name="seed_sack" type="Area3D" parent="First_field" unique_id=1188493585]
+[node name="seed_sack" type="Area3D" parent="First_field" unique_id=1882788327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 325.3, 80.763794, 127.6)
 collision_layer = 4
 collision_mask = 0
@@ -552,13 +552,13 @@ script = ExtResource("6_ny727")
 id = "seed_sack"
 prompt = "Take seeds"
 
-[node name="Shape" type="CollisionShape3D" parent="First_field/seed_sack" unique_id=1661692940]
+[node name="Shape" type="CollisionShape3D" parent="First_field/seed_sack" unique_id=2010589756]
 shape = SubResource("BoxShape3D_5tkw3")
 
 [node name="Sack" parent="First_field/seed_sack" unique_id=886310895 instance=ExtResource("7_gi1e5")]
 transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 0, 0, 0)
 
-[node name="watering_can" type="Area3D" parent="First_field" unique_id=555062304]
+[node name="watering_can" type="Area3D" parent="First_field" unique_id=1211176405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.4, 80.763794, 128.7)
 collision_layer = 4
 collision_mask = 0
@@ -568,15 +568,15 @@ hide_itself = true
 id = "watering_can"
 prompt = "Take the watering can"
 
-[node name="Shape" type="CollisionShape3D" parent="First_field/watering_can" unique_id=594323391]
+[node name="Shape" type="CollisionShape3D" parent="First_field/watering_can" unique_id=1837315329]
 shape = SubResource("BoxShape3D_p4abr")
 
 [node name="Can" parent="First_field/watering_can" unique_id=527028049 instance=ExtResource("9_e4m5s")]
 transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7373938, 0, 0, 0)
 
-[node name="Firewood" type="Node3D" parent="." unique_id=1534690212]
+[node name="Firewood" type="Node3D" parent="." unique_id=665680951]
 
-[node name="log_1" type="Area3D" parent="Firewood" unique_id=219291412]
+[node name="log_1" type="Area3D" parent="Firewood" unique_id=1444072114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 327.3, 80.7638, 118.3)
 collision_layer = 4
 collision_mask = 0
@@ -585,13 +585,13 @@ script = ExtResource("8_2oyln")
 id = "log_1"
 prompt = "Take a log"
 
-[node name="Shape" type="CollisionShape3D" parent="Firewood/log_1" unique_id=1774766627]
+[node name="Shape" type="CollisionShape3D" parent="Firewood/log_1" unique_id=1576947119]
 shape = SubResource("BoxShape3D_shq7w")
 
 [node name="Log" parent="Firewood/log_1" unique_id=1017636702 instance=ExtResource("10_gqchi")]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 0, 0, 0)
 
-[node name="log_2" type="Area3D" parent="Firewood" unique_id=361772081]
+[node name="log_2" type="Area3D" parent="Firewood" unique_id=1490944223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 328.45, 80.76409, 118.45)
 collision_layer = 4
 collision_mask = 0
@@ -600,13 +600,13 @@ script = ExtResource("8_2oyln")
 id = "log_2"
 prompt = "Take a log"
 
-[node name="Shape" type="CollisionShape3D" parent="Firewood/log_2" unique_id=2106608673]
+[node name="Shape" type="CollisionShape3D" parent="Firewood/log_2" unique_id=1532227623]
 shape = SubResource("BoxShape3D_cffgb")
 
-[node name="Log" parent="Firewood/log_2" unique_id=1539163829 instance=ExtResource("10_gqchi")]
+[node name="Log" parent="Firewood/log_2" unique_id=1862731976 instance=ExtResource("10_gqchi")]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 0, 0, 0)
 
-[node name="log_3" type="Area3D" parent="Firewood" unique_id=609191358]
+[node name="log_3" type="Area3D" parent="Firewood" unique_id=1977291771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 329.6, 80.76584, 118.3)
 collision_layer = 4
 collision_mask = 0
@@ -615,38 +615,38 @@ script = ExtResource("8_2oyln")
 id = "log_3"
 prompt = "Take a log"
 
-[node name="Shape" type="CollisionShape3D" parent="Firewood/log_3" unique_id=940345449]
+[node name="Shape" type="CollisionShape3D" parent="Firewood/log_3" unique_id=254247238]
 shape = SubResource("BoxShape3D_pwt4m")
 
-[node name="Log" parent="Firewood/log_3" unique_id=788648845 instance=ExtResource("10_gqchi")]
+[node name="Log" parent="Firewood/log_3" unique_id=1800799014 instance=ExtResource("10_gqchi")]
 transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 0, 0, 0)
 
-[node name="Animals" type="Node3D" parent="." unique_id=2117624239]
+[node name="Animals" type="Node3D" parent="." unique_id=1215665731]
 
-[node name="Lamp_16" parent="Animals" unique_id=531850552 instance=ExtResource("1_88g58")]
+[node name="Lamp_16" parent="Animals" unique_id=916797356 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 341.87103, 82.843796, 114.99616)
 id = 16
 reach = 9.0
 
-[node name="Lamp_15" parent="Animals" unique_id=1322777837 instance=ExtResource("1_88g58")]
+[node name="Lamp_15" parent="Animals" unique_id=1766370824 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 343.8039, 82.843796, 107.65935)
 id = 15
 reach = 9.0
 
-[node name="Lamp_14" parent="Animals" unique_id=2064428276 instance=ExtResource("1_88g58")]
+[node name="Lamp_14" parent="Animals" unique_id=472968516 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 337.2, 81.87367, 121.7)
 id = 14
 reach = 9.0
 
-[node name="Lamp_20" parent="Animals" unique_id=2103851236 instance=ExtResource("1_88g58")]
+[node name="Lamp_20" parent="Animals" unique_id=1997678305 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 348.6, 82.03743, 99)
 id = 20
 reach = 9.0
 
-[node name="Pond" type="Node3D" parent="." unique_id=1846369245]
+[node name="Pond" type="Node3D" parent="." unique_id=1348494497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 316, 80.36, 141)
 
-[node name="pond_edge" type="Area3D" parent="Pond" unique_id=1376528983 groups=["seats"]]
+[node name="pond_edge" type="Area3D" parent="Pond" unique_id=2045224359 groups=["seats"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 0.74, 0)
 collision_layer = 4
 collision_mask = 0
@@ -655,28 +655,28 @@ script = ExtResource("6_ny727")
 id = "pond_edge"
 prompt = "Sit"
 
-[node name="Shape" type="CollisionShape3D" parent="Pond/pond_edge" unique_id=743666785]
+[node name="Shape" type="CollisionShape3D" parent="Pond/pond_edge" unique_id=1357363098]
 shape = SubResource("BoxShape3D_p5il3")
 
-[node name="Eyes" type="Marker3D" parent="Pond/pond_edge" unique_id=1714298904]
+[node name="Eyes" type="Marker3D" parent="Pond/pond_edge" unique_id=1524951386]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.78, 0)
 
-[node name="Lamp_17" parent="Pond" unique_id=1259329197 instance=ExtResource("1_88g58")]
+[node name="Lamp_17" parent="Pond" unique_id=412490955 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.399994, 1.4837934, 2.399994)
 id = 17
 reach = 9.0
 
-[node name="Lamp_76" parent="Pond" unique_id=263898376 instance=ExtResource("1_88g58")]
+[node name="Lamp_76" parent="Pond" unique_id=317701281 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5287153, 4.600006)
 id = 76
 reach = 9.0
 
-[node name="Lamp_77" parent="Pond" unique_id=143852239 instance=ExtResource("1_88g58")]
+[node name="Lamp_77" parent="Pond" unique_id=1577465360 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.4837934, -7.800003)
 id = 77
 reach = 9.0
 
-[node name="job_17_1" type="Area3D" parent="Pond" unique_id=1909222548]
+[node name="job_17_1" type="Area3D" parent="Pond" unique_id=651426258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.893708, 0.7, 1.5083351)
 collision_layer = 4
 collision_mask = 0
@@ -684,7 +684,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_17_1"
 
-[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_1" unique_id=2038384510]
+[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_1" unique_id=344997421]
 shape = SubResource("BoxShape3D_saig6")
 
 [node name="Before" parent="Pond/job_17_1" unique_id=1457058059 instance=ExtResource("11_q76ey")]
@@ -697,7 +697,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2897042, -0.38, 0.39895228)
 script = ExtResource("12_ievmu")
 flag = "job_17_1"
 
-[node name="job_17_2" type="Area3D" parent="Pond" unique_id=1854947124]
+[node name="job_17_2" type="Area3D" parent="Pond" unique_id=1868904558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2977242, 0.7, 2.4916568)
 collision_layer = 4
 collision_mask = 0
@@ -705,20 +705,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_17_2"
 
-[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_2" unique_id=650601086]
+[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_2" unique_id=1761010037]
 shape = SubResource("BoxShape3D_wmkvm")
 
-[node name="Before" parent="Pond/job_17_2" unique_id=1980069648 instance=ExtResource("11_q76ey")]
+[node name="Before" parent="Pond/job_17_2" unique_id=1324293938 instance=ExtResource("11_q76ey")]
 transform = Transform3D(-0.17538467, 0, 0.9946558, 0, 1.01, 0, -0.9946558, 0, -0.17538467, 0, -0.7, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_17_2"
 
-[node name="After" parent="Pond/job_17_2" unique_id=1107001422 instance=ExtResource("13_6r0my")]
+[node name="After" parent="Pond/job_17_2" unique_id=1250105569 instance=ExtResource("13_6r0my")]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 1.1782051, -0.38, 0.65903926)
 script = ExtResource("12_ievmu")
 flag = "job_17_2"
 
-[node name="job_17_3" type="Area3D" parent="Pond" unique_id=2065890185]
+[node name="job_17_3" type="Area3D" parent="Pond" unique_id=339720624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.42503, 0.7, 3.3654993)
 collision_layer = 4
 collision_mask = 0
@@ -726,20 +726,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_17_3"
 
-[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_3" unique_id=677857190]
+[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_3" unique_id=903557048]
 shape = SubResource("BoxShape3D_4mkn5")
 
-[node name="Before" parent="Pond/job_17_3" unique_id=1336511829 instance=ExtResource("11_q76ey")]
+[node name="Before" parent="Pond/job_17_3" unique_id=464265136 instance=ExtResource("11_q76ey")]
 transform = Transform3D(-1.0054711, 0, -0.36596158, 0, 1.07, 0, 0.36596158, 0, -1.0054711, 0, -0.7, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_17_3"
 
-[node name="After" parent="Pond/job_17_3" unique_id=792223428 instance=ExtResource("13_6r0my")]
+[node name="After" parent="Pond/job_17_3" unique_id=2105045520 instance=ExtResource("13_6r0my")]
 transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, 1.0149378, -0.38, 0.8901693)
 script = ExtResource("12_ievmu")
 flag = "job_17_3"
 
-[node name="job_17_4" type="Area3D" parent="Pond" unique_id=730578224]
+[node name="job_17_4" type="Area3D" parent="Pond" unique_id=1841888393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.31397, 0.7, 4.0914683)
 collision_layer = 4
 collision_mask = 0
@@ -747,44 +747,44 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_17_4"
 
-[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_4" unique_id=1029800951]
+[node name="Shape" type="CollisionShape3D" parent="Pond/job_17_4" unique_id=1521825678]
 shape = SubResource("BoxShape3D_le7ug")
 
-[node name="Before" parent="Pond/job_17_4" unique_id=1792193659 instance=ExtResource("11_q76ey")]
+[node name="Before" parent="Pond/job_17_4" unique_id=105504245 instance=ExtResource("11_q76ey")]
 transform = Transform3D(0.5649999, 0, -0.9786087, 0, 1.13, 0, 0.9786087, 0, 0.5649999, 0, -0.7, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_17_4"
 
-[node name="After" parent="Pond/job_17_4" unique_id=215640616 instance=ExtResource("13_6r0my")]
+[node name="After" parent="Pond/job_17_4" unique_id=920997618 instance=ExtResource("13_6r0my")]
 transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 0.80707586, -0.38, 1.0821869)
 script = ExtResource("12_ievmu")
 flag = "job_17_4"
 
-[node name="Lamp_13" parent="." unique_id=84121029 instance=ExtResource("1_88g58")]
+[node name="Lamp_13" parent="." unique_id=1455681862 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 314.2, 81.843796, 122)
 id = 13
 reach = 9.0
 
-[node name="Lamp_18" parent="." unique_id=811706139 instance=ExtResource("1_88g58")]
+[node name="Lamp_18" parent="." unique_id=271541794 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 309.83646, 82.693794, 129.20024)
 id = 18
 reach = 9.0
 
-[node name="Terrace_wall" type="Node3D" parent="." unique_id=1569221978]
+[node name="Terrace_wall" type="Node3D" parent="." unique_id=530737306]
 
-[node name="Lamp_21" parent="Terrace_wall" unique_id=1814591713 instance=ExtResource("1_88g58")]
+[node name="Lamp_21" parent="Terrace_wall" unique_id=132104283 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 305.6, 81.844185, 141.6)
 id = 21
 reach = 9.0
 
-[node name="Orchard" type="Node3D" parent="." unique_id=339088694]
+[node name="Orchard" type="Node3D" parent="." unique_id=1577832347]
 
-[node name="Lamp_19" parent="Orchard" unique_id=1208473607 instance=ExtResource("1_88g58")]
+[node name="Lamp_19" parent="Orchard" unique_id=141365473 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.78693, 82.693794, 148.44211)
 id = 19
 reach = 9.0
 
-[node name="job_19_1" type="Area3D" parent="Orchard" unique_id=1536227750]
+[node name="job_19_1" type="Area3D" parent="Orchard" unique_id=2059475024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.1, 81.410866, 150)
 collision_layer = 4
 collision_mask = 0
@@ -792,7 +792,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_19_1"
 
-[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_1" unique_id=427608403]
+[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_1" unique_id=1218848160]
 shape = SubResource("BoxShape3D_shlrd")
 
 [node name="Before" parent="Orchard/job_19_1" unique_id=1801521732 instance=ExtResource("14_ur3h7")]
@@ -805,7 +805,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 script = ExtResource("12_ievmu")
 flag = "job_19_1"
 
-[node name="job_19_2" type="Area3D" parent="Orchard" unique_id=1202798833]
+[node name="job_19_2" type="Area3D" parent="Orchard" unique_id=448380938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317.4, 81.290375, 151)
 collision_layer = 4
 collision_mask = 0
@@ -813,20 +813,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_19_2"
 
-[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_2" unique_id=695754901]
+[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_2" unique_id=791341157]
 shape = SubResource("BoxShape3D_ndpfo")
 
-[node name="Before" parent="Orchard/job_19_2" unique_id=542149503 instance=ExtResource("14_ur3h7")]
+[node name="Before" parent="Orchard/job_19_2" unique_id=1090491821 instance=ExtResource("14_ur3h7")]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 0, -0.5, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_19_2"
 
-[node name="After" parent="Orchard/job_19_2" unique_id=1293931519 instance=ExtResource("15_i6lpi")]
+[node name="After" parent="Orchard/job_19_2" unique_id=1271245009 instance=ExtResource("15_i6lpi")]
 transform = Transform3D(0.54999995, 0, 0.952628, 0, 1.1, 0, -0.952628, 0, 0.54999995, 0, -0.5, 0)
 script = ExtResource("12_ievmu")
 flag = "job_19_2"
 
-[node name="job_19_3" type="Area3D" parent="Orchard" unique_id=1057812556]
+[node name="job_19_3" type="Area3D" parent="Orchard" unique_id=1821634127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.6, 81.26381, 150.4)
 collision_layer = 4
 collision_mask = 0
@@ -834,23 +834,23 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_19_3"
 
-[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_3" unique_id=467088265]
+[node name="Shape" type="CollisionShape3D" parent="Orchard/job_19_3" unique_id=619068797]
 shape = SubResource("BoxShape3D_b5qks")
 
-[node name="Before" parent="Orchard/job_19_3" unique_id=1808462291 instance=ExtResource("14_ur3h7")]
+[node name="Before" parent="Orchard/job_19_3" unique_id=148504188 instance=ExtResource("14_ur3h7")]
 transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 0, -0.5, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_19_3"
 
-[node name="After" parent="Orchard/job_19_3" unique_id=1113596200 instance=ExtResource("15_i6lpi")]
+[node name="After" parent="Orchard/job_19_3" unique_id=973321578 instance=ExtResource("15_i6lpi")]
 transform = Transform3D(-0.6000001, 0, 1.0392305, 0, 1.2, 0, -1.0392305, 0, -0.6000001, 0, -0.5, 0)
 script = ExtResource("12_ievmu")
 flag = "job_19_3"
 
-[node name="Stones_of_the_wall" type="Node3D" parent="." unique_id=1851884649]
+[node name="Stones_of_the_wall" type="Node3D" parent="." unique_id=1358282436]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 304.35, 80.71999, 139.8)
 
-[node name="job_21_1" type="Area3D" parent="Stones_of_the_wall" unique_id=1753330496]
+[node name="job_21_1" type="Area3D" parent="Stones_of_the_wall" unique_id=1518661935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.38, 0)
 collision_layer = 4
 collision_mask = 0
@@ -861,13 +861,13 @@ tilt = Vector3(0.12, 0.7, 0.1)
 id = "job_21_1"
 metadata/place = Vector3(-0.8, 0.38, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_1" unique_id=2103743994]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_1" unique_id=284331582]
 shape = SubResource("BoxShape3D_rf74i")
 
 [node name="Stone" parent="Stones_of_the_wall/job_21_1" unique_id=1525412616 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="job_21_2" type="Area3D" parent="Stones_of_the_wall" unique_id=607782752]
+[node name="job_21_2" type="Area3D" parent="Stones_of_the_wall" unique_id=399052491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
 collision_layer = 4
 collision_mask = 0
@@ -878,13 +878,13 @@ tilt = Vector3(0.12, 1.8, 0.1)
 id = "job_21_2"
 metadata/place = Vector3(0, 0.38, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_2" unique_id=1293505999]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_2" unique_id=375613445]
 shape = SubResource("BoxShape3D_expck")
 
-[node name="Stone" parent="Stones_of_the_wall/job_21_2" unique_id=873680658 instance=ExtResource("17_n0d3p")]
+[node name="Stone" parent="Stones_of_the_wall/job_21_2" unique_id=1626368003 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="job_21_3" type="Area3D" parent="Stones_of_the_wall" unique_id=904368493]
+[node name="job_21_3" type="Area3D" parent="Stones_of_the_wall" unique_id=1082445431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.38, 0)
 collision_layer = 4
 collision_mask = 0
@@ -895,13 +895,13 @@ tilt = Vector3(0.12, 2.9, 0.1)
 id = "job_21_3"
 metadata/place = Vector3(0.8, 0.38, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_3" unique_id=298814887]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_3" unique_id=730853096]
 shape = SubResource("BoxShape3D_u3t0r")
 
-[node name="Stone" parent="Stones_of_the_wall/job_21_3" unique_id=244043795 instance=ExtResource("17_n0d3p")]
+[node name="Stone" parent="Stones_of_the_wall/job_21_3" unique_id=388372598 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="job_21_4" type="Area3D" parent="Stones_of_the_wall" unique_id=919227498]
+[node name="job_21_4" type="Area3D" parent="Stones_of_the_wall" unique_id=1931751768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.69, 0)
 collision_layer = 4
 collision_mask = 0
@@ -912,13 +912,13 @@ tilt = Vector3(0.12, 4, 0.1)
 id = "job_21_4"
 metadata/place = Vector3(-0.8, 0.69, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_4" unique_id=1152115747]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_4" unique_id=1948170602]
 shape = SubResource("BoxShape3D_cti8r")
 
-[node name="Stone" parent="Stones_of_the_wall/job_21_4" unique_id=111216015 instance=ExtResource("17_n0d3p")]
+[node name="Stone" parent="Stones_of_the_wall/job_21_4" unique_id=1421368829 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="job_21_5" type="Area3D" parent="Stones_of_the_wall" unique_id=1694951086]
+[node name="job_21_5" type="Area3D" parent="Stones_of_the_wall" unique_id=1377460746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
 collision_layer = 4
 collision_mask = 0
@@ -929,13 +929,13 @@ tilt = Vector3(0.12, 5.1, 0.1)
 id = "job_21_5"
 metadata/place = Vector3(0, 0.69, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_5" unique_id=1560155583]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_5" unique_id=188761145]
 shape = SubResource("BoxShape3D_5le1o")
 
-[node name="Stone" parent="Stones_of_the_wall/job_21_5" unique_id=1318193998 instance=ExtResource("17_n0d3p")]
+[node name="Stone" parent="Stones_of_the_wall/job_21_5" unique_id=1151968834 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="job_21_6" type="Area3D" parent="Stones_of_the_wall" unique_id=523988275]
+[node name="job_21_6" type="Area3D" parent="Stones_of_the_wall" unique_id=1570928903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.69, 0)
 collision_layer = 4
 collision_mask = 0
@@ -946,17 +946,17 @@ tilt = Vector3(0.12, 6.2, 0.1)
 id = "job_21_6"
 metadata/place = Vector3(0.8, 0.69, 0)
 
-[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_6" unique_id=984192537]
+[node name="Shape" type="CollisionShape3D" parent="Stones_of_the_wall/job_21_6" unique_id=1149494106]
 shape = SubResource("BoxShape3D_bdg8b")
 
-[node name="Stone" parent="Stones_of_the_wall/job_21_6" unique_id=1508476167 instance=ExtResource("17_n0d3p")]
+[node name="Stone" parent="Stones_of_the_wall/job_21_6" unique_id=1953846425 instance=ExtResource("17_n0d3p")]
 transform = Transform3D(1, 0, 0, 0, 1.05, 0, 0, 0, 1.08, 0, 0, 0)
 
-[node name="Eight_lamps" type="Node3D" parent="." unique_id=614232403]
+[node name="Eight_lamps" type="Node3D" parent="." unique_id=1786281630]
 script = ExtResource("12_ievmu")
 flag = "tihar_night"
 
-[node name="diya_1" type="Area3D" parent="Eight_lamps" unique_id=1606991446]
+[node name="diya_1" type="Area3D" parent="Eight_lamps" unique_id=905954916]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 321.76, 81.08, 109.08)
 collision_layer = 4
 collision_mask = 0
@@ -964,21 +964,21 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_1"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_1" unique_id=524623566]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_1" unique_id=1782934148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_o7vmv")
 
 [node name="Clay" parent="Eight_lamps/diya_1" unique_id=1994673381 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_1" unique_id=2069278513]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_1" unique_id=826045796]
 script = ExtResource("12_ievmu")
 flag = "diya_1"
 
 [node name="Flame" parent="Eight_lamps/diya_1/Lit" unique_id=1665573508 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="diya_2" type="Area3D" parent="Eight_lamps" unique_id=1746901996]
+[node name="diya_2" type="Area3D" parent="Eight_lamps" unique_id=1636632989]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 321.76, 81.08, 110.92)
 collision_layer = 4
 collision_mask = 0
@@ -986,21 +986,21 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_2"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_2" unique_id=1512553457]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_2" unique_id=2105216043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_nehyi")
 
-[node name="Clay" parent="Eight_lamps/diya_2" unique_id=13721396 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_2" unique_id=1066117603 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_2" unique_id=994332809]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_2" unique_id=1559169388]
 script = ExtResource("12_ievmu")
 flag = "diya_2"
 
-[node name="Flame" parent="Eight_lamps/diya_2/Lit" unique_id=887407360 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_2/Lit" unique_id=241535062 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="diya_3" type="Area3D" parent="Eight_lamps" unique_id=894386737]
+[node name="diya_3" type="Area3D" parent="Eight_lamps" unique_id=1309056684]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 322.5, 81.43, 108.55)
 collision_layer = 4
 collision_mask = 0
@@ -1008,26 +1008,26 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_3"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_3" unique_id=282410906]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_3" unique_id=517182202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_58x3l")
 
-[node name="Clay" parent="Eight_lamps/diya_3" unique_id=548598477 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_3" unique_id=2040835486 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_3" unique_id=36929691]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_3" unique_id=600604271]
 script = ExtResource("12_ievmu")
 flag = "diya_3"
 
-[node name="Flame" parent="Eight_lamps/diya_3/Lit" unique_id=1598536095 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_3/Lit" unique_id=1833379555 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lamp_0" parent="Eight_lamps/diya_3/Lit" unique_id=1159278944 instance=ExtResource("1_88g58")]
+[node name="Lamp_0" parent="Eight_lamps/diya_3/Lit" unique_id=1953422420 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
 energy = 0.9
 reach = 4.0
 
-[node name="diya_4" type="Area3D" parent="Eight_lamps" unique_id=1147037202]
+[node name="diya_4" type="Area3D" parent="Eight_lamps" unique_id=1439854270]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 322.5, 81.43, 111.45)
 collision_layer = 4
 collision_mask = 0
@@ -1035,26 +1035,26 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_4"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_4" unique_id=556603185]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_4" unique_id=1678238784]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_prd3r")
 
-[node name="Clay" parent="Eight_lamps/diya_4" unique_id=2018573050 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_4" unique_id=1928807677 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_4" unique_id=363911324]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_4" unique_id=887836312]
 script = ExtResource("12_ievmu")
 flag = "diya_4"
 
-[node name="Flame" parent="Eight_lamps/diya_4/Lit" unique_id=813810265 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_4/Lit" unique_id=97457924 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lamp_0" parent="Eight_lamps/diya_4/Lit" unique_id=394942320 instance=ExtResource("1_88g58")]
+[node name="Lamp_0" parent="Eight_lamps/diya_4/Lit" unique_id=1578448907 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
 energy = 0.9
 reach = 4.0
 
-[node name="diya_5" type="Area3D" parent="Eight_lamps" unique_id=1266993676]
+[node name="diya_5" type="Area3D" parent="Eight_lamps" unique_id=1721823307]
 transform = Transform3D(0.4310965, 0, -0.90230584, 0, 1, 0, 0.90230584, 0, 0.4310965, 322.12787, 80.81746, 112.461136)
 collision_layer = 4
 collision_mask = 0
@@ -1062,29 +1062,29 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_5"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_5" unique_id=832025848]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_5" unique_id=1628514038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_ndn6l")
 
 [node name="Stone" parent="Eight_lamps/diya_5" unique_id=46491650 instance=ExtResource("20_lyugj")]
 
-[node name="Clay" parent="Eight_lamps/diya_5" unique_id=1847987313 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_5" unique_id=1927054044 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0.2, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_5" unique_id=930053576]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_5" unique_id=1390413792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("12_ievmu")
 flag = "diya_5"
 
-[node name="Flame" parent="Eight_lamps/diya_5/Lit" unique_id=1605229970 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_5/Lit" unique_id=698962024 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lamp_0" parent="Eight_lamps/diya_5/Lit" unique_id=1706386946 instance=ExtResource("1_88g58")]
+[node name="Lamp_0" parent="Eight_lamps/diya_5/Lit" unique_id=638345637 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
 energy = 0.9
 reach = 4.0
 
-[node name="diya_6" type="Area3D" parent="Eight_lamps" unique_id=701397843]
+[node name="diya_6" type="Area3D" parent="Eight_lamps" unique_id=1987247635]
 transform = Transform3D(-0.43109658, 0, 0.9023058, 0, 1, 0, -0.9023058, 0, -0.43109658, 319.87213, 80.80606, 113.538864)
 collision_layer = 4
 collision_mask = 0
@@ -1092,24 +1092,24 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_6"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_6" unique_id=1602559259]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_6" unique_id=1539183883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_xi6oj")
 
-[node name="Stone" parent="Eight_lamps/diya_6" unique_id=470593678 instance=ExtResource("20_lyugj")]
+[node name="Stone" parent="Eight_lamps/diya_6" unique_id=1306586047 instance=ExtResource("20_lyugj")]
 
-[node name="Clay" parent="Eight_lamps/diya_6" unique_id=808991387 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_6" unique_id=1262117510 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0.2, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_6" unique_id=1136914286]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_6" unique_id=569338710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("12_ievmu")
 flag = "diya_6"
 
-[node name="Flame" parent="Eight_lamps/diya_6/Lit" unique_id=630753663 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_6/Lit" unique_id=989940346 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="diya_7" type="Area3D" parent="Eight_lamps" unique_id=2095675768]
+[node name="diya_7" type="Area3D" parent="Eight_lamps" unique_id=1031453793]
 transform = Transform3D(0.4310965, 0, -0.90230584, 0, 1, 0, 0.90230584, 0, 0.4310965, 323.63788, 80.773186, 116.07114)
 collision_layer = 4
 collision_mask = 0
@@ -1117,24 +1117,24 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_7"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_7" unique_id=1327234717]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_7" unique_id=56155408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_n4ipe")
 
-[node name="Stone" parent="Eight_lamps/diya_7" unique_id=485830575 instance=ExtResource("20_lyugj")]
+[node name="Stone" parent="Eight_lamps/diya_7" unique_id=392843546 instance=ExtResource("20_lyugj")]
 
-[node name="Clay" parent="Eight_lamps/diya_7" unique_id=1064011124 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_7" unique_id=1172071725 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0.2, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_7" unique_id=1663008574]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_7" unique_id=1900721134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("12_ievmu")
 flag = "diya_7"
 
-[node name="Flame" parent="Eight_lamps/diya_7/Lit" unique_id=311356953 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_7/Lit" unique_id=1873829374 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="diya_8" type="Area3D" parent="Eight_lamps" unique_id=1234722654]
+[node name="diya_8" type="Area3D" parent="Eight_lamps" unique_id=867437419]
 transform = Transform3D(-0.43109658, 0, 0.9023058, 0, 1, 0, -0.9023058, 0, -0.43109658, 321.38214, 80.77156, 117.148865)
 collision_layer = 4
 collision_mask = 0
@@ -1142,33 +1142,33 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "diya_8"
 
-[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_8" unique_id=684188031]
+[node name="Shape" type="CollisionShape3D" parent="Eight_lamps/diya_8" unique_id=971629052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_bunao")
 
-[node name="Stone" parent="Eight_lamps/diya_8" unique_id=706714878 instance=ExtResource("20_lyugj")]
+[node name="Stone" parent="Eight_lamps/diya_8" unique_id=480648386 instance=ExtResource("20_lyugj")]
 
-[node name="Clay" parent="Eight_lamps/diya_8" unique_id=656788011 instance=ExtResource("18_jgi3t")]
+[node name="Clay" parent="Eight_lamps/diya_8" unique_id=1051983319 instance=ExtResource("18_jgi3t")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0.2, 0)
 
-[node name="Lit" type="Node3D" parent="Eight_lamps/diya_8" unique_id=1842604681]
+[node name="Lit" type="Node3D" parent="Eight_lamps/diya_8" unique_id=437778652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 script = ExtResource("12_ievmu")
 flag = "diya_8"
 
-[node name="Flame" parent="Eight_lamps/diya_8/Lit" unique_id=793799997 instance=ExtResource("19_qv4r0")]
+[node name="Flame" parent="Eight_lamps/diya_8/Lit" unique_id=1009066079 instance=ExtResource("19_qv4r0")]
 transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0, 0, 0)
 
-[node name="Lamp_0" parent="Eight_lamps/diya_8/Lit" unique_id=1983757155 instance=ExtResource("1_88g58")]
+[node name="Lamp_0" parent="Eight_lamps/diya_8/Lit" unique_id=789802999 instance=ExtResource("1_88g58")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
 energy = 0.9
 reach = 4.0
 
-[node name="Tihar" type="Node3D" parent="." unique_id=1408198871]
+[node name="Tihar" type="Node3D" parent="." unique_id=1373659619]
 script = ExtResource("12_ievmu")
 flag = "tihar"
 
-[node name="Marigolds" type="MultiMeshInstance3D" parent="Tihar" unique_id=1583788975]
+[node name="Marigolds" type="MultiMeshInstance3D" parent="Tihar" unique_id=2146571493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.52, 83.15, 110)
 cast_shadow = 0
 visibility_range_end = 130.0
@@ -1176,7 +1176,7 @@ visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
 multimesh = SubResource("MultiMesh_j3b4r")
 
-[node name="Oil_lamps" type="MultiMeshInstance3D" parent="Tihar" unique_id=1805683123]
+[node name="Oil_lamps" type="MultiMeshInstance3D" parent="Tihar" unique_id=1633525467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 322.48, 81.43, 108.16)
 cast_shadow = 0
 visibility_range_end = 150.0
@@ -1184,7 +1184,7 @@ visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
 multimesh = SubResource("MultiMesh_sol6d")
 
-[node name="Nameplate" type="Label3D" parent="." unique_id=1583646837]
+[node name="Nameplate" type="Label3D" parent="." unique_id=833587787]
 transform = Transform3D(0.83810294, 0, 0.5455121, 0, 1, 0, -0.5455121, 0, 0.83810294, 350.2764, 83.61825, 135.41734)
 visibility_range_end = 45.0
 pixel_size = 0.0026
@@ -1194,7 +1194,7 @@ text = "Tara Ghar"
 font_size = 96
 outline_size = 0
 
-[node name="job_22_1" type="Area3D" parent="." unique_id=1847948897]
+[node name="job_22_1" type="Area3D" parent="." unique_id=777339044]
 transform = Transform3D(-0.15556923, 0, 0.98782504, 0, 1, 0, -0.98782504, 0, -0.15556923, 349.29117, 82.82825, 135.80962)
 collision_layer = 4
 collision_mask = 0
@@ -1202,7 +1202,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_22_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_22_1" unique_id=317237441]
+[node name="Shape" type="CollisionShape3D" parent="job_22_1" unique_id=1464229620]
 shape = SubResource("BoxShape3D_uxr5n")
 
 [node name="Before" parent="job_22_1" unique_id=551550349 instance=ExtResource("25_o0ugn")]
@@ -1213,7 +1213,7 @@ flag = "!job_22_1"
 script = ExtResource("12_ievmu")
 flag = "job_22_1"
 
-[node name="job_22_2" type="Area3D" parent="." unique_id=265117397]
+[node name="job_22_2" type="Area3D" parent="." unique_id=719972431]
 transform = Transform3D(-0.15556923, 0, 0.98782504, 0, 1, 0, -0.98782504, 0, -0.15556923, 349.29117, 81.87825, 135.80962)
 collision_layer = 4
 collision_mask = 0
@@ -1221,18 +1221,18 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_22_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_22_2" unique_id=1227765126]
+[node name="Shape" type="CollisionShape3D" parent="job_22_2" unique_id=1496541917]
 shape = SubResource("BoxShape3D_uk4mw")
 
-[node name="Before" parent="job_22_2" unique_id=1279293845 instance=ExtResource("25_o0ugn")]
+[node name="Before" parent="job_22_2" unique_id=748970314 instance=ExtResource("25_o0ugn")]
 script = ExtResource("12_ievmu")
 flag = "!job_22_2"
 
-[node name="After" parent="job_22_2" unique_id=1915435896 instance=ExtResource("26_26u80")]
+[node name="After" parent="job_22_2" unique_id=116200767 instance=ExtResource("26_26u80")]
 script = ExtResource("12_ievmu")
 flag = "job_22_2"
 
-[node name="job_22_3" type="Area3D" parent="." unique_id=81042960]
+[node name="job_22_3" type="Area3D" parent="." unique_id=1630948046]
 transform = Transform3D(-0.2934142, 0, 0.9559854, 0, 1, 0, -0.9559854, 0, -0.2934142, 351.0964, 82.82825, 134.55919)
 collision_layer = 4
 collision_mask = 0
@@ -1240,25 +1240,25 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_22_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_22_3" unique_id=881556142]
+[node name="Shape" type="CollisionShape3D" parent="job_22_3" unique_id=1482912229]
 shape = SubResource("BoxShape3D_vgek8")
 
-[node name="Before" parent="job_22_3" unique_id=827176015 instance=ExtResource("25_o0ugn")]
+[node name="Before" parent="job_22_3" unique_id=1096989608 instance=ExtResource("25_o0ugn")]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_22_3"
 
-[node name="After" parent="job_22_3" unique_id=878503754 instance=ExtResource("26_26u80")]
+[node name="After" parent="job_22_3" unique_id=1339790574 instance=ExtResource("26_26u80")]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_22_3"
 
-[node name="Tihar2" type="Node3D" parent="." unique_id=1660786074]
+[node name="Tihar2" type="Node3D" parent="." unique_id=1948434676]
 transform = Transform3D(0.83810294, 0, 0.5455121, 0, 1, 0, -0.5455121, 0, 0.83810294, 350.2, 81.40825, 135.3)
 script = ExtResource("12_ievmu")
 flag = "tihar"
 
-[node name="Marigolds" type="MultiMeshInstance3D" parent="Tihar2" unique_id=670954903]
+[node name="Marigolds" type="MultiMeshInstance3D" parent="Tihar2" unique_id=1648944614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2, 0.2)
 cast_shadow = 0
 visibility_range_end = 130.0
@@ -1266,7 +1266,7 @@ visibility_range_end_margin = 4.0
 visibility_range_fade_mode = 1
 multimesh = SubResource("MultiMesh_hapn7")
 
-[node name="cow_rail" type="Area3D" parent="." unique_id=383218391 groups=["seats"]]
+[node name="cow_rail" type="Area3D" parent="." unique_id=663618463 groups=["seats"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 342.5, 81.86379, 118.9)
 collision_layer = 4
 collision_mask = 0
@@ -1275,13 +1275,13 @@ script = ExtResource("6_ny727")
 id = "cow_rail"
 prompt = "Lean on the rail"
 
-[node name="Shape" type="CollisionShape3D" parent="cow_rail" unique_id=1656830527]
+[node name="Shape" type="CollisionShape3D" parent="cow_rail" unique_id=1192145128]
 shape = SubResource("BoxShape3D_q6wdy")
 
-[node name="Eyes" type="Marker3D" parent="cow_rail" unique_id=1226175603]
+[node name="Eyes" type="Marker3D" parent="cow_rail" unique_id=1458151780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.35)
 
-[node name="job_16_1" type="Area3D" parent="." unique_id=30737199]
+[node name="job_16_1" type="Area3D" parent="." unique_id=834143054]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 344.1, 81.093796, 116)
 collision_layer = 4
 collision_mask = 0
@@ -1289,7 +1289,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_16_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_16_1" unique_id=1844174847]
+[node name="Shape" type="CollisionShape3D" parent="job_16_1" unique_id=849385533]
 shape = SubResource("BoxShape3D_q4nll")
 
 [node name="Before" parent="job_16_1" unique_id=355953395 instance=ExtResource("27_42eq7")]
@@ -1302,7 +1302,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "job_16_1"
 
-[node name="job_16_2" type="Area3D" parent="." unique_id=712094187]
+[node name="job_16_2" type="Area3D" parent="." unique_id=1433277650]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 343.98, 81.093796, 117.08)
 collision_layer = 4
 collision_mask = 0
@@ -1310,20 +1310,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_16_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_16_2" unique_id=330771224]
+[node name="Shape" type="CollisionShape3D" parent="job_16_2" unique_id=170838829]
 shape = SubResource("BoxShape3D_yswwc")
 
-[node name="Before" parent="job_16_2" unique_id=1811316969 instance=ExtResource("27_42eq7")]
+[node name="Before" parent="job_16_2" unique_id=1592926519 instance=ExtResource("27_42eq7")]
 transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_16_2"
 
-[node name="After" parent="job_16_2" unique_id=287850738 instance=ExtResource("28_n0p6e")]
+[node name="After" parent="job_16_2" unique_id=473240140 instance=ExtResource("28_n0p6e")]
 transform = Transform3D(-0.08715577, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715577, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "job_16_2"
 
-[node name="job_16_3" type="Area3D" parent="." unique_id=337357536]
+[node name="job_16_3" type="Area3D" parent="." unique_id=1661474767]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 344.1, 81.093796, 118.159996)
 collision_layer = 4
 collision_mask = 0
@@ -1331,20 +1331,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_16_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_16_3" unique_id=1339507570]
+[node name="Shape" type="CollisionShape3D" parent="job_16_3" unique_id=1649274041]
 shape = SubResource("BoxShape3D_e6qim")
 
-[node name="Before" parent="job_16_3" unique_id=1122592985 instance=ExtResource("27_42eq7")]
+[node name="Before" parent="job_16_3" unique_id=1550325005 instance=ExtResource("27_42eq7")]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_16_3"
 
-[node name="After" parent="job_16_3" unique_id=2004390956 instance=ExtResource("28_n0p6e")]
+[node name="After" parent="job_16_3" unique_id=1442805485 instance=ExtResource("28_n0p6e")]
 transform = Transform3D(-0.9848077, 0, -0.17364822, 0, 1, 0, 0.17364822, 0, -0.9848077, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "job_16_3"
 
-[node name="job_16_4" type="Area3D" parent="." unique_id=291567007]
+[node name="job_16_4" type="Area3D" parent="." unique_id=684634556]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 343.98, 81.093796, 119.2)
 collision_layer = 4
 collision_mask = 0
@@ -1352,20 +1352,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_16_4"
 
-[node name="Shape" type="CollisionShape3D" parent="job_16_4" unique_id=1822965539]
+[node name="Shape" type="CollisionShape3D" parent="job_16_4" unique_id=1448752159]
 shape = SubResource("BoxShape3D_46l18")
 
-[node name="Before" parent="job_16_4" unique_id=294130510 instance=ExtResource("27_42eq7")]
+[node name="Before" parent="job_16_4" unique_id=1074171419 instance=ExtResource("27_42eq7")]
 transform = Transform3D(-0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, -0.4999999, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_16_4"
 
-[node name="After" parent="job_16_4" unique_id=691609235 instance=ExtResource("28_n0p6e")]
+[node name="After" parent="job_16_4" unique_id=663065166 instance=ExtResource("28_n0p6e")]
 transform = Transform3D(0.258819, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.258819, 0, -0.1, 0)
 script = ExtResource("12_ievmu")
 flag = "job_16_4"
 
-[node name="job_15_1" type="Area3D" parent="." unique_id=1439930753]
+[node name="job_15_1" type="Area3D" parent="." unique_id=1287382451]
 transform = Transform3D(0.7879669, 0, -0.61571765, 0, 1, 0, 0.61571765, 0, 0.7879669, 345.21143, 81.5338, 111.23295)
 collision_layer = 4
 collision_mask = 0
@@ -1373,7 +1373,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_15_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_15_1" unique_id=1395829197]
+[node name="Shape" type="CollisionShape3D" parent="job_15_1" unique_id=2045034998]
 shape = SubResource("BoxShape3D_w23hq")
 
 [node name="Before" parent="job_15_1" unique_id=1003678734 instance=ExtResource("29_gaihl")]
@@ -1386,7 +1386,7 @@ transform = Transform3D(0.99939084, -0.034899496, 0, 0.034899496, 0.99939084, 0,
 script = ExtResource("12_ievmu")
 flag = "job_15_1"
 
-[node name="job_15_2" type="Area3D" parent="." unique_id=510638642]
+[node name="job_15_2" type="Area3D" parent="." unique_id=56109869]
 transform = Transform3D(0.9619612, 0, 0.27318615, 0, 1, 0, -0.27318615, 0, 0.9619612, 347.50482, 81.5338, 111.681854)
 collision_layer = 4
 collision_mask = 0
@@ -1394,20 +1394,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_15_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_15_2" unique_id=612434801]
+[node name="Shape" type="CollisionShape3D" parent="job_15_2" unique_id=1856416114]
 shape = SubResource("BoxShape3D_kgwlr")
 
-[node name="Before" parent="job_15_2" unique_id=1072289735 instance=ExtResource("29_gaihl")]
+[node name="Before" parent="job_15_2" unique_id=52637474 instance=ExtResource("29_gaihl")]
 transform = Transform3D(0.9781476, -0.2079117, -9.088109e-09, 0, -4.371139e-08, 1, -0.2079117, -0.9781476, -4.275619e-08, 0.1, -0.56, 0.42)
 script = ExtResource("12_ievmu")
 flag = "!job_15_2"
 
-[node name="After" parent="job_15_2" unique_id=438930849 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_15_2" unique_id=2006201660 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.03)
 script = ExtResource("12_ievmu")
 flag = "job_15_2"
 
-[node name="job_15_3" type="Area3D" parent="." unique_id=1746098422]
+[node name="job_15_3" type="Area3D" parent="." unique_id=2109706462]
 transform = Transform3D(-0.7899242, 0, -0.6132044, 0, 1, 0, 0.6132044, 0, -0.7899242, 345.21793, 81.5338, 107.161995)
 collision_layer = 4
 collision_mask = 0
@@ -1415,20 +1415,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_15_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_15_3" unique_id=2070284398]
+[node name="Shape" type="CollisionShape3D" parent="job_15_3" unique_id=704802661]
 shape = SubResource("BoxShape3D_a7gdx")
 
-[node name="Before" parent="job_15_3" unique_id=1021420670 instance=ExtResource("29_gaihl")]
+[node name="Before" parent="job_15_3" unique_id=1829272350 instance=ExtResource("29_gaihl")]
 transform = Transform3D(0.9781476, -0.2079117, -9.088109e-09, 0, -4.371139e-08, 1, -0.2079117, -0.9781476, -4.275619e-08, 0.1, -0.56, 0.42)
 script = ExtResource("12_ievmu")
 flag = "!job_15_3"
 
-[node name="After" parent="job_15_3" unique_id=1242330732 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_15_3" unique_id=784403096 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(0.99939084, 0.034899496, 0, -0.034899496, 0.99939084, 0, 0, 0, 1, 0, 0.05, 0.03)
 script = ExtResource("12_ievmu")
 flag = "job_15_3"
 
-[node name="job_14_1" type="Area3D" parent="." unique_id=127038688]
+[node name="job_14_1" type="Area3D" parent="." unique_id=1966537064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.9, 81.68369, 120.4)
 collision_layer = 4
 collision_mask = 0
@@ -1436,7 +1436,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_14_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_14_1" unique_id=668962528]
+[node name="Shape" type="CollisionShape3D" parent="job_14_1" unique_id=1425728241]
 shape = SubResource("BoxShape3D_u1oux")
 
 [node name="Before" parent="job_14_1" unique_id=375420264 instance=ExtResource("31_swip6")]
@@ -1444,12 +1444,12 @@ transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08,
 script = ExtResource("12_ievmu")
 flag = "!job_14_1"
 
-[node name="After" parent="job_14_1" unique_id=140660512 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_14_1" unique_id=1036974293 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08, 0.01, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_14_1"
 
-[node name="job_14_2" type="Area3D" parent="." unique_id=1424330352]
+[node name="job_14_2" type="Area3D" parent="." unique_id=1324035682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.9, 82.04369, 120.4)
 collision_layer = 4
 collision_mask = 0
@@ -1457,20 +1457,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_14_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_14_2" unique_id=519554294]
+[node name="Shape" type="CollisionShape3D" parent="job_14_2" unique_id=1139693205]
 shape = SubResource("BoxShape3D_dimvu")
 
-[node name="Before" parent="job_14_2" unique_id=1664964161 instance=ExtResource("31_swip6")]
+[node name="Before" parent="job_14_2" unique_id=578521661 instance=ExtResource("31_swip6")]
 transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_14_2"
 
-[node name="After" parent="job_14_2" unique_id=504065695 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_14_2" unique_id=1604094974 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08, 0.01, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_14_2"
 
-[node name="job_14_3" type="Area3D" parent="." unique_id=1719905632]
+[node name="job_14_3" type="Area3D" parent="." unique_id=1142119699]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.9, 82.403694, 120.4)
 collision_layer = 4
 collision_mask = 0
@@ -1478,20 +1478,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_14_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_14_3" unique_id=1642202605]
+[node name="Shape" type="CollisionShape3D" parent="job_14_3" unique_id=859581062]
 shape = SubResource("BoxShape3D_15yg8")
 
-[node name="Before" parent="job_14_3" unique_id=1194978014 instance=ExtResource("31_swip6")]
+[node name="Before" parent="job_14_3" unique_id=799818451 instance=ExtResource("31_swip6")]
 transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_14_3"
 
-[node name="After" parent="job_14_3" unique_id=1501102965 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_14_3" unique_id=1157699403 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(-4.152582e-08, 0, 1, 0, 1.3, 0, -0.95, 0, -4.371139e-08, 0.01, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_14_3"
 
-[node name="job_20_1" type="Area3D" parent="." unique_id=2075342936]
+[node name="job_20_1" type="Area3D" parent="." unique_id=1604755852]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 350.1, 81.77036, 99.25)
 collision_layer = 4
 collision_mask = 0
@@ -1499,7 +1499,7 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_20_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_20_1" unique_id=1628651591]
+[node name="Shape" type="CollisionShape3D" parent="job_20_1" unique_id=1956190321]
 shape = SubResource("BoxShape3D_go7sc")
 
 [node name="Before" parent="job_20_1" unique_id=1931435283 instance=ExtResource("32_t53xv")]
@@ -1507,12 +1507,12 @@ transform = Transform3D(0.13503908, -0.96085286, 0.2419219, 0.99026805, 0.139173
 script = ExtResource("12_ievmu")
 flag = "!job_20_1"
 
-[node name="After" parent="job_20_1" unique_id=894312138 instance=ExtResource("32_t53xv")]
+[node name="After" parent="job_20_1" unique_id=499540632 instance=ExtResource("32_t53xv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 script = ExtResource("12_ievmu")
 flag = "job_20_1"
 
-[node name="job_20_2" type="Area3D" parent="." unique_id=529229857]
+[node name="job_20_2" type="Area3D" parent="." unique_id=1438713014]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 350.1, 81.519, 103.95)
 collision_layer = 4
 collision_mask = 0
@@ -1520,20 +1520,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_20_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_20_2" unique_id=705682669]
+[node name="Shape" type="CollisionShape3D" parent="job_20_2" unique_id=1640695554]
 shape = SubResource("BoxShape3D_4hi6s")
 
-[node name="Before" parent="job_20_2" unique_id=27117199 instance=ExtResource("32_t53xv")]
+[node name="Before" parent="job_20_2" unique_id=1357225963 instance=ExtResource("32_t53xv")]
 transform = Transform3D(0.12508796, 0.890047, -0.43837115, -0.99026805, 0.1391731, 0, 0.061009474, 0.43410495, 0.89879405, 0.5, -0.32, 0.1)
 script = ExtResource("12_ievmu")
 flag = "!job_20_2"
 
-[node name="After" parent="job_20_2" unique_id=408058777 instance=ExtResource("32_t53xv")]
+[node name="After" parent="job_20_2" unique_id=1596800012 instance=ExtResource("32_t53xv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 script = ExtResource("12_ievmu")
 flag = "job_20_2"
 
-[node name="job_13_1" type="Area3D" parent="." unique_id=625142963]
+[node name="job_13_1" type="Area3D" parent="." unique_id=1458446435]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 311.84906, 82.31385, 120.91697)
 collision_layer = 4
 collision_mask = 0
@@ -1541,20 +1541,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_13_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_13_1" unique_id=36942119]
+[node name="Shape" type="CollisionShape3D" parent="job_13_1" unique_id=354536528]
 shape = SubResource("BoxShape3D_i56dy")
 
-[node name="Before" parent="job_13_1" unique_id=1129200574 instance=ExtResource("29_gaihl")]
+[node name="Before" parent="job_13_1" unique_id=1219736845 instance=ExtResource("29_gaihl")]
 transform = Transform3D(0.4432763, -0.6304086, 0, 0.56736773, 0.4925292, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_13_1"
 
-[node name="After" parent="job_13_1" unique_id=414254357 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_13_1" unique_id=1260848388 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(0.4432763, -0.6304086, 0, 0.56736773, 0.4925292, 0, 0, 0, 1.4, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_13_1"
 
-[node name="job_13_2" type="Area3D" parent="." unique_id=1879782933]
+[node name="job_13_2" type="Area3D" parent="." unique_id=1736253623]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 313.03366, 82.31385, 120.55052)
 collision_layer = 4
 collision_mask = 0
@@ -1562,20 +1562,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_13_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_13_2" unique_id=232364259]
+[node name="Shape" type="CollisionShape3D" parent="job_13_2" unique_id=1682806482]
 shape = SubResource("BoxShape3D_rbe5u")
 
-[node name="Before" parent="job_13_2" unique_id=937767718 instance=ExtResource("29_gaihl")]
+[node name="Before" parent="job_13_2" unique_id=1445844796 instance=ExtResource("29_gaihl")]
 transform = Transform3D(0.4432763, 0.6304086, 0, -0.56736773, 0.4925292, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_13_2"
 
-[node name="After" parent="job_13_2" unique_id=663994113 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_13_2" unique_id=1358786756 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(0.4432763, 0.6304086, 0, -0.56736773, 0.4925292, 0, 0, 0, 1.4, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_13_2"
 
-[node name="job_13_3" type="Area3D" parent="." unique_id=1866381967]
+[node name="job_13_3" type="Area3D" parent="." unique_id=1868494354]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 312.44138, 82.74385, 120.73375)
 collision_layer = 4
 collision_mask = 0
@@ -1583,20 +1583,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_13_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_13_3" unique_id=1401381215]
+[node name="Shape" type="CollisionShape3D" parent="job_13_3" unique_id=1668400288]
 shape = SubResource("BoxShape3D_pgt6j")
 
-[node name="Before" parent="job_13_3" unique_id=1400561954 instance=ExtResource("29_gaihl")]
+[node name="Before" parent="job_13_3" unique_id=678295700 instance=ExtResource("29_gaihl")]
 transform = Transform3D(1.3, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_13_3"
 
-[node name="After" parent="job_13_3" unique_id=1663332549 instance=ExtResource("30_p6o7w")]
+[node name="After" parent="job_13_3" unique_id=137970002 instance=ExtResource("30_p6o7w")]
 transform = Transform3D(1.3, 0, 0, 0, 0.8, 0, 0, 0, 1.4, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "job_13_3"
 
-[node name="job_18_1" type="Area3D" parent="." unique_id=2053334097]
+[node name="job_18_1" type="Area3D" parent="." unique_id=356642792]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 306.72, 81.96379, 130.15001)
 collision_layer = 4
 collision_mask = 0
@@ -1604,10 +1604,10 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_18_1"
 
-[node name="Shape" type="CollisionShape3D" parent="job_18_1" unique_id=265458950]
+[node name="Shape" type="CollisionShape3D" parent="job_18_1" unique_id=2061060995]
 shape = SubResource("BoxShape3D_b4fw2")
 
-[node name="Before" parent="job_18_1" unique_id=1369495950 instance=ExtResource("31_swip6")]
+[node name="Before" parent="job_18_1" unique_id=1140425589 instance=ExtResource("31_swip6")]
 transform = Transform3D(8.0248786e-16, 7.86805e-08, 1, 0.42, -7.86805e-08, 0, 1.8358783e-08, 1.8, -4.371139e-08, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_18_1"
@@ -1617,7 +1617,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.03
 script = ExtResource("12_ievmu")
 flag = "job_18_1"
 
-[node name="job_18_2" type="Area3D" parent="." unique_id=88429969]
+[node name="job_18_2" type="Area3D" parent="." unique_id=949839405]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 307.4, 82.0638, 130.15001)
 collision_layer = 4
 collision_mask = 0
@@ -1625,20 +1625,20 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_18_2"
 
-[node name="Shape" type="CollisionShape3D" parent="job_18_2" unique_id=1517417634]
+[node name="Shape" type="CollisionShape3D" parent="job_18_2" unique_id=1346774658]
 shape = SubResource("BoxShape3D_ipgoe")
 
-[node name="Before" parent="job_18_2" unique_id=1239890341 instance=ExtResource("31_swip6")]
+[node name="Before" parent="job_18_2" unique_id=1173482270 instance=ExtResource("31_swip6")]
 transform = Transform3D(8.0248786e-16, 7.86805e-08, 1, 0.42, -7.86805e-08, 0, 1.8358783e-08, 1.8, -4.371139e-08, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_18_2"
 
-[node name="After" parent="job_18_2" unique_id=1964925637 instance=ExtResource("33_o3dwb")]
+[node name="After" parent="job_18_2" unique_id=1613974195 instance=ExtResource("33_o3dwb")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.03, -0.35, 0)
 script = ExtResource("12_ievmu")
 flag = "job_18_2"
 
-[node name="job_18_3" type="Area3D" parent="." unique_id=1555690644]
+[node name="job_18_3" type="Area3D" parent="." unique_id=96731192]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 308.08, 81.96379, 130.15001)
 collision_layer = 4
 collision_mask = 0
@@ -1646,42 +1646,42 @@ monitoring = false
 script = ExtResource("6_ny727")
 id = "job_18_3"
 
-[node name="Shape" type="CollisionShape3D" parent="job_18_3" unique_id=184335268]
+[node name="Shape" type="CollisionShape3D" parent="job_18_3" unique_id=929595686]
 shape = SubResource("BoxShape3D_uipmg")
 
-[node name="Before" parent="job_18_3" unique_id=101582496 instance=ExtResource("31_swip6")]
+[node name="Before" parent="job_18_3" unique_id=1143536910 instance=ExtResource("31_swip6")]
 transform = Transform3D(8.0248786e-16, 7.86805e-08, 1, 0.42, -7.86805e-08, 0, 1.8358783e-08, 1.8, -4.371139e-08, 0, 0, 0)
 script = ExtResource("12_ievmu")
 flag = "!job_18_3"
 
-[node name="After" parent="job_18_3" unique_id=1752854553 instance=ExtResource("33_o3dwb")]
+[node name="After" parent="job_18_3" unique_id=1268438940 instance=ExtResource("33_o3dwb")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.03, -0.35, 0)
 script = ExtResource("12_ievmu")
 flag = "job_18_3"
 
-[node name="Built" parent="." unique_id=284978320 instance=ExtResource("34_m7ttc")]
+[node name="Built" parent="." unique_id=501847594 instance=ExtResource("34_m7ttc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350.2, 81.40825, 135.3)
 
-[node name="Built2" parent="." unique_id=1950570829 instance=ExtResource("35_ryn5u")]
+[node name="Built2" parent="." unique_id=366248177 instance=ExtResource("35_ryn5u")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 353.37442, 81.86714, 121.2326)
 
-[node name="Built3" parent="." unique_id=1494498063 instance=ExtResource("36_qv1hq")]
+[node name="Built3" parent="." unique_id=220760314 instance=ExtResource("36_qv1hq")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 352.5904, 81.14322, 106.855804)
 
-[node name="Built4" parent="." unique_id=1238547870 instance=ExtResource("37_kr0bn")]
+[node name="Built4" parent="." unique_id=265465328 instance=ExtResource("37_kr0bn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 338.31088, 81.365105, 144.74408)
 
-[node name="Built5" parent="." unique_id=2065212496 instance=ExtResource("38_mug45")]
+[node name="Built5" parent="." unique_id=1310856542 instance=ExtResource("38_mug45")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 325, 80.763794, 131.4)
 
-[node name="Built6" parent="." unique_id=110145818 instance=ExtResource("39_vw3wn")]
+[node name="Built6" parent="." unique_id=895029402 instance=ExtResource("39_vw3wn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 332.6, 80.789894, 117.8)
 
-[node name="Built7" parent="." unique_id=1737828308 instance=ExtResource("40_0w7wd")]
+[node name="Built7" parent="." unique_id=633367794 instance=ExtResource("40_0w7wd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.4, 80.38, 139.6)
 
-[node name="Built8" parent="." unique_id=54495331 instance=ExtResource("41_um4p6")]
+[node name="Built8" parent="." unique_id=1730468175 instance=ExtResource("41_um4p6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.4, 80.76385, 120.6)
 
-[node name="Built9" parent="." unique_id=1432277679 instance=ExtResource("42_sab2v")]
+[node name="Built9" parent="." unique_id=1958587629 instance=ExtResource("42_sab2v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310.1, 81.34189, 154.2)

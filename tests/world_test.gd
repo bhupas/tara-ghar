@@ -83,3 +83,10 @@ func test_the_year_turns() -> void:
 	Game.set_flag("season", "monsoon"); check(not Season.snow_at(-170, -800) and trees.bare == 0.0, "and gone in the monsoon")
 	Game.set_flag("season", "tihar"); Game.save(); Game.reset(); Game.loaded.emit(); check(world.get_node("Season").shown == "autumn", "a new story begins in autumn")
 	Game.load_save(); check(world.get_node("Season").shown == "tihar", "a saved one where it was")
+
+## One shape stored differently needs a shader of its own, and the road stutters when the first of its kind comes near.
+func test_all_shapes_of_a_forest_are_stored_alike() -> void:
+	for file: String in ["trees", "stones"]:
+		var model := (load("res://art/nature/%s.glb" % file) as PackedScene).instantiate(); var ways := {}
+		for one: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false): ways[one.mesh.surface_get_format(0)] = one.name
+		check(ways.size() == 1, "%s in one format, not %s" % [file, ways]); model.free()
