@@ -34,7 +34,7 @@ func test_everything_written_down_exists() -> void:
 
 func test_the_crate_is_fetched_in_the_night() -> void:
 	check(Farm.rule("farm_crate").do == [], "nothing to sell"); Game.give("radish", 12); Game.give("egg", 2); Game.give("asala", 1); does("farm_crate")
-	check(Story.talk.choose.size() == 4, "all, radishes, eggs, done, but no fish: %s" % [Story.talk.choose]); Farm.act(["put", "all"])
+	check(Story.talk.choose.size() == 4 and Story.talk.choose[-1].text == Farm.data.words.done, "all, radishes, eggs, done, but no fish: %s" % [Story.talk.choose]); Farm.act(["put", "all"])
 	check(Game.count("radish") == 0 and Game.count("asala") == 1 and Farm.crate() == {"radish": 12, "egg": 2} and Game.has_flag("crate_full"), "in the crate")
 	Farm.act(["back"]); check(Game.count("radish") == 12 and Farm.crate() == {} and not Game.has_flag("crate_full"), "and out again"); Farm.act(["put", "radish"]); Farm.morning()
 	check(Game.count("rupees") == 180 and Game.flags.earned == 180 and Farm.crate() == {} and Game.has_flag("sold_by_night"), "paid: %d" % Game.count("rupees")); Farm.morning(); check(Game.count("rupees") == 180, "once")
