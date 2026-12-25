@@ -11,7 +11,8 @@ void vertex() {
 	if (cloth > 0.5 && UV.x > 0.0) VERTEX += NORMAL * sin(TIME * mix(1.5, 9.0, full) + UV.x * 1.9 - UV.y * 6.0) * 0.022 * UV.y * UV.y;
 	if (cloth > 0.5 && UV.x > 0.0) VERTEX.y += (1.0 - full) * (sin(UV.x * 1.7 + UV.y * 2.0) * sin(UV.y * 5.0 + UV.x * 0.6) + 0.5 * sin(UV.x * 4.1)) * 0.9;          // folds: lying down its height is a tenth
 	if (circles > 0.0) {
-		VERTEX *= 1.6; float a = TIME * 8.0 / circles + phase; float lean = 0.42 + 0.12 * sin(TIME * 0.7 + phase * 3.0);
+		VERTEX *= mix(1.6, 4.5, smoothstep(35.0, 180.0, length(MODELVIEW_MATRIX[3].xyz)));          // they are the only sign of warm air: seen from the next hill, not huge beside you
+		float a = TIME * 8.0 / circles + phase; float lean = 0.42 + 0.12 * sin(TIME * 0.7 + phase * 3.0);
 		VERTEX.y += abs(VERTEX.x) * abs(VERTEX.x) * 0.10 * sin(TIME * 1.3 + phase * 5.0);
 		mat3 roll = mat3(vec3(cos(lean), sin(lean), 0.0), vec3(-sin(lean), cos(lean), 0.0), vec3(0.0, 0.0, 1.0)); mat3 turn = mat3(vec3(cos(a), 0.0, -sin(a)), vec3(0.0, 1.0, 0.0), vec3(sin(a), 0.0, cos(a)));
 		VERTEX = turn * (roll * VERTEX + vec3(circles, 0.0, 0.0)) + vec3(0.0, 4.0 * sin(TIME * 0.21 + phase), 0.0); NORMAL = turn * (roll * NORMAL);
