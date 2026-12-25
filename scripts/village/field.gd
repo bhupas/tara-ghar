@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = 2.0
-		if squares().values().any(func(s: Dictionary) -> bool: return s.crop != ""): show_all()
+		if squares().values().any(func(s: Dictionary) -> bool: return s.crop != ""): show_all(); if here >= 0: _look()
 	var camera := get_viewport().get_camera_3d(); var was := here; here = -1
 	if camera and enabled and Game.has_flag("has_seeds") and camera.global_position.distance_squared_to(global_position) < 200.0:
 		var from := camera.global_position; var way := -camera.global_basis.z
@@ -72,7 +72,7 @@ func _look() -> void:
 		"water": prompt = words.dry
 		"feed": prompt = words.feed % Game.count("compost")
 		"pick": prompt = words.ripe % Bed.FARM.crops[squares()[here].crop].many
-		_: if squares()[here].crop == "": prompt = words.no_seeds
+		_: prompt = Bed.soon(squares()[here]) if squares()[here].crop else words.no_seeds
 
 func _can(i: int) -> String:
 	if not squares().has(i): return "dig"
@@ -85,6 +85,7 @@ func _can(i: int) -> String:
 ## With the right tool from the market one press does the squares all round as well.
 func _wide(does: String) -> bool: return Bed.FARM.tools.keys().any(func(tool: String) -> bool: return does in Bed.FARM.tools[tool] and Game.has_flag("tool_" + tool))
 
+func rests() -> bool: return _next == ""
 func chooses() -> bool: return _next == "plant" and Bed.seeds().size() > 1
 
 func use() -> void:

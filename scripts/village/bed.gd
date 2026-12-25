@@ -39,6 +39,11 @@ static func pace(s: Dictionary, rain: bool) -> float:
 ## Days this crop needs at this time of the year: twice as many when it is not its season.
 static func days(crop: String) -> float: return FARM.crops[crop].days * (1.0 if Farm.grows_now(crop) else 2.0)
 
+## "Radishes, ripe tomorrow", if they are watered until then.
+static func soon(s: Dictionary) -> String:
+	var left: float = (1.0 - pace(s, Game.weather == "rain")) * s.get("days", FARM.crops[s.crop].days); var name: String = FARM.crops[s.crop].many; name = name[0].to_upper() + name.substr(1)
+	return FARM.prompts.today % name if left < 0.6 else FARM.prompts.in_a_day % name if left < 1.3 else FARM.prompts.in_days % [name, roundi(left)]
+
 static func plant_words(crop: String) -> String: return FARM.prompts["dug" if Farm.grows_now(crop) else "slow"] % [FARM.crops[crop].many, Game.count("seed_" + crop)]
 
 ## Compost gives half as much again.
@@ -91,7 +96,7 @@ func _show() -> void:
 		"dug":
 			var crop := seed_in_pocket()
 			prompt = plant_words(crop) if crop else words.no_seeds
-		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else words.dry if not s.watered else words.feed % Game.count("compost") if _hungry() else ""
+		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else words.dry if not s.watered else words.feed % Game.count("compost") if _hungry() else soon(s)
 	if not has_node("Weeds"): return
 	$Weeds.visible = s.step == "wild"
 	$Bare.visible = s.step in ["wild", "bare"]
@@ -111,6 +116,7 @@ func _show() -> void:
 	for i in range(1, 5): plant.get_node("Stage%d" % i).visible = i == stage
 	plant.scale = Vector3.ONE * (1.0 if stage == 4 else lerpf(0.8, 1.15, fposmod(g * 3.0, 1.0)))
 
+func rests() -> bool: return state().step == "growing" and grown() < 1.0 and state().watered and not _hungry() or state().step == "dug" and seed_in_pocket() == ""
 func chooses() -> bool: return state().step == "dug" and seeds().size() > 1
 
 func use() -> void:

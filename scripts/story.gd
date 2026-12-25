@@ -107,13 +107,16 @@ func prompt(thing: Interactable) -> String:
 		return ""
 	return rule(thing.id).get("prompt", "") if _knows(thing.id) else thing.prompt
 
+## Would something happen now, or are those only words?
+func acts(thing: Interactable) -> bool: return not rule(thing.id).get("do", []).is_empty() if _knows(thing.id) else not thing.rests()
+
 ## What today's goal needs next: the nearest thing of the first entry in "find" that can be used now. "radish>=1?market_sell" counts only while that holds.
 func find(from: Vector3) -> Interactable:
 	for what: String in step.get("find", []):
 		if "?" in what and not holds(what.get_slice("?", 0)): continue
 		var id := what.get_slice("?", 1) if "?" in what else what; var best: Interactable
 		for thing: Interactable in get_tree().get_nodes_in_group("things"):
-			if thing.id.match(id) and thing.is_visible_in_tree() and prompt(thing) and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
+			if thing.id.match(id) and thing.is_visible_in_tree() and prompt(thing) and not thing.rests() and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
 		if best: return best
 	return null
 

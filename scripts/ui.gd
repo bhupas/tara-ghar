@@ -34,7 +34,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
-	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
+	if player: player.aim_changed.connect(func(thing: Interactable, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt or not Story.acts(thing) else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
