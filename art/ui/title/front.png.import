@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crodsc2c2jfeu"
-path.s3tc="res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.s3tc.ctex"
-path.etc2="res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.etc2.ctex"
+path="res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/ui/title/front.png"
-dest_files=["res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.s3tc.ctex", "res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.etc2.ctex"]
+dest_files=["res://.godot/imported/front.png-7a53f9600ba3a0e673bbd26245c09d0e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -26,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
