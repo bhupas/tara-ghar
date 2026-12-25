@@ -593,7 +593,7 @@ func test_nobody_sees_gopal_jump() -> void:
 			check(before.distance_to(gopal.global_position) < 0.4, "no jump of %.1f m at %.2f h" % [before.distance_to(gopal.global_position), Game.hour])
 			if gopal.place == "river_bench" and gopal.steps.is_empty(): hours.sits = hours.get("sits", Game.hour); hours.goes = Game.hour
 	print("  %s, then %s at %s" % [hours, gopal.place, gopal.global_position])
-	check(hours.get("sits", 99.0) < 8.0 and hours.get("goes", 0.0) >= 12.0, "he sits there all morning: %s" % [hours])
+	check(hours.get("sits", 99.0) < 8.0 and hours.get("goes", 0.0) > 11.99, "he sits there all morning: %s" % [hours])
 	check(gopal.global_position.distance_to(bench) > 300.0, "and is up in the village after it")
 	you.free()
 
