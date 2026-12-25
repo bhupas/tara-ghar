@@ -31,4 +31,5 @@ func _post_import(scene: Node) -> Object:
 		if node.name == "Shade": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		elif not node.name.contains("Door") and node.name != "Lattice" and (not thing or leafy or node.name.contains("Lamp") or node.name.contains("Rug") or mesh.get_aabb().get_longest_axis_size() < 0.6 or scene.has_node("Shade")):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: mesh.shadow_mesh = null          # only a third more to pack and load
 	return scene

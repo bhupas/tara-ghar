@@ -24,6 +24,10 @@ Game="*res://scripts/game.gd"
 Story="*res://scripts/story.gd"
 Sound="*res://scenes/sound.tscn"
 
+[compression]
+
+formats/zstd/compression_level=19
+
 [display]
 
 window/size/viewport_width=1920

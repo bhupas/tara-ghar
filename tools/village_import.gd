@@ -14,4 +14,5 @@ func _post_import(scene: Node) -> Object:
 			if part == "shadowonly": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			if part.begins_with("Stage"): node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF        # eight beds of crops, too many leaves for a second pass
 			if part == "noshadow": node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: node.mesh.shadow_mesh = null          # nothing would ever draw it
 	return scene
