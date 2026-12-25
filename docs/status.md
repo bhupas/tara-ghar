@@ -1,6 +1,6 @@
 # Status
 
-**Now:** the whole story can be played to its end, the last night of the year (`data/gift.json`, `_new_year` in `scripts/moments.gd`). `build/See the ending.bat` opens that night from a ready save (`TaraGhar.exe -- save=file`). Still coming: pottery, weaving and momo (house), Kitler's glimpses (people). Then all speed tests on a quiet computer and the last builds.
+**Now:** the whole story can be played to its end, the last night of the year (`data/gift.json`, `_new_year` in `scripts/moments.gd`). `build/See the ending.bat` opens that night from a ready save (`TaraGhar.exe -- save=file`). Since version 0.9: a slower, smoother bicycle, a golden spark over the next thing and a red cross on the map, a map you can click, quieter surroundings, a field of 120 squares, the wing, and **the complete farm** (docs/superpowers/plans/2026-12-26-farm-sim.md). Then all speed tests on a quiet computer and the next version (`tools/release.sh`).
 
 | Phase | Branch | State | Notes |
 |---|---|---|---|

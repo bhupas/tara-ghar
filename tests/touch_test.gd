@@ -50,6 +50,7 @@ func _ready() -> void:
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
 	var map: Rect2 = ui.get_node("Book/Page/Map").get_global_rect(); await _tap(map.position + map.size * 0.4)
 	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _tap(map.position + map.size * 0.4); _true(not Game.flags.get("mark"), "one more takes it away")
+	Game.set_flag("has_seeds"); ui._show_page(0); for page in [1, 2, 0]: await _tap(ui.get_node("Book/Page/Turn").get_global_rect().get_center()); _true(ui.mode == "book" and ui._page == page, "a tap on the words below turns to page %d" % page)
 	await _tap(map.position - Vector2(40, 0)); _true(ui.mode == "play", "and a tap beside the map closes the book")
 	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); _true(ui.mode == "book", "a tap on the small map opens it again"); await _tap(map.position - Vector2(40, 0))
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
