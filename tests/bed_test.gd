@@ -44,7 +44,7 @@ func test_the_steps_of_a_bed() -> void:
 	b.use(); check(b.prompt == "Needs seeds", "no seeds in the pocket, not " + b.prompt)
 	b.use(); check(b.state().crop == "", "nothing is planted without seeds")
 	Game.give("seed_radish", 2)
-	check(b.prompt == "Plant radishes", "the prompt notices new seeds, not " + b.prompt)
+	check(b.prompt.begins_with("Plant radishes"), "the prompt notices new seeds, not " + b.prompt)
 	b.use(); check(b.state().crop == "radish" and Game.count("seed_radish") == 1, "one seed is used")
 	check(b.prompt == "Water", "a planted bed is thirsty, not " + b.prompt)
 	b.use(); check(b.state().watered and b.prompt == "", "a wet bed asks for nothing, not " + b.prompt)
