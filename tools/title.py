@@ -1,7 +1,8 @@
 """Draws the layers of the title picture in art/ui/title/: our valley at dusk as cut paper. scenes/title.tscn moves them."""
 import numpy as np
 from PIL import Image, ImageDraw
-W, H, S = 2560, 1440, 2; rng = np.random.default_rng(11)
+W, H, S = 2560, 1440, 2; ROWS = {'peaks': (500, 1106), 'far': (674, 1440), 'middle': (774, 1440), 'village': (724, 1440), 'house': (736, 1440)}          # the rest is empty and stays away; the margins in scenes/title.tscn put each back in its place
+rng = np.random.default_rng(11)
 def noise(x, f, seed):
     r = np.random.default_rng(seed).random(4096); u = x * f; i = np.floor(u).astype(int); t = u - i; t = t * t * (3 - 2 * t); return r[i % 4096] * (1 - t) + r[(i + 1) % 4096] * t - .5
 class Layer:
@@ -13,7 +14,8 @@ class Layer:
         """low: the colour of the air that gathers at the foot of the layer, between heights y0 and y1"""
         a = np.asarray(s.im.resize((W, H), Image.LANCZOS)).astype(np.float32)
         if low is not None: t = np.clip((np.arange(H)[:, None] - y0) / (y1 - y0), 0, 1) ** 1.5 * .8; a[..., :3] = a[..., :3] * (1 - t[..., None]) + np.array(low) * 255 * t[..., None]
-        box = Image.fromarray(a.astype(np.uint8)); box.save(f'art/ui/title/{name}.png')
+        top, end = ROWS.get(name, (0, H)); assert not a[:top, :, 3].any() and not a[end:, :, 3].any(), name
+        Image.fromarray(a[top:end].astype(np.uint8)).save(f'art/ui/title/{name}.png')
 X = np.arange(-40, W + 41, 4.)
 def hill(l, y, c): l.poly(list(zip(X, y)) + [(W + 40, H + 10), (-40, H + 10)], c)
 def pine(l, x, y, h, c, lean=0):
@@ -90,5 +92,5 @@ small('flame', 40, 68, flame)
 # all together, to look at
 if __name__ == '__main__':
     t = np.linspace(0, 1, H)[:, None]; stops = [0, .30, .48, .60, .68]; cols = np.array([(.17, .10, .27), (.46, .17, .37), (.86, .36, .38), (.99, .62, .40), (1, .82, .52)]); sky = np.stack([np.interp(t[:, 0], stops, cols[:, i]) for i in range(3)], 1)[:, None].repeat(W, 1); im = Image.fromarray((sky * 255).astype(np.uint8)).convert('RGBA')
-    for n in ('peaks', 'far', 'middle', 'village', 'house', 'front'): p = Image.open(f'art/ui/title/{n}.png'); im.alpha_composite(p)
+    for n in ('peaks', 'far', 'middle', 'village', 'house', 'front'): p = Image.open(f'art/ui/title/{n}.png'); im.alpha_composite(p, (0, ROWS.get(n, (0,))[0]))
     im.convert('RGB').resize((1600, 900), Image.LANCZOS).save('build/shots/title.png')
