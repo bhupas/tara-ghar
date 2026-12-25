@@ -597,6 +597,16 @@ func test_nobody_sees_gopal_jump() -> void:
 	check(gopal.global_position.distance_to(bench) > 300.0, "and is up in the village after it")
 	you.free()
 
+## She waves at you, and in the middle of it the momo begin: from then on she stands where the story has put her.
+func test_a_wave_does_not_undo_the_story() -> void:
+	var pema: Person = people.get_node("Pema")
+	pema.free_again(); pema.steps.clear(); pema.show(); pema.snap("fold"); pema.act("wave"); pema.borrowed = true
+	pema.snap(pema.pose, pema.clock); check(pema._gesture > 0.0, "drawn at once, a wave goes on")
+	pema.snap("stand")
+	for i in 40: pema._think(0.1)
+	check(pema.pose == "stand", "she stands, not %s" % pema.pose)
+	pema.free_again()
+
 ## Five who live by themselves: a timetable, and the story in front of it. [flags, hour, who, where of, metres from there]
 func test_five_by_themselves() -> void:
 	for want: Array in [[[], 10, "rajan", Vector2(-90, 121), 4], [[], 18, "rajan", Vector2(-160, -40), 10], [["raced"], 10, "rajan", Vector2(-90, 121), 4], [["raced"], 18, "rajan", Vector2(640, 408), 6],

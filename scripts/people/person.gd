@@ -467,6 +467,7 @@ func _cycle() -> float:                                         # metres in two 
 func _running() -> float: return clampf((speed / lerpf(0.75, 1.0, _size) - WALK) / (RUN - WALK), 0.0, 1.0)
 
 func snap(title: String, at_clock := 0.0) -> void:
+	if title != pose: _gesture = 0.0; _nod = -1.0          # else the end of a wave would bring the old pose back
 	super(title, at_clock)
 	_props(9.0)
 
