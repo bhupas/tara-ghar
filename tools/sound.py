@@ -685,7 +685,7 @@ if __name__ == "__main__":
             if folder == "loop":
                 x = sounds * 10 ** ((lufs - loudness(sounds)) / 20)
                 x = limited(x, min(-3, lufs + 15), "wrap")
-                save(AUDIO / folder / f"{name}.ogg", x, .55)
+                save(AUDIO / folder / f"{name}.ogg", x, .8)
                 print(f"{folder}/{name:14s} {len(x) / SR:6.1f} s  {loudness(x):6.1f} LUFS  peak {20 * np.log10(np.abs(x).max()):5.1f}")
                 continue
             kind = "wav" if folder == "step" else "ogg"      # Godot needs 0.9 ms to start an OGG and 0.01 ms for a WAV: too slow for every step
@@ -693,5 +693,5 @@ if __name__ == "__main__":
                 old.unlink()
             for i, x in enumerate(sounds, 1):
                 x = finish(x, lufs)
-                save(AUDIO / folder / f"{name}_{i}.{kind}", x, .4)
+                save(AUDIO / folder / f"{name}_{i}.{kind}", x, .6)
                 print(f"{folder}/{name}_{i:<3d} {len(x) / SR:6.2f} s  {loudness(x, gate=False):6.1f} (wanted {lufs})  peak {20 * np.log10(np.abs(x).max()):5.1f}")

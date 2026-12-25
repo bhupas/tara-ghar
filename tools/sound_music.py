@@ -626,5 +626,5 @@ if __name__ == "__main__":
     for piece in PIECES:
         if len(sys.argv) < 2 or piece.__name__ in sys.argv[1:]:
             sound = piece()
-            save(AUDIO / "music" / f"{piece.__name__}.ogg", sound, 0.55)
+            save(AUDIO / "music" / f"{piece.__name__}.ogg", sound, 0.8)
             print(f"{piece.__name__:12s} {len(sound) / SR:6.1f} s  {loudness(sound):6.1f} LUFS  peak {20 * np.log10(np.abs(sound).max()):5.1f} dB")

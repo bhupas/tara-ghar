@@ -3,12 +3,32 @@ class_name Ground
 ## The files are made by tools/valley.py. x east, z south, metres, the middle of the map is 0,0.
 
 const SIZE := 2048
-static var heights: PackedFloat32Array = FileAccess.get_file_as_bytes("res://art/ground/height.bin").to_float32_array()
+static var heights: PackedFloat32Array = _unpack()
 static var kinds: Image = _picture("res://art/ground/kinds.png")   ## r field, g road 1 or footpath .5, b forest, a snow
 static var river: Image = _picture("res://art/ground/river.png")   ## r gravel, g water depth / 4 m, b white water
 static var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
 
 static var snow_lies := func(x: float, z: float) -> bool: return kind(x, z).a > 0.5          ## season.gd puts its own here; naming Season would load it before the valley
+
+## height.bin is 17 MB, height_packed.bin 5: how high each row begins, and then only how the slope changes from metre to metre, in steps of a millimetre.
+## Threads of its own: this may run on a loading thread, and one that waits for its own pool could wait for ever.
+static func _unpack() -> PackedFloat32Array:
+	var all := FileAccess.get_file_as_bytes("res://art/ground/height_packed.bin").decompress(SIZE * 4 + SIZE * SIZE * 2, FileAccess.COMPRESSION_DEFLATE)
+	var workers: Array[Thread] = []; var count := clampi(OS.get_processor_count(), 1, 8)
+	for n in count: workers.append(Thread.new()); workers[n].start(_rows.bind(all, n * SIZE / count, (n + 1) * SIZE / count))
+	var out := PackedFloat32Array()
+	for worker in workers: out.append_array(worker.wait_to_finish())
+	return out
+
+static func _rows(all: PackedByteArray, from: int, to: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array(); out.resize((to - from) * SIZE)
+	var k := 0; var low := SIZE * 4 + from * SIZE; var high := low + SIZE * SIZE
+	for row in range(from, to):
+		var h := all.decode_s32(row * 4); var slope := 0
+		for x in SIZE:
+			slope += all[low] + (all[high] << 8) - 32768; h += slope; out[k] = h / 1024.0
+			k += 1; low += 1; high += 1
+	return out
 
 static func _picture(path: String) -> Image:
 	var file := load(path)

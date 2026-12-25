@@ -194,13 +194,12 @@ def maps():
 
 def textures(src):
     """near detail for the ground, as strips of tiles: colour divided by its own average (so colour.png decides the hue). src: folder with the Poly Haven rock and pebbles"""
-    T = [('art/tex', 'leafy_grass'), ('art/tex', 'forest_leaves_03'), ('art/tex', 'red_dirt_mud_01'), ('art/tex', 'dirt'), (src, 'ganges_river_pebbles'), (src, 'rock_face_03'), ('art/tex', 'snow_02'), ('art/tex', 'stone_pathway')]; A = []; S = 1024
+    T = [('art/tex', 'leafy_grass'), ('art/tex', 'forest_leaves_03'), ('art/tex', 'red_dirt_mud_01'), ('art/tex', 'dirt'), (src, 'ganges_river_pebbles'), (src, 'rock_face_03'), ('art/tex', 'snow_02')]; A = []; S = 1024
     for d, n in T:
         im = lambda m, mode: np.asarray(Image.open(f'{d}/{n}_{m}.jpg').convert(mode).resize((S, S), Image.LANCZOS)) / 255.
         c = im('diff', 'RGB') ** 2.2; grey = c.mean(-1, keepdims=True); c = grey + (c - grey) * (.35 if n == 'rock_face_03' else .6 if n == 'leafy_grass' else 1); c /= gaussian_filter(c, (90, 90, 0), mode='wrap') * .6 + c.mean((0, 1)) * .4
-        y = im('disp', 'L') if os.path.exists(f'{d}/{n}_disp.jpg') else gaussian_filter(grey[..., 0], 1.5, mode='wrap'); y = np.clip((y - y.mean()) / (y.std() * 5) + .5, 0, 1)
-        A.append(np.dstack([srgb(np.clip(c / 3, 0, 1)), y]))
-    Image.fromarray((np.concatenate(A) * 255).round().astype(np.uint8)).save(OUT + 'ground_detail.webp', quality=88, exact=True)
+        A.append(srgb(np.clip(c / 3, 0, 1)))
+    Image.fromarray((np.concatenate(A) * 255).round().astype(np.uint8)).resize((512, 512 * len(T)), Image.BOX).save(OUT + 'ground_detail.webp', quality=92)
 def ripples():
     """tiling water: rg = slope of the surface, b = broken foam, a = height. Sums of waves that fit the tile exactly"""
     n = 512; rng = np.random.default_rng(3); fx = np.fft.fftfreq(n) * n; q = np.hypot(*np.meshgrid(fx, fx)); wave = lambda lo, hi, p, s: (lambda a: (a - a.mean()) / a.std())(np.fft.ifft2(np.fft.fft2(np.random.default_rng(s).normal(size=(n, n))) * np.where((q >= lo) & (q <= hi), np.maximum(q, 1.) ** -p, 0)).real)
