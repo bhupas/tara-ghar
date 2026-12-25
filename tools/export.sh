@@ -4,6 +4,7 @@
 # ponytail: signed with a test key made here, good for putting it on your own phone. A shop like Google Play wants a key you keep yourself.
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 set -e; mkdir -p build; touch build/.gdignore
+"$GODOT" --headless --path . --script res://tools/unused.gd          # what the game never loads stays out
 if [ "$1" = windows ]; then mkdir -p build/TaraGhar; "$GODOT" --headless --path . --export-release Windows build/TaraGhar/TaraGhar.exe; exit; fi
 java="C:/Program Files/Android/Android Studio/jbr"; from="$LOCALAPPDATA/Android/Sdk"; own=$(cygpath -m "$PWD/build/export"); sdk=$own/sdk; key=$own/test.keystore
 # Godot also looks for cmdline-tools and a platform, which only a Gradle build uses: empty folders will do. So it gets a copy of the two tools it needs, and your SDK stays as it is.
