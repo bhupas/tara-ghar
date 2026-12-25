@@ -285,6 +285,15 @@ func test_it_walks_after_you_on_its_own_ground() -> void:
 		for i in 60: one._think(0.1)
 		check(one._follows <= 0.0, "after a while it has other things to do"); you.free()
 
+func test_a_calf_makes_way_for_its_mother() -> void:
+	Game.items = {"buffalo": 1}; Game.flags.born_buffalo = Game.day; var one: Beast = people.get_node("Bought_buffalo1"); var calf: Beast = people.get_node("Young_buffalo"); calf.visible = false
+	for go: int in 8:
+		var side := Vector3.RIGHT.rotated(Vector3.UP, go * TAU / 8.0); var you := _you(one.home + side * (one.roams + 1.0), one.home)
+		one._think(0.1); calf._think(0.1); one.global_position = one.home - side; one._glad = 0.0; one._follows = 20.0; one.to = null
+		calf.global_position = one.home + side * 0.9; calf.to = null; calf.pose = "lie"; calf._until = 99.0
+		for i in 80: one._think(0.1); calf._think(0.1)
+		check(one.global_position.distance_to(one.home - side) > 1.0, "from side %d she walked %.1f m" % [go, one.global_position.distance_to(one.home - side)]); you.free()
+
 func test_it_turns_round_to_whoever_strokes_it() -> void:
 	Game.items = {"goat": 1}; var one: Beast = people.get_node("Bought_goat1"); one._think(0.1)
 	one.global_position = one.home; one.to = null; one.pose = "stand"; one._follows = 0.0
