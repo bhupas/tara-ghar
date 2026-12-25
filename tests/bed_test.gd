@@ -47,7 +47,7 @@ func test_the_steps_of_a_bed() -> void:
 	check(b.prompt.begins_with("Plant radishes"), "the prompt notices new seeds, not " + b.prompt)
 	b.use(); check(b.state().crop == "radish" and Game.count("seed_radish") == 1, "one seed is used")
 	check(b.prompt == "Water", "a planted bed is thirsty, not " + b.prompt)
-	b.use(); check(b.state().watered and b.prompt == "", "a wet bed asks for nothing, not " + b.prompt)
+	b.use(); check(b.state().watered and b.rests() and b.prompt == "Radishes, ripe in 2 days", "a wet bed asks for nothing, not " + b.prompt)
 
 func test_the_story_can_count_it() -> void:
 	var b := planted("potato"); b.use()
@@ -79,7 +79,7 @@ func test_it_can_wait_for_you() -> void:
 
 func test_rain_waters_everything() -> void:
 	var b := planted("radish"); Game.weather = "rain"
-	check(b.state().watered and b.prompt == "", "rain waters a dry bed")
+	check(b.state().watered and b.rests(), "rain waters a dry bed")
 	Game.pass_time(36.0); b.tick()
 	check(b.state().watered and is_equal_approx(b.grown(), 0.75), "it grows all through a long rain, not %s" % b.grown())
 	Game.weather = "clear"; Game.pass_time(23.0); b.tick(); check(b.state().watered, "still damp a day later")
@@ -161,7 +161,7 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
 	print("  %d nodes; from 200 m %s" % [nodes, far])
-	check(nodes < 3300, "fewer than 3300 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after
+	check(nodes < 3400, "fewer than 3400 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after
 	check(far[0] < 260 and far[1] < 40000, "from 200 m all of it is at most 260 draws and 40,000 triangles, not %s" % [far])
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
@@ -413,7 +413,8 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable 
 	return false
 
 ## the things of data/story.json that stand in places far apart, and the flag each kind waits for
-const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0, "trail": 11}
+const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0, "trail": 11,
+	"farm_crate": 0, "farm_board": 0, "farm_jars": 0, "farm_churn": 0, "farm_mat": 0, "farm_needles": 0, "farm_compost": 0, "farm_hay": 0, "farm_hives": 0, "farm_trees": 3}
 const OPENS := ["map_open", "coal_open", "lal_ready", "books_open", "holi_day", "tihar_night", "rice_days", "bridge_open"]
 
 func test_every_thing_can_be_reached_on_foot() -> void:
@@ -431,6 +432,20 @@ func test_every_thing_can_be_reached_on_foot() -> void:
 		elif not thing.id.begins_with("job_"): continue
 		check(on_foot(space, thing.get_node("Shape").global_position, thing), "nobody can use %s" % thing.id)
 	for kind: String in FINDS: check(found.get(kind, 0) == maxi(1, FINDS[kind]), "%s: %d of them" % [kind, found.get(kind, 0)])
+
+## what the complete farm needs: docs/superpowers/plans/2026-12-26-farm-sim.md
+func test_the_farm_shows_what_it_has() -> void:
+	Game.reset(); var farm := scene_of("farm"); await get_tree().physics_frame
+	var seen := ["has_jars", "full_jars", "has_churn", "full_churn", "has_mat", "full_mat", "has_needles", "full_needles", "crate_full", "wish_waits", "has_channel"]
+	for flag: String in seen: check(not there(farm, flag), flag + " waits")
+	for flag: String in seen: Game.set_flag(flag); Game.loaded.emit(); check(there(farm, flag), flag + " is seen"); check(farm.get_node(flag).find_children("*", "CollisionShape3D", true, false).is_empty(), flag + " is in nobody's way")
+	Game.set_flag("crate_full", false); Game.loaded.emit(); check(not there(farm, "crate_full"), "the crate is empty again")
+	var box_of := func(one: Interactable) -> AABB: var shape: CollisionShape3D = one.get_node("Shape"); return shape.global_transform * AABB(-shape.shape.size / 2, shape.shape.size)
+	var things := farm.find_children("*", "Interactable", true, false)
+	for one: Interactable in things:
+		if not one.id.begins_with("farm_"): continue
+		check(one.get_node("Shape").shape.size[one.get_node("Shape").shape.size.min_axis_index()] >= 0.35, one.id + " is big enough for a finger")
+		for other: Interactable in things: check(other == one or not box_of.call(one).intersects(box_of.call(other)), "%s and %s are not in the same place" % [one.id, other.id])
 
 func test_the_things_of_the_story_wait_for_it() -> void:
 	var village := scene_of("village"); var farm := scene_of("farm"); var seen := func(scene: Node, path: String) -> bool: return (scene.get_node(path) as Node3D).is_visible_in_tree()
@@ -516,7 +531,7 @@ func test_things_are_big_enough_to_hit() -> void:
 			if box: check(box.size[box.size.min_axis_index()] >= 0.3 and box.size[box.size.max_axis_index()] >= 0.4, "%s is only %s" % [thing.id, box.size])
 
 func test_the_field_beside_the_house() -> void:
-	var field := Field.new(); field.position = Vector3(317, 80.9, 97); add_child(field); Game.weather = "clear"; Game.day = 3; Game.hour = 9.0
+	var field := Field.new(); field.position = Vector3(317, 80.9, 97); add_child(field); Game.weather = "clear"; Game.day = 3; Game.hour = 9.0; Game.flags.season = "spring"
 	var stand := func(i: int) -> void: field.here = i; field._look()
 	stand.call(5); check(field.prompt == "Dig" and field._frame.visible, "any square can be dug, not " + field.prompt)
 	field.use(); check(field.prompt == "Needs seeds" and field._drawn.dry.visible_instance_count == 1, "dug: " + field.prompt)
@@ -524,7 +539,7 @@ func test_the_field_beside_the_house() -> void:
 	check(field.prompt == "Plant radishes (3)" and field.chooses(), "the seed you have most of: " + field.prompt)
 	Bed.other_seed(); check(field.prompt == "Plant maize (1)", "or the one you choose: " + field.prompt)
 	field.use(); check(Game.count("seed_maize") == 0 and field.prompt == "Water" and field._drawn.maize1.visible_instance_count == 1, "planted: " + field.prompt)
-	check(Field.well_kept() == 0, "dry does not count"); field.use(); check(field.prompt == "" and Field.well_kept() == 1 and field._drawn.soaked.visible_instance_count == 1, "watered")
+	check(Field.well_kept() == 0, "dry does not count"); field.use(); check(field.rests() and field.prompt == "Maize, ripe in 4 days" and Field.well_kept() == 1 and field._drawn.soaked.visible_instance_count == 1, "watered")
 	Game.pass_time(2.0); field.use(); check(Game.count("maize") == 0, "nothing to do before it is ripe")
 	for day in 5: Game.weather = "rain"; Game.pass_time(24.0); Game.weather = "clear"
 	stand.call(5); check(field.prompt == "Pick maize", "rain waters it: " + field.prompt); field.use()

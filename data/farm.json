@@ -15,9 +15,9 @@
 },
 "animals": {
   "hen": {"item": "egg", "amount": 2, "prompt": "Take the eggs of %s", "sound": "chicken", "eats": ["maize", "buckwheat"], "names": ["Phuli", "Kali", "Rani", "Tuktuki"], "young": "chick"},
-  "duck": {"item": "duck_egg", "amount": 1, "prompt": "Take the egg of %s", "sound": "chicken", "eats": ["maize", "buckwheat"], "names": ["Jhilmil", "Tapa"], "young": "duckling"},
+  "duck": {"item": "duck_egg", "amount": 1, "prompt": "Take the egg of %s", "sound": "duck", "eats": ["maize", "buckwheat"], "names": ["Jhilmil", "Tapa", "Pokhari"], "young": "duckling"},
   "goat": {"item": "milk", "amount": 2, "prompt": "Milk %s", "sound": "goat", "eats": ["hay", "mustard"], "names": ["Bulbul", "Masala", "Chiya", "Nani"], "young": "kid"},
-  "sheep": {"item": "wool", "amount": 1, "prompt": "Shear %s a little", "sound": "goat", "eats": ["hay", "mustard"], "names": ["Badal", "Kapas", "Bhuwa"], "young": "lamb"},
+  "sheep": {"item": "wool", "amount": 1, "prompt": "Shear %s a little", "sound": "sheep", "eats": ["hay", "mustard"], "names": ["Badal", "Kapas", "Bhuwa"], "young": "lamb"},
   "buffalo": {"item": "milk", "amount": 5, "prompt": "Milk %s", "sound": "cow", "eats": ["hay", "maize"], "names": ["Maharani", "Moti"], "young": "calf"}
 },
 "born": {"here": "A small %s stands beside %s this morning. Both look as if it had always been there.", "grown": "The %s grew up overnight. It has opinions now."},
@@ -26,7 +26,7 @@
   "jars": {"name": "pickle jars", "title": "What goes into the jars?", "days": 1, "sound": "basket"},
   "churn": {"name": "butter churn", "title": "What do you make of the milk?", "days": 0.5, "sound": "stir"},
   "mat": {"name": "drying mat", "title": "What shall lie in the sun?", "days": 1, "sound": "basket"},
-  "needles": {"name": "basket of wool and needles", "title": "What will it be?", "days": 1, "sound": "paper"},
+  "needles": {"name": "knitting basket", "title": "What will it be?", "days": 1, "sound": "paper"},
   "hearth": {"name": "hearth", "title": "What do you cook?", "days": 0, "sound": "sizzle"}
 },
 "makes": {
@@ -54,7 +54,7 @@
   {"who": "maya", "item": "potato", "n": 9, "words": "Nine potatoes for the tea shop. People say tea, they mean potatoes.", "thanks": "Sold before they were cold."},
   {"who": "sarita", "item": "cauliflower", "n": 2, "words": "Two cauliflowers. We are drawing a cloud at school and nobody can find one that stands still.", "thanks": "It stood very still. Then we ate the cloud."},
   {"who": "pema", "item": "tomato", "n": 6, "words": "Six tomatoes. I am not going to throw them. Why does everybody ask.", "thanks": "I threw one. It was a small one."},
-  {"who": "nima", "item": "maize", "n": 6, "words": "Six cobs. It is for science. How high does popcorn go?", "thanks": "Higher than the roof. Do not tell my mother."},
+  {"who": "nima", "item": "maize", "n": 6, "words": "Six cobs. It is for science. How high does popcorn go?", "thanks": "Higher than the roof. Do not tell Gopal."},
   {"who": "bir", "item": "chilli", "n": 5, "words": "Five handfuls of chillies. The forge is not hot enough.", "thanks": "Now it is. I had to go outside."},
   {"who": "hari", "item": "pumpkin", "n": 2, "words": "Two pumpkins. I want to make a pot that looks like one, and then eat the model.", "thanks": "One is a pot now. Guess which."},
   {"who": "ram", "item": "marigold", "n": 9, "words": "Nine handfuls of marigolds for the big bell. It is older than all of us and likes yellow.", "thanks": "It rang a little brighter this morning. Or it was me."},
@@ -67,7 +67,7 @@
   {"who": "tashi", "item": "socks", "n": 2, "words": "Two pairs of socks. My sheep have wool on all four feet and I have none.", "thanks": "The sheep are jealous. Finally."},
   {"who": "rajan", "item": "scarf", "n": 1, "words": "One scarf. On the bicycle the wind goes in at the top and out at the shoes.", "thanks": "The wind has had to look for somebody else."},
   {"who": "maya", "item": "pickle", "n": 3, "words": "Three jars of radish pickle. A guest licked the last jar. The guest was my uncle.", "thanks": "My uncle sends greetings. I hide the jars now."},
-  {"who": "hajurba", "item": "gundruk", "n": 3, "words": "Three bundles of gundruk. My wife made it so that one could smell it at the bridge.", "thanks": "I could smell it at the bridge. I stood there for a while."},
+  {"who": "hajurba", "item": "gundruk", "n": 3, "words": "Three bundles of gundruk. My mother made it so that one could smell it at the bridge.", "thanks": "I could smell it at the bridge. I stood there for a while."},
   {"who": "bir", "item": "tomato_pickle", "n": 2, "words": "Two jars of tomato pickle. One for me, one for the hammer hand.", "thanks": "The hammer hand ate both."},
   {"who": "ram", "item": "ghee", "n": 2, "words": "Two jars of ghee for the temple lamps. They burn quietly with it.", "thanks": "Come by in the evening. You can hear how quiet it is."},
   {"who": "gopal", "item": "churpi", "n": 4, "words": "Four pieces of hard cheese. One lasts for a whole day on the river. I talk less.", "thanks": "Everybody thanks you. The river too."},
@@ -96,6 +96,6 @@
   {"id": "farm_buffalo", "today": "There is room for a buffalo. She will think it was her idea", "at": "tara_ghar", "farm": true, "when": ["lamp:16", "made_*>=3"], "until": ["buffalo>=1"], "then": ["give:hay:10", "sound:job_done"]},
   {"id": "farm_all", "today": "Grow all twelve kinds, one after the other or all at once", "at": "tara_ghar", "farm": true, "when": ["grew_*>=6"], "until": ["grew_*>=12"], "then": ["give:rupees:500", "sound:job_done", "say:farm_all"]}
 ],
-"prompts": {"wild": "Clear the weeds", "bare": "Dig", "dug": "Plant %s (%d)", "slow": "Plant %s (%d), slow in this season", "no_seeds": "Needs seeds", "dry": "Water", "feed": "Compost (%d)", "ripe": "Pick %s", "other": "other seeds", "crate": "Put something in the crate", "crate_full": "The crate: %d rupees tonight", "crate_empty": "The crate. Nothing to sell in your bag", "board": "Read the wishes", "room": "There is room for a %s (market)", "ready": "Take %d %s", "soon": "%s: ready soon", "tomorrow": "%s: ready tomorrow", "make": "Make something", "compost": "Take compost", "compost_none": "More compost tomorrow", "hay": "Take an armful of hay", "hives": "Take the honey", "hives_none": "The bees are still working", "trees": "Pick the oranges", "trees_none": "Not ripe yet", "stroke": "Stroke %s", "eat": "Give %s something to eat"},
-"words": {"crate": "The handcart comes at night and pays what things are worth. In the crate: %s.", "crate_nothing": "nothing yet", "put": "%d %s, %d rupees", "put_all": "Everything that grew or was made here, %d rupees", "back": "Take everything out again", "done": "That is all", "sold": "The crate: %d rupees", "board": "Wishes from the village, held by three rusty pins.", "no_wish": "Every wish is done. New ones come in the morning.", "wish": "%s: %d %s, %d rupees", "wish_short": "%s: %d %s (you have %d)", "make_none": "For this you need: %s", "make": "%d %s, from %s", "more": "More ...", "channel": "The water has been round already", "bought": "It is already waiting at home"}
+"prompts": {"wild": "Clear the weeds", "bare": "Dig", "dug": "Plant %s (%d)", "slow": "Plant %s (%d), slow in this season", "no_seeds": "Needs seeds", "dry": "Water", "feed": "Compost (%d)", "ripe": "Pick %s", "in_days": "%s, ripe in %d days", "in_a_day": "%s, ripe tomorrow", "today": "%s, ripe today", "other": "other seeds", "crate": "Put something in the crate", "crate_full": "The crate: %d rupees tonight", "crate_empty": "The crate. Nothing to sell in your bag", "board": "Read the wishes", "room": "Room for: %s (market)", "ready": "Take %d %s", "soon": "%s: ready soon", "tomorrow": "%s: ready tomorrow", "make": "Make something", "compost": "Take compost", "compost_none": "More compost tomorrow", "hay": "Take an armful of hay", "hives": "Take the honey", "hives_none": "The bees are still working", "trees": "Pick the oranges", "trees_none": "Not ripe yet", "stroke": "Stroke %s", "eat": "Give %s something to eat"},
+"words": {"crate": "The handcart comes at night and pays what things are worth. In the crate: %s.", "crate_nothing": "nothing yet", "put": "%d %s, %d rupees", "put_all": "Everything that grew or was made here, %d rupees", "back": "Take everything out again", "done": "That is all", "rice": "bag of rice", "sold": "The crate: %d rupees", "board": "Wishes from the village, held by three rusty pins.", "no_wish": "Every wish is done. New ones come in the morning.", "wish": "%s: %d %s, %d rupees", "wish_short": "%s: %d %s (you have %d)", "make_none": "For this you need: %s", "make": "%d %s, from %s", "more": "More ...", "channel": "The water has been round already", "bought": "It is already waiting at home", "page": "The farm", "pages": ["the map", "the farm", "what one can make"], "now": "It is %s. Growing well now: %s.", "next": "What the farm could use", "animals": "Animals", "fond": "%s (%s)", "love": ["does not know you yet", "knows you", "likes you", "waits for you"], "nobody": "nobody yet. The market has hens, ducks, goats and sheep", "earned": "The farm has earned %d rupees so far.", "bag": "From the farm in my bag", "bag_empty": "nothing", "kinds": "What grows when", "head": ["", "grows in", "days", "worth", "picked"], "buy": "(market)", "seasons": {"autumn": "autumn", "winter": "winter", "spring": "spring", "monsoon": "rains"}, "is": {"autumn": "autumn", "winter": "winter", "spring": "spring", "monsoon": "the time of the rains"}}
 }

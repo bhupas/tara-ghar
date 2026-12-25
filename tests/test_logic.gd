@@ -300,7 +300,7 @@ func test_the_whole_story() -> void:
 		if Story.step.id == "live": print("  the end on day %d" % Game.day); break
 	var dark := range(1, 109).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)
 	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
-	check(Story.asks.all(func(ask: Dictionary) -> bool: return Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
+	check(Story.asks.all(func(ask: Dictionary) -> bool: return ask.has("farm") or Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
 	Story.moment.disconnect(hear)
 
 ## A lamp a day from the machines, the trails, the kite and the swing, which have tests of their own.
@@ -337,7 +337,7 @@ func test_story_words_all_exist() -> void:
 		for answer: Dictionary in talk.get("choose", []): actions += answer.get("do", []); check(answer.get("go", id) in Story.talks, "%s leads to %s" % [id, answer.get("go")])
 	for action: String in actions:
 		var words := action.split(":")
-		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season", "tomorrow"], "known action " + action)
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season", "tomorrow", "farm"], "known action " + action)
 		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_map_knows_every_place() -> void:
@@ -414,6 +414,16 @@ func test_nothing_is_left_out_of_the_finished_game() -> void:
 			var path := dir.path_join(file)
 			if file.get_extension() in ["import", "txt", "uid", "md"] or FileAccess.file_exists(path + ".import") or ResourceLoader.exists(path): continue
 			for preset in ["preset.0", "preset.1"]: check("*." + file.get_extension() in plan.get_value(preset, "include_filter").split(","), "%s goes into the %s game" % [path, plan.get_value(preset, "name")])
+
+## Godot 4.8 forgets on export what a scene says for a packed list whose default is a plain [...]. Hens grazed like cows. Scripts with @tool are safe.
+func test_packed_lists_survive_the_export() -> void:
+	var todo := ["res://scripts"]; var risky := RegEx.create_from_string("@export var \\w+: *Packed\\w+ *= *\\[")
+	while todo:
+		var dir: String = todo.pop_back()
+		for sub in DirAccess.get_directories_at(dir): todo.append(dir.path_join(sub))
+		for file in DirAccess.get_files_at(dir):
+			var text := FileAccess.get_file_as_string(dir.path_join(file)) if file.ends_with(".gd") else ""
+			check(text.begins_with("@tool") or not risky.search(text), file + ": write := PackedStringArray([...]) instead")
 
 func test_the_picture_suits_the_computer() -> void:
 	check(Settings.suits(3.0) == 2, "a fast computer gets Beautiful")

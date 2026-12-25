@@ -15,7 +15,7 @@ const POSES := {
 }
 
 @export var roams := 5.0                                         ## metres round the place where it starts
-@export var habits: PackedStringArray = ["graze", "graze", "stand"]
+@export var habits := PackedStringArray(["graze", "graze", "stand"])      ## not = [...]: then every animal has these in the finished game (tests/test_logic.gd)
 @export var night_pose := "lie"
 @export var pace := 0.7                                          ## metres per second, walking
 @export var shy := 0.0                                           ## runs from you when you are nearer than this

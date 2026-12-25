@@ -4,7 +4,7 @@ extends Node
 ## "painted_*>=5" (so many flags that begin like this are set),
 ## "at:hajurba:chautari_board" (that is where they are now), "ask:ball" (somebody has asked for it and waits); "!" in front turns one around.
 ## Actions: flag, !flag, give, take, lamp, weather, season (from the next morning on), hour, sound, say, moment, market, sell, buy, save, gone,
-## tomorrow:x (next morning the flag x is set, and the talk x said if there is one),
+## farm:x (see Farm.act), tomorrow:x (next morning the flag x is set, and the talk x said if there is one),
 ## life:x (what they are doing just now; asked again, the talk x), knock (at the door of somebody who may be out or asleep).
 
 signal step_changed(step: Dictionary)
@@ -14,7 +14,7 @@ signal toast(text: String)
 signal sound(id: String, at: Variant)
 
 var steps: Array = _read("story").steps
-var asks: Array = _read("story").asks                  ## what people would like beside the story: like a step, but many at once
+var asks: Array = _read("story").asks + _read("farm").wishes          ## what people would like beside the story: like a step, but many at once
 var things: Dictionary = _read("story").things
 var jobs: Dictionary = _read("jobs")                   ## repairs in a few pieces: the things job_<lamp>_1, _2 ...; the last piece lights the lamp
 var gift: Dictionary = _read("gift")                   ## the present this game is: letter forty-four, the notes of B., and who comes at the end
@@ -91,11 +91,12 @@ func _job(id: String) -> Dictionary:
 	if job.take and Game.count(job.take) < 1: return {"prompt": job.needs, "do": []}
 	return {"prompt": job.prompt, "do": (["take:" + job.take] if job.take else []) + ["sound:" + job.sound, "flag:" + id, "job:" + number]}
 
-func _knows(id: String) -> bool: return id in things or id.begins_with("job_")
+func _knows(id: String) -> bool: return id in things or id.begins_with("job_") or id.begins_with("farm_")
 
 ## The rule that applies to this thing now, or {} if the story has nothing to say about it.
 func rule(id: String) -> Dictionary:
 	if id.begins_with("job_"): return _job(id)
+	if id.begins_with("farm_"): return Farm.rule(id)
 	for r: Dictionary in things.get(id, []):
 		if r.when.all(holds):
 			return r
@@ -106,13 +107,16 @@ func prompt(thing: Interactable) -> String:
 		return ""
 	return rule(thing.id).get("prompt", "") if _knows(thing.id) else thing.prompt
 
+## Would something happen now, or are those only words?
+func acts(thing: Interactable) -> bool: return not rule(thing.id).get("do", []).is_empty() if _knows(thing.id) else not thing.rests()
+
 ## What today's goal needs next: the nearest thing of the first entry in "find" that can be used now. "radish>=1?market_sell" counts only while that holds.
 func find(from: Vector3) -> Interactable:
 	for what: String in step.get("find", []):
 		if "?" in what and not holds(what.get_slice("?", 0)): continue
 		var id := what.get_slice("?", 1) if "?" in what else what; var best: Interactable
 		for thing: Interactable in get_tree().get_nodes_in_group("things"):
-			if thing.id.match(id) and thing.is_visible_in_tree() and prompt(thing) and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
+			if thing.id.match(id) and thing.is_visible_in_tree() and prompt(thing) and not thing.rests() and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
 		if best: return best
 	return null
 
@@ -148,6 +152,9 @@ func run(actions: Array) -> void:
 			"buy":
 				if Market.buy(words[1]): sound.emit("coins", null)
 				else: toast.emit("Not enough rupees yet")
+			"farm":
+				var asked := Farm.act(words.slice(1))
+				if asked: _open_talk(asked)
 			"gone": Game.set_flag("gone:" + _used.id)
 			"save": Game.save()
 			"life": _open_talk(_life(_used.id.trim_prefix("talk_"), words[1]))
@@ -185,6 +192,7 @@ func finish_talk(answer := -1) -> void:
 	var go: String = reply.get("go", "")
 	if go.begins_with("market_"):
 		_open_talk(Market.talk(go.trim_prefix("market_")))
+	elif go.begins_with("farm_"): _open_talk(Farm.talk(go.trim_prefix("farm_")))
 	elif go != "":
 		_open_talk(talks[go])
 	elif talk.is_empty() and _next.size():
@@ -225,4 +233,8 @@ func new_day() -> void:
 	if Game.has_flag("village_helps") and Game.lamps.size() < 107:          # all night there were small lights on the hills, going up
 		for lamp in range(1, 108): Game.light(lamp)
 		say("village_lit")
+	Farm.morning()
+	var born := Beast.morning()
+	if born: talks.born = {"lines": [["note", born]]}; say("born")
+	if Game.has_flag("has_channel"): get_tree().call_group("soil", "soak")
 	advance()

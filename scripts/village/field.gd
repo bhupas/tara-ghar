@@ -7,11 +7,11 @@ const CORNER := Vector2(311, 92)          ## shaders/world/carpet.gdshader knows
 const WIDE := 12
 const DEEP := 10
 const EMPTY := {"crop": "", "grown": 0.0, "at": 0.0, "wet": 0.0}
-const SOUNDS := {"dig": "hoe", "plant": "plant", "water": "water_plants", "pick": "pick_crop"}
+const SOUNDS := {"dig": "hoe", "plant": "plant", "water": "water_plants", "feed": "sweep", "pick": "pick_crop"}
 
 var here := -1                            ## the square you look at
 var _does := ""                           ## what you do as long as the key is held
-var _next := ""                           ## what the key would do here: dig, plant, water, pick, or nothing
+var _next := ""                           ## what the key would do here: dig, plant, water, feed, pick, or nothing
 var _drawn := {}                          ## "radish3", "dry", "soaked": its MultiMesh
 var _heights: PackedFloat32Array = []
 var _raining := Game.weather == "rain"
@@ -19,6 +19,7 @@ var _frame: MeshInstance3D
 var _wait := 0.0
 
 func _ready() -> void:
+	add_to_group("soil")
 	for i in WIDE * DEEP: var p := middle(i); _heights.append(Ground.height(p.x, p.y))
 	for crop: String in Bed.FARM.crops: _load("square_" + crop, func(n: int) -> String: return "%s%d" % [crop, n + 1])
 	_load("square_soil", func(_n: int) -> String: return "dry"); _load("square_soil", func(_n: int) -> String: return "soaked")
@@ -48,7 +49,7 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = 2.0
-		if squares().values().any(func(s: Dictionary) -> bool: return s.crop != ""): show_all()
+		if squares().values().any(func(s: Dictionary) -> bool: return s.crop != ""): show_all(); if here >= 0: _look()
 	var camera := get_viewport().get_camera_3d(); var was := here; here = -1
 	if camera and enabled and Game.has_flag("has_seeds") and camera.global_position.distance_squared_to(global_position) < 200.0:
 		var from := camera.global_position; var way := -camera.global_basis.z
@@ -61,39 +62,63 @@ func _process(delta: float) -> void:
 
 ## What can be done with the square in front of you.
 func _look() -> void:
-	_frame.visible = here >= 0; _next = ""; prompt = ""
+	_frame.visible = here >= 0; _next = _can(here) if here >= 0 else ""; prompt = ""
 	if here < 0: return
-	var p := middle(here); _frame.position = Vector3(p.x, _heights[here] + 0.06, p.y)
-	var s: Dictionary = squares().get(here, {}); var words: Dictionary = Bed.FARM.prompts
-	if s.is_empty(): _next = "dig"; prompt = words.bare
-	elif s.crop == "":
-		var crop := Bed.seed_in_pocket(); prompt = words.dug % [Bed.FARM.crops[crop].many, Game.count("seed_" + crop)] if crop else words.no_seeds
-		if crop: _next = "plant"
-	elif Bed.pace(s, Game.weather == "rain") >= 1.0: _next = "pick"; prompt = words.ripe % Bed.FARM.crops[s.crop].many
-	elif Game.weather != "rain" and Bed.now() > s.wet: _next = "water"; prompt = words.dry
+	var p := middle(here); _frame.position = Vector3(p.x, _heights[here] + 0.06, p.y); _frame.scale = Vector3.ONE * (3.0 if _wide(_next) else 1.0)
+	var words: Dictionary = Bed.FARM.prompts
+	match _next:
+		"dig": prompt = words.bare
+		"plant": prompt = Bed.plant_words(Bed.seed_in_pocket())
+		"water": prompt = words.dry
+		"feed": prompt = words.feed % Game.count("compost")
+		"pick": prompt = words.ripe % Bed.FARM.crops[squares()[here].crop].many
+		_: prompt = Bed.soon(squares()[here]) if squares()[here].crop else words.no_seeds
 
+func _can(i: int) -> String:
+	if not squares().has(i): return "dig"
+	var s: Dictionary = squares()[i]; var rain := Game.weather == "rain"
+	if s.crop == "": return "plant" if Bed.seed_in_pocket() else ""
+	if Bed.pace(s, rain) >= 1.0: return "pick"
+	if not rain and Bed.now() > s.wet: return "water"
+	return "feed" if not s.get("fed", false) and Game.count("compost") else ""
+
+## With the right tool from the market one press does the squares all round as well.
+func _wide(does: String) -> bool: return Bed.FARM.tools.keys().any(func(tool: String) -> bool: return does in Bed.FARM.tools[tool] and Game.has_flag("tool_" + tool))
+
+func rests() -> bool: return _next == ""
 func chooses() -> bool: return _next == "plant" and Bed.seeds().size() > 1
 
 func use() -> void:
 	if _next == "": return
-	var s: Dictionary = squares().get(here, EMPTY).duplicate()
-	match _next:
-		"plant": var crop := Bed.seed_in_pocket(); Game.take("seed_" + crop); s.merge({"crop": crop, "grown": 0.0, "at": Bed.now()}, true)
-		"water": s.merge({"grown": Bed.pace(s, false), "at": Bed.now(), "wet": Bed.now() + Bed.WET_FOR}, true)
-		"pick": Game.give(s.crop, int(Bed.FARM.crops[s.crop].square)); s.crop = ""
-	_does = _next; var p := middle(here); Sound.play(SOUNDS[_next], Vector3(p.x, _heights[here], p.y))
-	_change({here: s}); super()
+	_does = _next; var p := middle(here); Sound.play(SOUNDS[_does], Vector3(p.x, _heights[here], p.y)); Bed.puff(self, _does, Vector3(p.x, _heights[here] + 0.1, p.y), 1.2 if _wide(_does) else 0.35)
+	var all := {}; var got := {}; var round := 1 if _wide(_does) else 0; var seed := Bed.seed_in_pocket(); var most := Game.count("seed_" + seed) if _does == "plant" else Game.count("compost") if _does == "feed" else 9
+	for y in range(-round, round + 1): for x in range(-round, round + 1):
+		var q := Vector2i(here % WIDE + x, here / WIDE + y); var i := q.y * WIDE + q.x
+		if not Rect2i(0, 0, WIDE, DEEP).has_point(q) or _can(i) != _does or all.size() >= most: continue
+		var s: Dictionary = squares().get(i, EMPTY).duplicate(); all[i] = s
+		match _does:
+			"plant": s.merge({"crop": seed, "grown": 0.0, "at": Bed.now(), "days": Bed.days(seed), "fed": false}, true)
+			"water": s.merge({"grown": Bed.pace(s, false), "at": Bed.now(), "days": Bed.days(s.crop), "wet": Bed.now() + Bed.WET_FOR}, true)
+			"feed": s.fed = true
+			"pick": got[s.crop] = got.get(s.crop, 0) + Bed.harvest(s, int(Bed.FARM.crops[s.crop].square)); s.crop = ""
+	_change(all)
+	if _does == "plant": Game.take("seed_" + seed, all.size())
+	if _does == "feed": Game.take("compost", all.size()); Game.set_flag("composted")
+	for crop: String in got: Game.give(crop, got[crop])
+	super()
 
 func _change(what: Dictionary) -> void:
 	Game.set_flag("field", squares().merged(what, true)); show_all(); _look()
 
 ## Rain waters everything when it starts, and again when it stops.
 func _weather(weather: String) -> void:
-	if (weather == "rain" or _raining) and squares():
-		var all := {}
-		for i: int in squares(): var s: Dictionary = squares()[i]; all[i] = s.merged({"grown": Bed.pace(s, _raining) if s.crop else 0.0, "at": Bed.now(), "wet": Bed.now() + Bed.WET_FOR}, true)
-		_raining = weather == "rain"; _change(all)
-	_raining = weather == "rain"
+	if weather == "rain" or _raining: soak()
+	_raining = weather == "rain"; show_all(); _look()
+
+func soak() -> void:
+	var all := {}
+	for i: int in squares(): var s: Dictionary = squares()[i]; all[i] = s.merged({"grown": Bed.pace(s, _raining) if s.crop else 0.0, "at": Bed.now(), "wet": Bed.now() + Bed.WET_FOR}.merged({"days": Bed.days(s.crop)} if s.crop else {}), true)
+	if all: _change(all)
 
 func show_all() -> void:
 	var count := {}; var bits := [0, 0, 0, 0]; var rain := Game.weather == "rain"

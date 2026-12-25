@@ -13,3 +13,6 @@
 | 2026-10-03 | A market where you sell your harvest and buy seeds and animals; villagers with visible daily lives | asked for: a living village |
 | 2026-10-05 | Only four settings: sound, music, mouse speed, picture; M hides the minimap | asked for: too many settings confuse |
 | 2026-10-05 | Stylised look: layers of coloured air, clean simple shapes, painted colour, chunky houses; lessons from nine games in style.md, nothing copied | asked for |
+| 2026-12-25 | Updates: `tools/release.sh` makes both builds with the one signing key and puts them on GitHub under links that never change | asked for: the game can be updated; the saved game stays |
+| 2026-12-26 | A complete farm: seasons, compost, tools, animals to look after, a work bench, a crate and wishes, all optional; crops out of season grow slowly instead of dying, wishes wait a week and cost nothing | asked for: a farm sim; cosy means nobody is ever late |
+| 2026-12-26 | The farm has pages of its own in the notebook instead of more signs on the screen | asked for: not too much to set or to read |
