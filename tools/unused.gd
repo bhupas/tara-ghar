@@ -3,7 +3,7 @@ extends SceneTree
 ## tools/export.sh runs it before every export; it writes the list into export_presets.cfg.
 
 const LOOK := ["res://art/models/village/", "res://art/tex/"]          ## only here; everywhere else all files go in
-const NEVER := "tests/*,tools/*,build/*,art/ui/icon_phone.png,scenes/village/look.tscn,scenes/house/house_look.tscn"
+const NEVER := "tests/*,tools/*,build/*,art/ground/height.bin,art/ui/icon_phone.png,scenes/village/look.tscn,scenes/house/house_look.tscn"
 
 var _text := ""          # all scripts and words: "asala" there keeps fish_asala.glb
 

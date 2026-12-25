@@ -156,6 +156,9 @@ func test_ground_knows_the_valley() -> void:
 	var river: Array = Ground.world.river[150]
 	check(Ground.water_depth(river[0], river[2]) > 0.2, "there is water in the river")
 	check(Ground.water_depth(house[0], house[2]) == 0.0, "the house is dry")
+	var plain := FileAccess.get_file_as_bytes("res://art/ground/height.bin").to_float32_array(); var worst := 0.0
+	for i in range(0, plain.size(), 101): worst = maxf(worst, absf(plain[i] - Ground.heights[i]))
+	check(plain.size() == Ground.heights.size() and worst < 0.001, "the packed heights are the plain ones, not %.4f m off; tools/valley.py packs them" % worst)
 	check(Ground.surface(352, 138) == "dirt", "the road is dirt")
 
 # ---- the story and the market

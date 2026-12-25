@@ -1,11 +1,12 @@
 """Makes the ground of the valley. Run it after changing a road, a home or the river; nothing here is edited by hand.
 art/ground/height.bin  float32, 2048 x 2048, one height per metre
+art/ground/height_packed.bin  the same for the game, a quarter as big; scripts/ground.gd unpacks it
 art/ground/kinds.png   r field, g road (1) or footpath (.5), b forest, a snow
 art/ground/river.png   r gravel and river stones, g water depth / 4 m, b white water
 data/world.json        homes, places, roads, paths, river, streams, bridges
 World axes: x east, z south, y up, middle of the map at 0,0. Pixel (i,j) is x = i-1024, z = j-1024.
 The valley is closed: rock walls all round, a waterfall in the north, a gorge in the south. check() proves nobody can walk out."""
-import json, os, sys, numpy as np
+import json, os, sys, zlib, numpy as np
 from numba import njit, prange
 from scipy.ndimage import gaussian_filter, label, zoom, distance_transform_edt
 from PIL import Image
@@ -216,8 +217,12 @@ def check(h, wet, out, steep):
     lost = {k: round(float(far[int(v[2]) + H, int(v[0]) + H]), 1) for k, v in list(out['places'].items()) + [(o['id'], (o['x'], 0, o['z'])) for o in out['homes']]}; lost = {k: v for k, v in lost.items() if v > (32 if k == 'lake' else 14)}
     print('walkable', round(here.mean() * 100), '% of the map, closest to the edge', edge, 'm, places you cannot reach', lost); return edge, lost, here
 
+def pack(h):
+    i = np.round(h.astype(np.float64) * 1024).astype(np.int64); bend = np.diff(np.diff(i, axis=1, prepend=i[:, :1]), axis=1, prepend=0); assert abs(bend).max() < 32768
+    low_high = np.frombuffer((bend + 32768).astype('<u2').tobytes(), np.uint8).reshape(-1, 2).T; open('art/ground/height_packed.bin', 'wb').write(zlib.compress(i[:, 0].astype('<i4').tobytes() + low_high.tobytes(), 9))
+
 if __name__ == '__main__':
-    h, k, wet, out, steep = build(); os.makedirs('art/ground', exist_ok=True); h.tofile('art/ground/height.bin')
+    h, k, wet, out, steep = build(); os.makedirs('art/ground', exist_ok=True); h.tofile('art/ground/height.bin'); pack(h)
     Image.fromarray((np.clip(k, 0, 1) * 255).astype(np.uint8), 'RGBA').save('art/ground/kinds.png'); Image.fromarray((np.clip(wet, 0, 1) * 255).astype(np.uint8)).save('art/ground/river.png'); json.dump(out, open('data/world.json', 'w'), separators=(',', ':'))
     print('height', h.min().round(1), h.max().round(1), '| house', out['house'], '| pond', out['pond'], '| bridges', out['bridges'])
     for n, r in out['roads'].items(): r = np.array(r); s = np.diff(r[:, 1]) / np.linalg.norm(np.diff(r[:, [0, 2]], axis=0), axis=1); print(n, 'road', int(np.linalg.norm(np.diff(r, axis=0), axis=1).sum()), 'm, start', r[0], 'end', r[-1], 'steepest', abs(s).max().round(2))
