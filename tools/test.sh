@@ -6,11 +6,11 @@ GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotE
 mkdir -p build; [ $# = 0 ] && set -- tests bed_test people_test sound_test world_test touch_test things_test farm_test
 set -- ${@/%ride/ride-1 ride-2}; set -- ${@/%play/play-1 play-2}
 one() {
-  local log=build/test_$1.log fast=(); case $1 in play*|ride*|house_walk|bridges|moments*|small_games|touch_test|crafts|field) fast=(--fixed-fps 60);; esac
+  local log=build/test_$1.log fast=(); case $1 in play*|ride*|house_walk|bridges|moments*|small_games|touch_test|crafts|field|farm_day) fast=(--fixed-fps 60);; esac
   timeout 110 "$GODOT" --headless "${fast[@]}" --path . res://tests/${1%-*}.tscn -- ${1#*-} > $log 2>&1 & local job=$!
   while kill -0 $job 2>/dev/null; do grep -q "Parse Error" $log && { kill $job; break; }; sleep .5; done
   wait $job; local code=$?
-  { echo "== $1: $([ $code = 0 ] && echo passed || echo "FAILED ($code)")"; grep -E "FAILED:|^WRONG|SCRIPT ERROR|at: .*\.gd|stopped at" $log | sort | uniq -c | head -12; grep -E "tests, |^PLAY|^RIDE|^BRIDGES|^MOMENTS|^GAMES|^CRAFTS|^FIELD|^TOUCH|^THINGS|^ring:|^arrival:|walked to" $log; } > $log.short
+  { echo "== $1: $([ $code = 0 ] && echo passed || echo "FAILED ($code)")"; grep -E "FAILED:|^WRONG|SCRIPT ERROR|at: .*\.gd|stopped at" $log | sort | uniq -c | head -12; grep -E "tests, |^PLAY|^RIDE|^BRIDGES|^MOMENTS|^GAMES|^CRAFTS|^FIELD|^FARM|^TOUCH|^THINGS|^ring:|^arrival:|walked to" $log; } > $log.short
   return $code
 }
 jobs=(); for t in "$@"; do one $t & jobs+=($!); done

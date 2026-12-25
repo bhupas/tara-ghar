@@ -25,7 +25,7 @@ func _ready() -> void:
 	for i: int in Field.squares(): Game.flags.field[i].grown = 1.0
 	Game.loaded.emit(); await _shot("ripe"); await _row(3); _true(Game.count("radish") + Game.count("pumpkin") >= 9, "picked: %s" % Game.items)
 	var many := {}
-	for i in 120: many[i] = {"crop": Bed.FARM.crops.keys()[(i / 12) % 6], "grown": 1.0 if i % 5 else 0.6, "at": Bed.now(), "wet": Bed.now() + (1.0 if i % 24 < 12 else -1.0)}
+	for i in 120: many[i] = {"crop": Bed.FARM.crops.keys()[(i / 6) % 12], "grown": 1.0 if i % 5 else 0.6, "at": Bed.now(), "wet": Bed.now() + (1.0 if i % 24 < 12 else -1.0)}
 	Game.set_flag("field", many); Game.loaded.emit(); main.player.put(Vector3(309.5, Ground.height(309.5, 104.5) + 0.2, 104.5), 0.0); main.player.yaw = -0.75; main.player.pitch = -0.2; await _shot("all")
 	print("FIELD ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://field_save" + ending)
