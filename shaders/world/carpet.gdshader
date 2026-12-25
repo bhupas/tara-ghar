@@ -7,6 +7,7 @@ render_mode world_vertex_coords, cull_disabled, specular_disabled, shadows_disab
 global uniform float wet;
 global uniform float wind;
 global uniform vec3 player_pos;
+global uniform ivec4 dug;                         // the squares of the field beside the house that are dug, 30 in each number (scripts/village/field.gd)
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D colour_map : source_color, filter_linear, repeat_disable;
 uniform sampler2D kinds_map : filter_linear, repeat_disable;
@@ -44,6 +45,11 @@ void vertex() {
 	float grows = mix(mix(likes.x, likes.y, kind.b), likes.z * step(0.1, way.a), kind.r);
 	grows = max(grows, likes.w * beside * (1.0 - kind.r)) * smoothstep(patches.x - 0.03, patches.x + 0.03, slow) * smoothstep(patches.y + 0.03, patches.y - 0.03, slow);
 	grows *= step(2.7 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35);
+	ivec2 q = ivec2(floor(root - vec2(311.0, 92.0)));
+	if (q.x >= 0 && q.y >= 0 && q.x < 12 && q.y < 10) {
+		int n = q.y * 12 + q.x; ivec4 part = dug * ivec4(equal(ivec4(n / 30), ivec4(0, 1, 2, 3)));          // some drivers cannot look up dug[n / 30]
+		grows *= 1.0 - float(((part.x + part.y + part.z + part.w) >> (n % 30)) & 1);
+	}
 	vec2 b = textureLod(bump_map, uv, 0.0).rg * 2.0 - 1.0;
 	grows *= step(dot(b, b), 0.42);                                                    // nothing holds on to a rock wall
 	float tall = mix(mix(0.75, 1.35, slow), way.a * 2.6, kind.r * step(0.5, ground_colour)) * mix(0.75, 1.25, r2);

@@ -1,4 +1,4 @@
-extends Interactable
+class_name Bed extends Interactable
 ## A vegetable bed: clear, dig, plant, water, pick. Its state is the flag named like the bed, for example Game.flags.bed_3:
 ## step wild, bare, dug or growing; crop; watered; grown 0..1 at the time `at`; wet = dry again after that time (both in days).
 ## Dry crops grow slowly, they never die. Ripe crops wait for you.
@@ -28,8 +28,9 @@ static func now() -> float:
 
 ## 0 to 1 at this moment, if it rained (or not) since `at`
 func grown(rain := Game.weather == "rain") -> float:
-	var s := state()
-	if s.crop == "": return 0.0
+	return pace(state(), rain) if state().crop else 0.0
+
+static func pace(s: Dictionary, rain: bool) -> float:
 	var passed := maxf(now() - s.at, 0.0)
 	var wet := passed if rain else clampf(s.wet - s.at, 0.0, passed)
 	return minf(s.grown + (wet + (passed - wet) * DRY_PACE) / FARM.crops[s.crop].days, 1.0)
@@ -53,8 +54,16 @@ func _weather(weather: String) -> void:
 		_change({"grown": grown(raining), "at": now(), "wet": now() + WET_FOR, "watered": true})
 	raining = weather == "rain"
 
-## the seed you have most of
+static func seeds() -> Array: return FARM.crops.keys().filter(func(crop: String) -> bool: return Game.count("seed_" + crop) > 0)
+
+## The key for other seeds: the next kind you have.
+static func other_seed() -> void:
+	var mine := seeds()
+	if mine: Game.flags.seed = mine[(mine.find(seed_in_pocket()) + 1) % mine.size()]; Game.item_changed.emit("seed_" + Game.flags.seed, Game.count("seed_" + Game.flags.seed))
+
+## the seed you chose, or the one you have most of
 static func seed_in_pocket() -> String:
+	if Game.count("seed_" + Game.flags.get("seed", "")) > 0: return Game.flags.seed
 	var best := ""
 	for crop: String in FARM.crops:
 		if Game.count("seed_" + crop) > (Game.count("seed_" + best) if best else 0): best = crop
@@ -68,7 +77,7 @@ func _show() -> void:
 		"wild", "bare": prompt = words[s.step]
 		"dug":
 			var crop := seed_in_pocket()
-			prompt = words.dug % FARM.crops[crop].many if crop else words.no_seeds
+			prompt = words.dug % [FARM.crops[crop].many, Game.count("seed_" + crop)] if crop else words.no_seeds
 		"growing": prompt = words.ripe % FARM.crops[s.crop].many if grown() >= 1.0 else "" if s.watered else words.dry
 	if not has_node("Weeds"): return
 	$Weeds.visible = s.step == "wild"
@@ -89,8 +98,12 @@ func _show() -> void:
 	for i in range(1, 5): plant.get_node("Stage%d" % i).visible = i == stage
 	plant.scale = Vector3.ONE * (1.0 if stage == 4 else lerpf(0.8, 1.15, fposmod(g * 3.0, 1.0)))
 
+func chooses() -> bool: return state().step == "dug" and seeds().size() > 1
+
 func use() -> void:
 	var s := state()
+	var sound: String = {"wild": "sweep", "bare": "hoe", "dug": "plant" if seed_in_pocket() else "", "growing": "pick_crop" if grown() >= 1.0 else "" if s.watered else "water_plants"}[s.step]
+	if sound: Sound.play(sound, global_position)
 	match s.step:
 		"wild": _change({"step": "bare"})
 		"bare": _change({"step": "dug"})

@@ -34,11 +34,14 @@ func _ready() -> void:
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
-	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt])
+	if player: player.aim_changed.connect(func(_thing, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
 	_apply()
+
+## Looking at dug soil with more than one kind of seed in the bag: the key of the bicycle bell takes the next kind.
+func chooses_seed() -> bool: return player.bike == null and player.aim and player.aim.has_method("chooses") and player.aim.chooses()
 
 func _set_mode(value: String) -> void:
 	mode = value
@@ -65,6 +68,7 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
+	elif mode == "play" and event.is_action_pressed("bell") and chooses_seed(): Bed.other_seed(); Sound.play("paper")
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply()
 	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
@@ -266,7 +270,7 @@ var _had := {}
 func _on_item(item: String, count: int) -> void:
 	var change: int = count - _had.get(item, 0)
 	_had[item] = count
-	if change and mode != "menu": toast("%+d %s" % [change, _nice(item, absi(change))])
+	if change and mode != "menu" and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))])
 
 ## Many lamps may be lit in one night: they are counted once.
 func _count_lamps(_id: int) -> void:
@@ -301,7 +305,7 @@ func show_letter(words := "", then := "Go and see") -> void:
 func _key(action: String) -> String:
 	if Touch.on: return {"use": "Use:", "jump": "Jump:"}.get(action, "")
 	var pad := Input.get_connected_joypads().size() > 0
-	return {"use": "Ⓐ" if pad else "E", "jump": "Ⓧ" if pad else "Space"}.get(action, "")
+	return {"use": "Ⓐ" if pad else "E", "jump": "Ⓧ" if pad else "Space", "bell": "L1" if pad else "F"}.get(action, "")
 
 func _apply() -> void:
 	$Hud/Minimap.visible = Settings.values.minimap

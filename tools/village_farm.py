@@ -38,6 +38,16 @@ def pumpkin(m, p, i):
         r = .1 if i == 3 else .21; q = p + [G.normal(0, .1), r * .62, .12]; a = np.arange(0, 6.2, .785)
         for t in a: m.ball('paint', q + [math.cos(t) * r * .42, 0, math.sin(t) * r * .42], (r * .62, r * .72, r * .62), vary((.66, .25, .03) if i == 4 else (.25, .30, .05), 1, .06)[0], 5, 3)
         m.beam('wood', q + [0, r * .6, 0], q + [.02, r * 1.05, .01], .035, (.16, .17, .06), sides=5, w2=.7)
+def square(kind, places, draw):
+    """one square metre of the field, Stage1 to Stage4 (scripts/village/field.gd)"""
+    re(sum(map(ord, kind)) + 1); S = [M(f'Stage{i}') for i in (1, 2, 3, 4)]
+    for x, z in places:
+        for i, m in enumerate(S): draw(m, np.array([x + G.normal(0, .02), .12, z]), i + 1)
+    write('square_' + kind, S, ground=.08, reach=.8, cell=.06)
+def square_soil():
+    re(93); m = M('Soil'); u, v = np.linspace(-1, 1, 7), np.linspace(-1, 1, 13); U, V = np.meshgrid(u, v); X, Z = U * .56, V * .56; e = np.maximum(abs(U) ** 16, abs(V) ** 16)
+    Y = (.07 - .05 * np.cos(4 * math.pi * Z)) * (1 - e) - .01 * e + G.normal(0, .012, X.shape); P = np.stack([X + G.normal(0, .012, X.shape), Y, Z], -1); q = np.stack([P[1:, :-1], P[1:, 1:], P[:-1, 1:], P[:-1, :-1]], 2).reshape(-1, 4, 3)
+    m.quads('soil', q, vary((.13, .072, .040), len(q), .1)); write('square_soil', [m], reach=.6, cell=.05)
 def beds():
     re(90); m = M('Soil_to130_noshadow'); n, k = 12, 5; u, v = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, k + 1)
     for name, f in (('bed_bare', lambda X, Z: .06 + .03 * np.sin(X * 5 + Z * 3) * np.sin(Z * 7 - X)), ('bed_dug', lambda X, Z: .09 + .06 * np.cos(Z / .31 * math.pi))):
@@ -151,4 +161,6 @@ def things():
     m = M('Sack_to60'); m.lathe('cloth', [(0, 0), (.24, 0), (.28, .26), (.23, .46), (.25, .5), (.27, .56), (.22, .55), (.19, .47)], (.50, .40, .24), 11); m.lathe('cloth', [(.22, .45), (.1, .5), (0, .51)], (.56, .42, .16), 11); m.box('paint', (-.1, .16, .262), (.1, .36, .285), (.10, .26, .12)); m.tris('paint', [[[-.05, .2, .29], [.05, .2, .29], [0, .32, .29]]], (.70, .58, .2)); write('seed_sack', [m], reach=.6, cell=.04)
     m = M('Can_to60'); c = (.42, .19, .10); m.lathe('metal', [(0, 0), (.15, 0), (.16, .03), (.15, .26), (.13, .3), (.09, .31)], c, 12); m.beam('metal', (.13, .08, 0), (.4, .33, 0), .05, c, sides=7, w2=.75); m.beam('metal', (.38, .32, 0), (.45, .38, 0), .05, c, sides=8, w2=2.2); a = np.linspace(0, math.pi, 8); H = [(-.13 + .12 * math.cos(t) + .05, .3 + .16 * math.sin(t), 0) for t in a]; [m.beam('metal', p, q, .028, np.array(c) * .8, sides=5, caps=False) for p, q in zip(H[:-1], H[1:])]; write('watering_can', [m], reach=.5, cell=.03)
     m = M('Steps_to90_noshadow'); [m.slab('stone', (x, .02 + G.normal(0, .008), z), .46, .36, .16, vary((.31, .29, .26), 1, .1)[0], G.random() * 6, 6) for x in np.arange(-1.2, 1.3, .82) for z in np.arange(-.8, .9, .72)]; m.foot((-1.5, 0, 1.2), (1.5, 0, 1.2), 2, tall=.3); write('paving_patch', [m], reach=.6, cell=.06)
-FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin))
+FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin),
+    square_soil=square_soil, square_radish=lambda: square('radish', [(-.26, -.25), (.24, -.25), (-.24, .25), (.26, .25)], radish), square_mustard=lambda: square('mustard', [(-.25, -.25), (.25, -.24), (0, .25)], mustard),
+    square_potato=lambda: square('potato', [(-.24, -.25), (.22, .25)], potato), square_chilli=lambda: square('chilli', [(-.22, .25), (.24, -.25)], chilli), square_maize=lambda: square('maize', [(-.24, -.25), (.24, .25)], maize_plant), square_pumpkin=lambda: square('pumpkin', [(0, 0)], pumpkin))

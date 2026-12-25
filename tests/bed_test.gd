@@ -514,3 +514,22 @@ func test_things_are_big_enough_to_hit() -> void:
 		for thing: Interactable in scene_of(file).find_children("*", "Interactable", true, false):
 			var box := thing.get_node("Shape").shape as BoxShape3D
 			if box: check(box.size[box.size.min_axis_index()] >= 0.3 and box.size[box.size.max_axis_index()] >= 0.4, "%s is only %s" % [thing.id, box.size])
+
+func test_the_field_beside_the_house() -> void:
+	var field := Field.new(); field.position = Vector3(317, 80.9, 97); add_child(field); Game.weather = "clear"; Game.day = 3; Game.hour = 9.0
+	var stand := func(i: int) -> void: field.here = i; field._look()
+	stand.call(5); check(field.prompt == "Dig" and field._frame.visible, "any square can be dug, not " + field.prompt)
+	field.use(); check(field.prompt == "Needs seeds" and field._drawn.dry.visible_instance_count == 1, "dug: " + field.prompt)
+	Game.give("seed_radish", 3); Game.give("seed_maize", 1); stand.call(5)
+	check(field.prompt == "Plant radishes (3)" and field.chooses(), "the seed you have most of: " + field.prompt)
+	Bed.other_seed(); check(field.prompt == "Plant maize (1)", "or the one you choose: " + field.prompt)
+	field.use(); check(Game.count("seed_maize") == 0 and field.prompt == "Water" and field._drawn.maize1.visible_instance_count == 1, "planted: " + field.prompt)
+	check(Field.well_kept() == 0, "dry does not count"); field.use(); check(field.prompt == "" and Field.well_kept() == 1 and field._drawn.soaked.visible_instance_count == 1, "watered")
+	Game.pass_time(2.0); field.use(); check(Game.count("maize") == 0, "nothing to do before it is ripe")
+	for day in 5: Game.weather = "rain"; Game.pass_time(24.0); Game.weather = "clear"
+	stand.call(5); check(field.prompt == "Pick maize", "rain waters it: " + field.prompt); field.use()
+	check(Game.count("maize") == 2 and field.prompt == "Plant radishes (3)", "picked, and still dug: " + field.prompt)
+	for i in Field.WIDE * Field.DEEP: field.here = i; field._look(); if field._next == "dig": field.use()
+	check(Field.squares().size() == 120 and field._drawn.dry.visible_instance_count + field._drawn.soaked.visible_instance_count == 120, "all of it")
+	var was := Game.now(); Game.reset(); Game.loaded.emit(); check(not field._drawn.dry.get_meta("by").visible, "a new story, a new lawn"); Game.be(was); check(field._drawn.maize1.visible_instance_count == 0 and Field.squares().size() == 120, "and the saved field comes back")
+	field.free()

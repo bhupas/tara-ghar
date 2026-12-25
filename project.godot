@@ -546,6 +546,10 @@ lights_and_shadows/positional_shadow/atlas_size=2048
 
 [shader_globals]
 
+dug={
+"type": "ivec4",
+"value": Vector4i(0, 0, 0, 0)
+}
 wet={
 "type": "float",
 "value": 0.0

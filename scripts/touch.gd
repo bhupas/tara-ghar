@@ -48,7 +48,7 @@ func _buttons() -> Array:
 	var riding := player.bike != null
 	all.append(["use", "Get off" if riding else "Use", end - Vector2(180, 170), 96.0])
 	all.append(["jump", "Stand up" if player.seat else "Hop" if riding else "Jump", end - Vector2(385, 110), 68.0])
-	if riding: all.append(["bell", "Bell", end - Vector2(150, 390), 60.0])
+	if riding or ui.chooses_seed(): all.append(["bell", "Bell" if riding else "Seeds", end - Vector2(150, 390), 60.0])
 	return all
 
 func _input(event: InputEvent) -> void:
@@ -128,7 +128,7 @@ var _was := []
 func _process(_delta: float) -> void:
 	if not on: return
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
-	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null]
+	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.chooses_seed()]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
 	_was = now; pad.queue_redraw()

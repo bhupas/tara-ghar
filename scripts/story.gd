@@ -80,7 +80,7 @@ func _beds() -> float:
 		var bed: Variant = Game.flags[flag]
 		if flag.begins_with("bed_") and bed is Dictionary and bed.get("crop", "") != "" and bed.get("watered", false):
 			ready += 1.0
-	return ready
+	return ready + Field.well_kept()
 
 func is_open(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id) and ask.when.all(holds)
 
