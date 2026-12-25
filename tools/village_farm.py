@@ -254,7 +254,7 @@ def crate():
     for i in range(4):
         y = .08 + .125 * i; c = vary(box_, 4, .12); o = G.uniform(0, .02, 4); m.box('wood', (-w - o[0], y, d - .025), (w + o[1], y + .108, d), c[0], .6); m.box('wood', (-w - o[1], y, -d), (w + o[0], y + .108, -d + .025), c[1], .6); m.box('wood', (-w, y, -d + .025), (-w + .025, y + .108, d - .025), c[2], .6); m.box('wood', (w - .025, y, -d + .025), (w, y + .108, d - .025), c[3], .6)
     for x in (-w - .012, w - .048): [m.box('wood', (x, .06, z), (x + .06, h + .03, z + .06), box_ * .8, .6) for z in (-d - .012, d - .048)]
-    m.box('paint', (-w + .025, .08, -d + .025), (w - .025, .14, d - .025), (.10, .06, .035)); m.foot((-w, 0, -d - .26), (w, 0, -d - .26), 2, tall=.3)
+    m.box('paint', (-w + .025, .08, -d + .025), (w - .025, .14, d - .025), (.10, .06, .035))
     write('farm_crate', [m, solid('Crate', [((-w, 0, -d), (w, .57, d))])], cell=.04, reach=.8)
     t.box('paint', (-w + .03, .16, -d + .03), (w - .03, .43, d - .03), (.16, .12, .05), skip='D')
     def put(kind, x, y, z, k, n=1):
