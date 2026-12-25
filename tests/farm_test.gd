@@ -101,3 +101,7 @@ func test_a_game_saved_by_version_0_9_goes_on() -> void:
 	for day in 3: Game.day += 1; Story.new_day()
 	b.tick(); check(b.prompt == "Pick radishes", "what stood in the beds is still there: " + b.prompt); b.use(); check(Game.count("radish") >= 5, "and can be picked"); look(f, 3); f.use(); check(Field.squares().size() == 1, "the new field can be dug")
 	check(Game.flags.wishes.size() == 3 and Game.count("rupees") == rupees and Story.step.id == step, "new wishes, the same money, the same step: %s" % Story.step.id)
+
+func test_a_young_one_is_told_in_the_morning() -> void:
+	Story.step = Story.steps[-1]; Game.give("goat", 2); for n in [1, 2]: Game.flags["pet_goat_%d" % n] = {"love": 9}
+	Game.day += 1; Story.new_day(); check(Game.has_flag("born_goat") and "kid" in Story.talk.get("lines", [["", ""]])[0][1], "%s" % [Story.talk]); check(Game.has_flag("done_farm_young") or not Story.is_open(Story.asks.filter(func(a: Dictionary) -> bool: return a.id == "farm_young")[0]), "and the farm's goal is reached")

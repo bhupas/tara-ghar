@@ -3,7 +3,6 @@ class_name Sheep extends Beast
 ## and once you have called it, it lifts its head and trots to the others by itself.
 
 @export var number := 0
-@export var size := 1.0
 var _pen := Vector3.ZERO
 var _coming := 0.0                                               ## seconds until it sets off; below zero: it is on its way
 var _bleat := randf_range(2.0, 9.0)
@@ -11,9 +10,11 @@ var _bleat := randf_range(2.0, 9.0)
 func _ready() -> void:
 	super()
 	_pen = home
-	$Model.scale = Vector3.ONE * size; _leg *= size
 
 func _think(delta: float) -> void:
+	if owned:
+		_pen = home
+		if not visible: return super(delta)
 	if number:
 		visible = Game.has_flag("sheep_lost"); $Body.disabled = not visible
 		if not visible: return

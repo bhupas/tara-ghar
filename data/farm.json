@@ -20,6 +20,7 @@
   "sheep": {"item": "wool", "amount": 1, "prompt": "Shear %s a little", "sound": "sheep", "eats": ["hay", "mustard"], "names": ["Badal", "Kapas", "Bhuwa"], "young": "lamb"},
   "buffalo": {"item": "milk", "amount": 5, "prompt": "Milk %s", "sound": "cow", "eats": ["hay", "maize"], "names": ["Maharani", "Moti"], "young": "calf"}
 },
+"born": {"here": "A small %s stands beside %s this morning. Both look as if it had always been there.", "grown": "The %s grew up overnight. It has opinions now."},
 "tools": {"wide_hoe": ["dig", "plant"], "big_can": ["water"], "big_doko": ["pick", "feed"]},
 "makers": {
   "jars": {"name": "pickle jars", "title": "What goes into the jars?", "days": 1, "sound": "basket"},

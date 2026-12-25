@@ -21,19 +21,63 @@ const POSES := {
 @export var shy := 0.0                                           ## runs from you when you are nearer than this
 @export var swims := false
 @export var tint := Color.WHITE
-@export var owned := ""                                          ## "hen": only here once you have bought `nth` of them
+@export var size := 1.0
+@export var dips := 32.0                                         ## degrees below level: how the neck reaches the grass
+@export_group("Yours")
+@export var owned := ""                                          ## "hen": only here once you have `nth` of them
 @export var nth := 1
+@export var young := false                                       ## the young one of its kind: here from the day it is born until it is grown
+@export var lamp := 0                                            ## another one's animal, which comes to live with you, at the marker <owned>_shed, once this lamp burns
+@export var called := ""                                         ## its name, if data/farm.json has none for it
 
-## What an animal of your own gives you, once a day.
-class Gives extends Interactable:
+## Looking after an animal of your own, with one key: stroke it, give it something it likes, take what it gives. Each once a day.
+## Whatever you leave out is simply there tomorrow: nobody is ever hungry or sad.
+class Care extends Interactable:
 	var beast: Beast
-	var what: Dictionary
-	func ready_now() -> bool: return Game.flags.get("gave_%s_%d" % [beast.owned, beast.nth], 0) != Game.day
+	var _next := ""
+	func look() -> void:
+		_next = ""; prompt = ""
+		if not beast.is_yours(): return
+		var p := beast.memory(); var words: Dictionary = Bed.FARM.prompts
+		_next = "stroke" if p.stroked != Game.day else "" if beast.young else "eat" if p.fed != Game.day and _food() else "take" if p.gave != Game.day else ""
+		if _next: prompt = (beast.gives.prompt if _next == "take" else words[_next]) % beast.title()
+	func _food() -> String:
+		for item: String in beast.gives.eats: if Game.count(item): return item
+		return ""
 	func use() -> void:
-		Game.flags["gave_%s_%d" % [beast.owned, beast.nth]] = Game.day; prompt = ""
-		Game.give(what.item, int(what.amount)); Sound.play(what.sound, global_position)
-		super()
-var gives: Gives
+		var p := beast.memory(); var loud := -9.0
+		match _next:
+			"stroke": p.stroked = Game.day; p.love += 1; beast.enjoy(); Game.set_flag("stroked")
+			"eat": p.fed = Game.day; p.love += 1; beast.eat(); Game.take(_food()); Game.set_flag("fed_animal")
+			"take": p.gave = Game.day; loud = 0.0; Game.give(beast.gives.item, int(beast.gives.amount) + int(p.fed == Game.day) + int(p.love >= 10) + int(p.love >= 24))
+		if _next: Sound.play(beast.gives.sound, global_position, loud)
+		look(); super()
+var care: Care
+var gives: Dictionary                                            ## its row of data/farm.json
+const FOND := 8                                                  ## so much love, and there may be a young one
+const SMALL_FOR := 6                                             ## days
+
+## What it remembers of you.
+static func state(kind: String, which: Variant) -> Dictionary: return Game.flags.get_or_add("pet_%s_%s" % [kind, which], {"love": 0, "stroked": 0, "fed": 0, "gave": 0})
+func memory() -> Dictionary: return state(owned, "young" if young else str(nth))
+func title() -> String: return gives.names[nth - 1] if not young and nth <= gives.names.size() else called
+func is_yours() -> bool:
+	if young: return Game.has_flag("born_" + owned) and not Game.has_flag("grown_" + owned)
+	return lamp in Game.lamps if lamp else Game.count(owned) >= nth
+static func _fond(kind: String) -> Array: return range(1, Game.count(kind) + 1).filter(func(n: int) -> bool: return state(kind, n).love >= FOND)
+
+## Every morning: do two who are fond of you have a young one, is a young one grown? One for each kind. The words for a small note, or "".
+static func morning() -> String:
+	var notes: PackedStringArray = []
+	for kind: String in Bed.FARM.animals:
+		var its: Dictionary = Bed.FARM.animals[kind]; var fond := _fond(kind)
+		if not Game.has_flag("born_" + kind):
+			if fond.size() < (1 if kind == "buffalo" else 2): continue
+			Game.set_flag("born_" + kind, Game.day); notes.append(Bed.FARM.born.here % [its.young, its.names[fond[0] - 1]])
+		elif not Game.has_flag("grown_" + kind) and Game.day - int(Game.flags["born_" + kind]) >= SMALL_FOR:
+			Game.set_flag("grown_" + kind); Game.give(kind); Game.flags["pet_%s_%d" % [kind, Game.count(kind)]] = state(kind, "young")
+			notes.append(Bed.FARM.born.grown % its.young)
+	return " ".join(notes)
 
 var home := Vector3.ZERO
 var to: Variant = null
@@ -43,6 +87,10 @@ var _leg := 0.3
 var _birdlike := false
 var _ears: PackedInt32Array = []
 var _wings: PackedInt32Array = []
+var _start: Transform3D
+var _mother: Beast = null
+var _glad := 0.0           ## seconds left of being stroked
+var _follows := 0.0        ## seconds it still walks after you
 
 func _poses() -> Dictionary: return POSES
 func _unit() -> float: return rest.hips.y
@@ -55,15 +103,21 @@ func _ready() -> void:
 	_birdlike = not part.has("spine")
 	if part.has("ear_l"): _ears = [part.ear_l, part.ear_r]
 	if part.has("wing_l"): _wings = [part.wing_l, part.wing_r]
-	_leg = rest.thigh_l.y * 0.85
-	home = global_position
+	_leg = rest.thigh_l.y * 0.85 * size
+	$Model.scale = Vector3.ONE * size
+	home = global_position; _start = global_transform
 	if part.has("neck") and not _birdlike:                      # as far down as this neck needs to reach the grass
 		var up := rad_to_deg(atan2(rest.head.y - rest.neck.y, rest.neck.z - rest.head.z))
-		if poses.has("graze"): poses.graze[NECK].x = -up - 32.0
+		if poses.has("graze"): poses.graze[NECK].x = -up - dips
 	($Model/Skeleton3D/Shape as MeshInstance3D).set_instance_shader_parameter("tint", tint)
 	if owned:
-		gives = Gives.new(); gives.beast = self; gives.what = preload("res://scripts/village/bed.gd").FARM.animals[owned]
-		var reach := CollisionShape3D.new(); reach.shape = SphereShape3D.new(); reach.shape.radius = 0.45; reach.position.y = _unit(); gives.add_child(reach); add_child(gives)
+		gives = Bed.FARM.animals.get(owned, Bed.FARM.animals.buffalo.merged({"amount": 3, "names": []}, true))      # a cow is a small buffalo
+		care = Care.new(); care.beast = self; shy = 0.0
+		var reach := CollisionShape3D.new(); reach.shape = CapsuleShape3D.new(); reach.shape.radius = 0.45; reach.shape.height = maxf(0.9, 2.6 * _room())
+		reach.rotation.x = PI / 2; reach.position.y = _room(); care.add_child(reach); add_child(care)
+	if young:
+		bones.set_bone_pose_scale(part.head, Vector3.ONE * 1.25)
+		if part.has("horns"): bones.set_bone_pose_scale(part.horns, Vector3.ONE * 0.3)
 	pose = habits[randi() % habits.size()]
 	snap(pose, clock)
 
@@ -74,35 +128,73 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 	return super(t, base)
 
 func _think(delta: float) -> void:
-	if owned != "":
-		visible = Game.count(owned) >= nth
-		gives.prompt = gives.what.prompt if visible and gives.ready_now() else ""
+	if lamp: _move_in()
+	elif owned:
+		if young and is_yours() and (_mother == null or not visible): _be_born()
+		visible = is_yours()
+	if owned:
+		care.look()
 		if not visible: return
 	var player := _player()
 	var away := player.global_position.distance_to(global_position) if player else 1e9
 	if away > FAR: return
-	look_at_point = player.global_position + Vector3(0, 1.4, 0) if away < 7.0 and fposmod(clock, 9.0) < 4.0 and pose != "graze" else null
+	look_at_point = player.global_position + Vector3(0, 1.4, 0) if _glad > 0.0 or away < 7.0 and (_follows > 0.0 or fposmod(clock, 9.0) < 4.0) and pose != "graze" else null
 	if away < shy and to == null:
 		var out := (global_position - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7))
 		to = _allowed(global_position + out * 2.5)
 		gait = 1.0; _until = 0.4
-	_until -= delta
+	_until -= delta; _glad -= delta; _follows -= delta
+	if _glad > 0.0:
+		_until = 0.5; var side := angle_difference(rotation.y, atan2(global_position.x - player.global_position.x, global_position.z - player.global_position.z))
+		if absf(side) > 1.0 and pose == _upright() and not lamp: rotation.y += signf(side) * delta * 1.6          # round to you; in the shed there is no room for it
+	elif (_follows > 0.0 or (swims and owned and away < 5.0)) and (_until < 0.0 or pose not in EATS): _walk_after(player.global_position)      # ducks come to whoever stands at the pond
 	if _until < 0.0: _choose()
 	_go(delta)
+
+const EATS := ["graze", "peck", "dabble"]
+func enjoy() -> void:
+	_glad = 2.6; _follows = 22.0; to = null
+	if pose in EATS: pose = _upright()
+func eat() -> void:
+	pose = "dabble" if swims else "peck" if _birdlike else "graze"
+	_until = 5.0; _follows = 25.0; _glad = 0.0; to = null
+func _upright() -> String: return "swim" if swims else "stand"
+
+func _walk_after(you: Vector3) -> void:
+	var way := global_position - you; way.y = 0.0
+	var left := way.length() - 0.8 - _room()
+	to = _allowed(you + way.normalized() * (0.8 + _room())) if left > 0.3 else null
+	gait = 1.0 if left > 1.5 else 0.0
+	pose = _upright(); _until = 1.0
+
+func _be_born() -> void:
+	_mother = get_parent().get_children().filter(func(one: Node) -> bool: return one is Beast and one.owned == owned and one.nth == (_fond(owned) + [1])[0] and not one.young)[0]
+	home = _mother.home; global_position = _mother.global_position + Vector3(_mother._room() + 0.1, 0, 0).rotated(Vector3.UP, _mother.rotation.y)
+	if not swims: global_position.y = Ways.height(global_position.x, global_position.z)
+
+## Once you do not look she has moved.
+func _move_in() -> void:
+	var there: Transform3D = get_node("../Places/%s_shed" % owned).global_transform if is_yours() else _start
+	if home == there.origin or seen(global_position) or seen(there.origin): return
+	home = there.origin; global_transform = there; to = null
+
+func _room() -> float: return _unit() * size
 
 func _choose() -> void:
 	_until = randf_range(5.0, 16.0)
 	gait = 0.0
 	if (Game.hour > 19.5 or Game.hour < 5.5) and not swims: pose = night_pose; to = null; return
-	if randf() < 0.45 or swims: to = _allowed(home + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * roams)
+	if young and randf() < 0.7: to = _allowed(_mother.global_position + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * (_mother._room() + _room() + 0.2))
+	elif randf() < 0.45 or swims: to = _allowed(home + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * roams)
 	pose = habits[randi() % habits.size()]
 
-## Never into the water, never farther than it may.
+## Never into the water, never farther than it may, and those that are yours not into each other.
 func _allowed(spot: Vector3) -> Variant:
 	var out := spot - home; out.y = 0.0
-	spot = home + out.limit_length(roams)
+	spot = home + out.limit_length(0.0 if lamp and is_yours() else roams)
 	if not swims and Ground.water_depth(spot.x, spot.z) > 0.02: return null
 	spot.y = home.y if swims else Ways.height(spot.x, spot.z)
+	if owned: for one in get_parent().get_children(): if one is Beast and one != self and one.owned and one.visible and one.global_position.distance_to(spot) < _room() + one._room(): return null
 	return spot
 
 func _go(delta: float) -> void:
@@ -160,6 +252,10 @@ func _motion(_delta: float) -> void:
 		var bite := sin(clock * (2.6 if pose == "graze" else 9.0))
 		if pose == "peck": add[NECK].x += 60.0 * smoothstep(-0.1, 0.5, sin(clock * 0.8 + bite * 0.12)) + maxf(0.0, bite) * 14.0      # looks up, then again and again at the same grain
 		else: add[HEAD].x += bite * 4.0; add[NECK].y += sin(clock * 0.45) * 10.0
+	if _glad > 0.0:                                              # its eyes fall shut and it leans on you; a hen sits down
+		var soft := smoothstep(0.0, 0.5, _glad) * (1.0 - smoothstep(2.1, 2.6, _glad))
+		add[EYES].x -= now[EYES].x * soft; add[HIPS].z += 3.5 * soft
+		if _birdlike and not swims: add[HIP_AT].y -= 0.3 * u * soft
 	if tail: add[TAIL].y += sin(clock * 2.3) * 14.0 * maxf(0.0, sin(clock * 0.37))
 	for side in 2:
 		var q := 1.0 if side else -1.0
@@ -167,13 +263,13 @@ func _motion(_delta: float) -> void:
 		if _wings: bones.set_bone_pose_rotation(_wings[side], Quaternion.from_euler(Vector3(0, 0, q * (0.9 * absf(sin(clock * 22.0)) if gait >= 1.0 and speed > 0.3 else 0.0))))
 	if walking <= 0.0 or swims: return
 	var trot := minf(gait, 1.0); var run := maxf(gait - 1.0, 0.0)
-	var long := _step_long() * _planted()
+	var leg := _leg / size; var long := _step_long() * _planted() / size      # on the unscaled body
 	var when := [0.0, lerpf(lerpf(0.25, 0.5, trot), 0.55, run), lerpf(0.5, 0.12, run), lerpf(lerpf(0.75, 1.0, trot), 0.67, run)]
 	for i in 4:                                                  # left hind, left front, right hind, right front
 		if _birdlike and i % 2: continue
-		var foot := Puppet.step(stride + when[i], long, _leg * lerpf(0.16, 0.34, gait * 0.5), _planted()) * walking
+		var foot := Puppet.step(stride + when[i], long, leg * lerpf(0.16, 0.34, gait * 0.5), _planted()) * walking
 		add[[FOOT_L, HAND_L, FOOT_R, HAND_R][i]] += foot
-		var tip := -foot.y / _leg * 170.0
+		var tip := -foot.y / leg * 170.0
 		if i % 2: add[TURN_L if i == 1 else TURN_R].x += tip
 		elif i == 0: add[TOES].x += tip
 		else: add[TOES].y += tip

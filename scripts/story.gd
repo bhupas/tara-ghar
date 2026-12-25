@@ -234,5 +234,7 @@ func new_day() -> void:
 		for lamp in range(1, 108): Game.light(lamp)
 		say("village_lit")
 	Farm.morning()
+	var born := Beast.morning()
+	if born: talks.born = {"lines": [["note", born]]}; say("born")
 	if Game.has_flag("has_channel"): get_tree().call_group("soil", "soak")
 	advance()
