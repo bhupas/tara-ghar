@@ -1,7 +1,7 @@
 """The farm of Tara Ghar: beds and crops, sheds, fence, pond edge."""
 from village_kit import *
 from village_homes import W, roof, farroof, firewood, pot
-from village_props import bushy, crop_one, basket, hang
+from village_props import bushy, crop_one, basket, hang, heap
 from village_bridges import block
 import village_props as props
 BX, BZ = 2.1, .62                                                           # half size of a bed
@@ -198,9 +198,108 @@ def things():
     m = M('Sack_to60'); m.lathe('cloth', [(0, 0), (.24, 0), (.28, .26), (.23, .46), (.25, .5), (.27, .56), (.22, .55), (.19, .47)], (.50, .40, .24), 11); m.lathe('cloth', [(.22, .45), (.1, .5), (0, .51)], (.56, .42, .16), 11); m.box('paint', (-.1, .16, .262), (.1, .36, .285), (.10, .26, .12)); m.tris('paint', [[[-.05, .2, .29], [.05, .2, .29], [0, .32, .29]]], (.70, .58, .2)); write('seed_sack', [m], reach=.6, cell=.04)
     m = M('Can_to60'); c = (.42, .19, .10); m.lathe('metal', [(0, 0), (.15, 0), (.16, .03), (.15, .26), (.13, .3), (.09, .31)], c, 12); m.beam('metal', (.13, .08, 0), (.4, .33, 0), .05, c, sides=7, w2=.75); m.beam('metal', (.38, .32, 0), (.45, .38, 0), .05, c, sides=8, w2=2.2); a = np.linspace(0, math.pi, 8); H = [(-.13 + .12 * math.cos(t) + .05, .3 + .16 * math.sin(t), 0) for t in a]; [m.beam('metal', p, q, .028, np.array(c) * .8, sides=5, caps=False) for p, q in zip(H[:-1], H[1:])]; write('watering_can', [m], reach=.5, cell=.03)
     m = M('Steps_to90_noshadow'); [m.slab('stone', (x, .02 + G.normal(0, .008), z), .46, .36, .16, vary((.31, .29, .26), 1, .1)[0], G.random() * 6, 6) for x in np.arange(-1.2, 1.3, .82) for z in np.arange(-.8, .9, .72)]; m.foot((-1.5, 0, 1.2), (1.5, 0, 1.2), 2, tall=.3); write('paving_patch', [m], reach=.6, cell=.06)
+RUST = (.30, .13, .06); WOOLS = ((.70, .65, .55), (.52, .05, .04), (.30, .255, .22), (.66, .42, .08), (.10, .22, .30))
+def works():
+    """the work bench by the tool shed: a slate roof on four posts, open to the south, a table, and a rack beside it in the sun. The four things that stand here come one by one; +z is the front"""
+    re(150); m, n, f = M('Bench_to130'), M('Detail_to45_noshadow'), M('Far_from130_noshadow'); a, b = -1.95, 1.3; L = b - a
+    for x in (a + .1, b - .1): m.beam('wood', (x, -.5, .72), (x, 2.12, .72), .16, W * 1.9, w2=.88); m.beam('wood', (x, -.5, -.80), (x, 2.74, -.80), .16, W * 1.8); m.slab('stone', (x, .10, .72), .20, .19, .4, STONE, 0, 7, .1)
+    for y, z in ((2.14, .72), (2.74, -.80)): m.beam('wood', (a - .2, y, z), (b + .2, y, z), .15, W * 1.8)
+    for x in np.linspace(a, b, 5): m.beam('wood', (x, 2.02, 1.02), (x, 2.90, -1.05), .09, W * 1.6)
+    m.tiles('slate', (a - .25, 2.09, 1.08), (b + .25, 2.09, 1.08), (a - .25, 2.98, -1.10), (b + .25, 2.98, -1.10), SLATE, tw=.52, tl=.58, moss=.25, sag=.06)
+    for z, yaw in ((-.70, 0), (-.98, math.pi)):
+        with m.pen(a if yaw == 0 else b, 0, z, yaw): m.stones(L, 1.05, STONE, size=.5)
+    m.box('stone', (a, -.5, -.97), (b, 1.05, -.71), np.array(STONE) * .6, 9., 'D'); m.box('stone', (a - .04, 1.05, -1.0), (b + .04, 1.14, -.68), np.array(STONE) * 1.15, 1.2)
+    for i in range(6): y = 1.18 + .245 * i; m.box('wood', (a - G.uniform(0, .06), y, -.84 + G.normal(0, .006)), (b + G.uniform(0, .06), y + .225, -.80), vary(W * 2.7, 1, .13)[0], .8)
+    for i in range(3): z = -.60 + .245 * i; m.box('wood', (-.98 - G.uniform(0, .03), .74, z), (1.12 + G.uniform(0, .03), .80, z + .235), vary(W * 3.1, 1, .1)[0], .6)
+    for x in (-.86, 1.0): m.beam('wood', (x, -.2, -.02), (x, .75, -.02), .10, W * 2.0); m.beam('wood', (x, -.2, -.52), (x, .75, -.52), .10, W * 2.0); m.beam('wood', (x, .26, -.54), (x, .26, .0), .06, W * 2.0)
+    m.box('wood', (-.96, .29, -.52), (1.10, .33, -.06), W * 2.4, .6); basket(n, (.55, .33, -.28), .20, .16); pot(n, -.55, .33, -.28, .15, (.42, .17, .08), 'plaster'); pot(n, -.18, .33, -.30, .12, (.36, .15, .08), 'plaster')
+    for x in (1.68, 2.42): m.beam('wood', (x, -.3, .52), (x, .50, .52), .055, BAMBOO, sides=6); m.beam('wood', (x, -.3, -.22), (x, .78, -.22), .055, BAMBOO, sides=6); m.beam('wood', (x, .79, -.32), (x, .43, .66), .05, BAMBOO, sides=6)
+    for q in (.12, .5, .88): m.beam('wood', (1.56, .80 - .34 * q, -.28 + .92 * q), (2.54, .80 - .34 * q, -.28 + .92 * q), .045, np.array(BAMBOO) * .85, sides=6)
+    m.foot((b, 0, -1.05), (a, 0, -1.05), 5); m.foot((a - .05, 0, .3), (a - .05, 0, -.9), 2, tall=.3); f.quads('paint', [[[a - .25, 2.09, 1.08], [b + .25, 2.09, 1.08], [b + .25, 2.98, -1.10], [a - .25, 2.98, -1.10]]], SLATE, both=True); f.box('paint', (a, 0, -1.), (b, 2.7, -.7), W * 2.2, skip='UD'); f.box('paint', (-.9, .3, -.6), (1.1, .8, .1), W * 2.6)
+    write('work_bench', [m, n, f, solid('Bench', [((a, -.5, -1.), (b, 2.7, -.70)), ((-.98, 0, -.7), (1.12, .8, .12)), ((a + .02, 0, .64), (a + .18, 2.1, .80)), ((b - .18, 0, .64), (b - .02, 2.1, .80)), ((1.6, 0, -.3), (2.5, .62, .6))])], cell=.07, reach=2., crooked=151)
+    # jars for achar: two of clay, two of pale glass
+    re(152); m, t = M('Jars_to60_noshadow'), M('Lids_to60_noshadow'); clay, glass = (.46, .19, .085), (.42, .55, .50)
+    for x, z, r, h, c, lid, inside in ((-.31, -.06, .115, .29, clay, (.60, .06, .04), None), (-.05, -.13, .090, .27, glass, (.72, .56, .14), (.56, .13, .025)), (.19, -.06, .105, .24, clay, (.10, .24, .36), None), (.05, .10, .080, .21, glass, (.70, .64, .52), (.36, .38, .06))):
+        shape = lambda e=0.: [(.80 * r + e, .003), (r + e, .28 * h), (r + e, .62 * h), (.64 * r + e, .86 * h)]; mat = 'plaster' if c is clay else 'paint'
+        with m.pen(x, 0, z): m.lathe(mat, shape() + [(.74 * r, h), (.62 * r, h), (.56 * r, .84 * h)], c, 10); m.lathe('paint', [(.58 * r, .84 * h), (0, .84 * h)], (.03, .025, .02), 10); c is clay and m.lathe('plaster', [(r + .002, .50 * h), (r + .004, .56 * h), (r + .002, .60 * h)], np.array(clay) * .6, 10)
+        with t.pen(x, 0, z): inside and t.lathe('paint', shape(.004)[:3] + [(.80 * r, .74 * h)], inside, 10); t.lathe('cloth', [(.98 * r, .80 * h), (.80 * r, .86 * h), (.84 * r, 1.01 * h), (.70 * r, 1.06 * h), (0, 1.08 * h)], lid, 10); t.lathe('cloth', [(.83 * r, .87 * h), (.88 * r, .895 * h), (.83 * r, .92 * h)], (.62, .52, .34), 10, False)
+    write('farm_jars', [m], reach=.4, cell=.02); write('farm_jars_full', [t], ground=None, reach=.4, cell=.02)
+    # theki and madani: a tall wooden vessel, a turned stick that a rope spins, and a bowl for the butter
+    re(153); m, t = M('Churn_to70_noshadow'), M('Butter_to50_noshadow'); dark = np.array((.20, .095, .045)); m.lathe('wood', [(0, 0), (.15, 0), (.185, .10), (.19, .34), (.15, .56), (.135, .66), (.165, .74), (.145, .745), (.115, .66)], dark * 1.5, 12); m.lathe('paint', [(.13, .69), (0, .69)], (.05, .035, .025), 12)
+    for y, r in ((.13, .190), (.40, .188), (.60, .147)): m.lathe('brass', [(r, y), (r + .008, y + .015), (r, y + .035)], BRASS, 12)
+    m.beam('wood', (.0, .60, 0), (.02, 1.52, -.02), .042, (.40, .24, .11), sides=7); [m.lathe('wood', [(.022, y), (.045, y + .03), (.022, y + .06)], (.44, .27, .12), 7) for y in (.84, 1.28, 1.44)]
+    rope = (.62, .53, .36); [m.lathe('cloth', [(.024, y), (.038, y + .012), (.024, y + .024)], rope, 7) for y in (1.02, 1.045, 1.07)]
+    for q, e in (((.01, 1.03, .03), (.27, .80, .26)), ((-.01, 1.08, .03), (-.22, .76, .30))): m.rope('cloth', q, e, .03, .018, rope, 5); m.beam('wood', np.array(e) - [.05, 0, .02], np.array(e) + [.05, 0, .02], .03, (.44, .27, .12), sides=6)
+    m.rope('cloth', (.02, 1.40, -.02), (.02, 1.46, -.66), .03, .018, rope, 5)          # to the wall behind, so that it stands
+    with m.pen(.36, 0, .22): m.slab('stone', (0, .09, 0), .17, .15, .2, STONE, .4, 7, .1); m.lathe('wood', [(0, .10), (.07, .10), (.145, .19), (.135, .195), (.06, .125), (0, .12)], (.44, .27, .12), 10)
+    t.ball('paint', (.36, .185, .22), (.105, .065, .10), (.86, .72, .30), 8, 4); t.ball('paint', (.39, .235, .20), (.055, .04, .05), (.90, .77, .36), 7, 3); write('farm_churn', [m], reach=.6, cell=.03); write('farm_churn_full', [t], ground=None, reach=.4, cell=.02)
+    # a round tray of split bamboo, tilted to the sun
+    re(154); m, t = M('Mat_to70_noshadow'), M('Chillies_to50_noshadow')
+    with m.pen(0, 0, 0, 0, .355): m.lathe('cloth', [(0, .012), (.40, .012), (.455, .06), (.475, .065), (.46, .02), (.40, -.01), (0, -.01)][::-1], np.array(BAMBOO) * 1.05, 18, False); [m.lathe('cloth', [(r, .013), (r + .02, .017), (r + .035, .013)][::-1], np.array(BAMBOO) * (.62 if i % 2 else .85), 18, False) for i, r in enumerate((.06, .15, .24, .33))]; m.lathe('cloth', [(.452, .05), (.485, .055), (.485, .075), (.452, .075)][::-1], np.array(BAMBOO) * .6, 18, False)
+    with t.pen(0, 0, 0, 0, .355):
+        for i in range(44): a_ = i * 2.4; r = .375 * math.sqrt((i + .5) / 44); q = np.array([math.cos(a_) * r, .030, math.sin(a_) * r]); d = a_ * 1.3 + G.random(); d = np.array([math.cos(d), 0, math.sin(d)]) * .058; t.beam('paint', q - d, q + d + [0, .008, 0], .026, vary((.60, .035, .015), 1, .15)[0], sides=4, w2=.2, caps=False); t.beam('leaf', q - d * 1.35, q - d, .012, (.14, .22, .05), sides=3, caps=False)
+    write('farm_mat', [m], ground=None, reach=.5, cell=.03); write('farm_mat_full', [t], ground=None, reach=.4, cell=.02)
+    # a basket of wool; later half a scarf hangs over the edge of the table
+    re(155); m, t = M('Wool_to60_noshadow'), M('Scarf_to60_noshadow'); basket(m, (0, 0, 0), .22, .15)
+    for i, (x, z, r) in enumerate(((-.09, -.05, .085), (.08, -.07, .08), (-.02, .08, .085), (.11, .06, .07), (.0, .0, .08))): p_ = np.array([x, .125 + .055 * (i == 4), z]); m.ball('cloth', p_, r, WOOLS[i], 8, 5)
+    for q, e in (((-.10, .12, .02), (.12, .42, -.10)), ((.10, .12, .03), (-.13, .41, -.07))): m.beam('wood', q, e, .014, (.60, .46, .26), sides=5); m.ball('paint', e, .020, (.52, .05, .04), 6, 3)
+    c = np.array([(.0, .24, -.04), (.02, .235, .08), (.03, .17, .20), (.03, .04, .27), (.03, .012, .34), (.03, -.03, .385), (.035, -.15, .395), (.03, -.27, .392), (.035, -.38, .40)]); k = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); q = np.linspace(0, k[-1], 15); P = np.stack([np.interp(q, k, c[:, i]) for i in range(3)], 1); wide = np.array([.105, 0, .012])
+    for i in range(14): t.quads('cloth', [[P[i + 1] - wide, P[i + 1] + wide, P[i] + wide, P[i] - wide]], np.array(WOOLS[1] if i % 4 < 2 else WOOLS[0]) * (1. if i % 2 else .9), both=True)
+    [t.beam('cloth', P[-1] + wide * s, P[-1] + wide * s - [0, .05, 0], .014, WOOLS[0], sides=3, caps=False) for s in np.linspace(-.9, .9, 7)]; write('farm_needles', [m], reach=.4, cell=.02); write('farm_needles_full', [t], ground=None, ao=False)
+
+def crate():
+    """inside the gate: the crate a handcart fetches at night, and a board where neighbours pin what they wish for. +z looks at the path"""
+    re(160); m, t = M('Crate_to110'), M('Vegetables_to60_noshadow'); w, h, d = .5, .56, .30; box_ = W * 3.4
+    for x, z in ((-.34, 0), (.34, 0)): m.slab('stone', (x, .06, z), .20, .32, .25, STONE, 0, 7, .12)
+    for i in range(4):
+        y = .08 + .125 * i; c = vary(box_, 4, .12); o = G.uniform(0, .02, 4); m.box('wood', (-w - o[0], y, d - .025), (w + o[1], y + .108, d), c[0], .6); m.box('wood', (-w - o[1], y, -d), (w + o[0], y + .108, -d + .025), c[1], .6); m.box('wood', (-w, y, -d + .025), (-w + .025, y + .108, d - .025), c[2], .6); m.box('wood', (w - .025, y, -d + .025), (w, y + .108, d - .025), c[3], .6)
+    for x in (-w - .012, w - .048): [m.box('wood', (x, .06, z), (x + .06, h + .03, z + .06), box_ * .8, .6) for z in (-d - .012, d - .048)]
+    m.box('paint', (-w + .025, .08, -d + .025), (w - .025, .14, d - .025), (.10, .06, .035)); m.foot((-w, 0, -d - .26), (w, 0, -d - .26), 2, tall=.3)
+    write('farm_crate', [m, solid('Crate', [((-w, 0, -d), (w, .57, d))])], cell=.04, reach=.8)
+    t.box('paint', (-w + .03, .16, -d + .03), (w - .03, .43, d - .03), (.16, .12, .05), skip='D')
+    def put(kind, x, y, z, k, n=1):
+        for _ in range(n):
+            with t.pen(x + G.normal(0, .05) * (n > 1), y, z + G.normal(0, .06) * (n > 1), G.random() * 6, G.normal(0, .15), G.normal(0, .15), k): crop_one(kind)[0](t, np.zeros(3))
+    put('pumpkin', -.31, .42, -.04, 1.1); put('cauliflower', -.04, .44, -.12, 1.5); put('cauliflower', .04, .42, .13, 1.4); [put('tomato', x, .43 + .05 * (i % 2), z, 1.5) for i, (x, z) in enumerate(((.20, -.02), (.24, .12), (.15, .20), (.28, .02), (.21, .07)))]; [put('radish', .37, .43 + .02 * i, -.18 + .085 * i, 1.25) for i in range(4)]; [put('maize', -.18 + .10 * i, .45, .22 - .01 * i, 1.0) for i in range(2)]; t.leaves(np.stack([G.uniform(-.36, .36, 26), G.uniform(.43, .50, 26), G.choice([-.17, .17], 26) + G.normal(0, .02, 26)], 1), .085, (.10, .23, .04))
+    write('farm_crate_full', [t], ground=None, reach=.4, cell=.03)
+    re(161); m, t = M('Board_to110'), M('Notes_to50_noshadow'); m.beam('wood', (0, -.5, -.05), (0, 1.86, -.05), .12, W * 2.0, w2=.9); [m.rock('stone', (x, .02, z), (.13, .10, .12), STONE, .2, 6, 4) for x, z in ((-.13, .02), (.12, .05), (.02, -.17))]
+    for i in range(3): y = 1.02 + .185 * i; m.box('wood', (-.40 - G.uniform(0, .02), y, .0), (.40 + G.uniform(0, .02), y + .175, .035), vary(W * 3.2, 1, .1)[0], .6)
+    for x in (-.30, .30): m.box('wood', (x - .03, 1.0, -.02), (x + .03, 1.60, .0), W * 2.2, .6)
+    m.beam('wood', (-.60, 1.83, 0), (.60, 1.83, 0), .07, W * 1.8)
+    for side in (0, math.pi):
+        with m.pen(0, 1.90, 0, side, .62): [m.box('slate', (-.58 + .39 * i, .018 * (1 - j), .20 * j - .01), (-.20 + .39 * i, .018 * (1 - j) + .022, .20 * j + .25 + G.uniform(0, .02)), vary(np.array(SLATE), 1, .12)[0], .5) for j in range(2) for i in range(3)]
+    pins = ((-.23, 1.47), (.05, 1.52), (.27, 1.43)); [(m.beam('metal', (x, y, .03), (x + .008, y + .012, .085), .014, RUST, sides=5), m.ball('metal', (x + .008, y + .013, .087), (.017, .017, .009), RUST, 6, 3)) for x, y in pins]
+    write('farm_board', [m, solid('Board', [((-.09, 0, -.12), (.09, 1.9, .03)), ((-.42, 1., -.03), (.42, 1.6, .04))])], cell=.04, reach=.8)
+    for (x, y), tilt, (w, h), c in zip(pins, (-.10, .06, .14), ((.20, .26), (.17, .22), (.19, .29)), ((.76, .70, .54), (.70, .66, .58), (.78, .68, .44))):
+        with t.pen(x, y + .02, .048, 0, 0, tilt):
+            v = np.linspace(0, 1, 5); z = .004 + .030 * v ** 2.2; [t.quads('paint', [[[-w / 2, -h * v[i + 1], z[i + 1]], [w / 2, -h * v[i + 1], z[i + 1] + .006], [w / 2, -h * v[i], z[i]], [-w / 2, -h * v[i], z[i]]]], np.array(c) * (1.04 - .10 * v[i]), both=True) for i in range(4)]
+            for q, l in ((.26, .8), (.40, .9), (.54, .7), (.68, .85), (.82, .4)): zz = .010 + .030 * q ** 2.2; t.quads('paint', [[[-w * .40, -h * q - .006, zz], [w * (l - .5) * .9, -h * q - .006, zz + .003], [w * (l - .5) * .9, -h * q + .004, zz + .003], [-w * .40, -h * q + .004, zz]]], (.13, .09, .12))
+    write('farm_board_full', [t], ground=None, ao=False)
+
+def channel():
+    """split bamboo on forked sticks: from the well (312.4, 120.6) past the west edge of the field, always a little downhill, with four spouts to the soil. In metres of the valley from the well"""
+    re(170); m, t = M('Bamboo_to100_noshadow'), M('Water_to80_noshadow'); O = np.array([312.4, land(312.4, 120.6), 120.6]); line = [(311.72, 119.72), (310.45, 117.4), (310.45, 92.3)]; c = np.array(BAMBOO) * 1.1; a = np.linspace(math.pi, 2 * math.pi, 6)
+    pts = [np.array(line[0])] + [np.array([310.45, z]) for z in np.linspace(117.4, 92.3, 9)]; run = np.concatenate([[0], np.cumsum([np.hypot(*(q - p)) for p, q in zip(pts[:-1], pts[1:])])]); Y = O[1] + 1.02 - run * .0235; V = [np.array([p[0], y, p[1]]) - O for p, y in zip(pts, Y)]
+    def gutter(p, q, r, r2=None):
+        r2 = r2 or r; d = (q - p) / np.linalg.norm(q - p); u = np.cross([0, 1., 0], d); u /= np.linalg.norm(u); v = np.cross(d, u); ring = lambda o, k: o + np.outer(np.cos(a), u) * k + np.outer(np.sin(a), v) * k; A, B, C, D = ring(p, r), ring(q, r2), ring(p, r * .82), ring(q, r2 * .82); tone = vary(c, 1, .08)[0]
+        m.quads('wood', np.stack([A[:-1], B[:-1], B[1:], A[1:]], 1)[:, ::-1], tone); m.quads('wood', np.stack([C[1:], D[1:], D[:-1], C[:-1]], 1)[:, ::-1], tone * 1.25)
+        for P, Q in ((A, C), (B, D)): m.quads('wood', np.stack([P[:-1], P[1:], Q[1:], Q[:-1]], 1), tone * .7, both=True)
+        for P, Q, R_, S_ in ((A, C, D, B),): [m.quads('wood', [[P[j], Q[j], R_[j], S_[j]]], tone * 1.3, both=True) for j in (0, -1)]
+        w = u * r * .74; w2 = u * r2 * .74; h = v * -r * .30; t.quads('water', [[p - w + h, q - w2 + h, q + w2 + h, p + w + h]], (.09, .34, .34), both=True)
+    for i, (p, q) in enumerate(zip(V[:-1], V[1:])):
+        d = (q - p) / np.linalg.norm(q - p); gutter(p - d * .12 * (i > 0), q + d * .06, .075)
+        for e in ((q,) if i else (p + (q - p) * .45, q)):          # a forked stick under every joint
+            g_ = land(e[0] + O[0], e[2] + O[2]) - O[1]; y = e[1] - .10; m.beam('wood', (e[0], g_ - .3, e[2]), (e[0] + G.normal(0, .02), y - .06, e[2]), .06, W * 2.6, sides=5); [m.beam('wood', (e[0], y - .10, e[2]), (e[0] + s * .11, y + .12, e[2] + .01), .042, W * 2.6, sides=5) for s in (-1, 1)]
+    for z in (100.6, 98.2, 95.8, 93.4):
+        k = (117.4 - z) / (117.4 - 92.3) * 8 + 1; i = min(int(k), 8); e = V[i] + (V[i + 1] - V[i]) * (k - i) if i < 9 else V[9]; e = e + [.03, -.05, 0]; o = np.array([311.18 - O[0], land(311.18, z) - O[1] + .24, z - O[2]]); gutter(e, o, .042, .038); t.quads('water', [[o + [-.0, .0, -.02], o + [0, 0, .02], [o[0] + .09, o[1] - .26, o[2] + .03], [o[0] + .09, o[1] - .26, o[2] - .03]]], (.12, .38, .38), both=True)
+    with m.pen(V[0][0], V[0][1] - .06, V[0][2], .5): m.box('wood', (-.20, -.03, -.16), (.20, 0, .16), W * 2.6); [m.box('wood', lo, hi, W * 2.8) for lo, hi in (((-.20, 0, .13), (.20, .14, .16)), ((-.20, 0, -.16), (-.06, .14, -.13)), ((.06, 0, -.16), (.20, .14, -.13)), ((-.20, 0, -.13), (-.17, .14, .13)), ((.17, 0, -.13), (.20, .14, .13)))]
+    with t.pen(V[0][0], V[0][1] - .06, V[0][2], .5): t.quads('water', [[[-.17, .09, .13], [.17, .09, .13], [.17, .09, -.13], [-.17, .09, -.13]]], (.09, .34, .34))
+    write('farm_channel', [m, t], ground=None, ao=False)
+
 FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin),
     square_soil=square_soil, square_radish=lambda: square('radish', [(-.26, -.25), (.24, -.25), (-.24, .25), (.26, .25)], radish), square_mustard=lambda: square('mustard', [(-.25, -.25), (.25, -.24), (0, .25)], mustard),
     square_potato=lambda: square('potato', [(-.24, -.25), (.22, .25)], potato), square_chilli=lambda: square('chilli', [(-.22, .25), (.24, -.25)], chilli), square_maize=lambda: square('maize', [(-.24, -.25), (.24, .25)], maize_plant), square_pumpkin=lambda: square('pumpkin', [(0, 0)], pumpkin),
+    farm_works=works, farm_crate=crate, farm_channel=channel,
     crop_garlic=lambda: crop('garlic', 24, 2, garlic), crop_cauliflower=lambda: crop('cauliflower', 8, 2, cauliflower), crop_buckwheat=lambda: crop('buckwheat', 36, 2, buckwheat), crop_tomato=lambda: crop('tomato', 12, 2, tomato), crop_bean=lambda: crop('bean', 5, 1, bean), crop_marigold=lambda: crop('marigold', 16, 2, marigold),
     square_garlic=lambda: square('garlic', [(x, z) for x in (-.30, .02, .32) for z in (-.25, .25)], garlic), square_cauliflower=lambda: square('cauliflower', [(0, 0)], cauliflower), square_buckwheat=lambda: square('buckwheat', [(-.32, -.27), (.02, -.24), (.33, -.28), (-.14, .02), (.20, .05), (-.28, .29), (.08, .31)], buckwheat),
     square_tomato=lambda: square('tomato', [(-.24, -.25), (.24, .25)], tomato), square_bean=lambda: square('bean', [(0, 0)], bean), square_marigold=lambda: square('marigold', [(-.25, -.25), (.26, -.22), (.0, .26)], marigold))

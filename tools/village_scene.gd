@@ -727,7 +727,21 @@ func farm() -> void:
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
 	var lawn := thing("field", "", Vector3(317, Ground.height(317, 97), 97), Vector3(12, 0.5, 10), null, "res://scripts/village/field.gd"); lawn.get_node("Shape").position.y = -0.15
-	mend_farm(); tihar_farm()
+	mend_farm(); tihar_farm(); farm_work()
+
+## What the complete farm is worked with. The words and rules of all farm_ things are in scripts/farm.gd; what is seen follows its flags.
+func farm_work() -> void:
+	var crate := model("farm_crate", "Crate", Ground.on(349.9, 130.8), -0.927); var board := model("farm_board", "Wish_board", crate.position, -0.927); var at := ground(crate, 1.15, 0.0); board.position = crate.transform * at
+	var trodden := crate.transform * Vector3(-0.1, 0, 0.37); clear.append("[%.2f, %.2f, -0.927, 1.8, 0.73]" % [trodden.x, trodden.z])        # here one stands, and the handcart too
+	var bench := model("work_bench", "Work_bench", Ground.on(307.5, 123.6)); clear.append("[307.30, 124.90, 0.0, 2.6, 0.7]")        # room to stand in front of it
+	for one: Array in [["crate", crate, Vector3.ZERO, Vector3(1.1, 0.8, 0.8), "", "crate_full"], ["board", board, Vector3(0, 0.95, 0), Vector3(0.9, 0.8, 0.4), "", "wish_waits"],
+			["jars", bench, Vector3(0.55, 0.8, -0.25), Vector3(0.95, 0.7, 0.7), "has_jars", "full_jars"], ["needles", bench, Vector3(-0.5, 0.8, -0.24), Vector3(0.9, 0.7, 0.7), "has_needles", "full_needles"],
+			["churn", bench, Vector3(-1.45, 0, 0.1), Vector3(0.84, 1.3, 0.9), "has_churn", "full_churn"], ["mat", bench, Vector3(2.05, 0.66, 0.18), Vector3(1.1, 0.8, 1.0), "has_mat", "full_mat"]]:
+		var middle := Vector3(0, one[3].y / 2 - (0.3 if one[0] == "mat" else 0.0), 0); thing("farm_" + one[0], "", one[2] + middle, one[3], one[1])
+		for full in 2: if one[4 + full]: var place: Vector3 = one[2] if one[0] != "board" else Vector3.ZERO; model("farm_" + one[0] + ("_full" if full else ""), "Model", Vector3.ZERO, 0.0, shown(group(one[4 + full], place, 0.0, one[1]), {"flag": one[4 + full]}))
+	model("farm_channel", "Model", Vector3.ZERO, 0.0, shown(group("has_channel", Ground.on(312.4, 120.6)), {"flag": "has_channel"}))
+	thing("farm_compost", "", Vector3(0, 0.45, 0), Vector3(2.1, 0.9, 1.7), top.get_node("First_field/Compost")); thing("farm_hay", "", Vector3(0, 1.0, 0), Vector3(2.6, 2.0, 2.6), top.get_node("Animals/Haystack")); thing("farm_hives", "", Vector3(0, 0.8, 0.1), Vector3(3.0, 1.6, 1.3), top.get_node("Animals/Beehives"))
+	for i in 3: var tree: Node3D = top.get_node("Orchard/Orange_tree_%d" % (i + 1)); thing("farm_trees_%d" % (i + 1), "", tree.position + Vector3(0, 1.25, -0.75), Vector3(1.5, 1.7, 0.9), top.get_node("Orchard"))
 
 ## ---- what the story asks for in places far apart ----
 
