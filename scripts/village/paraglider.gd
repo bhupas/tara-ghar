@@ -110,7 +110,8 @@ func _flat(at: Vector3, facing: float) -> Transform3D:
 	var flat := Basis(side, n, side.cross(n)).orthonormalized().scaled_local(Vector3(1.0, 0.10, 1.0)); return Transform3D(flat, at - flat * Vector3(0.0, 3.4, 0.4))
 
 func _land() -> void:
-	var behind := air.at - air.way() * BEHIND; _lies = _flat(Ground.on(behind.x, behind.z), air.yaw); state = LIES; Sound.play("cloth"); Sound.loop("ride_wind", false)
+	var behind := air.at - air.way() * BEHIND; var crop := Ground.kind(behind.x, behind.z).r * (0.5 if Game.flags.get("season") == "dashain" else 0.15)          # it lies on the ears of the rice
+	_lies = _flat(Ground.on(behind.x, behind.z) + Vector3.UP * crop, air.yaw); state = LIES; Sound.play("cloth"); Sound.loop("ride_wind", false)
 	_free(air.way() * air.speed); thing.global_position = Ground.on(behind.x, behind.z) + Vector3.UP * 0.4; thing.global_rotation.y = air.yaw; thing.prompt = words.back; thing.enabled = true
 
 func _put_down() -> void: _land()
