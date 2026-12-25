@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs test scenes side by side, without a window, and shows only what matters. Stops a test as soon as its script cannot be read.
 #   bash tools/test.sh              logic, beds, people, sound and seasons
-#   bash tools/test.sh play ride bridges    the slow ones: the whole first day, the whole ring road, every bridge both ways; small_games flies the kite and swings, crafts makes a pot, a cloth and momo
+#   bash tools/test.sh play ride bridges    the slow ones: the whole first day, the whole ring road, every bridge both ways; small_games flies the kite, swings and flies the wing from the hill, crafts makes a pot, a cloth and momo
 GODOT="/c/Users/bhupa/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.8-stable_win64_console.exe"
 mkdir -p build; [ $# = 0 ] && set -- tests bed_test people_test sound_test world_test touch_test things_test
 set -- ${@/%ride/ride-1 ride-2}; set -- ${@/%play/play-1 play-2}
