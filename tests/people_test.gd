@@ -247,6 +247,7 @@ func test_his_own_hand_moves_the_pieces() -> void:
 	him.borrowed = false
 
 func test_bought_animals_arrive_and_are_looked_after() -> void:
+	Game.flags.done_farm_stroke = true          # or the farm would give you maize for her
 	Game.flags.gave_hen_1 = Game.day                                       # as in a save from before they had names
 	var hen: Beast = people.get_node("Bought_hen1")
 	hen._think(0.1)
