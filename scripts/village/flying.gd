@@ -47,7 +47,7 @@ func step(delta: float, turn: float, push: float) -> String:
 	if _think <= 0.0: _think = 0.2; _look(low)
 	bank = lerpf(bank, lerpf(turn, _aim, _must), 1.0 - exp(-1.8 * delta)); yaw = wrapf(yaw - bank * TURN * delta, -PI, PI)
 	speed = lerpf(speed, lerpf(CALM, FAST, push) if push > 0.0 else lerpf(CALM, SLOW, -push), 1.0 - exp(-0.9 * delta))
-	var up := _air(low) * minf(1.0 + push, 1.0) - (lerpf(1.1, 2.4, push) if push > 0.0 else lerpf(1.1, 0.9, -push))          # who brakes lets the wind out of the cloth
+	var up := _air(low) * minf(1.0 + push, 1.0) - (lerpf(1.1, 2.4, push) if push > 0.0 else lerpf(1.1, lerpf(0.9, 2.6, smoothstep(6.0, 25.0, low)), -push))          # who brakes lets the wind out of the cloth, and near the ground holds it again
 	rise = lerpf(rise, maxf(up, _lift), 1.0 - exp(-(3.0 if _lift > up else 1.5) * delta))
 	at += _along(way() * speed) * delta + Vector3.UP * rise * delta; at.y = maxf(at.y, Ground.height(at.x, at.z) + 0.05)
 	return ""

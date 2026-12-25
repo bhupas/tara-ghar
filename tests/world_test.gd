@@ -129,6 +129,10 @@ func test_faster_is_lower_and_braking_is_slower() -> void:
 	check(far[-1.0].x < far[0.0].x and far[0.0].x < far[1.0].x, "forward is faster: %s" % far)
 	check(far[1.0].y > far[0.0].y * 1.5, "and lower: %s" % far)
 
+func test_braking_brings_you_down_when_you_have_had_enough() -> void:
+	var air := Flying.new(); air.warm = PackedVector2Array([Vector2(-240, 250)]); air.fly(Vector3(-240, 0, 250), 0.6); air.at.y = Ground.height(-240, 250) + 110.0
+	check(_glide(air, func(_t: float) -> Vector2: return Vector2(0.6, -1), 75.0) == "down", "from 110 m, even in warm air, in about a minute: still %.0f m up" % (air.at.y - Ground.height(air.at.x, air.at.z))); _soft(air, "braking")
+
 func test_warm_air_and_the_slope_carry_you() -> void:
 	var air := Flying.new(); air.warm = PackedVector2Array([Vector2(-400, 80)]); air.fly(Vector3(-400, 215, 105), -PI / 2)
 	check(_glide(air, func(_t: float) -> Vector2: return Vector2(-0.8, 0), 60.0) == "" and air.at.y > 250.0, "circles in warm air go up: %.0f" % air.at.y)

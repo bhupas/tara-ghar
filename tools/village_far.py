@@ -218,6 +218,30 @@ def ping():
     m.slab('earth', (0, .03, 0), 1.3, 1.9, .05, (.33, .21, .13), 0, 10, .15); write('swing', [m, d, solid('Swing', [((s * 2.2 - .25, 0, z * 1.95 - .25), (s * 2.2 + .25, 2.2, z * 1.95 + .25)) for s in (-1, 1) for z in (-1, 1)])], cell=.09)
     start(472); m = M('Hangs_to200'); [m.beam('cloth', (s * .34, 0, 0), (s * .3, .62 - H, 0), .05, (.55, .45, .28), sides=5, caps=False) for s in (-1, 1)]; m.box('wood', (-.42, .55 - H, -.14), (.42, .62 - H, .14), W * 2.8); write('swing_ropes', [m], ground=None, cell=.06)          # it hangs from 0 0 0, scenes/swing.tscn moves it
 
+def wing():
+    """the wing of Flying hill, fifteen cells of cloth and its lines; your eyes are at 0 0 0 and you fly to -z. And a cheel, the brown kite that circles where warm air goes up. scenes/paraglider.tscn moves both"""
+    start(473); m, l = M('Cloth'), M('Lines_noshadow'); N = 15; T = 1.12; steps = np.array([0, .03, .12, .28, .5, .75, 1.])
+    def P(t, s, side):
+        a = t * T; c = 2.7 * math.sqrt(1 - .72 * t * t); puff = abs(math.sin((t + 1) / 2 * N * math.pi)); h = c * (.40 * math.sqrt(s) * (1 - s) + .035 * (1 - s)) if side > 0 else -c * .02 * (1 - s); r = h + side * .07 * puff * math.sqrt(s) * (1 - s) * 2
+        return [math.sin(a) * (5.0 + r), 2.3 + math.cos(a) * (4.5 + r), (s - .32) * c - .15]
+    ts = np.linspace(-1, 1, 2 * N + 1)
+    for side in (1, -1):
+        q, uv, c = [], [], []
+        for i in range(2 * N):
+            for a, b in zip(steps[:-1], steps[1:]):
+                w = [(ts[i], a), (ts[i], b), (ts[i + 1], b), (ts[i + 1], a)][::side]; q.append([P(*k, side) for k in w]); uv.append([[(k[0] + 1) / 2 * N, k[1]] for k in w]); c.append(FLAGS[(i // 2) % 5])
+        k = [0, 1, 2, 0, 2, 3]; q, uv = np.array(q), np.array(uv); m.tris('wing', q[:, k].reshape(-1, 3, 3), np.repeat(np.array(c, np.float32), 2, 0), uv[:, k].reshape(-1, 3, 2))
+    mouth = [t for u, v in zip(ts[:-1], ts[1:]) for t in ((u, -1), (u, 1), (v, 1), (u, -1), (v, 1), (v, -1))]; m.tris('wing', np.array([P(t, 0, side) for t, side in mouth]).reshape(-1, 3, 3), DARK, np.array([[(t + 1) / 2 * N, 0] for t, _ in mouth]).reshape(-1, 3, 2)); cord = (.42, .36, .27)
+    for s in (-1, 1):
+        r = (s * .42, .62, -.46); l.beam('wing', (s * .34, -.75, -.40), r, .008, (.13, .13, .16), h=.005)
+        for t in (.10, .27, .44, .61, .78, .95):
+            for z in (.06, .62): l.beam('wing', r, P(s * t, z, -1), .011, cord, sides=3, caps=False)
+    write('wing', [m, l], ground=None, ao=False)
+    b = M('Cheel'); brown, dark, pale = (.17, .095, .045), (.07, .04, .025), (.36, .25, .14)
+    b.ball('cheel', (0, 0, 0), (.07, .06, .24), brown, 6, 4, False); b.ball('cheel', (0, .015, -.25), (.045, .04, .07), pale, 5, 3, False); b.quads('cheel', [[[-.04, 0, .2], [.04, 0, .2], [.13, 0, .5], [0, 0, .42]], [[-.04, 0, .2], [0, 0, .42], [-.13, 0, .5], [-.13, 0, .5]]], dark)
+    for s in (-1, 1): w = [[s * .05, .02, -.13], [s * .05, .02, .12], [s * .38, .09, -.18], [s * .36, .08, .13], [s * .80, .10, -.05], [s * .66, .09, .16]]; b.quads('cheel', [[w[0], w[1], w[3], w[2]], [w[2], w[3], w[5], w[4]]], np.array([brown, dark])); b.tris('cheel', [[[s * .74 - s * .05 * i, .10, .0 + .05 * i], [s * .70 - s * .05 * i, .10, .07 + .04 * i], [s * (.94 - .06 * i), .13 - .01 * i, .06 + .08 * i]] for i in range(4)], dark)
+    write('cheel', [b], ground=None, ao=False)
+
 def luggage(m, y):
     """what four families bring home: trunks, a doko, a rolled mattress, a bicycle nobody could leave behind"""
     for x, z, a, b, h, c in ((-.9, -.35, .75, .5, .34, (.10, .24, .30)), (-.05, .3, .8, .55, .4, (.44, .08, .05)), (-.1, -.42, .6, .42, .3, (.40, .24, .08)), (.95, -.1, .7, .6, .42, (.12, .20, .08))): m.box('cloth', (x - a / 2, y, z - b / 2), (x + a / 2, y + h, z + b / 2), c, .5, 'D'); m.box('metal', (x - a / 2 - .01, y + h * .55, z - b / 2 - .01), (x + a / 2 + .01, y + h * .63, z + b / 2 + .01), np.array(c) * .5, skip='UD')
@@ -357,4 +381,4 @@ def cliff_way():
         z = -.3 if i else -.9; s0, s1 = A + d * z - O, B + d * .3 - O; w0, w1 = a[2] / 2, b[2] / 2; hi = np.array([0, .55, 0]); ramps.append(solid(f'Way_{i + 1}', [], [[s0 - o * w0, s1 - o * w1, s1 + o * w1, s0 + o * w0], [s0 + d * .5 + o * (w0 - .1), s1 - d * .5 + o * (w1 - .1), s1 - d * .5 + o * (w1 - .1) + hi, s0 + d * .5 + o * (w0 - .1) + hi]]))
     write('cliff_way', [m, t] + ramps, ground=None, reach=1.5, cell=.12)
 
-FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, old_bus=bus, bus=lambda: bus(True), shrines=shrines, tea_row=tea, bus_stop=busstop, bus_stop_frame=lambda: busstop('bus_stop_frame', False), jetty=jetty, small=small, cave=cave)
+FAR = dict(cliff_way=cliff_way, stupa=stupa, telescope=telescope, mine_mouth=mine, hut_=huts, charcoal_kiln=kiln, old_fort=fort, mani_wall=mani, swing=ping, wing=wing, old_bus=bus, bus=lambda: bus(True), shrines=shrines, tea_row=tea, bus_stop=busstop, bus_stop_frame=lambda: busstop('bus_stop_frame', False), jetty=jetty, small=small, cave=cave)
