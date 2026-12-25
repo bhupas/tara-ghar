@@ -27,7 +27,7 @@ static func lives_here(who: String) -> bool: return Game.lamps.size() >= Shown.F
 static func poses(who: String) -> PackedStringArray:
 	var them: Dictionary = people[who]
 	var found := {"stand": true}
-	for beat: Dictionary in them.get("story", []): found[beat.be[1]] = true
+	for beat: Dictionary in them.get("story", []): for pose: String in beat.be.slice(1): found[pose] = true
 	if them.has("job"):
 		for part: Array in them.job.at + [them.job.get("before", them.job.at[0])]: found[part[1]] = true
 		for pose: String in (["draw", "sit", "floor", "eat", "eat_sit", "eat_stand", "warm"] if them.get("child", false) else ["sit", "floor", "chat", "eat", "eat_sit", "eat_stand", "sip", "sip_stand", "sip_squat", "nap", "lie", "warm"]): found[pose] = true

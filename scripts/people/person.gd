@@ -56,14 +56,17 @@ const POSES := {
 	"laugh": {"hips": Vector3(3, 0, 0), "chest": Vector3(5, 0, 0), "head": Vector3(13, 0, 0), "hands": Vector3(0.1, 1.06, -0.18), "turns": Vector3(2, 95, 46), "elbows": Vector3(0.8, 0, -0.4), "eyes": Vector3(26, 0, -7)},
 	"dance": {"head": Vector3(5, 0, 0), "hand_l": Vector3(-0.36, 1.24, -0.22), "turn_l": Vector3(110, 60, 30), "hand_r": Vector3(0.24, 1.6, -0.18), "turn_r": Vector3(160, -60, -30), "elbows": Vector3(0.9, 0, -0.6), "feet": Vector3(0.02, 0, 0), "eyes": Vector3(40, 0, -6)},
 	"bag": {"spine": Vector3(0, 0, 3), "hand_r": Vector3(0.29, 0.83, -0.03), "turn_r": Vector3(0, 0, -12), "eyes": Vector3(54, 0, -4)},
+	"hurry": {},
+	"fold": {"like": "sit", "chest": Vector3(-10, 0, 0), "head": Vector3(-27, 0, 0), "hand_l": Vector3(-0.045, 1.07, -0.34), "turn_l": Vector3(0, 79, 110), "hand_r": Vector3(0.055, 1.17, -0.35), "turn_r": Vector3(34, 50, -6), "eyes": Vector3(46, 0, -3)},
 	"sack": {"hips": Vector3(-7, 0, 0), "head": Vector3(-6, 0, 0), "hands": Vector3(0.12, 1.62, -0.07), "turns": Vector3(172, -10, -58), "eyes": Vector3(52, 0, 5)},
 }
-const IN_HAND := {"pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "read": ["p_book"], "read_sit": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"], "bag": ["bag"]}
+const IN_HAND := {"fold": ["momo"], "pour": ["p_kettle", "p_glass"], "hammer": ["p_hammer", "p_tongs"], "hoe": ["p_hoe"], "sweep": ["p_broom"], "beads": ["p_beads", "p_mudha"], "doko": ["p_doko"], "pot": ["p_pot"], "sack": ["p_sack"], "play": ["p_board"], "draw": ["p_stick"], "dust": ["p_broom"], "throw": ["p_clay"], "fish": ["p_rod"], "rope": ["p_rope"], "plant": ["seedlings"], "write": ["p_book", "p_pen"], "gaze": ["p_book"], "read": ["p_book"], "read_sit": ["p_book"], "herd": ["p_staff"], "teach": ["p_book"], "eat": ["plate"], "eat_sit": ["plate"], "eat_stand": ["plate"], "sip": ["glass"], "sip_stand": ["glass"], "sip_squat": ["glass"], "fling": ["colours"], "bag": ["bag"]}
 ## Things everybody may hold: in which hand, how that hand is turned then, and where on it they lie.
-const LAID := {"plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "bag": ["paw_r", Vector3(0, 0, -12), Vector3(0, -0.02, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
-const EVERY := {"hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0, "fling": 3.6, "laugh": 4.2, "dance": 2.2}      ## seconds from one stroke to the next
+const LAID := {"momo": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "plate": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "colours": ["paw_l", Vector3(0, 79, 110), Vector3(0.0, 0.03, -0.05)], "glass": ["paw_r", Vector3(84, 0, -47), Vector3(0, 0.03, 0)], "bag": ["paw_r", Vector3(0, 0, -12), Vector3(0, -0.02, 0)], "seedlings": ["paw_l", Vector3(12, 0, 47), Vector3(0, 0, 0)]}
+const EVERY := {"fold": 6.0, "hammer": 1.15, "hoe": 1.9, "play": 6.5, "sweep": 1.5, "pour": 5.0, "draw": 2.6, "beads": 1.6, "mend": 3.4, "wave": 0.55, "bargain": 1.7, "stall": 3.7, "chat": 3.1, "serve": 2.8, "throw": 5.2, "weave": 2.4, "fish": 9.0, "rope": 2.2, "plant": 2.6, "write": 6.0, "teach": 5.6, "eat": 3.4, "eat_sit": 3.4, "eat_stand": 3.4, "sip": 7.0, "sip_stand": 7.0, "sip_squat": 7.0, "fling": 3.6, "laugh": 4.2, "dance": 2.2}      ## seconds from one stroke to the next
 const WALK := 1.15
 const RUN := 2.7
+const HURRY := 2.0             ## in the dark, from one light to the next
 
 @export var who := "hajurba"        ## the row in data/people.json
 @export var stoop := 0.0            ## degrees: how bent the back is
@@ -367,7 +370,8 @@ func _walk(delta: float, player: Node3D, away: float) -> void:
 	var wet := Game.weather == "rain" and part.has("p_sack") and carrying == ""
 	pose = carrying if carrying != "" else ("sack" if wet else "stand")
 	var goal := steps[0]
-	if steps.size() > 1:                                       # keep left, as on every road here
+	var raised := goal.y > Ways.height(goal.x, goal.z) + 0.05
+	if steps.size() > 1 and not raised:                        # keep left, as on every road here; through doors and up stairs in the middle
 		goal += (steps[1] - steps[0]).cross(Vector3.UP).normalized() * -_aside
 	var way := goal - global_position
 	var flat := Vector2(way.x, way.z).length()
@@ -383,8 +387,9 @@ func _walk(delta: float, player: Node3D, away: float) -> void:
 	if absf(angle_difference(rotation.y, heading)) < 1.0:
 		global_position += Vector3(way.x, 0, way.z) / flat * minf(speed * delta, flat)
 	var ground := Ways.height(global_position.x, global_position.z)                # floors are higher than the ground: step up onto them, stay on them
-	var up := (flat < 1.2 or global_position.y > ground + 0.2) and steps[0].y > Ways.height(steps[0].x, steps[0].z) + 0.05
-	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * maxf(1.2, speed * 0.9))
+	var up := (flat < 1.2 or global_position.y > ground + 0.2) and raised
+	var climb := absf(steps[0].y - global_position.y)
+	global_position.y = move_toward(global_position.y, steps[0].y if up else ground, delta * (climb / maxf(flat, 0.1) * speed if up and climb > flat * 0.5 else maxf(1.2, speed * 0.9)))      # a stair as steep as it is
 
 func _arrive() -> void:
 	speed = 0.0; carrying = ""
@@ -437,7 +442,7 @@ func _loop_name() -> String:
 	if _reaches or _reaching > 0.0 or far < LIVE or pose != _posed or _easing > 0.0 or talking or _gesture > 0.0 or looking > 0.0: return ""
 	if walking == 0.0: return pose
 	return STEP.get(pose, "") if walking == 1.0 and absf(speed - _pace()) < 0.3 else ""
-const STEP := {"stand": "stand step", "bag": "bag step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
+const STEP := {"stand": "stand step", "hurry": "hurry step", "bag": "bag step", "sack": "sack step", "doko": "doko step", "pot": "pot step"}
 
 func _record_loops() -> void:
 	if not _has_day: return
@@ -449,13 +454,13 @@ func _record_loops() -> void:
 		_write_down(title, every * ceilf((8.0 if title in ["bargain", "stall", "chat"] else 3.4) / every))
 	walking = 1.0
 	for title: String in STEP:
-		if title in ["doko", "pot", "bag"] and not title in titles or title == "sack" and not part.has("p_sack"): continue
+		if title in ["doko", "pot", "bag", "hurry"] and not title in titles or title == "sack" and not part.has("p_sack"): continue
 		pose = title
 		speed = _pace()
 		snap(title)
 		_write_down(STEP[title], 0.0)
 
-func _pace() -> float: return (RUN if pose == "sack" else WALK) * lerpf(0.75, 1.0, _size) * (1.0 - stoop * 0.012)
+func _pace() -> float: return (RUN if pose == "sack" else HURRY if pose == "hurry" else WALK) * lerpf(0.75, 1.0, _size) * (1.0 - stoop * 0.012)
 
 func _cycle() -> float:                                         # metres in two steps
 	return lerpf(1.3, 2.0, _running()) * _size * (1.0 - stoop * 0.015)
@@ -637,6 +642,10 @@ func _work(_delta: float) -> void:
 			add[HIP_AT] += Vector3(side * 0.055, absf(side) * 0.022 - 0.03, 0) * s; add[HIPS] += Vector3(0, side * 9.0, side * -5.0); add[SPINE].z += side * 4.0; add[CHEST] += Vector3(0, side * -14.0, side * 3.0); add[HEAD].z += side * -6.0
 			add[FOOT_L].y += maxf(0.0, side) * 0.09 * s; add[FOOT_R].y += maxf(0.0, -side) * 0.09 * s; add[TOES] += Vector3(maxf(0.0, side), maxf(0.0, -side), 0) * -24.0
 			for hand in 2: add[HAND_L + hand] += Vector3(side * 0.05, sin(t * TAU * 2.0 + hand * PI) * 0.05, 0) * s; add[TURN_L + hand].z += sin(t * TAU * 2.0) * 26.0
+		"fold":                                                  # one fold after the other along the edge, a turn of the wrist, and a look whether it is a hat
+			var pinch := absf(sin(t * TAU * 5.0)); var look := smoothstep(0.78, 0.86, t) - smoothstep(0.94, 1.0, t)
+			add[HAND_R] += Vector3(-0.035 + 0.05 * fposmod(t, 0.78), 0.02 * pinch + 0.05 * look, 0.015 * pinch) * s; add[TURN_R].x += 16.0 * pinch
+			add[HAND_L].y += 0.07 * look * s; add[TURN_L].y += 9.0 * sin(t * TAU); add[HEAD] += Vector3(5.0 * look, 0, 9.0 * look)
 		"rope": add[HAND_R] += Vector3(sin(t * TAU) * 0.06, cos(t * TAU) * 0.035, sin(t * TAU) * -0.03) * s; add[TURN_R].z += sin(t * TAU) * 22.0
 		"write":                                                 # a few words, and then a look at the sky or whoever stands there
 			var up := smoothstep(0.55, 0.65, t) - smoothstep(0.88, 0.98, t)

@@ -472,6 +472,12 @@ def bag():
     for z in (-.12, .12): b.add(path([(-.118, -.42, z), (-.128, -.3, z), (-.09, -.18, z), (-.02, -.04, z * .5), (0, 0, 0), (.02, -.04, z * .5), (.09, -.18, z), (.128, -.3, z), (.118, -.42, z)], [.011] * 9), '#1f2a3c', 70, LEATHER, 'root', cell=.009, shadow=False)
     b.save(.2)
 
+def momo():
+    """One momo, folded along its edge. It lies in the palm at the origin."""
+    b = Body('momo', ((-.06, -.03, -.05), (.06, .06, .05))); b.bone('root', None, (0, 0, 0))
+    b.add(blend(.012, ball((0, .012, 0), (.036, .017, .024)), *[ball((.034 * np.cos(a), .02 + .012 * np.sin(a), -.008 + .004 * (i % 2)), (.008, .008, .007)) for i, a in enumerate(np.linspace(.1, 3.04, 9))]), '#f3e8d2', 160, CLOTH, 'root', cell=.0045)
+    b.save(.2)
+
 def garland():
     """Marigolds on a string, as they hang round a neck: that neck is at the origin."""
     b = Body('garland', ((-.25, -.45, -.3), (.25, .1, .25))); b.bone('root', None, (0, 0, 0)); way = []
@@ -480,7 +486,7 @@ def garland():
     for i in range(n): p = way[min(np.searchsorted(far, far[-1] * i / n), 399)]; b.add(ball(tuple(p), (.0245, .0245, .0245)), ('#f39a1c', '#f7b825', '#e5701a')[i % 3], 28, HAIR, 'root', cell=.011, shadow=i == 0)
     b.save(.05)
 
-ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, traveller, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, bhupas, topi_small, wheel, loom, plate, glass, seedlings, colours, garland, bag]
+ALL = [hajurba, maya, bir, asha, suntali, farmer, carrier, waterwoman, grandmother, buyer, traveller, nima, pema, sanu, hari, dolma, sarita, ram, gopal, rajan, kamala, anju, lal, tashi, bhupas, topi_small, wheel, loom, plate, glass, seedlings, colours, garland, bag, momo]
 if __name__ == '__main__':
     for f in ALL:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

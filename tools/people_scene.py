@@ -78,6 +78,13 @@ front = ['asha', 'nima', 'pema']; middle = ['maya', 'bir', 'hajurba', 'ram', 'do
 for row, r, gap in ((front, 4.9, 27.), (middle, 6.6, 21.), (back, 8.1, 20.)):
     for i, who in enumerate(row): q = math.radians((i - (len(row) - 1) / 2) * gap); put('sixth_' + who, hx - 3. - r * math.cos(q), hz - 6.5 + r * math.sin(q), (hx - 2., hz - 6.5))
 put('sixth_kanchha', hx - 2.6, hz - 5., 80)
+# Pema: three small lamps lead home from the chautari (Lamps_for_Pema in tools/village_scene.gd); she waits before the first, and then beside whichever burns, looking for the next
+lights = [(W['paths'][2][12], W['paths'][2][13]), (W['paths'][3][9], W['paths'][3][10]), (W['paths'][3][27], W['paths'][3][28])]; put('pema_wait', -121.6, 44.9, tuple(lights[0][0][0::2]))
+for i in (0, 1): (ax, _, az), (bx, _, bz) = lights[i]; d = math.dist((ax, az), (bx, bz)); put(f'pema_light_{i + 1}', ax + (bx - ax) / d * .8, az + (bz - az) / d * .8, tuple(lights[i + 1][0][0::2]))
+# and up to the kitchen: in at the door, through the hall, two flights of stairs, to the low stool behind the round table
+inside = lambda x, y, storey: (hx + x, hy + (.5, 3.4, 6.3)[storey], hz - y)
+flight = lambda s: [inside(7.6, 8.2, s), inside(7.6, 4.1, s), inside(6.53, 4.1, s), inside(6.53, 4.5, s), inside(6.53, 7.85, s + 1), inside(6.6, 8.3, s + 1)]
+put('kitchen_side', hx + 1.55, hz - 9.05, (hx + 2.3, hz - 9.4), hy + 6.3, door + [inside(4.6, 8.2, 0), inside(6.4, 8.2, 0)] + flight(0) + flight(1) + [inside(4.6, 8.2, 2), inside(3.4, 7.9, 2), inside(1.5, 8.2, 2)])
 # Holi: small groups round the pole of the festival ground
 for who, x, z, turn in (('asha', -1.9, -3.9, 'nima'), ('nima', -.3, -4.6, 'asha'), ('maya', 2.6, -4.2, 'dolma'), ('dolma', 3.9, -5.2, 'maya'), ('bir', -3.5, -3.4, 'hajurba'), ('hajurba', -4.5, -2.7, 'bir'), ('sarita', -3.9, -5.6, 'pema'), ('pema', -5.1, -6.2, 'sarita'), ('hari', 1.2, -2.5, 'kamala'), ('kamala', 2.6, -2.1, 'hari'), ('gopal', -8.6, -5.4, 'ram'), ('ram', -9.7, -4., 'gopal')): S['holi_' + who] = (mx + 3 + x, None, mz + 17 + z, turn, ())
 for n in [n for n in S if n.startswith('holi_')]: x, _, z, turn, _ = S[n]; S[n] = (x, ground(x, z), z, S['holi_' + turn][0:3:2], ())
@@ -95,6 +102,10 @@ yard('school_dry', 'school', 2.9, 3.3, 120)
 for n, z in (('shared_bench', 118.8), ('shared_bench_2', 117.9)): put(n, -161.4, z, -90, 75.18)
 put('garden_wall', 304.22, 139.35, 90, 81.66)
 x, z = W['places']['water_spout'][0::2]; put('water_spout', x + 1.1, z, (x, z)); put('water_spout_2', x + 1.5, z + 1.3, (x + 1.1, z))
+# where one may catch a glimpse of Kitler: ridges, a wall, the rail of a bridge and two stones, as high as they are built
+for n, x, y, z in (('hajurba', -153.09, 75.86, 31.86), ('hari', -149.43, 76.78, 130.14), ('gopal', -111.87, 63.25, 184.21), ('sarita', -235.42, 94.66, 17.47), ('mill', -54.33, 46.39, 177.98), ('school', -255.08, 101.27, 67.2), ('forge', -110.56, 64.81, 75.34), ('tea', -125.7, 66.35, 18.2),
+    ('rock', -179.1, 76.88, -39.1), ('market', -68.8, 49.02, 136.4), ('wood', W['cat_stone'][0], W['cat_stone'][1] + .84, W['cat_stone'][2])): S['glimpse_' + n] = (x, y, z, 0, ())
+S['glimpse_bridge'] = (36., 37.6, 339.84, 0, [(x, ground(x, z), z) for x, z in ((14., 339.), (59., 336.4))])      # his two ways off it
 x, y, z = W['cat_stone']; put('Cat_stone', x, z, (hx, hz), y + .84)                 # he sits on top of the stone (rock_2, placed by tools/village_scene.gd)
 
 T = lambda x, y, z, a: 'Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)' % (math.cos(math.radians(a)), math.sin(math.radians(a)), -math.sin(math.radians(a)), math.cos(math.radians(a)), x, y, z)
