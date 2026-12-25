@@ -132,11 +132,10 @@ func _think(delta: float) -> void:
 	elif owned:
 		if young and is_yours() and (_mother == null or not visible): _be_born()
 		visible = is_yours()
-	if owned:
-		care.look()
-		if not visible: return
+	if not visible and owned: return
 	var player := _player()
 	var away := player.global_position.distance_to(global_position) if player else 1e9
+	if owned and (away < 5.0 or player == null): care.look()          # nobody reads it from farther away
 	if away > FAR: return
 	look_at_point = player.global_position + Vector3(0, 1.4, 0) if _glad > 0.0 or away < 7.0 and (_follows > 0.0 or fposmod(clock, 9.0) < 4.0) and pose != "graze" else null
 	if away < shy and to == null:
