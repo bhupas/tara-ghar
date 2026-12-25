@@ -6,5 +6,6 @@
  "chilli": {"many": "chillies", "days": 3, "gives": 4},
  "maize": {"many": "maize", "days": 4, "gives": 4},
  "pumpkin": {"many": "pumpkins", "days": 4, "gives": 2}},
+"animals": {"hen": {"item": "egg", "amount": 2, "prompt": "Take the eggs", "sound": "chicken"}, "goat": {"item": "milk", "amount": 2, "prompt": "Milk", "sound": "goat"}},
 "prompts": {"wild": "Clear the weeds", "bare": "Dig", "dug": "Plant %s", "no_seeds": "Needs seeds", "dry": "Water", "ripe": "Pick %s"}
 }

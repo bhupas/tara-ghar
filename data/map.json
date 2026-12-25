@@ -1,0 +1,20 @@
+{
+"hint": "Click where you want to go. The small map will show it too.",
+"hint_touch": "Tap where you want to go. The small map will show it too.",
+"mark": "Your mark: %s, %s away.",
+"gone": "The mark is gone.",
+"blank": "a place you have not seen yet",
+"open": "a spot of your own",
+"lamp": "a lamp that is still dark",
+"names": {
+"tara_ghar": "Tara Ghar, your house", "chautari": "the resting place under the big tree", "temple": "the temple", "stupa": "the stupa", "telescope": "the giant telescope",
+"mine": "the old mine", "cliffs": "the honey cliffs", "waterfall": "the waterfall", "pasture": "the high pasture", "pass": "the pass", "crater": "the crater", "bamboo": "the bamboo wood",
+"terraces": "the rice terraces", "hot_spring": "the hot spring", "roadside_chautari": "a resting place beside the road", "landslide": "the landslide", "rhododendrons": "the rhododendron wood",
+"miners_huts": "the miners' huts", "charcoal_kiln": "the charcoal kiln", "fishing_beach": "the fishing beach", "orange_orchard": "the orange orchard", "tea_garden": "the tea garden",
+"kite_hill": "Kite Hill", "swing_tree": "the swing tree", "water_spout": "the water spout", "mani_wall": "the wall of prayer stones", "prayer_flags": "the prayer flags", "honey_hut": "the honey hunters' hut",
+"woodcutter": "the woodcutter's hut", "old_fort": "the old fort", "monkey_grove": "the monkey grove", "great_boulder": "the great boulder", "firefly_glade": "the firefly glade", "lake": "the lake",
+"walnut_tree": "the walnut tree", "herb_meadow": "the herb meadow", "otter_beach": "the otter beach", "flying_hill": "Flying Hill", "yak_hut": "Tashi's hut", "old_bus": "the old bus", "forest_shrine": "the forest shrine",
+"cave": "the cave", "haystacks": "the haystacks", "market": "the market",
+"tea": "Maya's tea shop", "forge": "Bir's forge", "hajurba": "Hajurba's house", "hari": "Hari's house", "dolma": "Dolma's house", "gopal": "Gopal's house", "sarita": "Sarita's house", "rajan": "Rajan's house",
+"ram": "Ram's house", "anju": "Anju's house", "mill": "the mill", "school": "the school"}
+}

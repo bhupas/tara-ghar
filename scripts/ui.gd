@@ -5,6 +5,7 @@ signal closed                       ## the letter was put away
 
 const NICE := {"log": "log|logs", "hinge": "hinge|hinges", "slate": "slate|slates", "page": "page of sums", "books": "box of books", "paints": "box of paints", "slipper": "slipper, left", "ball": "football", "map_piece": "piece of a star map|pieces of a star map", "comb": "honeycomb|honeycombs", "coal": "piece of coal|pieces of coal",
 	"honey": "jar of honey", "flour": "bag of flour", "school_book": "school book|school books", "letter_cat": "letter to somebody with paws", "answer": "answer with a paw print", "old_blanket": "old blanket", "colour": "handful of colour|handfuls of colour", "rope": "coil of rope|coils of rope", "plank": "plank|planks", "sapling": "orange sapling|orange saplings", "straw": "bale of straw|bales of straw"}
+const MAP := "res://data/map.json"             ## what the places are called
 const DARK := "res://data/lamps.json"          ## where every lamp stands that is not in your house: [number, x, y, z]
 
 @export var player: Player
@@ -19,6 +20,7 @@ var _since := 0.0
 var _seen := Image.create_empty(64, 64, false, Image.FORMAT_L8)
 var _seen_texture: ImageTexture
 var _counting := false
+var _map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
 
 func _ready() -> void:
 	_seen_texture = ImageTexture.create_from_image(_seen)
@@ -47,7 +49,7 @@ func _set_mode(value: String) -> void:
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
 	if player: player.frozen = value != "play"
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value == "menu" else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
 		$Menu/Options.visible = false; $Menu/Buttons/Save.text = "Save"
 		$Menu/Buttons/Resume.grab_focus()
@@ -65,6 +67,7 @@ func _input(event: InputEvent) -> void:
 		Sound.play("notebook")
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply()
+	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
 	elif mode == "letter" and _since > 1.0 and event.is_action_pressed("use"):
 		closed.emit()
 	elif mode == "talk" and event.is_action_pressed("use"): _next()
@@ -143,7 +146,7 @@ func _on_step(step: Dictionary) -> void:
 	$Hud/Goal.text = step.today
 	var tween := create_tween()
 	tween.tween_property($Hud/Goal, "modulate:a", 1.0, 1.2).set_delay(1.0)
-	tween.tween_property($Hud/Goal, "modulate:a", 0.0, 2.5).set_delay(9.0)
+	tween.tween_property($Hud/Goal, "modulate:a", 0.65, 2.5).set_delay(9.0)
 
 func _fill_book() -> void:
 	var step := Story.step
@@ -163,8 +166,11 @@ func _fill_book() -> void:
 	var at := player.rig.global_position
 	_pin($Book/Page/Map/You, Vector2(at.x, at.z))
 	$Book/Page/Map/You.rotation = -player.rig.rotation.y
-	var goal := place(step.at)
-	_pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
+	$Hud/Guide.look()
+	var goal: Vector3 = $Hud/Guide.goal
+	$Book/Page/Map/Goal.visible = goal != Vector3.INF
+	if goal != Vector3.INF: _pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
+	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
 
 ## What people would like, the nearest first.
 func _wishes() -> Array:
@@ -176,9 +182,49 @@ func _wishes() -> Array:
 func _mark() -> void:
 	var marks: Control = $Book/Page/Map/Marks; var ink := Color(0.45, 0.16, 0.09)
 	for ask: Dictionary in _wishes(): var at := place(ask.at); marks.draw_circle(_on_map(Vector2(at.x, at.z)), 5.0, ink, true, -1.0, true)
-	if not Game.has_flag("told_kanchha"): return
-	for lamp: Array in JSON.parse_string(FileAccess.get_file_as_string(DARK)):
-		if int(lamp[0]) not in Game.lamps: marks.draw_circle(_on_map(Vector2(lamp[1], lamp[3])), 7.0, ink, false, 2.5, true)
+	for at: Vector3 in _dark_lamps(): marks.draw_circle(_on_map(Vector2(at.x, at.z)), 7.0, ink, false, 2.5, true)
+	if Game.flags.get("mark"): Guide.draw_mark(marks, _on_map(Vector2(Game.flags.mark[0], Game.flags.mark[1])))
+
+## Every spot on the map that has something to say, and its words.
+func _spots() -> Dictionary:
+	var spots := {}
+	for id: String in _map.names: var at := place(id); spots[Vector2(at.x, at.z)] = _map.names[id] if _known(Vector2(at.x, at.z)) or id not in Ground.world.places or id in ["tara_ghar", "market", "temple", "chautari"] else _map.blank
+	for ask: Dictionary in _wishes(): var at := place(ask.at); spots[Vector2(at.x, at.z)] = "%s (%s)" % [_map.names.get(ask.at, _map.open), ask.today]
+	for at: Vector3 in _dark_lamps(): spots[Vector2(at.x, at.z)] = _map.lamp
+	return spots
+
+func _known(at: Vector2) -> bool: return _seen.get_pixelv(Vector2i(((at / Ground.SIZE + Vector2(0.5, 0.5)) * 64.0).clampf(0.0, 63.0))).r > 0.4
+
+## The dark lamps outside your house, once Kanchha has marked them.
+func _dark_lamps() -> Array:
+	if not Game.has_flag("told_kanchha"): return []
+	return JSON.parse_string(FileAccess.get_file_as_string(DARK)).filter(func(lamp: Array) -> bool: return int(lamp[0]) not in Game.lamps).map(func(lamp: Array) -> Vector3: return Vector3(lamp[1], lamp[2], lamp[3]))
+
+## The nearest wish or marked lamp, when the day has no goal with a place of its own.
+func nearest_open() -> Vector3:
+	var best := Vector3.INF; var from := player.global_position
+	for at: Vector3 in _wishes().slice(0, 1).map(func(ask: Dictionary) -> Vector3: return place(ask.at)) + _dark_lamps():
+		if from.distance_squared_to(at) < from.distance_squared_to(best): best = at
+	return best
+
+## A click or a tap on the open notebook: on the map it sets your own mark or takes it away, beside the page it closes the book.
+## ponytail: a controller has no pointer, so it cannot set marks. Give it one if somebody misses it.
+func tap_book(at: Vector2) -> void:
+	var map: Control = $Book/Page/Map
+	if not map.get_global_rect().has_point(at):
+		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
+		return
+	var here := at - map.get_global_rect().position; var old: Array = Game.flags.get("mark", [])
+	if old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < 16.0:
+		Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
+	else:
+		var spot := (here / map.size - Vector2(0.5, 0.5)) * Ground.SIZE * 0.86
+		var words: String = _map.open if _known(spot) else _map.blank; var near := 16.0; var spots := _spots()
+		for other: Vector2 in spots:
+			if here.distance_to(_on_map(other)) < near: near = here.distance_to(_on_map(other)); spot = other; words = spots[other]
+		Game.flags.mark = [spot.x, spot.y]
+		$Book/Page/Note.text = _map.mark % [words, Guide.metres(spot.distance_to(Vector2(player.global_position.x, player.global_position.z)))]
+	Sound.play("paper"); $Book/Page/Map/Marks.queue_redraw()
 
 static func place(id: String) -> Vector3:
 	if id in Ground.world.places:

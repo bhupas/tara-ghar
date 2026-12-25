@@ -29,6 +29,7 @@
 [ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
 
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="9"]
+[ext_resource type="Script" path="res://scripts/guide.gd" id="26"]
 
 [sub_resource type="LabelSettings" id="prompt"]
 font = ExtResource("7")
@@ -69,6 +70,13 @@ outline_color = Color(0.05, 0.03, 0.04, 0.75)
 shadow_size = 6
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
+
+[sub_resource type="LabelSettings" id="cross"]
+font = ExtResource("8")
+font_size = 38
+font_color = Color(0.8, 0.12, 0.08, 1)
+outline_size = 8
+outline_color = Color(1, 0.96, 0.86, 0.9)
 
 [sub_resource type="LabelSettings" id="ink"]
 line_spacing = -12.0
@@ -208,6 +216,46 @@ texture = ExtResource("5")
 expand_mode = 1
 modulate = Color(0.75, 0.16, 0.10, 1)
 self_modulate = Color(3, 1.2, 1, 1)
+
+[node name="Goal" type="Label" parent="Hud/Minimap"]
+layout_mode = 0
+offset_right = 40
+offset_bottom = 50
+label_settings = SubResource("cross")
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "✕"
+
+[node name="Mark" type="Control" parent="Hud/Minimap"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Guide" type="Control" parent="Hud" node_paths=PackedStringArray("ui")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("26")
+ui = NodePath("../..")
+
+[node name="Spark" type="Control" parent="Hud/Guide"]
+layout_mode = 0
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+
+[node name="Hint" type="Label" parent="Hud/Guide"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -700
+offset_top = -130
+offset_right = 700
+offset_bottom = -80
+label_settings = SubResource("prompt")
+horizontal_alignment = 1
 
 [node name="Talk" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -392,9 +440,22 @@ offset_left = -20
 offset_top = -30
 offset_right = 20
 offset_bottom = 20
-label_settings = SubResource("inkbig")
+label_settings = SubResource("cross")
 horizontal_alignment = 1
 text = "✕"
+
+[node name="Note" type="Label" parent="Book/Page"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -830
+offset_top = 24
+offset_right = -70
+offset_bottom = 66
+label_settings = SubResource("inksmall")
+horizontal_alignment = 1
 
 [node name="Letter" type="Control" parent="."]
 layout_mode = 3

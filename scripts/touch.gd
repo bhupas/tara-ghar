@@ -65,7 +65,8 @@ func _down(finger: int, at: Vector2) -> void:
 	_began[finger] = [at, Time.get_ticks_msec()]
 	for button: Array in _buttons():
 		if at.distance_to(button[2]) < button[3] * 1.2: _does[finger] = button[0]; return _press(button[0], true)
-	if ui.mode in ["play", "game"]: _does[finger] = "stick" if at.x < pad.size.x * 0.42 and "stick" not in _does.values() else "look"
+	if ui.mode == "play" and _on_map(at): _does[finger] = "look"          # not the stick: a tap here opens the big map
+	elif ui.mode in ["play", "game"]: _does[finger] = "stick" if at.x < pad.size.x * 0.42 and "stick" not in _does.values() else "look"
 	looking = "look" in _does.values()
 
 func _drag(event: InputEventScreenDrag) -> void:
@@ -86,13 +87,17 @@ func _up(finger: int, at: Vector2) -> void:
 func _tap(at: Vector2) -> void:
 	match ui.mode:
 		"letter": _click("use")
-		"book": _click("notebook")
+		"book": ui.tap_book(at)
 		"game": get_tree().call_group("tapped", "tap", at)
-		"play": if player.aim: _click("use")
+		"play":
+			if _on_map(at): _click("notebook")
+			elif player.aim: _click("use")
 		"talk":
 			var answers := ui.answers.get_children()
 			for i in answers.size(): if answers[i].get_global_rect().grow(20.0).has_point(at): ui._choose(i); return _click("use")
 			if answers.is_empty() or ui.line.visible_ratio < 1.0: _click("use")
+
+func _on_map(at: Vector2) -> bool: return ui.get_node("Hud/Minimap").visible and ui.get_node("Hud/Minimap").get_global_rect().has_point(at)
 
 func _click(action: String) -> void: _press(action, true); _press(action, false)
 
