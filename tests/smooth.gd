@@ -1,6 +1,6 @@
 extends Node3D
 ## Rides a camera along the roads at bicycle speed in real time and catches every slow frame: a hitch you feel, even when the average is fine.
-## Run: bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080 [quality=0] [secs=12] [season=winter]
+## Run: bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080 [quality=0] [secs=12] [season=winter]          (wing=1 secs=40: under the wing from Flying hill instead)
 
 const RIDES := {"arrival": ["arrival", 8], "past the house": ["arrival", -45], "village": ["ring", 0], "far side": ["ring", 220]}
 var main: Main
@@ -9,7 +9,7 @@ var post := 0         ## when drawing was done
 const NEW := [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 
 func _ready() -> void:
-	var o := {"quality": "0", "secs": "12", "lamps": "108", "season": "autumn"}
+	var o := {"quality": "0", "secs": "12", "lamps": "108", "season": "autumn", "wing": "0"}
 	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	Game.save_path = "user://shot_save"; Settings.path = "user://shot_settings.cfg"
@@ -29,8 +29,10 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(func() -> void: pre = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func() -> void: post = Time.get_ticks_usec())
 	var bad := 0; var shaders := 0.0
-	for what: String in RIDES:
-		var road: Array = Ground.world.roads[RIDES[what][0]]; var i: int = posmod(RIDES[what][1], road.size()); var into := 0.0
+	var flies: bool = o.wing == "1"
+	if flies: await _take_off()
+	for what: String in RIDES if not flies else ["under the wing"]:
+		var ride: Array = RIDES.get(what, RIDES.village); var road: Array = Ground.world.roads[ride[0]]; var i: int = posmod(ride[1], road.size()); var into := 0.0
 		var times := []; var scripts := []; var hitches := []; var left := float(o.secs); var before := Time.get_ticks_usec(); began = before
 		while left > 0.0:
 			await get_tree().process_frame
@@ -40,6 +42,7 @@ func _ready() -> void:
 			var made: float = NEW.reduce(func(sum: float, m: int) -> float: return sum + Performance.get_monitor(m), 0.0)
 			if ms > 20.0 and times.size() > 10: hitches.append("%.0f ms at %.0f,%.0f after %.1f s (scripts %.0f, drawing %.0f, rest %.0f, new shaders %d)" % [ms, camera.position.x, camera.position.z, Time.get_ticks_msec() / 1000.0, (pre - began) / 1000.0, (post - pre) / 1000.0, (now - post) / 1000.0, made - shaders])
 			began = now; shaders = made
+			if flies: camera.position = main.player.global_position; continue
 			into += 9.0 * minf(ms / 1000.0, 0.05)
 			var a := _at(road, i); var b := _at(road, i + 1)
 			while into > a.distance_to(b): into -= a.distance_to(b); i += 1; a = _at(road, i); b = _at(road, i + 1)
@@ -52,6 +55,13 @@ func _ready() -> void:
 		for one: String in hitches.slice(0, 8): print("      ", one)
 	print("SMOOTH ", "PASS" if bad == 0 else "FAIL: %d hitches" % bad)
 	get_tree().quit(1 if bad else 0)
+
+func _take_off() -> void:
+	var wing: Paraglider = main.get_node("World/Paraglider"); Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "kites")[0]; Game.set_flag("wing_read"); wing._open()
+	main.player.get_off(); main.player.put(wing.thing.global_position, 0.0); main.player.camera.make_current(); await get_tree().create_timer(2.0).timeout
+	wing._use(); await get_tree().create_timer(2.5).timeout; Input.action_press("forward")
+	while wing.state != Paraglider.FLIES: await get_tree().process_frame
+	Input.action_release("forward")
 
 func _at(road: Array, i: int) -> Vector3:
 	var p: Array = road[mini(i, road.size() - 1)]

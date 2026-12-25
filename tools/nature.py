@@ -7,7 +7,7 @@ art/nature/bumps.png   ground normal x z
 art/nature/way.png     r signed metres from the middle of a road / 12 + .5, g metres from a footpath / 6, b gravel over .35, snow under .25, a crop height
 art/nature/crops.png   which of five crops grows on a terrace, 0 none: the seasons paint and grow them (data/seasons.json "fields")
 art/nature/horizon.png how high the mountains stand (sine) looking to compass 105, 150, 190 and 215 (the sun's path): the sun hides behind them"""
-import json, os, sys, numpy as np
+import json, os, re, sys, numpy as np
 from numba import njit, prange
 from scipy.ndimage import gaussian_filter, zoom
 from PIL import Image
@@ -44,9 +44,10 @@ def keep_clear(x, z, world, homes=11., places=13., yard=27., road=5.2, path=2.4)
     return ok
 
 def from_boxes(x, z, world):
-    """metres to the nearest floor or wall, minus inside, 6 at most. data/clear.json (village) plus the house with its porch"""
+    """metres to the nearest floor or wall, minus inside, 6 at most. data/clear.json (village) plus the house with its porch, and a metre round Hari's wheel and Dolma's loom, where people sit and work"""
+    work = [[float(v) for v in re.search(rf'name="{n}" type="Marker3D".*\n.*, (\S+), \S+, (\S+)\)', open('scenes/people.tscn', encoding='utf8').read()).groups()] + [0, 1., 1.] for n in ('potters_wheel', 'loom')]
     a, _, b = world['house'][:3]; best = np.full(np.shape(x), 6.); X, Z = np.ravel(x), np.ravel(z); out = best.ravel()
-    for cx, cz, yaw, w, d in json.load(open('data/clear.json')) + [[a + 4.3, b - 6.5, 0, 6.7, 6.5]]:
+    for cx, cz, yaw, w, d in json.load(open('data/clear.json')) + [[a + 4.3, b - 6.5, 0, 6.7, 6.5]] + work:
         i = np.flatnonzero((abs(X - cx) < w + d + 6) & (abs(Z - cz) < w + d + 6)); p, q, c, s = X[i] - cx, Z[i] - cz, np.cos(yaw), np.sin(yaw); u, v = abs(p * c - q * s) - w, abs(p * s + q * c) - d
         out[i] = np.minimum(out[i], np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0))
     return out.reshape(np.shape(x))
@@ -166,8 +167,8 @@ def facets(h):
     return face, sx, sz, (ya + yb + yc) / 3, rng.random(len(ya)), P[D.simplices].mean(1)
 def maps():
     h, k, r, world = load(); x, z = np.meshgrid(np.arange(N) - H + 0., np.arange(N) - H + 0.); gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
-    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.clip(np.minimum(np.minimum(path, np.minimum(np.hypot(x - m[0], z - m[2]) - 13, np.hypot(x + 247.5, z - 64.5) - 5.5) + wob * .3), from_boxes(x, z, world) + .6), 0, 6); g = r[..., 0]; field = k[..., 0]
-    # plants keep .95 m from a path (carpet.gdshader), so .35 m from the walls and floors in from_boxes
+    face, fx, fz, fy, dice, mid = facets(h); fs = np.hypot(fx, fz); road, side = signed(world['roads'].values()); path, _ = signed(world['paths']); wob = (fbm(x / 9, z / 9, 2, 103) - .5) * 5; m = world['places']['market']; path = np.clip(np.minimum(np.minimum(path, np.minimum(np.hypot(x - m[0], z - m[2]) - 13, np.hypot(x + 247.5, z - 64.5) - 5.5) + wob * .3), np.minimum(from_boxes(x, z, world) + .6, np.minimum(np.maximum(np.hypot(x + 646, z - 80) - 6, 1.6), np.maximum(np.hypot((x + 646) / .6, z - 80) - 4, .9)))), 0, 6); g = r[..., 0]; field = k[..., 0]
+    # plants keep .95 m from a path (carpet.gdshader), so .35 m from the walls and floors in from_boxes; bushes 1.75 m, so none grow round the wing, and the ground under it is worn (scenes/paraglider.tscn)
     # light falls on flat faces; roads, fields and the river bed stay smooth
     cut = np.clip(fade((steep - .12) / .22), .25, 1) * (1 - fade((5.5 - road) / 3)) * (1 - fade((2.5 - path) / 1.5)) * (1 - field) * (1 - g); far = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; cut = np.maximum(cut, fade((far - .80) / .05))
     nx, nz = gx * (1 - cut) + fx[face] * cut, gy * (1 - cut) + fz[face] * cut; l = 1 / np.sqrt(1 + nx * nx + nz * nz)
