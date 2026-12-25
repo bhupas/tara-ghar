@@ -122,6 +122,7 @@ func _notification(what: int) -> void:
 var _was := []
 func _process(_delta: float) -> void:
 	if not on: return
+	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
 	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
