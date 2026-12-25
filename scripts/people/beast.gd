@@ -24,6 +24,17 @@ const POSES := {
 @export var owned := ""                                          ## "hen": only here once you have bought `nth` of them
 @export var nth := 1
 
+## What an animal of your own gives you, once a day.
+class Gives extends Interactable:
+	var beast: Beast
+	var what: Dictionary
+	func ready_now() -> bool: return Game.flags.get("gave_%s_%d" % [beast.owned, beast.nth], 0) != Game.day
+	func use() -> void:
+		Game.flags["gave_%s_%d" % [beast.owned, beast.nth]] = Game.day; prompt = ""
+		Game.give(what.item, int(what.amount)); Sound.play(what.sound, global_position)
+		super()
+var gives: Gives
+
 var home := Vector3.ZERO
 var to: Variant = null
 var gait := 0.0            ## 0 walk, 1 trot, 2 gallop
@@ -50,6 +61,9 @@ func _ready() -> void:
 		var up := rad_to_deg(atan2(rest.head.y - rest.neck.y, rest.neck.z - rest.head.z))
 		if poses.has("graze"): poses.graze[NECK].x = -up - 32.0
 	($Model/Skeleton3D/Shape as MeshInstance3D).set_instance_shader_parameter("tint", tint)
+	if owned:
+		gives = Gives.new(); gives.beast = self; gives.what = preload("res://scripts/village/bed.gd").FARM.animals[owned]
+		var reach := CollisionShape3D.new(); reach.shape = SphereShape3D.new(); reach.shape.radius = 0.45; reach.position.y = _unit(); gives.add_child(reach); add_child(gives)
 	pose = habits[randi() % habits.size()]
 	snap(pose, clock)
 
@@ -62,6 +76,7 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 func _think(delta: float) -> void:
 	if owned != "":
 		visible = Game.count(owned) >= nth
+		gives.prompt = gives.what.prompt if visible and gives.ready_now() else ""
 		if not visible: return
 	var player := _player()
 	var away := player.global_position.distance_to(global_position) if player else 1e9

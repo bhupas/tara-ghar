@@ -38,6 +38,53 @@ def pumpkin(m, p, i):
         r = .1 if i == 3 else .21; q = p + [G.normal(0, .1), r * .62, .12]; a = np.arange(0, 6.2, .785)
         for t in a: m.ball('paint', q + [math.cos(t) * r * .42, 0, math.sin(t) * r * .42], (r * .62, r * .72, r * .62), vary((.66, .25, .03) if i == 4 else (.25, .30, .05), 1, .06)[0], 5, 3)
         m.beam('wood', q + [0, r * .6, 0], q + [.02, r * 1.05, .01], .035, (.16, .17, .06), sides=5, w2=.7)
+def straps(m, p, h, n, w, c, droop=.25):
+    """long flat leaves that stand up in a fan and bend over at the tip"""
+    a = np.arange(n) * 2.4 + G.random() * 6; o = np.stack([np.cos(a), 0 * a, np.sin(a)], 1); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * w; L = (h * G.uniform(.75, 1.1, n))[:, None]; up = np.array([0, 1., 0]); mid = p + up * L * .62 + o * L * .16; tip = p + up * L * (.98 - droop) + o * L * (.34 + droop); N = np.broadcast_to([0., 1, 0], (n, 4, 3))
+    m.quads('leaf', np.stack([p - s, p + s, mid + s * .9, mid - s * .9], 1), vary(np.array(c) * .85, n, .12), N); m.quads('leaf', np.stack([mid - s * .9, mid + s * .9, tip + s * .1, tip - s * .1], 1), vary(np.array(c) * (1.15 if droop < .4 else (2.3, 1.45, .7)), n, .12), N)
+def garlic(m, p, i): k = (.16, .32, .46, .46)[i - 1]; straps(m, p, k, (3, 4, 6, 6)[i - 1], .010 + .012 * k, (.10, .225, .135), .52 if i == 4 else .12); i == 4 and m.ball('paint', p + [0, .035, 0], (.052, .055, .052), vary((.78, .70, .68), 1, .06)[0], 6, 3)
+def cauliflower(m, p, i):
+    k = (.26, .55, .85, 1.)[i - 1]
+    for j in range((4, 7, 10, 10)[i - 1]):                                        # broad leaves with a pale rib, the inner ones upright
+        a = j * 2.4 + p[0] * 5; o, s, inner = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)]), j > 6; L = k * (.30 if inner else .40) * G.uniform(.9, 1.1); rise = 1.0 if inner else .55; w = L * .36
+        A, B, C, D = p + [0, .03, 0], p + o * L * .42 + [0, L * rise * .6, 0], p + o * L * .82 + [0, L * rise * .92, 0], p + o * L * 1.05 + [0, L * rise * .80, 0]; c = vary((.10, .215, .10), 1, .12)[0]; N = np.broadcast_to([0., 1, 0], (3, 4, 3))
+        for q in (1, -1): m.quads('leaf', [[A, A + s * q * w * .25, B + s * q * w + [0, .03, 0], B], [B, B + s * q * w + [0, .03, 0], C + s * q * w * .8 + [0, .02, 0], C], [C, C + s * q * w * .8 + [0, .02, 0], D, D]], c * (1.12 if q > 0 else .92), N)
+        m.quads('leaf', [[A - s * .012 * k + [0, .006, 0], A + s * .012 * k + [0, .006, 0], B + s * .009 * k + [0, .008, 0], B - s * .009 * k + [0, .008, 0]]], (.42, .50, .32), N[:1])
+    if i > 2: r = .07 if i == 3 else .135; white = np.array((.86, .82, .68)); m.ball('paint', p + [0, .10 + r * .5, 0], (r, r * .72, r), white, 8, 4); [m.ball('paint', p + [math.cos(t) * r * .62, .10 + r * .92, math.sin(t) * r * .62], r * .42, white * G.uniform(.93, 1.05), 5, 3) for t in np.arange(5) * 1.2566]
+def buckwheat(m, p, i):
+    """phapar: red stems, heart leaves, a cloud of white and pink"""
+    h = (.14, .38, .66, .74)[i - 1] * G.uniform(.88, 1.12); lean = G.normal(0, .07, 2); top = p + [lean[0], h, lean[1]]; red = (.36, .09, .06); m.beam('leaf', p, top, .014 + .003 * i, red, sides=3, w2=.5, caps=False); n = (2, 3, 4, 4)[i - 1]; t = np.linspace(.35, .8, n)[:, None]; m.leaves(p + (top - p) * t + G.normal(0, .05, (n, 3)) * [1, .3, 1], .055 + .03 * min(h, .5), (.10, .22, .05), n=np.broadcast_to([0., 1, 0], (n, 3)), slim=.8)
+    if i > 2:
+        E = [top] + [top + [math.cos(a) * .12, -.10 * h - .02, math.sin(a) * .12] for a in G.uniform(0, 6.28) + np.array([0, 2.6])]; [m.beam('leaf', p + (top - p) * .62, e, .010, red, sides=3, caps=False) for e in E[1:]]
+        for e in E: c = np.array([(.90, .80, .80), (.88, .56, .64), (.92, .86, .84), (.80, .34, .46)])[G.integers(4 if i == 4 else 3, size=4)]; m.leaves(e + G.normal(0, .036, (4, 3)) + [0, .02, 0], .050 if i == 4 else .034, c, n=np.broadcast_to([0., 1, 0], (4, 3)), slim=.8)
+        i == 4 and m.leaves(E[0] + G.normal(0, .04, (3, 3)) - [0, .05, 0], .024, (.13, .055, .03), slim=.8)          # the first dark grains
+def tomato(m, p, i):
+    k = (.22, .5, .85, 1.)[i - 1]; m.beam('wood', p - [0, .05, 0], p + [.02, 1.12, .01], .034, (.46, .36, .16), sides=5, w2=.8, caps='end'); bushy(m, p + [0, .10 + .40 * k, 0], .23 * k + .02, (6, 12, 18, 18)[i - 1], .09 * k + .03, (.065, .16, .035), 1.75); i > 1 and m.beam('cloth', p + [-.03, .75 * k, .02], p + [.05, .76 * k, .02], .05, (.62, .52, .34), h=.018, sides=4)
+    if i > 2:
+        for j in range(8): a = j * 2.4; y = .20 + .085 * j; r = .215 * math.sqrt(max(.1, 1 - ((y - .5) / .46) ** 2)); m.ball('paint', p + [math.cos(a) * r, y, math.sin(a) * r], .052 if i == 4 else .034, vary((.72, .035, .015) if i == 4 else (.22, .36, .06), 1, .1)[0], 6, 2)
+def bean(m, p, i):
+    """three sticks tied at the top; it climbs a little further at every stage"""
+    top = p + [0, 1.32, 0]; k = (.16, .5, .9, 1.)[i - 1]
+    for j in range(3):
+        a = j * 2.094 + p[0]; foot = p + [math.cos(a) * .30, -.04, math.sin(a) * .30]; m.beam('wood', foot, foot + (top - foot) * 1.10, .026, (.40, .30, .14), sides=4, caps='end'); at = lambda q: foot + (top - foot) * q
+        for q in ((.10,), (.16, .40), (.16, .42, .68), (.18, .46, .74))[i - 1]: m.clump(at(q), (.08 + .045 * k, .15 + .10 * k, .08 + .045 * k), (.085, .195, .04), 5, 3, 4, .085)
+        if i == 3: m.leaves(np.array([at(q) + [math.cos(a + d) * .14, .04, math.sin(a + d) * .14] for q, d in ((.3, .5), (.42, -.6), (.6, .2), (.72, -.3))]), .055, np.array([(.88, .84, .90), (.52, .28, .66), (.88, .84, .90), (.52, .28, .66)]), slim=.8)
+        if i == 4: [m.beam('paint', at(q) + [math.cos(a + d) * .20, .06, math.sin(a + d) * .20], at(q) + [math.cos(a + d) * .22, -.22, math.sin(a + d) * .22], .036, vary((.50, .57, .16), 1, .08)[0], sides=4, w2=.5, caps=False) for q, d in ((.30, .8), (.44, -.7), (.58, .3), (.72, -.5))]
+    m.beam('cloth', top - [0, .03, 0], top + [0, .03, 0], .07, (.62, .52, .34), sides=5)
+def marigold(m, p, i):
+    k = (.28, .6, .9, 1.)[i - 1]; m.clump(p + [0, .19 * k, 0], .20 * k, (.06, .155, .035), 6, 3, (6, 10, 10, 10)[i - 1], .10 * k, .95)
+    if i > 2:
+        for j in range(4 if i == 3 else 6): a = j * 2.4 + p[0] * 7; r = (.04, .12, .13, .15, .16, .17)[j]; q = 1. if i == 4 else .62; m.ball('paint', p + [math.cos(a) * r, .40 * k - r * .55 + .03 * (j % 2), math.sin(a) * r], (.058 * q, .038 * q, .058 * q), ((.86, .33, .01), (.90, .58, .02))[(j + int(p[0] * 50)) % 2], 6, 2)
+def square(kind, places, draw):
+    """one square metre of the field, Stage1 to Stage4 (scripts/village/field.gd)"""
+    re(sum(map(ord, kind)) + 1); S = [M(f'Stage{i}') for i in (1, 2, 3, 4)]
+    for x, z in places:
+        for i, m in enumerate(S): draw(m, np.array([x + G.normal(0, .02), .12, z]), i + 1)
+    write('square_' + kind, S, ground=.08, reach=.8, cell=.06)
+def square_soil():
+    re(93); m = M('Soil'); u, v = np.linspace(-1, 1, 7), np.linspace(-1, 1, 13); U, V = np.meshgrid(u, v); X, Z = U * .56, V * .56; e = np.maximum(abs(U) ** 16, abs(V) ** 16)
+    Y = (.07 - .05 * np.cos(4 * math.pi * Z)) * (1 - e) - .01 * e + G.normal(0, .012, X.shape); P = np.stack([X + G.normal(0, .012, X.shape), Y, Z], -1); q = np.stack([P[1:, :-1], P[1:, 1:], P[:-1, 1:], P[:-1, :-1]], 2).reshape(-1, 4, 3)
+    m.quads('soil', q, vary((.13, .072, .040), len(q), .1)); write('square_soil', [m], reach=.6, cell=.05)
 def beds():
     re(90); m = M('Soil_to130_noshadow'); n, k = 12, 5; u, v = np.linspace(-1, 1, n + 1), np.linspace(-1, 1, k + 1)
     for name, f in (('bed_bare', lambda X, Z: .06 + .03 * np.sin(X * 5 + Z * 3) * np.sin(Z * 7 - X)), ('bed_dug', lambda X, Z: .09 + .06 * np.cos(Z / .31 * math.pi))):
@@ -151,4 +198,9 @@ def things():
     m = M('Sack_to60'); m.lathe('cloth', [(0, 0), (.24, 0), (.28, .26), (.23, .46), (.25, .5), (.27, .56), (.22, .55), (.19, .47)], (.50, .40, .24), 11); m.lathe('cloth', [(.22, .45), (.1, .5), (0, .51)], (.56, .42, .16), 11); m.box('paint', (-.1, .16, .262), (.1, .36, .285), (.10, .26, .12)); m.tris('paint', [[[-.05, .2, .29], [.05, .2, .29], [0, .32, .29]]], (.70, .58, .2)); write('seed_sack', [m], reach=.6, cell=.04)
     m = M('Can_to60'); c = (.42, .19, .10); m.lathe('metal', [(0, 0), (.15, 0), (.16, .03), (.15, .26), (.13, .3), (.09, .31)], c, 12); m.beam('metal', (.13, .08, 0), (.4, .33, 0), .05, c, sides=7, w2=.75); m.beam('metal', (.38, .32, 0), (.45, .38, 0), .05, c, sides=8, w2=2.2); a = np.linspace(0, math.pi, 8); H = [(-.13 + .12 * math.cos(t) + .05, .3 + .16 * math.sin(t), 0) for t in a]; [m.beam('metal', p, q, .028, np.array(c) * .8, sides=5, caps=False) for p, q in zip(H[:-1], H[1:])]; write('watering_can', [m], reach=.5, cell=.03)
     m = M('Steps_to90_noshadow'); [m.slab('stone', (x, .02 + G.normal(0, .008), z), .46, .36, .16, vary((.31, .29, .26), 1, .1)[0], G.random() * 6, 6) for x in np.arange(-1.2, 1.3, .82) for z in np.arange(-.8, .9, .72)]; m.foot((-1.5, 0, 1.2), (1.5, 0, 1.2), 2, tall=.3); write('paving_patch', [m], reach=.6, cell=.06)
-FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin))
+FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin),
+    square_soil=square_soil, square_radish=lambda: square('radish', [(-.26, -.25), (.24, -.25), (-.24, .25), (.26, .25)], radish), square_mustard=lambda: square('mustard', [(-.25, -.25), (.25, -.24), (0, .25)], mustard),
+    square_potato=lambda: square('potato', [(-.24, -.25), (.22, .25)], potato), square_chilli=lambda: square('chilli', [(-.22, .25), (.24, -.25)], chilli), square_maize=lambda: square('maize', [(-.24, -.25), (.24, .25)], maize_plant), square_pumpkin=lambda: square('pumpkin', [(0, 0)], pumpkin),
+    crop_garlic=lambda: crop('garlic', 24, 2, garlic), crop_cauliflower=lambda: crop('cauliflower', 8, 2, cauliflower), crop_buckwheat=lambda: crop('buckwheat', 36, 2, buckwheat), crop_tomato=lambda: crop('tomato', 12, 2, tomato), crop_bean=lambda: crop('bean', 5, 1, bean), crop_marigold=lambda: crop('marigold', 16, 2, marigold),
+    square_garlic=lambda: square('garlic', [(x, z) for x in (-.30, .02, .32) for z in (-.25, .25)], garlic), square_cauliflower=lambda: square('cauliflower', [(0, 0)], cauliflower), square_buckwheat=lambda: square('buckwheat', [(-.32, -.27), (.02, -.24), (.33, -.28), (-.14, .02), (.20, .05), (-.28, .29), (.08, .31)], buckwheat),
+    square_tomato=lambda: square('tomato', [(-.24, -.25), (.24, .25)], tomato), square_bean=lambda: square('bean', [(0, 0)], bean), square_marigold=lambda: square('marigold', [(-.25, -.25), (.26, -.22), (.0, .26)], marigold))

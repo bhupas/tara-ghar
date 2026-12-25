@@ -1,0 +1,17 @@
+#!/bin/bash
+# Publishes an update:  bash tools/release.sh 1.1 "The bicycle is calmer. You can click on the map."
+# It tests, builds Windows and Android with this number, and puts both on the release page. The links stay the same for ever:
+#   https://github.com/bhupas/tara-ghar/releases/latest/download/TaraGhar.apk  and  .../TaraGhar-Windows.zip
+# Whoever plays installs the new one over the old one, without uninstalling. The saved game stays.
+set -e; cd "$(dirname "$0")/.."; page=bhupas/tara-ghar
+[[ $1 =~ ^[0-9]+\.[0-9]+$ && -n $2 ]] || { echo 'Like this:  bash tools/release.sh 1.1 "What is new"'; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "Commit your changes first."; exit 1; }
+! gh release view "v$1" --repo $page > /dev/null 2>&1 || { echo "There is a version $1 already."; exit 1; }
+bash tools/test.sh
+code=$(($(grep -oP '^version/code=\K[0-9]+' export_presets.cfg) + 1))          # a phone refuses a lower number than it has
+sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"$1\"/" project.godot
+git commit -qam "chore: version $1"
+bash tools/export.sh windows; bash tools/export.sh android
+rm -f build/TaraGhar-Windows.zip; (cd build && /c/Windows/System32/tar.exe -a -cf TaraGhar-Windows.zip TaraGhar)
+git push origin HEAD:main
+gh release create "v$1" build/TaraGhar.apk build/TaraGhar-Windows.zip --repo $page --target main --title "Tara Ghar $1" --notes "$2"

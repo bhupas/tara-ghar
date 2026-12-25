@@ -26,10 +26,31 @@ func _ready() -> void:
 	if main.ui.mode != "play": return _end(false, "the letter does not go away")
 	var from := main.bike.global_position
 	Input.action_press("forward")
-	await _wait(3.0); await _picture("start2")
+	await _wait(1.5); await _picture("start2"); var hint: Label = main.ui.get_node("Hud/Guide/Hint"); var first := hint.text
+	await _wait(4.0); await _picture("start3")
 	Input.action_release("forward")
 	var gone := main.bike.global_position.distance_to(from)
-	_end(gone > 5.0, "rode %.0f m" % gone)
+	if gone < 5.0 or not first or hint.text == first: return _end(false, "rode %.0f m, and the hints said '%s', then '%s'" % [gone, first, hint.text])
+	main.player.get_off(); var door: Interactable = Story.find(main.player.global_position)
+	if door == null or door.id != "front_door": return _end(false, "no spark over the front door")
+	var out: Vector3 = (door.global_position - UI.place("tara_ghar")) * Vector3(1, 0, 1); var yard := door.global_position + out.normalized() * 9.0
+	main.player.put(Vector3(yard.x, Ground.height(yard.x, yard.z) + 0.3, yard.z), 0.0); main.player.yaw = atan2(out.x, out.z)
+	await _wait(3.0); await _picture("start4")
+	await _press("notebook"); await _wait(0.5)
+	var map: Control = main.ui.get_node("Book/Page/Map"); var note: Label = main.ui.get_node("Book/Page/Note")
+	await _click(map.get_global_rect().position + main.ui._on_map(Vector2(UI.place("tea").x, UI.place("tea").z)) + Vector2(5, 3))
+	await _picture("start5")
+	if not Game.flags.get("mark") or Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(Vector2(UI.place("tea").x, UI.place("tea").z)) > 1.0: return _end(false, "a click beside the tea shop does not mark it: " + note.text)
+	var said := note.text; await _click(map.get_global_rect().position + main.ui._on_map(Vector2(UI.place("tea").x, UI.place("tea").z)))
+	if Game.flags.get("mark"): return _end(false, "a second click does not take the mark away")
+	await _click(map.get_global_rect().position + map.size * 0.3); await _click(Vector2(12, 500))
+	if main.ui.mode != "play": return _end(false, "a click beside the book does not close it")
+	await _wait(1.0); await _picture("start6")
+	_end(main.ui.get_node("Hud/Minimap/Mark").visible, "rode %.0f m; %s" % [gone, said])
+
+func _click(at: Vector2) -> void:
+	var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = at; e.global_position = at
+	get_viewport().push_input(e, true); await _wait(0.2)
 
 func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout
 

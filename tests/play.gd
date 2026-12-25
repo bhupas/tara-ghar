@@ -6,6 +6,8 @@ extends Node
 var main: Main
 var player: Player
 var wrong := 0
+var _first := 0
+var _sparked := {}          ## steps in which the golden spark was over what is used here
 
 func _ready() -> void:
 	Game.save_path = "user://play_save" + "".join(OS.get_cmdline_user_args())      # both parts may run at once
@@ -20,6 +22,8 @@ func _ready() -> void:
 	player.get_off()
 	if "2" in OS.get_cmdline_user_args(): await _sixteen_dinners()
 	else: await _first_day()
+	var last: int = Story.steps.find(Story.step)
+	for step: Dictionary in Story.steps.slice(_first, last): if "find" in step: _true(step.id in _sparked, "the spark showed the way in step " + step.id)
 	print("PLAY ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
 	DirAccess.remove_absolute(Settings.path)
@@ -68,7 +72,7 @@ func _first_day() -> void:
 
 func _sixteen_dinners() -> void:
 	for flag: String in ["door_fell", "met_hajurba", "stove_lit", "room_living", "saw_bed", "saw_cat", "room_bedroom", "met_maya", "met_asha", "maya_has_wood", "has_seeds", "path_open", "path_done", "cooked", "room_kitchen", "heard_story", "gift_1", "saw_gift"]: Game.flags[flag] = true
-	Game.flags.step = "home"; Game.lamps = [1, 2, 3, 4, 5]; Game.day = 3; await _at(9.5)
+	_first = Story.steps.find_custom(func(step: Dictionary) -> bool: return step.id == "home"); Game.flags.step = "home"; Game.lamps = [1, 2, 3, 4, 5]; Game.day = 3; await _at(9.5)
 	for who: String in ["maya", "hari", "dolma", "bir", "sarita", "hajurba"]: await _use("talk_" + who); await _check("name_" + who)
 	await _step("forge"); await _use("talk_bir")
 	for i in [1, 2, 3]: await _use("log_%d" % i)
@@ -176,6 +180,7 @@ func _use(id: String) -> void:
 	for other: Interactable in main.find_children("*", "Interactable", true, false):
 		if other.id == id and other.is_visible_in_tree(): thing = other
 	if thing == null: return _true(false, "%s is nowhere in step %s" % [id, Story.step.id])
+	if Story.find(player.global_position) and Story.find(player.global_position).id.rstrip("0123456789") == id.rstrip("0123456789"): _sparked[Story.step.id] = true
 	var why := "no place to stand"
 	for far: float in [1.3, 1.8, 0.9]:
 		for k in 12:

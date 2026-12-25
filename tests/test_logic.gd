@@ -300,7 +300,7 @@ func test_the_whole_story() -> void:
 		if Story.step.id == "live": print("  the end on day %d" % Game.day); break
 	var dark := range(1, 109).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)
 	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
-	check(Story.asks.all(func(ask: Dictionary) -> bool: return Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
+	check(Story.asks.all(func(ask: Dictionary) -> bool: return ask.has("farm") or Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
 	Story.moment.disconnect(hear)
 
 ## A lamp a day from the machines, the trails, the kite and the swing, which have tests of their own.
@@ -337,11 +337,11 @@ func test_story_words_all_exist() -> void:
 		for answer: Dictionary in talk.get("choose", []): actions += answer.get("do", []); check(answer.get("go", id) in Story.talks, "%s leads to %s" % [id, answer.get("go")])
 	for action: String in actions:
 		var words := action.split(":")
-		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season", "tomorrow"], "known action " + action)
+		check(words[0] in ["flag", "!flag", "give", "take", "lamp", "weather", "hour", "sound", "say", "moment", "market", "save", "gone", "ensure", "life", "knock", "season", "tomorrow", "farm"], "known action " + action)
 		if words[0] in ["say", "life"]: check(words[1] in Story.talks, "a talk called " + words[1])
 
 func test_the_map_knows_every_place() -> void:
-	for step: Dictionary in Story.steps + Story.asks: check(UI.place(step.at) != Vector3.ZERO, "%s is on the map: %s" % [step.id, step.at])
+	for step: Dictionary in Story.steps + Story.asks: if step.at: check(UI.place(step.at) != Vector3.ZERO, "%s is on the map: %s" % [step.id, step.at])
 	for item: String in ["plank", "rope", "slate", "sapling", "straw"]: Game.items["rupees"] = 50; check(Market.buy(item) and Game.count(item) == 1, "the market sells a " + item)
 
 func test_the_board_tells_the_news() -> void:

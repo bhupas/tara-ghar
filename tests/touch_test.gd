@@ -46,9 +46,13 @@ func _ready() -> void:
 	await _tap(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
-	await _board(ui, player)
+	await _board(ui, player); await _wing(ui, player)
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
-	await _tap(Vector2(900, 1000)); _true(ui.mode == "play", "and a tap closes it")
+	var map: Rect2 = ui.get_node("Book/Page/Map").get_global_rect(); await _tap(map.position + map.size * 0.4)
+	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _tap(map.position + map.size * 0.4); _true(not Game.flags.get("mark"), "one more takes it away")
+	Game.set_flag("has_seeds"); ui._show_page(0); for page in [1, 2, 0]: await _tap(ui.get_node("Book/Page/Turn").get_global_rect().get_center()); _true(ui.mode == "book" and ui._page == page, "a tap on the words below turns to page %d" % page)
+	await _tap(map.position - Vector2(40, 0)); _true(ui.mode == "play", "and a tap beside the map closes the book")
+	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); _true(ui.mode == "book", "a tap on the small map opens it again"); await _tap(map.position - Vector2(40, 0))
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
 	DirAccess.remove_absolute(Game.save_path); await _tap(ui.get_node("Menu/Buttons/Save").get_global_rect().get_center())
 	_true(ui.mode == "menu" and FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Buttons/Save").text == "Saved", "Save saves, says so, and stays (%s)" % ui.get_node("Menu/Buttons/Save").text); await _shot("saved")
@@ -72,6 +76,15 @@ func _board(ui: UI, player: Player) -> void:
 	await _until(func() -> bool: return board._turn, 20.0, "he answers"); await _tap(Vector2(60, 60)); _true(board._turn, "a tap beside the board does nothing")
 	await _tap(_button("jump")); await _wait(0.3); await _tap(_button("jump")); await _until(func() -> bool: return ui.mode in ["play", "talk"], 10.0, "Jump twice gets you up"); await _wait(1.0)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+
+func _wing(ui: UI, player: Player) -> void:
+	var wing: Paraglider = main.get_node("World/Paraglider"); var step := Story.step; Story.step = Story.steps.filter(func(one: Dictionary) -> bool: return one.id == "kites")[0]; Game.set_flag("wing_read"); wing._open()
+	var at := wing.thing.global_position; player.put(at + Vector3(2.6, 0.5, 1.0), atan2(2.6, 1.0)); player.pitch = -0.4; await _wait(0.6)
+	await _tap(_button("use")); await _wait(2.6); _true(wing.state == Paraglider.RUNS and "Thumb" in wing.get_node("Words/Keys").text, "a tap takes the wing (%s)" % wing.get_node("Words/Keys").text)
+	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 680)); await _until(func() -> bool: return wing.state == Paraglider.FLIES, 9.0, "the thumb runs down the hill"); await _shot("wing")
+	_move(0, Vector2(300, 680), Vector2(190, 800)); await _wait(0.5); var yaw := wing.air.yaw; await _wait(1.5); _true(angle_difference(yaw, wing.air.yaw) > 0.2, "and turns it left (%.2f)" % angle_difference(yaw, wing.air.yaw))
+	_finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 700)); await _wait(0.2); _true(absf(angle_difference(player.yaw, wing.air.yaw)) > 0.2, "while the other looks round"); _finger(2, false, Vector2(1100, 700)); _finger(0, false, Vector2(190, 800))
+	wing._home(); Story.step = step; await _wait(0.3); _true(ui.mode == "play", "and back on your feet")
 
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 

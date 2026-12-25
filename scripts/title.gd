@@ -12,6 +12,7 @@ var _going := false
 func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
+	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
 	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
 	$Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_go.bind(true))

@@ -23,8 +23,13 @@ var steer := 0.0
 var lean := 0.0
 var tilt := 0.0
 var under := "dirt"
+var _slope := 0.0             ## what tilt and lean are moving to. The ground is made of flat pieces and the ticks of steps:
+var _bend := 0.0              ## what is seen glides over both, in _process
+var _tilting := 0.0
+var _high := 0.0
 var _airborne := 0.0
 var _shake := 0.0
+var _pedalling := false
 var _noise := FastNoiseLite.new()
 
 func _ready() -> void:
@@ -37,6 +42,8 @@ func _ready() -> void:
 	saddle.add_child(shape)
 	add_child(saddle)
 	_noise.frequency = 0.9
+	body.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF          # it is moved every picture
+	process_priority = -1                                                    # before the rider's eyes
 
 func _physics_process(delta: float) -> void:
 	var here := global_position
@@ -49,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		turn = Input.get_axis("right", "left")
 	elif absf(speed) < 0.05 and is_on_floor():
 		speed = 0.0
-		lean = lerpf(lean, 0.16, 0.1)          # leans on its stand
+		_bend = 0.16          # leans on its stand
 		return
 	else:
 		brake = 0.6
@@ -58,10 +65,10 @@ func _physics_process(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded:
 		var slope := ahead.slide(get_floor_normal()).normalized().y
-		speed += pedal * 3.4 * maxf(0.0, 1.0 - speed / 7.5) * delta
-		speed -= slope * 9.8 * 0.72 * delta
-		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.011 * speed * speed) * delta)
-		if speed > 0.1: speed = maxf(0.0, speed - brake * 7.5 * delta)
+		speed += pedal * 2.8 * maxf(0.0, 1.0 - speed / 7.0) * delta
+		speed -= slope * 9.8 * 0.5 * delta
+		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.022 * speed * speed) * delta)
+		if speed > 0.1: speed = maxf(0.0, speed - brake * 6.0 * delta)
 		elif brake > 0.0 and rider: speed = maxf(speed - brake * 2.0 * delta, -1.2)
 		elif absf(slope) < 0.3 and pedal == 0.0: speed = move_toward(speed, 0.0, 4.0 * delta)
 		if Input.is_action_just_pressed("jump") and rider and not rider.frozen:
@@ -70,12 +77,12 @@ func _physics_process(delta: float) -> void:
 			Sound.play("hop", null)
 	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
 		speed = 0.0
-	speed = clampf(speed, -1.2, 15.0)
-	steer = lerpf(steer, turn, 1.0 - exp(-6.0 * delta))
-	rotation.y += steer * lerpf(1.7, 0.62, clampf(speed / 12.0, 0.0, 1.0)) * clampf(speed / 1.6, -0.6, 1.0) * delta
+	speed = clampf(speed, -1.2, 9.0)
+	steer = lerpf(steer, turn, 1.0 - exp(-4.5 * delta))
+	rotation.y += steer * lerpf(1.5, 0.65, clampf(speed / 7.5, 0.0, 1.0)) * clampf(speed / 1.6, -0.6, 1.0) * delta
 	ahead = -global_basis.z
 	velocity = Vector3(ahead.x * speed, velocity.y - (0.0 if grounded else 11.0 * delta), ahead.z * speed)
-	floor_snap_length = 0.0 if velocity.y > 1.0 else 0.35 if speed < 6.5 else 0.12
+	floor_snap_length = 0.0 if velocity.y > 1.0 else 0.35
 	var falling := velocity.y
 	move_and_slide()
 	if is_on_floor():
@@ -89,17 +96,25 @@ func _physics_process(delta: float) -> void:
 	for i in get_slide_collision_count():          # riding into something: slow down along its side
 		var normal := get_slide_collision(i).get_normal()
 		if normal.y < 0.5: speed *= 1.0 - 0.9 * absf(normal.dot(ahead)) * minf(1.0, 12.0 * delta)
-	var want := -asin(clampf(ahead.slide(get_floor_normal()).normalized().y, -0.7, 0.7)) if is_on_floor() else tilt
-	tilt = lerpf(tilt, -want, 1.0 - exp(-9.0 * delta))
-	lean = lerpf(lean, clampf(steer * speed * 0.05, -0.45, 0.45), 1.0 - exp(-6.0 * delta))
-	var roll := speed * delta / 0.33
-	front.rotate_x(-roll); back.rotate_x(-roll)
-	if pedal > 0.0: pedals.rotate_x(-roll * 0.4)
+	if is_on_floor(): _slope = asin(clampf(ahead.slide(get_floor_normal()).normalized().y, -0.7, 0.7))
+	_bend = clampf(steer * speed * 0.05, -0.35, 0.35)
+	_pedalling = pedal > 0.0
 	Sound.bike(absf(speed) if is_on_floor() else 0.0, under, pedal > 0.0)
 
 func _process(delta: float) -> void:
+	var dt := minf(delta, 0.05)
+	_tilting += (36.0 * (_slope - tilt) - 12.0 * _tilting) * dt          # a spring that does not swing
+	tilt += _tilting * dt
+	lean = lerpf(lean, _bend, 1.0 - exp(-4.0 * delta))
+	var real := get_global_transform_interpolated().origin.y
+	_high += (sin(tilt) * speed if _airborne == 0.0 else velocity.y) * delta
+	_high = clampf(lerpf(_high, real, 1.0 - exp(-6.0 * delta)), real - 0.12, real + 0.12)
+	body.position.y = _high - real
 	body.rotation = Vector3(tilt, 0.0, lean)
-	handle.rotation.y = steer * lerpf(0.55, 0.12, clampf(speed / 9.0, 0.0, 1.0))
+	handle.rotation.y = steer * lerpf(0.55, 0.12, clampf(speed / 7.0, 0.0, 1.0))
+	var roll := speed * delta / 0.33
+	front.rotate_x(-roll); back.rotate_x(-roll)
+	if _pedalling: pedals.rotate_x(-roll * 0.4)
 	_shake = maxf(0.0, _shake - delta * 3.0)
 
 ## Moves the rider's eyes with the bicycle: a little lean, a little shaking, and the head turns freely.
@@ -108,8 +123,8 @@ func carry(p: Player, delta: float) -> void:
 	p.yaw = clampf(wrapf(p.yaw, -PI, PI), -2.4, 2.4)
 	if speed > 2.0 and (not Touch.looking if Touch.on else Input.get_last_mouse_velocity().length() < 5.0) and Input.get_vector("look_left", "look_right", "look_up", "look_down") == Vector2.ZERO:
 		p.yaw = lerpf(p.yaw, steer * 0.25, 1.0 - exp(-1.2 * delta))
-	var bump: float = (ROUGH.get(under, 0.5) * clampf(speed / 9.0, 0.0, 1.0) * 0.016 + _shake * 0.05) if is_on_floor() else 0.0
-	var t := Time.get_ticks_msec() * 0.02
-	var seat := get_global_transform_interpolated() * Transform3D(Basis.from_euler(Vector3(tilt, 0, lean)), Vector3.ZERO) * eyes.position
+	var bump: float = (ROUGH.get(under, 0.5) * clampf(speed / 7.0, 0.0, 1.0) * 0.006 + _shake * 0.02) if is_on_floor() else 0.0
+	var t := Time.get_ticks_msec() * 0.006
+	var seat := get_global_transform_interpolated() * body.transform * eyes.position
 	seat += Vector3(_noise.get_noise_2d(t, 0.0) * 0.4, _noise.get_noise_2d(t * 1.7, 9.0), 0.0) * bump * 2.0
-	p.rig.global_transform = Transform3D(Basis.from_euler(Vector3(0, get_global_transform_interpolated().basis.get_euler().y, 0)) * Basis.from_euler(Vector3(p.pitch + tilt * 0.55, p.yaw, lean * 0.45)), seat)
+	p.rig.global_transform = Transform3D(Basis.from_euler(Vector3(0, get_global_transform_interpolated().basis.get_euler().y, 0)) * Basis.from_euler(Vector3(p.pitch + tilt * 0.45, p.yaw, lean * 0.35)), seat)

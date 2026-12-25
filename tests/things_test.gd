@@ -11,7 +11,8 @@ func _ready() -> void:
 	for id: String in Story.things: if id not in there and not id.begins_with("talk_") and id != "hang_door": missing.append("thing " + id)          # the fallen door makes hang_door itself
 	for lamp: String in Story.jobs: for n in range(1, int(Story.jobs[lamp].count) + 1): if "job_%s_%d" % [lamp, n] not in there: missing.append("job_%s_%d" % [lamp, n])
 	for lamp in range(1, 109): if lamp not in lamps: missing.append("lamp %d" % lamp)
-	for step: Dictionary in Story.steps + Story.asks: if UI.place(step.at) == Vector3.ZERO: missing.append("place %s of %s" % [step.at, step.id])
+	for step: Dictionary in Story.steps: for what: String in step.get("find", []): var id := what.get_slice("?", 1) if "?" in what else what; if not there.keys().any(func(one: String) -> bool: return one.match(id)) and id != "hang_door": missing.append("%s, which the spark of step %s looks for" % [id, step.id])
+	for step: Dictionary in Story.steps + Story.asks: if step.at and UI.place(step.at) == Vector3.ZERO: missing.append("place %s of %s" % [step.at, step.id])
 	for id in ["rajan", "kamala", "anju", "lal", "tashi", "hajurba", "maya"]: if not get_tree().get_nodes_in_group("villagers").any(func(one: Node) -> bool: return one is Person and one.who == id): missing.append("person " + id)
 	if main.get_node("Moments/Bus").get_child_count() == 0: missing.append("the bus")
 	for what in ["Old_blanket"]: if not main.find_child(what, true, false): missing.append(what)

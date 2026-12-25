@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" path="res://scenes/village/places/farm_7.scn" id="40_0w7wd"]
 [ext_resource type="PackedScene" path="res://scenes/village/places/farm_8.scn" id="41_um4p6"]
 [ext_resource type="PackedScene" path="res://scenes/village/places/farm_9.scn" id="42_sab2v"]
+[ext_resource type="Script" path="res://scripts/village/field.gd" id="field_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dff0u"]
 size = Vector3(4.2, 0.7, 1.24)
@@ -304,6 +305,9 @@ size = Vector3(0.4, 0.8, 0.62)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uipmg"]
 size = Vector3(0.4, 0.8, 0.62)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_field"]
+size = Vector3(12, 0.5, 10)
 
 [node name="Farm" type="Node3D" unique_id=2113900765]
 
@@ -1622,3 +1626,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 312.4, 80.76385, 120.6)
 
 [node name="Built9" parent="." unique_id=953597591 instance=ExtResource("42_sab2v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310.1, 81.34189, 154.2)
+
+[node name="field" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 317, 80.91, 97)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("field_script")
+id = "field"
+
+[node name="Shape" type="CollisionShape3D" parent="field"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("BoxShape3D_field")

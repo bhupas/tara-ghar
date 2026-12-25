@@ -15,7 +15,10 @@ def ball(sub):
     T = V[np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])]
     for _ in range(sub): a, b, c = T[:, 0], T[:, 1], T[:, 2]; d, e, f = unit(a + b), unit(b + c), unit(c + a); T = np.concatenate([np.stack(t, 1) for t in ((a, d, f), (d, b, e), (f, e, c), (d, e, f))])
     return T
-def tent(): V = np.array([(np.cos(a), -.12, np.sin(a)) for a in (0, 2.0944, 4.18879)]); return np.array([(V[(i + 1) % 3], V[i], (0, 1, 0)) for i in range(3)] + [(V[i], V[(i + 1) % 3], (0, -1, 0)) for i in range(3)], float) * 1.15
+def tent():
+    """a tree crown from far away, also seen from the air: wide below, a small flat top. Nobody sees it from under"""
+    ring = lambda turn, r, y: np.array([(np.cos(a + turn) * r, y, np.sin(a + turn) * r) for a in (0, 2.0944, 4.18879)]); V, W = ring(0, 1.08, -.50), ring(1.0472, .74, .84)
+    return np.array([(V[(i + 1) % 3], V[i], W[i]) for i in range(3)] + [(W[i - 1], W[i], V[i]) for i in range(3)] + [(W[1], W[0], W[2])], float)
 def octa(): V = np.array([(1, 0, 0), (0, 0, 1), (-1, 0, 0), (0, 0, -1)], float); return np.array([(V[(i + 1) % 4], V[i], (0, 1, 0)) for i in range(4)] + [(V[i], V[(i + 1) % 4], (0, -1, 0)) for i in range(4)], float)
 
 class Shape:
@@ -81,8 +84,9 @@ def broad(name, seed, tall, wide, count, dark, light, trunk=.022, start=.36, fla
             bend = [(0, -.5, 0), (wide * .05, base * .5, -wide * .03), (0, base * 1.15, wide * .02), (0, tall * .7, 0)]; tube(S, bend, [tall * trunk * 1.5, tall * trunk, tall * trunk * .8, .05], [7, 5, 3][lod], *bark, a=.7)
             if lod == 0:
                 for x, y, z, r in cl[:4]: tube(S, [(0, base * .72, 0), (x * .45, base + (y - base) * .35, z * .45), (x * .85, y - r * .3, z * .85)], [tall * trunk * .55, tall * trunk * .4, .04], 4, *bark, a=.6)
-        k = lod if lod < 3 else 3; crown(S, use, [1, 0, 0, -1][k], dark, light, rng, [.13, .07, .05, 0][k], [60 / wide, 9.5 / wide, 0, 0][k], [.55, .6, .65, .75][k], np.sqrt(wide) * [.27, .57, 0, 0][k])
+        k = lod if lod < 3 else 3; crown(S, use, [1, 0, 0, 0 if wide > 4 else -1][k], dark, light, rng, [.13, .07, .05, 0][k], [60 / wide, 9.5 / wide, 0, 0][k], [.55, .6, .65, .75][k], np.sqrt(wide) * [.27, .57, 0, 0][k])
         if lod == 3: S.v[-1] = S.v[-1] * np.array([1, 1.12, 1]) - np.array([0, tall * .06, 0])
+        if lod == 3: r = tall * trunk * 1.6; foot = np.array([(np.cos(q) * r, -.5, np.sin(q) * r) for q in (0, 2.0944, 4.18879)]); S.add([(foot[(i + 1) % 3], foot[i], (0, use[0][1], 0)) for i in range(3)], bark[0], None, .7)          # a tree alone in a field stands on the ground
         if flowers is not None and lod < 3:                                            # red blossom sits on the outside, mostly high
             for _ in range([85, 32, 9][lod]):
                 x, y, z, r = cl[rng.integers(1, len(cl))]; q = unit(rng.normal(size=3) + (0, .7, 0)); p = np.array([x, y, z]) + q * r * np.array([1, .82, 1]) * [1., 1., 1.25][lod]; s = wide * [.042, .07, .15][lod] * rng.uniform(.8, 1.25); T = octa(); S.add(p + T * s, np.array(flowers) * (.8 + .35 * (T[..., 1:2] * .5 + .5)), unit(T * .4 + q))

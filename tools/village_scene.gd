@@ -726,6 +726,7 @@ func farm() -> void:
 	lantern(19, "post", Ground.on(317.6, 148.0), 0.4, orchard)
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
+	var lawn := thing("field", "", Vector3(317, Ground.height(317, 97), 97), Vector3(12, 0.5, 10), null, "res://scripts/village/field.gd"); lawn.get_node("Shape").position.y = -0.15
 	mend_farm(); tihar_farm()
 
 ## ---- what the story asks for in places far apart ----

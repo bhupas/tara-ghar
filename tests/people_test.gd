@@ -253,6 +253,9 @@ func test_bought_animals_arrive() -> void:
 	Game.give("hen")
 	hen._think(0.1)
 	check(hen.visible, "she is in the yard")
+	check(Story.prompt(hen.gives) == "Take the eggs", "with eggs under her")
+	Story.use(hen.gives); hen._think(0.1); check(Game.count("egg") == 2 and Story.prompt(hen.gives) == "", "two of them, and no more today")
+	Game.day += 1; hen._think(0.1); check(Story.prompt(hen.gives) == "Take the eggs", "and again tomorrow")
 
 func test_a_talk_moves_the_right_mouth() -> void:
 	Game.day = 1; Game.hour = 17.6
