@@ -3,18 +3,18 @@
   "living":   {"name": "Living room and hall", "gift": "lantern"},
   "kitchen":  {"name": "Kitchen", "gift": "copper_pot"},
   "bedroom":  {"name": "Bedroom", "gift": "quilt_rack"},
-  "nook":     {"name": "Reading nook", "sweep": true, "gift": "floor_cushion"},
-  "library":  {"name": "Library", "sweep": true, "gift": "book_stack"},
-  "guest":    {"name": "Guest room", "sweep": true, "gift": "rug_blue"},
-  "art":      {"name": "Art room", "sweep": true, "gift": "plant_tall"},
-  "bathroom": {"name": "Bathroom", "sweep": true, "gift": "fern"},
-  "prayer":   {"name": "Prayer room", "sweep": true, "gift": "marigold_string"},
+  "nook":     {"name": "Reading nook", "sweep": ["nook"], "gift": "floor_cushion"},
+  "library":  {"name": "Library", "sweep": ["library"], "gift": "book_stack"},
+  "guest":    {"name": "Guest room", "sweep": ["guest"], "gift": "rug_blue"},
+  "art":      {"name": "Art room", "sweep": ["art", "art2"], "gift": "plant_tall"},
+  "bathroom": {"name": "Bathroom", "sweep": ["bathroom"], "gift": "fern"},
+  "prayer":   {"name": "Prayer room", "sweep": ["prayer"], "gift": "marigold_string"},
   "balcony":  {"name": "Balcony", "gift": "flower_box"},
   "terrace":  {"name": "Roof terrace", "gift": "sun_chair"},
   "outside":  {"name": "Outside", "gift": "prayer_flags"}
 },
 "clear": {
-  "Sheet":  {"prompt": "Pull the sheet off", "sound": "sweep"},
+  "Sheet":  {"prompt": "Pull the sheet off", "sound": "cloth"},
   "Web":    {"prompt": "Wipe the cobweb away", "sound": "sweep"},
   "Boards": {"prompt": "Take the boards down", "sound": "hammer", "give": "plank:2"},
   "Ivy":    {"prompt": "Pull the creeper down", "sound": "pick_crop"},
@@ -23,6 +23,12 @@
   "Heap":   {"prompt": "Clear the heap away", "sound": "sweep"},
   "Weeds":  {"prompt": "Pull the weeds out", "sound": "pick_crop"},
   "Pots":   {"prompt": "Pick the pots up", "sound": "cup"}
+},
+"words": {
+  "broom": "Take the broom", "no_broom": "Years of dust. There is a broom in the hall", "sweep": "Sweep",
+  "first": "First clear and sweep the room (%d left)", "whole": "%s: as good as new. Something for the house lies in the chest.",
+  "mud": "Dig some mud", "mud_full": "Both hands are full of mud", "slates": "Take two slates", "slates_full": "Four slates are heavy enough",
+  "saw": "Saw a log into planks", "saw_none": "Needs a log from the wall"
 },
 "cleared": {
   "living":   ["DivanSheet", "OldTableSheet", "PorchLeaves", "Web0", "Web1", "Web2", "Web12", "Web13"],
@@ -39,8 +45,8 @@
 "kinds": {
   "board": {"prompt": "Nail the board down", "take": "plank", "needs": "Needs a plank", "sound": "hammer", "hands": "hammer"},
   "wood":  {"prompt": "Nail it back on", "take": "plank", "needs": "Needs a plank", "sound": "hammer", "hands": "hammer"},
-  "wall":  {"prompt": "Smear the mud on", "take": "mud", "needs": "Needs wet mud, from the pond", "sound": "mud", "hands": "smear"},
-  "pane":  {"prompt": "Set the glass in", "take": "glass", "needs": "Needs window glass (market)", "sound": "cup", "hands": "put"},
+  "wall":  {"prompt": "Smear the mud on", "take": "mud", "needs": "Needs wet mud, from the pond", "sound": "rice_plant", "hands": "smear"},
+  "pane":  {"prompt": "Set the glass in", "take": "glass", "needs": "Needs window glass (market)", "sound": "glass_wipe", "hands": "put"},
   "roof":  {"prompt": "Hang the slate", "take": "slate", "needs": "Needs a roof slate, from the heap behind the house", "sound": "stone_set", "hands": "put"},
   "pipe":  {"prompt": "Wind the rope round", "take": "rope", "needs": "Needs a coil of rope (market)", "sound": "rod_creak", "hands": "pull"},
   "stone": {"prompt": "Set the stone", "take": "", "needs": "", "sound": "stone_set", "hands": "put"}
