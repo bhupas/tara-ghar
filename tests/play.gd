@@ -1,7 +1,9 @@
 extends Node
-## Plays the first day (1) or chapter 2, part one (2) in the real game: stands by each thing, looks at it, presses E, and clicks through what people say.
-## Walking there is not tested here (see ride.tscn and house_walk.tscn), only that everything can be found, reached with the eyes and used.
-## Run: "$GODOT" --headless --fixed-fps 60 --path . res://tests/play.tscn -- 1
+## Plays the whole story in the real game, in six parts: stands by each thing, looks at it, presses E, and clicks through what people say.
+## Everything has to be found, reached with the eyes and used, from a place she can walk to from the nearest road without a jump (_walk_to). The walking itself: ride.tscn and house_walk.tscn.
+## Every part begins with what was saved at the end of the one before (tests/story/part_2.bin and so on), so together they are one long game.
+## Run: bash tools/test.sh play          After a change to the story, one after the other with "keep", so that each writes the beginning of the next:
+##      for i in 1 2 3 4 5 6; do "$GODOT" --headless --fixed-fps 60 --path . res://tests/play.tscn -- $i keep; done
 
 var main: Main
 var player: Player
@@ -20,8 +22,13 @@ func _ready() -> void:
 	for i in 2: await _wait(1.5); await _press()          # his letter, then the one from the cat
 	await _until(func() -> bool: return main.ui.mode == "play", 6.0, "the letter goes away")
 	player.get_off()
-	if "2" in OS.get_cmdline_user_args(): await _sixteen_dinners()
-	else: await _first_day()
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
+	var part := int(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args() else 1; var file := "res://tests/story/part_%d.bin"
+	if part > 1: Game.be(FileAccess.open(file % part, FileAccess.READ).get_var()); main.put_back(); _first = Story.steps.find(Story.step); await _wait(1.0)
+	for door: Node in main.find_children("*", "Area3D", true, false): if door is Moves and door.prompt == "Open" and not door.name.begins_with("Drawer"): door.use()          # she can open every door herself
+	await [_first_day, _sixteen_dinners, _winter_and_spring, _monsoon, _high_pass, _tihar][part - 1].call(); await _listen(); print("day %d, %d lamps, step %s" % [Game.day, Game.lamps.size(), Story.step.id])
+	if part < 6 and "keep" in OS.get_cmdline_user_args(): main.keep(); FileAccess.open(file % (part + 1), FileAccess.WRITE).store_var(Game.now())
+	elif part < 6: _true(FileAccess.open(file % (part + 1), FileAccess.READ).get_var().flags.step == Story.step.id, "the next part begins where this one ends")
 	var last: int = Story.steps.find(Story.step)
 	for step: Dictionary in Story.steps.slice(_first, last): if "find" in step: _true(step.id in _sparked, "the spark showed the way in step " + step.id)
 	print("PLAY ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
@@ -72,8 +79,7 @@ func _first_day() -> void:
 	_true(Story.step.id == "home", "the first part is finished, at step " + Story.step.id)
 
 func _sixteen_dinners() -> void:
-	for flag: String in ["door_fell", "met_hajurba", "stove_lit", "room_living", "saw_bed", "saw_cat", "room_bedroom", "met_maya", "met_asha", "maya_has_wood", "has_seeds", "path_open", "path_done", "cooked", "room_kitchen", "heard_story", "gift_1", "saw_gift"]: Game.flags[flag] = true
-	_first = Story.steps.find_custom(func(step: Dictionary) -> bool: return step.id == "home"); Game.flags.step = "home"; Game.lamps = [1, 2, 3, 4, 5]; Game.day = 3; await _at(9.5)
+	await _at(9.5)
 	for who: String in ["maya", "hari", "dolma", "bir", "sarita", "hajurba"]: await _use("talk_" + who); await _check("name_" + who)
 	await _step("forge"); await _use("talk_bir")
 	for i in [1, 2, 3]: await _use("log_%d" % i)
@@ -81,7 +87,7 @@ func _sixteen_dinners() -> void:
 	await _use("hang_door"); await _step("upper", 30)
 	for i in 6: await _use("upper_stone_%d" % (i + 1))
 	await _step("harvest", 57); Game.give("radish", 3); await _use("talk_maya"); await _step("asha", 23)
-	await _use("talk_asha"); await _use("talk_asha"); await _step("paws")
+	await _ask("asha", "paw_trail"); await _step("paws")
 	for i in 5: await _use("paw_%d" % (i + 1))
 	await _step("page"); await _use("talk_asha"); await _step("nook", 34)
 	await _use("wake_nook"); _true(not Game.has_flag("room_nook"), "a dusty nook takes no cushion"); await _tidy("nook"); await _use("wake_nook"); await _step("school", 8); await _at(10.0)
@@ -104,6 +110,145 @@ func _sixteen_dinners() -> void:
 	await _at(9.0); await _use("talk_ram"); await _check("name_ram"); await _use("talk_ram"); await _use("great_bell"); await _step("tiger", 73); _lamp(46)
 	await _tigers_and_goats(); await _step("rod", 48); _true(Game.lamps.size() == 25, "25 lamps: %s" % [Game.lamps])
 
+func _winter_and_spring() -> void:
+	await _ask("gopal", "has_rod"); await _step("fish")
+	Game.give("asala"); await _when("at:gopal:river_bench"); await _use("passenger_stone"); await _listen(); player.put(_v(Ground.world.house) + Vector3(0, 0.6, 14.0), 0.0)          # how one catches it: small_games
+	await _until(func() -> bool: return Game.has_flag("fish_taken"), 12.0, "somebody has taken the fish"); await _use("passenger_stone"); await _step("race", 44); _lamp(78)
+	await _ask("rajan", "name_rajan"); await _meet("rajan", "Now"); await _race(); await _step("winter", 52)
+	await _night(); for lamp: String in Story.jobs: if Game.lamps.size() < 36: await _mend(lamp)
+	await _step("spring"); await _night(); await _step("ground"); await _mend("74"); await _step("holi", 74)
+	await _at(11.0); await _use("colour_bowl"); for who: String in ["maya", "hari", "dolma", "sarita", "asha", "bir", "hajurba"]: if Story.step.id == "holi": await _meet(who)
+	await _step("clouds", 100); await _night(); await _step("rice")
+
+func _monsoon() -> void:
+	await _ask("kamala", "rice_open"); await _mend("101"); await _step("mill", 101)
+	await _ask("kamala", "mill_open"); for lamp: String in ["63", "64", "65"]: await _mend(lamp)
+	await _step("flour", 65); Game.give("maize", 3); await _ask("kamala", "ground"); await _step("bridge", 54)
+	await _ask("bir", "bridge_open"); for lamp: String in ["60", "61", "62"]: await _mend(lamp)
+	await _step("jungle", 62); await _ask("anju", "map_open"); for i in 3: await _use("map_piece_%d" % (i + 1))
+	await _ask("anju", "map_done"); await _step("lens", 50); await _at(16.0); for i in 3: await _use("lens_%d" % (i + 1))
+	await _use("eyepiece"); await _heard("telescope_done", 40.0); await _step("storm", 106)
+	await _at(18.6); player.put(_v(Ground.world.house) + Vector3(0, 0.6, 8.0), 0.0); await _heard("storm_on", 10.0); await _use("nook_cat"); await _step("cushion")
+	await _night(); await _use("wake_nook"); await _step("rains")
+	for lamp: String in Story._read("trails"): if Game.lamps.size() < 60: await _follow(lamp)
+	for lamp: String in StarMachine.all.machines: if Game.lamps.size() < 60: await _solve(lamp)
+	await _step("dry"); await _night(); await _step("tika")
+
+func _high_pass() -> void:
+	await _ask("hajurba", "tika"); await _step("kites")
+	await _at(14.0); await _use("kite_fly", false); Story.run(["flag:kite_flown", "lamp:102", "say:kite_flown"]); await _use("swing_seat", false); Story.run(["flag:swung", "lamp:103", "say:swung"]); await _step("stop", 103)          # how one flies and swings: small_games
+	await _ask("gopal", "stop_open"); await _mend("72"); await _step("bus", 72)
+	await _at(15.2); player.put((main.get_node("Moments")._bus_stop() as Vector3) + Vector3(5, 0.3, 5), 0.0); await _heard("bus_home", 90.0); await _step("sheep", 45)
+	await _ask("tashi", "sheep_lost"); await _wait(3.0); for i in 4: await _use("sheep_%d" % (i + 1))
+	await _ask("tashi", "sheep_home"); await _step("crater", 42); await _use("star_shell"); await _step("blanket"); await _ask("tashi", "tashi_told"); await _step("pass", 43)
+	await _at(15.5); await _use("star_cat"); await _heard("star_found", 90.0); await _step("tell", 107)
+	await _use("talk_kanchha"); await _pick("I will find them"); await _step("rest")
+	await _wishes(); await _step("eve", 105); _true(Game.lamps.size() == 107, "107 lamps, dark: %s" % [range(1, 108).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)])
+
+func _tihar() -> void:
+	await _night(); await _step("last_lamp"); await _at(17.6); await _use("last_lamp"); await _heard("lamp:108", 40.0); await _step("day_1", 108)
+	await _night(); await _use("crow_plate"); await _step("day_2"); await _night(); await _use("pet_dog"); await _step("day_3")
+	await _night(); await _at(17.6); for i in 8: await _use("diya_%d" % (i + 1))
+	await _step("doorstep"); await _use("doorstep"); await _heard("he_came", 120.0); await _use("cat_bowl"); await _step("letters")
+	await _night(); await _use("talk_kanchha"); await _step("sixth"); await _ask("hajurba", "sixth_done"); await _step("new_year")
+	await _night(); await _at(19.0); await _use("star_seat"); await _until(func() -> bool: return main.ui.mode == "letter", 10.0, "letter forty-four"); await _wait(1.5); await _press()
+	await _heard("new_year", 200.0); await _step("live"); for i in 4: await _use("talk_bhupas"); await _listen()
+	_true(Game.has_flag("b_3"), "he has things to say"); await _night(); await _check("first_morning"); await _step("live"); _true(Game.lamps.size() == 108, "all 108 lamps")
+
+# ---- beside the story
+
+## Talks to somebody until this is true: many have something else to say first.
+func _ask(who: String, until: String) -> void:
+	for i in 5: if not Story.holds(until): await _meet(who)
+	_true(Story.holds(until), "%s: %s" % [who, until])
+
+## Finds somebody at an hour when they are out, and talks to them.
+func _meet(who: String, answer := "") -> void:
+	for hour: float in [Game.hour, 9.5, 11.0, 13.0, 15.0, 16.5, 17.5, 8.0]:
+		if who in Day.people and Mind.doing(who) == "sleep" or main.find_children("*", "Interactable", true, false).all(func(one: Interactable) -> bool: return one.id != "talk_" + who or not one.is_inside_tree() or not one.is_visible_in_tree()): await _at(hour); continue
+		await _use("talk_" + who); if answer: await _pick(answer)
+		await _listen(); return
+	_true(false, "%s is never to be seen" % who)
+
+func _when(condition: String) -> void:
+	for i in range(12, 46):
+		if Story.holds(condition): await _at(Game.hour); return
+		Game.hour = i / 2.0
+	_true(false, condition + " is never true")
+
+func _night() -> void:
+	await _at(21.0); var day := Game.day; await _use("my_bed"); await _until(func() -> bool: return Game.day == day + 1, 10.0, "night %d" % day); await _wait(5.0); await _listen()
+
+## Something big happens by itself: wait, and listen to what is said.
+func _heard(what: String, seconds: float) -> void:
+	for i in int(seconds * 2.0):
+		if Story.holds(what): break
+		await _wait(0.5); if main.ui.mode == "talk": await _listen()
+	_true(Story.holds(what), "it happened: " + what); await _listen()
+
+func _mend(lamp: String) -> void:
+	var job: Dictionary = Story.jobs[lamp]
+	if int(lamp) in Game.lamps or not job.when.all(Story.holds): return
+	if job.take: Game.give(job.take, job.count)
+	for i in int(job.count): await _use("job_%s_%d" % [lamp, i + 1])
+	await _wait(0.5); await _listen(); _lamp(int(lamp))
+
+func _follow(lamp: String) -> void:
+	if int(lamp) in Game.lamps: return
+	await _use("trail_" + lamp); await _listen(); _lamp(int(lamp))
+
+## Turns the rings of a star machine, the shortest way.
+func _solve(lamp: String) -> void:
+	if int(lamp) in Game.lamps: return
+	var machine: StarMachine = main.find_children("*", "StarMachine", true, false).filter(func(one: StarMachine) -> bool: return one.lamp == int(lamp))[0]; var also: Array = StarMachine.all.machines[lamp].also
+	var ways := [[Array(machine.turns), []]]; var known := {}
+	while not StarMachine.solved(ways[0][0]):
+		var way: Array = ways.pop_front()
+		for i in also.size():
+			var next := StarMachine.after(way[0], also, i).map(func(n: int) -> int: return n % 8)
+			if next not in known: known[next] = true; ways.append([next, way[1] + [i]])
+	for ring: int in ways[0][1]: await _use_thing(machine.get_node("Aims").get_child(ring)); await _wait(0.4)
+	await _until(func() -> bool: return int(lamp) in Game.lamps, 12.0, "machine " + lamp); await _listen()
+
+## Every lamp that is left: what people wish, all repairs, trails and machines.
+func _wishes() -> void:
+	for who: String in Story.kitler: await _ask(who, "name_" + who)
+	await _use("bowl_shelf"); await _listen(); _lamp(105)
+	await _ask("dolma", "curtain_given"); await _use("wake_bedroom"); await _listen(); _lamp(6)
+	await _ask("maya", "lamp:25"); await _meet("hari"); Story.say("pot_done"); await _listen(); _lamp(27)          # how one throws a pot and folds a momo: crafts
+	await _ask("bir", "coal_open")
+	for i in 5: await _use("coal_%d" % (i + 1))
+	await _ask("bir", "lamp:31"); await _ask("sarita", "books_open"); for i in 4: await _use("book_%d" % (i + 1))
+	await _ask("sarita", "lamp:32"); await _ask("sarita", "lamp:33")
+	await _ask("asha", "has_letter"); await _use("star_seat"); await _listen(); await _press(); await _night(); await _use("star_seat"); await _listen(); await _press(); await _wait(4.0); await _ask("asha", "lamp:35")
+	await _at(18.0); await _use("talk_pema"); await _listen(); for i in 3: await _use("pema_lamp_%d" % (i + 1))
+	await _listen(); _lamp(36); await _when("at:pema:kitchen_side"); await _use("talk_pema"); await _pick("In a moment"); Story.say("momo_done"); await _listen(); _lamp(37)
+	await _ask("nima", "asked_ball"); Game.give("ball"); await _ask("nima", "lamp:38"); await _ask("lal", "lal_open"); Game.give("rope"); Game.give("log", 2); await _ask("lal", "lamp:40")
+	for i in 3: await _use("comb_%d" % (i + 1))
+	await _ask("lal", "lamp:41"); await _meet("ram"); await _at(18.0); await _use("great_bell"); await _heard("lamp:47", 25.0)
+	await _when("at:rajan:bus_bench"); await _use("talk_rajan"); await _listen(); _lamp(53); await _ask("gopal", "lamp:55")
+	Game.set_flag("found_slipper"); Game.give("slipper"); await _ask("gopal", "slipper_back")
+	await _when("at:hajurba:chautari_board"); await _use("talk_hajurba"); await _pick("Not now"); Story.say("bagh_honest_won"); await _listen()
+	await _ask("dolma", "trees_open")
+	for lamp: String in Story.jobs: await _mend(lamp)
+	for lamp: String in Story._read("trails"): await _follow(lamp)
+	for lamp: String in StarMachine.all.machines: await _solve(lamp)
+	await _ask("kanchha", "lamp:104")
+
+## Pedals all the way, as in moments.gd.
+func _race() -> void:
+	await _wait(5.6); var bike: Bike = main.bike; var line: PackedVector3Array = main.get_node("Moments")._road(226, 120, 0.9); var at := 1; Input.action_press("forward")
+	for i in 60 * 90:
+		await get_tree().physics_frame
+		while at < line.size() - 1 and bike.global_position.distance_to(line[at]) < 9.0: at += 1
+		var to := bike.to_local(line[at]); var turn := clampf(-atan2(to.x, -to.z) * 2.0, -1.0, 1.0)
+		for side: Array in [["left", turn], ["right", -turn]]: Input.action_press(side[0], maxf(side[1], 0.0))
+		if at > 97: Input.action_release("forward"); Input.action_press("back")
+		if Story.talk in [Story.talks.race_won, Story.talks.race_lost]: break
+		if Story.talk: Story.finish_talk(-1)
+	for key: String in ["forward", "back", "left", "right"]: Input.action_release(key)
+	await _check("raced"); player.get_off()
+
 ## A game with the real keys and the mouse. It is cut short after six goats: how games end is in test_logic.gd.
 func _tigers_and_goats() -> void:
 	await _use("talk_hajurba"); await _pick("I take the goats")
@@ -124,7 +269,9 @@ func _tigers_and_goats() -> void:
 
 ## The clock at once, as after sleeping.
 func _at(hour: float) -> void: await _listen(); Game.hour = hour; Game.loaded.emit(); await _wait(1.0)
-func _step(id: String, lamp := 1) -> void: await _listen(); _true(Story.step.id == id and lamp in Game.lamps, "step %s, lamp %d (now %s)" % [id, lamp, Story.step.id])
+func _step(id: String, lamp := 1) -> void:
+	await _listen(); for i in 20: if Story.step.id != id: await _wait(0.5); await _listen()          # a moment may still be playing
+	_true(Story.step.id == id and lamp in Game.lamps, "step %s, lamp %d (now %s)" % [id, lamp, Story.step.id])
 
 func _true(ok: bool, what: String) -> void:
 	if ok: print("ok    ", what)
@@ -190,17 +337,21 @@ func _quickly(room: String) -> void:
 			if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_"))
 			else: Story.run(Story.rule(id).do)
 
-func _use(id: String) -> void:
+func _use(id: String, press := true) -> void:
 	await _listen()
 	for i in 600:                            # a moment may still be playing
 		if main.ui.mode == "play" and not player.frozen: break
-		await get_tree().process_frame
+		await _listen(); await get_tree().process_frame
 	var thing: Interactable
 	for other: Interactable in main.find_children("*", "Interactable", true, false):
-		if other.id == id and other.is_visible_in_tree(): thing = other
+		if other.id == id and other.is_inside_tree() and other.is_visible_in_tree(): thing = other
 	if thing == null: return _true(false, "%s is nowhere in step %s" % [id, Story.step.id])
+	await _use_thing(thing, press)
+
+func _use_thing(thing: Interactable, press := true) -> void:
+	var id := thing.id
 	if Story.find(player.global_position) and Story.find(player.global_position).id.rstrip("0123456789") == id.rstrip("0123456789"): _sparked[Story.step.id] = true
-	var why := "no place to stand"
+	var why := "no place to stand"; var shut := {}
 	for far: float in [1.3, 1.8, 0.9]:
 		for k in 12:
 			var middle := _middle(thing)
@@ -213,21 +364,38 @@ func _use(id: String) -> void:
 				var to := player.camera.global_position.direction_to(_middle(thing))
 				player.yaw = atan2(-to.x, -to.z); player.pitch = asin(to.y)
 				await get_tree().process_frame; await get_tree().process_frame
+			if player.aim == thing and not _walk_to(floor_at, shut): why = "nobody can walk to %s" % (floor_at as Vector3).snappedf(0.1); continue
 			if player.aim == thing:
-				await _press()
+				if press: await _press()
 				print("used  ", id)
 				return
 			why = "looking at it from %s offers %s" % [player.global_position.snappedf(0.1), player.aim.id if player.aim else "nothing"]
 	_true(false, "%s at %s cannot be used in step %s: %s (prompt '%s')" % [id, thing.global_position.snappedf(0.1), Story.step.id, why, Story.prompt(thing)])
 
+## Can she walk here from a road or a path, without a jump? Looks for the way backwards, always from the place nearest to that road. What has no way out goes into shut.
+func _walk_to(stand: Vector3, shut: Dictionary) -> bool:
+	var road := Ways.net.get_point_position(Ways.net.get_closest_point(stand)); var far := func(at: Vector3) -> float: return Vector2(at.x - road.x, at.z - road.z).length() + absf(at.y - road.y) * 0.5
+	var cell := func(at: Vector3) -> Vector3i: return Vector3i((at / Vector3(0.3, 0.6, 0.3)).round())
+	if cell.call(stand) in shut: return false
+	var known := {cell.call(stand): true}; var open := [[-far.call(stand), stand]]
+	while open and known.size() < 6000:
+		var at: Vector3 = open.pop_back()[1]
+		if far.call(at) < 2.0: return true
+		for k in 8:
+			var next := at + Vector3(sin(k * PI / 4.0), 0, cos(k * PI / 4.0)) * 0.3; var from: Variant = _floor(next, 1.0, Player.STEP)
+			if from == null or Ground.water_depth(next.x, next.z) > Player.DEEP and from.y < Ground.height(next.x, next.z) + 0.4 or cell.call(from) in known: continue
+			known[cell.call(from)] = true; var spot := [-far.call(from), from]; open.insert(open.bsearch_custom(spot, func(a: Array, b: Array) -> bool: return a[0] < b[0]), spot)
+	shut.merge(known); return false
+
+## Where to look: the middle of a thing, but the rim of a ring, for the smaller rings lie in its middle.
 func _middle(thing: Interactable) -> Vector3:
-	for shape in thing.find_children("*", "CollisionShape3D", true, false): return shape.global_position
+	for shape: CollisionShape3D in thing.find_children("*", "CollisionShape3D", true, false): return shape.global_position + (shape.global_basis.x * (shape.shape.radius - 0.05) if thing.get_parent().name == "Aims" else Vector3.ZERO)
 	return thing.global_position
 
 ## The floor a person could stand on here, near the height of the thing; null when there is something in the way.
-func _floor(at: Vector3) -> Variant:
+func _floor(at: Vector3, above := 0.6, below := 4.0) -> Variant:
 	var space := main.get_world_3d().direct_space_state
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.6, at - Vector3.UP * 3.0, 1))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * above, at - Vector3.UP * below, 1))
 	if hit.is_empty(): return null
 	var body := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new(); capsule.radius = 0.22; capsule.height = 1.4
