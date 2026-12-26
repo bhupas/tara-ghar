@@ -48,6 +48,28 @@ Need a change in someone else's file? Do not make it. Put it in your report.
 - **Groups:** `indoors` (Area3D boxes inside houses; world keeps rain out of them, sound gets muffled), `seats` (Interactable;
   the player's eyes go to a child Marker3D called `Eyes`), `villagers`, `animals`, `kitler`.
 
+- **Keys in words:** `KeyLine` (`scripts/key_line.gd`) draws a line of words with keys in it: `"{use} Put down   {jump} Back"`. It shows
+  caps for a keyboard, round buttons for a controller and the names of the buttons on the glass, whichever was touched last
+  (`data/keys.json`). Never write a letter of a key into a text.
+- **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).
+
+## The house is cleaned, mended and furnished by hand
+
+Everything is written down in `data/home.json`; the rules are `Home` (`scripts/house/home.gd`, static, as `Farm` is for the farm).
+
+| What | Node in `scenes/house.tscn` | Script | State |
+|---|---|---|---|
+| something to take off (sheet, web, creeper, boards) | `<Room>/Clear/<Name>`, id `home_clear_<Name>` | `clear.gd` | `off_<Name>` |
+| a dusty floor: hold Use and walk with the broom | `<Room>/Floor`, id `home_floor_<floor>` | `floor.gd`: a picture of 40 x 40 dots, done at two thirds | `sweep_<floor>`, then `swept_<floor>` |
+| a broken place | `<Room>/Mends/<id>` with `Broken` and `Whole/1..n`, id `home_mend_<id>` | `mend.gd` | `mend_<id>` counts pieces, `mended_<id>` |
+| things she puts down or hangs up | none: made from `data/home.json`, `things`, below `Decor` in `main.tscn` | `decor.gd` | `decor`, a list of what stands where |
+| the colour of a wall | the meshes in `Walls` and `*_wall/Whole` | `room.gd`, `_paint()` | `walls` |
+| pictures from the easel | `art/`: `Easel_` | `canvas.gd` | `pictures`, `draft` (PNG) |
+
+A room wakes only when nothing is left to clear and to sweep. A room with nothing left to mend is `whole_<room>` and leaves a present in
+the chest (`home_chest`). The first evening is an exception: living room, bedroom and kitchen wake with the story.
+`tests/things_test.gd` checks that every name in `data/home.json` is in the scene; `tests/home_day.tscn` lives one day in the house.
+
 ## Names the first day needs
 
 | Phase | Things to use (`id`) | Lamps |

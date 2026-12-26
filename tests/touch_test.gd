@@ -29,6 +29,8 @@ func _ready() -> void:
 
 	yaw = player.yaw; _finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 500)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2, "a finger on the right turns your head (%.2f)" % angle_difference(yaw, player.yaw))
+	var hold := _button("use"); yaw = player.yaw; _finger(3, true, hold); _move(3, hold, hold + Vector2(-200, 0)); await _wait(0.2)
+	_true(absf(angle_difference(yaw, player.yaw)) > 0.2 and Input.is_action_pressed("use"), "the thumb on Use sweeps and turns the head (%.2f)" % angle_difference(yaw, player.yaw)); _finger(3, false, hold + Vector2(-200, 0)); await _wait(0.1); _true(not Input.is_action_pressed("use"), "and lets go")
 	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 640)); await _wait(1.0)
 	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); await _shot("walk")
 	_finger(0, false, Vector2(300, 640)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")

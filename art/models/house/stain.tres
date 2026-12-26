@@ -3,5 +3,6 @@
 [ext_resource type="Texture2D" path="res://art/tex/clay_plaster_diff.jpg" id="2"]
 [resource]
 resource_name = "stain"
+render_priority = 1
 shader = ExtResource("1")
 shader_parameter/grain = ExtResource("2")

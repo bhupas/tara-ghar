@@ -44,7 +44,7 @@ func _in_reach(thing: Interactable) -> bool:
 ## Whatever is to be cleared or mended can be pointed at from somewhere on the floor where the player has room to stand.
 func _work_in_reach() -> String:
 	var space := body.get_world_3d().direct_space_state; var fits := PhysicsShapeQueryParameters3D.new(); var own: CollisionShape3D = body.find_children("*", "CollisionShape3D", false, false)[0]; fits.shape = own.shape; fits.collision_mask = 1
-	var work := get_tree().get_nodes_in_group("clear") + get_tree().get_nodes_in_group("mends"); var out: Array[String] = []
+	var work := get_tree().get_nodes_in_group("clear") + get_tree().get_nodes_in_group("mends"); var out: Array[String] = []; var hard: Array = []
 	for thing: Interactable in work:
 		var shape: CollisionShape3D = thing.get_node("Shape"); var size: Vector3 = shape.shape.size; var from := 0
 		for i in 17 * 17:
@@ -58,8 +58,9 @@ func _work_in_reach() -> String:
 					var goal := shape.global_transform * (size * Vector3([0, 0.35, -0.35, 0.35, -0.35][k], [0, 0.3, 0.3, -0.3, -0.3][k], [0, 0.35, 0.35, -0.35, -0.35][k])); var eye := foot + Vector3.UP * 1.6
 					var ray := PhysicsRayQueryParameters3D.create(eye, eye + eye.direction_to(goal) * Player.REACH, 1 | 2 | 4); ray.collide_with_areas = true
 					if space.intersect_ray(ray).get("collider") == thing: from += 1; break
+		hard.append([from, thing.id.trim_prefix("home_")])
 		if from < 3: out.append("%s (from %d places)" % [thing.id, from])
-	print("%d things to clear and to mend, %d of them out of reach" % [work.size(), out.size()])
+	hard.sort(); print("%d things to clear and to mend, %d of them out of reach. The hardest: %s" % [work.size(), out.size(), hard.slice(0, 12)])
 	return "" if out.is_empty() else "out of reach: " + ", ".join(out)
 
 ## A room that is awake has nothing left to wake: the thing must not stand in the way of others.
