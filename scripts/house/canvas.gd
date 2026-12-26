@@ -46,7 +46,7 @@ func open() -> void:
 	_before.clear(); picture.fill(PAPER)
 	if Game.flags.has("draft"): picture.copy_from(picture_from(Game.flags.draft)); picture.convert(Image.FORMAT_RGBA8)
 	_shown.update(picture); at = sheet.get_global_rect().get_center(); ui.mode = "paint"; Game.clock_runs = false; _down = false
-	visible = true; set_process(true); set_process_input(true); $Page/Keys.text = Home.data.words["paint_touch" if Touch.on else "paint_keys"]; _look()
+	visible = true; set_process(true); set_process_input(true); $Page/Keys.text = Home.data.words.paint_keys[KeyLine.device()]; _look()
 
 func _close() -> void:
 	visible = false; set_process(false); set_process_input(false); Game.clock_runs = true; Game.pass_time(0.5); ui.mode = "play"; _on_easel()

@@ -238,7 +238,7 @@ func _ring(at: Vector3, size: float) -> void:
 	create_tween().tween_method(func(age: float) -> void: ring.set_instance_shader_parameter("age", age), 0.0, 1.0, 1.9)
 
 func _hint(words: String) -> void:
-	$Words/Keys.text = words.replace("{use}", ui._key("use")).replace("{jump}", ui._key("jump"))
+	$Words/Keys.text = words
 
 ## Gopal says something about it if he sits near.
 func _say(what: String) -> void:

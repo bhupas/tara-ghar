@@ -29,6 +29,11 @@ func test_everything_written_down_exists() -> void:
 	for room: String in Home.data.rooms: check(Home.data.mends.values().any(func(m: Dictionary) -> bool: return m.room == room), room + " has something to mend")
 	for kind: String in Home.data.kinds: var take: String = Home.data.kinds[kind].take; check(take in ["", "mud"] or take in Market.goods.timber, "one can get " + take)
 
+func test_every_key_in_the_words_has_a_name() -> void:
+	for file: String in ["hints", "home", "talk"]:
+		for mark in RegEx.create_from_string("\\{([a-z]+)\\}").search_all(FileAccess.get_file_as_string("res://data/%s.json" % file)):
+			check(mark.get_string(1) in KeyLine.NAMES or mark.get_string(1) in ["from", "to"], "%s.json: %s" % [file, mark.get_string()])
+
 func test_things_come_off_one_by_one() -> void:
 	check(says("home_clear_GlobeSheet") == "Pull the sheet off", "a sheet: " + says("home_clear_GlobeSheet")); does("home_clear_GlobeSheet"); check(Game.has_flag("off_GlobeSheet") and says("home_clear_GlobeSheet") == "", "once")
 	does("home_clear_BoardsArt"); check(Game.count("plank") == 2, "old boards are planks"); Game.set_flag("room_library"); check(says("home_clear_Web7") == "", "nothing is left in a room that is awake")

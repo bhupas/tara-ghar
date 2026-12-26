@@ -52,7 +52,7 @@ func look() -> void:
 	for hint: Dictionary in _hints:
 		if Game.flags.get("knows_" + hint.id) or (hint.on == "bike") != (ui.player.bike != null) or far > hint.get("near", INF) or not Story.holds(hint.get("when", "!never")): continue
 		_hint = hint; break
-	$Hint.text = _hint.get("touch" if Touch.on else "pad" if Input.get_connected_joypads() else "keys", "")
+	$Hint.text = "" if Decor.held else _hint.get("touch" if Touch.on else "keys", "")
 
 static func metres(far: float) -> String: return "%d m" % snappedi(far, 10)
 
