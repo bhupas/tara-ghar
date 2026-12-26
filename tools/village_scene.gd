@@ -727,7 +727,7 @@ func farm() -> void:
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
 	var lawn := thing("field", "", Vector3(317, Ground.height(317, 97), 97), Vector3(12, 0.5, 10), null, "res://scripts/village/field.gd"); lawn.get_node("Shape").position.y = -0.15
-	mend_farm(); tihar_farm(); farm_work()
+	mend_farm(); tihar_farm(); farm_work(); for_the_house()
 
 ## What the complete farm is worked with. The words and rules of all farm_ things are in scripts/farm.gd; what is seen follows its flags.
 func farm_work() -> void:
@@ -742,6 +742,11 @@ func farm_work() -> void:
 	model("farm_channel", "Model", Vector3.ZERO, 0.0, shown(group("has_channel", Ground.on(312.4, 120.6)), {"flag": "has_channel"}))
 	thing("farm_compost", "", Vector3(0, 0.45, 0), Vector3(2.1, 0.9, 1.7), top.get_node("First_field/Compost")); thing("farm_hay", "", Vector3(0, 1.0, 0), Vector3(2.6, 2.0, 2.6), top.get_node("Animals/Haystack")); thing("farm_hives", "", Vector3(0, 0.8, 0.1), Vector3(3.0, 1.6, 1.3), top.get_node("Animals/Beehives"))
 	for i in 3: var tree: Node3D = top.get_node("Orchard/Orange_tree_%d" % (i + 1)); thing("farm_trees_%d" % (i + 1), "", tree.position + Vector3(0, 1.25, -0.75), Vector3(1.5, 1.7, 0.9), top.get_node("Orchard"))
+
+## Mud for the walls and slates for the roof (scripts/house/home.gd)
+func for_the_house() -> void:
+	model("mud_bank", "Mud_bank", Ground.on(320.6, 134.9)); thing("home_mud", "", Ground.on(320.6, 134.8) + Vector3(0, 0.25, 0), Vector3(1.9, 0.6, 1.3)); clear.append("[320.60, 134.80, 0.0, 1.5, 1.0]"); clear.append("[321.00, 126.60, 0.0, 0.05, 0.05]")        # no bush between it and the front door
+	var heap := model("slate_heap", "Slate_heap", Ground.on(335.95, 113.2), PI / 2); thing("home_slates", "", Vector3(0.1, 0.4, 0.15), Vector3(1.9, 0.9, 0.9), heap); clear.append("[336.50, 113.10, 0.0, 0.7, 1.1]")
 
 ## ---- what the story asks for in places far apart ----
 
