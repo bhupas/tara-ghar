@@ -53,7 +53,7 @@ static func act(what: String) -> Dictionary:
 	var name := what.substr(what.find("_") + 1)
 	match what.get_slice("_", 0):
 		"clear":
-			var kind: Dictionary = data.clear[sort(name)]; _do(kind.sound, kind.hands)
+			var kind: Dictionary = data.clear[sort(name)]; _do(kind.sound, kind.hands if kind.hands != "sweep" or Game.has_flag("has_broom") else "pull")
 			if "give" in kind: Game.give(kind.give.get_slice(":", 0), int(kind.give.get_slice(":", 1)))
 			Game.set_flag("off_" + name)
 		"mend":
