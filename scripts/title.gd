@@ -31,6 +31,7 @@ func _ready() -> void:
 		paw.self_modulate = Color(9.0, 7.0, 5.0)       # the print is dark brown; here it has to shine
 		paw.modulate.a = 0.0
 		$Paws.add_child(paw)
+	for map in ["bumps", "colour"]: ResourceLoader.load_threaded_request("res://art/nature/%s.png" % map)          # a fifth of a second to unpack: beside the rest, not in its way
 	ResourceLoader.load_threaded_request(VALLEY)
 	Sound.mood("arrival")
 	$Fade.color.a = 1.0
