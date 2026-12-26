@@ -115,9 +115,10 @@ func acts(thing: Interactable) -> bool: return not rule(thing.id).get("do", []).
 func find(from: Vector3) -> Interactable:
 	for what: String in step.get("find", []):
 		if "?" in what and not holds(what.get_slice("?", 0)): continue
-		var id := what.get_slice("?", 1) if "?" in what else what; var best: Interactable
+		var id := what.get_slice("?", 1) if "?" in what else what; var best: Interactable; var room := id.trim_prefix("wake_")
+		var ids: Array = Home.todo(room) if room != id and room in Home.data.rooms and Home.dirty(room) else [id]
 		for thing: Interactable in get_tree().get_nodes_in_group("things"):
-			if thing.id.match(id) and thing.is_visible_in_tree() and prompt(thing) and not thing.rests() and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
+			if ids.any(func(one: String) -> bool: return thing.id.match(one)) and thing.is_visible_in_tree() and prompt(thing) and not thing.rests() and (best == null or from.distance_squared_to(thing.global_position) < from.distance_squared_to(best.global_position)): best = thing
 		if best: return best
 	return null
 
@@ -156,7 +157,9 @@ func run(actions: Array) -> void:
 			"farm":
 				var asked := Farm.act(words.slice(1))
 				if asked: _open_talk(asked)
-			"home": Home.act(words[1])
+			"home":
+				var asked := Home.act(words[1])
+				if asked: _open_talk(asked)
 			"gone": Game.set_flag("gone:" + _used.id)
 			"save": Game.save()
 			"life": _open_talk(_life(_used.id.trim_prefix("talk_"), words[1]))
@@ -195,6 +198,7 @@ func finish_talk(answer := -1) -> void:
 	if go.begins_with("market_"):
 		_open_talk(Market.talk(go.trim_prefix("market_")))
 	elif go.begins_with("farm_"): _open_talk(Farm.talk(go.trim_prefix("farm_")))
+	elif go.begins_with("home_"): _open_talk(Home.talk(go.trim_prefix("home_")))
 	elif go != "":
 		_open_talk(talks[go])
 	elif talk.is_empty() and _next.size():

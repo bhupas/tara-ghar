@@ -62,6 +62,17 @@ func test_what_is_left() -> void:
 	Game.set_flag("room_guest"); for id: String in Home.data.mends: if Home.data.mends[id].room == "guest": Game.set_flag("mended_" + id)
 	check(Home.left("guest").values().all(func(n: int) -> bool: return n == 0), "nothing left")
 
+func test_the_spark_leads_through_the_work() -> void:
+	for id: String in ["wake_library", "home_broom", "home_clear_GlobeSheet", "home_clear_Web7", "home_floor_library"]: var thing := Interactable.new(); thing.id = id; add_child(thing); thing.position.x = get_child_count()
+	Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "library")[0]; Game.give("books"); var next := func() -> String: var thing := Story.find(Vector3.ZERO); return thing.id if thing else "nothing"
+	check(next.call() == "home_broom", "first the broom, not " + next.call()); does("home_broom"); check(next.call() == "home_clear_GlobeSheet", "then the nearest: " + next.call()); does("home_clear_GlobeSheet"); check(next.call() == "home_clear_Web7", "the next: " + next.call())
+	tidy("library"); check(next.call() == "wake_library", "then the shelf: " + next.call())
+
+func test_the_market_sells_for_the_house() -> void:
+	Game.give("rupees", 40); check(Market.buy("decor_lime_ochre") and Game.count("decor_lime_ochre") == 1 and Game.count("rupees") == 20, "a pot of colour"); check(not Market.buy("decor_lime_sky"), "too dear")
+	check(Home.owned() == ["lime_ochre"] and "chest" in Home.rule("home_chest").prompt.to_lower() or Home.rule("home_chest").do, "in the chest: %s" % [Home.rule("home_chest")]); var talk := Home.talk("chest"); check(talk.choose.size() == 2 and talk.choose[0].do == ["home:hold_lime_ochre"], "%s" % [talk.choose])
+	check(Market.talk("home").choose.size() <= Farm.PAGE + 4, "in pages")
+
 func _floor() -> DustyFloor:
 	var floor := DustyFloor.new(); floor.id = "home_floor_library"; var shape := CollisionShape3D.new(); shape.name = "Shape"; shape.shape = BoxShape3D.new(); shape.shape.size = Vector3(4, 0.05, 5); shape.position = Vector3(2, -0.025, -2.5); floor.add_child(shape); add_child(floor); return floor
 

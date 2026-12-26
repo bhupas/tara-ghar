@@ -26,6 +26,9 @@ static func left(room: String) -> Dictionary:
 ## Nothing new comes into a room before this is false.
 static func dirty(room: String) -> bool: var todo := left(room); return todo.clear + todo.sweep > 0
 
+## What to do for that, as ids of things: first the broom.
+static func todo(room: String) -> Array: return ["home_broom"] if not Game.has_flag("has_broom") else data.cleared.get(room, []).map(func(thing: String) -> String: return "home_clear_" + thing) + data.rooms[room].get("sweep", []).map(func(floor: String) -> String: return "home_floor_" + floor)
+
 static func first(room: String) -> String: var todo := left(room); return data.words.first % (todo.clear + todo.sweep)
 
 static func rule(id: String) -> Dictionary:
@@ -40,10 +43,13 @@ static func rule(id: String) -> Dictionary:
 		"broom": return {} if Game.has_flag("has_broom") else {"prompt": words.broom, "do": do}
 		"mud": return {} if not begun else {"prompt": words.mud, "do": do} if Game.count("mud") < 6 else {"prompt": words.mud_full, "do": []}
 		"slates": return {} if not begun else {"prompt": words.slates, "do": do} if Game.count("slate") < 4 else {"prompt": words.slates_full, "do": []}
+		"chest": return {"prompt": words.chest, "do": do} if owned() else {"prompt": words.chest_empty, "do": []}
+		"easel": return {"prompt": words.easel, "do": do} if awake("art") else {}
 		"saw": return {} if not begun else {"prompt": words.saw, "do": do} if Game.count("log") else {"prompt": words.saw_none, "do": []}
 	return {}
 
-static func act(what: String) -> void:
+## Does it. What comes back is a talk to open, or {}.
+static func act(what: String) -> Dictionary:
 	var name := what.substr(what.find("_") + 1)
 	match what.get_slice("_", 0):
 		"clear":
@@ -59,6 +65,26 @@ static func act(what: String) -> void:
 		"mud": _do("dig", "pull"); Game.give("mud", 3)
 		"slates": _do("stone_set", "pull"); Game.give("slate", 2)
 		"saw": _do("chop", "hammer"); Game.take("log"); Game.give("plank", 2)
+		"chest": Story.run(["sound:drawer"]); return talk("chest")
+		"easel": Story.moment.emit("easel")
+		"hold": Decor.me.hold(name)
+	return {}
+
+# ---- things for the house (decor.gd)
+
+static func owned() -> Array: return Game.items.keys().filter(func(item: String) -> bool: return item.begins_with("decor_") and Game.items[item] > 0).map(func(item: String) -> String: return item.trim_prefix("decor_"))
+
+## Name, price and place of a thing: from the shelf, a pot of lime wash, or a picture of your own.
+static func thing(what: String) -> Dictionary:
+	if what.begins_with("picture_"): return {"name": data.words.picture % int(what.get_slice("_", 1)), "on": "wall"}
+	if what.begins_with("lime_"): return {"name": data.words.lime % data.limes[what.trim_prefix("lime_")].name, "on": "paint", "price": data.limes[what.trim_prefix("lime_")].price}
+	return data.things.get(what, {"name": what, "on": "floor"})
+
+static func for_sale() -> Array: return data.things.keys().filter(func(what: String) -> bool: return data.things[what].price > 0) + data.limes.keys().map(func(colour: String) -> String: return "lime_" + colour)
+
+static func talk(about: String) -> Dictionary:
+	var answers := owned().map(func(what: String) -> Dictionary: var n := Game.count("decor_" + what); return {"text": thing(what).name.capitalize() + (" (%d)" % n if n > 1 else ""), "do": ["home:hold_" + what]})
+	return {"lines": [["note", data.words.chest_line]], "choose": Farm.page(answers, "home_chest", int(about.get_slice(":", 1)) if ":" in about else 0) + [{"text": data.words.chest_done}]}
 
 static func _do(sound: String, hands: String) -> void: Story.run(["sound:" + sound]); Story.get_tree().call_group("hands", "act", hands)
 

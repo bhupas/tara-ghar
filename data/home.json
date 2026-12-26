@@ -25,10 +25,24 @@
   "Pots":   {"prompt": "Pick the pots up", "sound": "cup"}
 },
 "words": {
+  "page": "The house", "head": ["", "clear", "sweep", "mend", ""], "is_whole": "as good as new", "needs": "To mend it", "none": "none", "yours": "And then",
+  "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make"},
+  "stock": {"plank": ["Planks", "saw a log beside the wall of logs, or take old boards down"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
+  "chest_page": "A room without dust wakes when you bring it something. A room with nothing broken leaves you a present in the chest beside the stove. The market sells more: rugs, lamps, lime wash for the walls. Put them where you like. At the easel you can paint your own pictures.",
   "broom": "Take the broom", "no_broom": "Years of dust. There is a broom in the hall", "sweep": "Sweep",
   "first": "First clear and sweep the room (%d left)", "whole": "%s: as good as new. Something for the house lies in the chest.",
   "mud": "Dig some mud", "mud_full": "Both hands are full of mud", "slates": "Take two slates", "slates_full": "Four slates are heavy enough",
+  "chest": "Things for the house", "chest_empty": "Empty. Suntali sells things for the house at the market", "chest_line": "What goes where?", "chest_done": "Close the chest",
+  "easel": "Paint a picture", "paint_keys": "Hold the left button and paint.   Wheel: brush   F: colour   Space: take back   Esc: leave", "paint_touch": "Paint with your finger", "paint_full": "There are thirty pictures. No more frames", "picture": "my picture no. %d", "lime": "lime wash, %s",
+  "put": "Put down", "hang": "Hang up", "paint": "Paint", "turn": "Turn", "away": "Back into the chest", "move": "Move",
   "saw": "Saw a log into planks", "saw_none": "Needs a log from the wall"
+},
+"band": 0.95,
+"limes": {
+  "white": {"name": "white", "price": 15, "colour": "#e6ddcc"}, "red": {"name": "red earth", "price": 15, "colour": "#9c4632"}, "ochre": {"name": "ochre", "price": 20, "colour": "#d39a45"},
+  "rose": {"name": "rose", "price": 20, "colour": "#c98a86"}, "sky": {"name": "sky blue", "price": 25, "colour": "#7fa6bd"}, "leaf": {"name": "leaf green", "price": 25, "colour": "#87a06d"}
+},
+"things": {
 },
 "cleared": {
   "living":   ["DivanSheet", "OldTableSheet", "PorchLeaves", "Web0", "Web1", "Web2", "Web12", "Web13"],

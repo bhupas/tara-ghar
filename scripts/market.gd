@@ -22,7 +22,7 @@ static func sell(crop: String, amount: int) -> bool:
 	return true
 
 static func buy(item: String) -> bool:
-	var stall: Dictionary = [goods.animals, goods.timber, goods.farm, goods.buy].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
+	var stall: Dictionary = [goods.animals, goods.timber, goods.farm, goods.buy, home()].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
 		if item not in ["rice", "lentils"] or Game.count(item) > 0:
@@ -31,6 +31,12 @@ static func buy(item: String) -> bool:
 	if stall == goods.farm: Game.set_flag(item); Story.toast.emit(Farm.data.words.bought)
 	else: Game.give(item, stall[item].get("amount", 1))
 	return true
+
+## What Suntali has for the house: name and price are in data/home.json.
+static func home() -> Dictionary:
+	var shelf := {}
+	for what: String in Home.for_sale(): shelf["decor_" + what] = Home.thing(what)
+	return shelf
 
 ## The answers to choose from at a stall, in the same form as any other talk.
 static func talk(about: String) -> Dictionary:
@@ -42,12 +48,12 @@ static func talk(about: String) -> Dictionary:
 				if have:
 					var it: Dictionary = goods.sell[crop]
 					answers.append({"text": "Sell %d %s for %d rupees" % [have, it.one if have == 1 else it.many, have * price(crop)], "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
-		"buy", "animals", "timber", "farm":
-			var shelf: Dictionary = goods[stall]
+		"buy", "animals", "timber", "farm", "home":
+			var shelf: Dictionary = home() if stall == "home" else goods[stall]
 			for item: String in shelf:
 				if Game.has_flag(item) or Game.count(item) >= shelf[item].get("most", 1e9): continue
 				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
-			if stall == "buy": more = [{"text": "Planks, rope, slates ...", "go": "market_timber"}, {"text": "Tools and things for the farm ...", "go": "market_farm"}]
+			if stall == "buy": more = [{"text": "Planks, glass, slates ...", "go": "market_timber"}, {"text": "Things for the house ...", "go": "market_home"}, {"text": "Tools and things for the farm ...", "go": "market_farm"}]
 		"board":
 			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],
 				["note", goods.news[goods.news.keys().filter(func(lamps: String) -> bool: return Game.lamps.size() >= int(lamps)).back()]]]}        # the last thing that changed, see scripts/village/shown.gd

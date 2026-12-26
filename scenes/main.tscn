@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/fishing.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/moments.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/touch.tscn" id="13"]
+[ext_resource type="Script" path="res://scripts/house/decor.gd" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/house/canvas.tscn" id="15"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -22,6 +24,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.5, 80.91, 116.5)
 [node name="Farm" parent="." instance=ExtResource("7")]
 [node name="People" parent="." instance=ExtResource("9")]
 [node name="Baghchal" parent="." instance=ExtResource("10")]
+[node name="Decor" type="Node3D" parent="."]
+script = ExtResource("14")
 [node name="Player" parent="." instance=ExtResource("2")]
 [node name="Bike" parent="." instance=ExtResource("3")]
 [node name="UI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("4")]
@@ -31,3 +35,4 @@ player = NodePath("../Player")
 [node name="Touch" parent="." node_paths=PackedStringArray("ui", "player") instance=ExtResource("13")]
 ui = NodePath("../UI")
 player = NodePath("../Player")
+[node name="Canvas" parent="." instance=ExtResource("15")]

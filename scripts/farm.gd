@@ -4,7 +4,7 @@ class_name Farm
 ## rule() says what can be done with them now, act() does it, talk() asks what you would like.
 ## State in Game.flags: crate {what: how many}, wishes [numbers], make_<place> {what, n, ready}, last_<thing> day, tally {what: how many so far}, earned.
 
-static var data: Dictionary = Bed.FARM
+static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/farm.json"))          ## not Bed.FARM: which script loads first is not certain
 const TREATS := 1.7             ## a wish pays so many times the price
 const SEASON_DAYS := 8          ## after the end of the story
 const YEAR := {"winter": "spring", "spring": "monsoon", "monsoon": "autumn", "autumn": "winter", "dashain": "winter", "tihar": "winter"}

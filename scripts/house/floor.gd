@@ -17,7 +17,7 @@ var _time := 0.0
 var _left := 0.0              ## a short press is still one stroke
 
 func _ready() -> void:
-	add_to_group("floors"); set_process(false)
+	add_to_group("quiet"); set_process(false)
 	Game.flag_set.connect(func(flag: String, _on: Variant) -> void: if flag == "room_" + room.trim_suffix("2"): _at_once())
 	Game.loaded.connect(_at_once)
 	_at_once()
