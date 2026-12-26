@@ -41,7 +41,7 @@ func _at(id: String) -> void:
 	if thing == null: _true(false, "there is no " + id); return
 	var middle: Vector3 = thing.get_node("Shape").global_position
 	for far: float in [1.5, 1.2, 1.9]: for turn in 12:
-		var at := middle + Vector3(far, 0, 0).rotated(Vector3.UP, turn * TAU / 12.0); var up := Ground.height(at.x, at.z) if middle.y < Ground.height(at.x, at.z) + 2.5 else middle.y - 0.9
+		var at := middle + Vector3(far, 0, 0).rotated(Vector3.UP, turn * TAU / 12.0); var down := PhysicsRayQueryParameters3D.create(Vector3(at.x, middle.y + 0.3, at.z), Vector3(at.x, middle.y - 4.5, at.z), 1); var floor := player.get_world_3d().direct_space_state.intersect_ray(down); var up: float = floor.position.y if floor else Ground.height(at.x, at.z)
 		player.put(Vector3(at.x, up + 0.15, at.z), 0.0); await _wait(0.12)
 		var way := player.camera.global_position.direction_to(middle); player.yaw = atan2(-way.x, -way.z); player.pitch = asin(way.y); await _wait(0.2)
 		if player.aim == thing: return

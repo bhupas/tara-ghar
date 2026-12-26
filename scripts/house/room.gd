@@ -23,6 +23,7 @@ var _waking: Tween
 
 var _things: Array[GeometryInstance3D] = []
 var _walls: Array[GeometryInstance3D] = []
+var _painted: Array[GeometryInstance3D] = []        ## what takes the lime wash: the walls and the mud patches on them
 var _lights: Array[Light3D] = []        ## the ones that throw shadows
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 	set_quality(Settings.values.quality)
 	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		(_walls if seen.get_parent().name == "Walls" else _things).append(seen)
+		if seen.get_parent().name == "Walls" or String(get_path_to(seen)).contains("_wall/Whole"): _painted.append(seen)
 		if seen.name.contains("Door") or seen.name == "Arches": seen.layers = 1 << 14 + int(heart.y / 2.9)        # lit by the lamps of its own floor, from both sides
 		if seen.layers == 1: seen.layers = layer
 		elif seen.name == "Shade" or String(seen.name).trim_prefix("Cat") in SEEN_FROM_OUTSIDE: continue
@@ -78,7 +80,7 @@ func _paint(seconds: float) -> void:
 		var was: Color = _washed[part]; var now := Color(Home.data.limes[mine[part]].colour).srgb_to_linear() if part in mine else Color(0, 0, 0, 0)
 		if was == now: continue
 		if was.a == 0.0: was = Color(now, 0.0)
-		_washed[part] = now; var show := func(k: float) -> void: for wall in _walls: wall.set_instance_shader_parameter(part + "_colour", was.lerp(now, k))
+		_washed[part] = now; var show := func(k: float) -> void: for wall in _painted: wall.set_instance_shader_parameter(part + "_colour", was.lerp(now, k))
 		if seconds: create_tween().tween_method(show, 0.0, 1.0, seconds)
 		else: show.call(1.0)
 
