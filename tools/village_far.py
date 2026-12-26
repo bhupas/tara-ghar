@@ -95,7 +95,8 @@ def telescope():
     m.box('stone', (-.5, .3, e[2] + .55), (.5, .95, e[2] + 1.15), (.31, .30, .28), .5, 'D'); m.box('cloth', (-.45, .95, e[2] + .6), (.45, 1.05, e[2] + 1.1), (.16, .05, .10)); m.box('stone', (.72, .3, e[2] + .4), (1.1, 1.12, e[2] + .78), (.31, .30, .28), .5, 'D'); m.box('cloth', (.75, 1.12, e[2] + .43), (1.07, 1.2, e[2] + .75), (.44, .26, .05))
     for i in range(3): m.slab('stone', (0, .22 - .1 * i, 4.75 + .55 * i), .8, .36, .3, (.30, .30, .27), 0, 7, .1)
     for i in range(7): a = i * .9 + .4; m.foot((math.sin(a) * 4.7, 0, math.cos(a) * 4.7), (math.sin(a + .75) * 4.7, 0, math.cos(a + .75) * 4.7), 5); m.rock('stone', (math.sin(a) * 5.4, .1, math.cos(a) * 5.4), G.uniform(.2, .5, 3), stone, .4, 7, 4)
-    box = solid('Telescope', [((-3.6, -1, -3.6), (3.6, .32, 3.6)), ((-3.1, 0, -3.1), (3.1, .64, 3.1)), ((-2.6, 0, -2.6), (2.6, .96, 2.6)), ((-1.95, .9, -1.95), (1.95, 1.35, 1.95))] + [((x - .35, 1, -1.3), (x + .35, 5.7, 1.3)) for x in (-1.62, 1.62)] + [((-.5, 0, e[2] + .5), (.5, 1.05, e[2] + 1.15)), ((.7, 0, e[2] + .4), (1.12, 1.2, e[2] + .8))])
+    box = solid('Telescope', [((x - .35, 1, -1.3), (x + .35, 5.7, 1.3)) for x in (-1.62, 1.62)] + [((-.5, 0, e[2] + .5), (.5, 1.05, e[2] + 1.15)), ((.7, 0, e[2] + .4), (1.12, 1.2, e[2] + .8))])
+    for r, y in ((4.5, .32), (3.85, .64), (3.2, .96), (2., 1.35)): box.lathe('paint', [(r, -1.), (r, y), (0, y)], (1, 1, 1), 10, False)          # round like the stone: a square's corner would stand in front of the half steps
     for i in range(3):                                                        # half steps, so that you can walk up to the turning table
         for o in (m, box):
             with o.pen(0, 0, 0, -.75): q = 4.36 - .62 * i; o.box('stone' if o is m else 'paint', (-.75, -.8 if i == 0 else .32 * i - .1, q - .3), (.75, .32 * i + .16, q + .34), np.array(stone) * 1.1, .7, 'D')

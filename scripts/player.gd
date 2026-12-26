@@ -131,7 +131,7 @@ func _climb(delta: float) -> void:
 	if not is_on_floor() or ahead.length() < 0.004 or not test_move(global_transform, ahead * 2.0):
 		return
 	var up := global_transform.translated(Vector3.UP * STEP)
-	var far := ahead.normalized() * maxf(ahead.length(), 0.08)
+	var far := ahead.normalized() * maxf(ahead.length(), 0.12)          # less, and a round body leans on the edge of the step as on a steep slope
 	if test_move(global_transform, Vector3.UP * STEP) or test_move(up, far):
 		return
 	var hit := KinematicCollision3D.new()
