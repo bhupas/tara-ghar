@@ -31,7 +31,7 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   `flags`, `items`, `lamps`. Signals `flag_set`, `item_changed`, `lamp_lit`, `weather_changed`, `loaded`. On `loaded`, show the
   saved state at once, without animation. Keep your own remembered things as flags, e.g. `Game.set_flag("bed_3", {...})`.
 - **`Ground`** (static): `height(x,z)`, `on(x,z)`, `normal(x,z)`, `kind(x,z)`, `water_depth(x,z)`, `surface(x,z)`, `world`.
-- **`Interactable`** (`scripts/interactable.gd`): an Area3D on layer 3 with `id` and `prompt`. The player looks at it, sees the
+- **`Interactable`** (`scripts/interactable.gd`): an Area3D on layer 3 with `id` and `prompt`. While it has no prompt it hides nothing that lies behind it or in the same place. The player looks at it, sees the
   prompt and calls `use()`. Things that only move themselves (a drawer, a tap) connect `used` and do it. Story things only
   need the right `id`; core listens.
 - **`Lamp`** (`scenes/lamp.tscn`): put one inside a lamp model and give it its number from PLAN.md. `id = 0` is always on. No

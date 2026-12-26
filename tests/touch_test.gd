@@ -117,6 +117,8 @@ func _taps(ui: UI, player: Player) -> void:
 	stand.call(6.0, 0.35); await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _wait(0.3); _finger(0, true, Vector2(300, 800)); await _move(0, Vector2(300, 800), Vector2(300, 930)); _finger(0, false, Vector2(300, 930)); await _wait(2.5); _true(player.bike == null, "the stick ends the walk")
 	stand.call(1.9, 0.5); player.pitch = -0.3; await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _until(func() -> bool: return player.bike != null, 1.5, "near by one tap is enough"); await _wait(0.3); player.get_off(); await _wait(0.3)
 	stand.call(1.6, 0.0); player.pitch = -0.4; await _wait(0.4); _true(player.aim == saddle and _word("use") == "Ride", "the round button says what it does (%s)" % _word("use"))
+	var book := Interactable.new(); var shape := CollisionShape3D.new(); shape.shape = BoxShape3D.new(); shape.shape.size = Vector3.ONE * 1.8; book.add_child(shape); ui.add_child(book); book.global_position = saddle.centre(); await _wait(0.4)
+	_true(player.aim == saddle, "a thing with nothing to do does not hide what lies in the same place"); book.free()
 	player.yaw += 2.5; await _wait(0.3); _true("use" not in _shown(), "and it goes when there is nothing to use"); if ui.mode != "play": _true(false, "still playing: " + ui.mode)
 
 ## What you have done is written down a moment later, and the glass says so.

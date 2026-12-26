@@ -147,7 +147,10 @@ func surface() -> String:
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4, [get_rid()])
 	ray.collide_with_areas = true
-	return get_world_3d().direct_space_state.intersect_ray(ray)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	while hit and hit.collider is Interactable and Story.prompt(hit.collider) == "":          # nothing to do there: it does not hide what is behind it, or in the same place
+		ray.exclude = ray.exclude + [hit.rid]; hit = get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit
 
 ## What lies under a finger: the thing itself, or the nearest one beside the fingertip that nothing hides.
 func under(glass: Vector2) -> Interactable:
@@ -194,9 +197,9 @@ func _look_for_things() -> void:
 			near.collide_with_areas = true
 			near.collide_with_bodies = false
 			near.transform.origin = (hit.position if hit else to) + camera.global_basis.z * 0.15
-			for other in space.intersect_shape(near, 4):
-				if other.collider is Interactable and other.collider != seat and not other.collider.is_in_group("quiet"): found = other.collider
-			if found == null or Story.prompt(found) == "": found = quiet
+			for other in space.intersect_shape(near, 8):
+				if other.collider is Interactable and other.collider != seat and not other.collider.is_in_group("quiet") and Story.prompt(other.collider) != "": found = other.collider
+			if found == null: found = quiet
 	var prompt := Story.prompt(found) if found and found != seat else ""
 	if prompt == "": found = null
 	if found != aim or prompt != aim_prompt:
