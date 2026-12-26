@@ -151,7 +151,7 @@ def pane(id):
                 l, b = G.uniform(.12, .42), G.uniform(.1, .2); a = P(x, y); q = [P(x - dy * b, y - dx * b), P(x + dy * b, y + dx * b), P(x + dx * l + G.normal(0, .05), y + dy * l + G.normal(0, .05))]; two(e, "glass", [np.clip(q, P(0, 0), P(1, 1))]); [beam(n, "paint", q[z_], q[2], .004, V(.62, .7, .7), h=.004, caps=False) for z_ in (0, 1)]
         new = piece(id, k + 1, at); frame(new, side, mid, h[1], wall); q = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)]; new.quads("glass", [q, q[::-1]]); b = .014          # a clean pane in a bed of fresh putty
         for a, c in (((0, 0), (1, 0)), ((1, 0), (1, 1)), ((1, 1), (0, 1)), ((0, 1), (0, 0))): beam(new, "paint", P(*a, .012), P(*c, .012), b, CREAM * 1.25, h=.02, caps=False)
-    n.put(); soak(e, room, side, most(*[drip(h[0] + w * x, h[1] + .04, .1, .55 + .35 * x, 1.) for x in (.12, .5, .9)]), DAMP, a=(h[0] - .3, h[2] + .3), z=(max(F[ROOMS[room][4]] + .13, h[1] - 1.), h[1] - .02), cell=.1)          # years of rain have run down under it
+    n.put(); e.put(); soak(e, room, side, most(*[drip(h[0] + w * x, h[1] + .04, .1, .55 + .35 * x, 1.) for x in (.12, .5, .9)]), DAMP, a=(h[0] - .3, h[2] + .3), z=(max(F[ROOMS[room][4]] + .13, h[1] - 1.), h[1] - .02), cell=.1)          # years of rain have run down under it
 
 def shelf_(id, room, at, yaw, w, kind):
     """A shelf that hangs from its last nail, and everything on it has slid to the end."""
@@ -183,6 +183,7 @@ def stubs(n, top, h, k, c, along="x", room=.5):
     x0, y0, x1, y1 = h; e = np.linspace(y0, y1, k + 1); w = (e[1] - e[0]) - .006
     for a in (e[1:] + e[:-1]) / 2:
         for x, s in ((x0, 1), (x1, -1)): l = room * (x1 - x0) * G.uniform(.03, .62); p, q = top(x, a), top(x + s * l, a); beam(n, "wood", p - (q - p) * .06, q, w, one(c, .14), h=.024); d = (q - p) / l; [beam(n, "wood", q + V(0, y, 0), q + V(0, y, 0) + d * G.uniform(.03, .16), w / 3, one(FRESH, .15), h=.02, w2=.15) for y in (-w / 3, 0, w / 3)]
+RAIN = (.5, 2.98)          # of the kitchen's south wall: what the rain has done there goes with the hole in the roof, not when the room wakes
 def roof_holes():
     # kitchen: you look up through two layers of broken boards into the sky
     h = KITCHEN_HOLE; m = V((h[0] + h[2]) / 2, (h[1] + h[3]) / 2); S, nu, nv = SLOPES["roof"]; on = lambda x, y, d=0.: S(np.float64((x + 1.35) / 13.35), np.float64((y - 5.2) / 4.3), np.float64(d)); ceil = lambda x, y: V(x, y, float(roof(y)) - .235); z = ceil(*m)[2]
@@ -194,7 +195,7 @@ def roof_holes():
     v = np.linspace(0, 1, 7); P = top[:, None] * (1 - v[None, :, None]) + bot[:, None] * v[None, :, None]; Q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:]); k = np.repeat(v[None], 29, 0); nn = np.stack([np.cos(t)[:, None] / (.66 + .14 * v), np.sin(t)[:, None] / (.3 + .2 * v), 0 * k], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); e.quads("shaft", Q(P), (1, 1, 1), Q(nn), np.stack([Q(np.minimum(.3 + 4 * k, 1.12 - .95 * k)), Q(0 * k)], -1))
     a, r = np.meshgrid(t, np.linspace(0, 1, 6), indexing="ij"); P = np.stack([foot[0] + np.cos(a) * r * .95, foot[1] + np.sin(a) * r * .62, 0 * a + f + .006], -1); e.quads("shaft", Q(P), (1, 1, 1), np.broadcast_to(Z, (28 * 5, 4, 3)), np.stack([Q((1 - r) ** 1.6), Q(0 * r + 1)], -1))          # and the bright patch it makes on the floor
     pool(e, (foot[0] - .02, foot[1], f + .002), 1.3, .9, DAMP * 1.15, 1.1); puddle(e, V(foot[0] - .05, foot[1] - .02, f), .42, .27, 3)
-    soak(e, "kitchen", "s", most(drip(1.3, 9., .3, 2.2), drip(2.05, 9., .35, 1.5), drip(2.6, 9., .25, 2.4)), DAMP, a=(.6, 2.95))
+    soak(e, "kitchen", "s", most(drip(1.3, 9., .3, 2.2), drip(2.05, 9., .35, 1.5), drip(2.6, 9., .25, 2.4)), DAMP, a=(.6, 2.95)); soak(e, "kitchen", "s", flakes(13), BARE, 1., a=RAIN)
     for k in range(4):
         y0, y1 = h[1] + (h[3] - h[1]) * k / 4 - .03 * (k == 0), h[1] + (h[3] - h[1]) * (k + 1) / 4 + .03 * (k == 3); n = piece("kitchen_roof", k + 1, ceil(m[0], (y0 + y1) / 2)); p, q = ceil(h[0] - .03, (y0 + y1) / 2), ceil(h[2] + .03, (y0 + y1) / 2); dy = V(0, (y1 - y0) / 2, float(roof(y1) - roof(y0)) / 2); c = one(FRESH * .8, .1); d = V(0, 0, .02)
         outward(n, "wood", [np.array([[p - dy, q - dy, q + dy, p + dy], [p - dy + d, q - dy + d, q + dy + d, p + dy + d], [p - dy, q - dy, q - dy + d, p - dy + d]])], (p + q) / 2 + d / 2, c); q = [on(x, y, -.025) for x, y in ((h[0], y0), (h[2], y0), (h[2], y1), (h[0], y1))]; towards(n, "wood", [q], (*m, 99), OLD); slates(n, "roof", [x for x in KITCHEN_SLATES if x[1] == 5 + k])
@@ -312,7 +313,7 @@ def worn():
             for j, side in enumerate("wsen"):
                 a, b = (y0, y1) if side in "we" else (x0, x1); H = ROOMS[room][5 + j]; seed = i * 4 + j; under = [drip(h[0] + (h[2] - h[0]) * x, h[1] + .02, .09, G.uniform(.45, .8), 1.) for h in H if h[1] > f + .3 for x in (.06, .94)]
                 falls = [drip(p, top + .05, G.uniform(.12, .38), G.uniform(.7, 2.4), G.uniform(.9, 1.2)) for p in (a + .1, b - .12, *G.uniform(a, b, 1 + int((b - a) / 3)))]
-                soak(n, room, side, most(*falls, *under), DAMP); soak(n, room, side, rising(f + .02, seed), MOULD, z=(f + .13, f + 1.2)); soak(n, room, side, flakes(seed), BARE, 1., skip=[w[2] for w in WOUNDS.values() if w[:2] == (room, side)])
+                rain = room == "kitchen" and side == "s"; soak(n, room, side, most(*falls[:0 if rain else None], *under), DAMP); soak(n, room, side, rising(f + .02, seed), MOULD, z=(f + .13, f + 1.2)); soak(n, room, side, flakes(seed), BARE, 1., skip=[w[2] for w in WOUNDS.values() if w[:2] == (room, side)] + [(RAIN[0], f, RAIN[1], top + 1)] * rain)
                 o, u, look = side_of(room, side); at = lambda p, deep=0., o=o, u=u, look=look: V(*o) + np.asarray(p)[..., :1] * u + np.asarray(p)[..., 1:] * Z + look * deep; ok = (lambda p, H=H, a=a, b=b: a + .02 < p[0] < b - .02 and f + .14 < p[1] < min(top, f + 2.6) - .02 and not any(h[0] - .1 < p[0] < h[2] + .1 and h[1] - .1 < p[1] < h[3] + .1 for h in H)); n.mark = (2, 1)
                 for h in H:
                     if h[1] > f + .3: crack(n, at, ok, (h[0] - .12, h[3] + .12), 2.3 + G.normal(0, .3), G.uniform(.4, 1.1), .006, at(V(h[0], h[1]), 2.), "stain")
