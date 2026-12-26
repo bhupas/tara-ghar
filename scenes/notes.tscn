@@ -13,7 +13,7 @@ size = Vector3(0.36, 0.42, 0.56)
 [node name="Notes" type="Node3D" unique_id=574580840]
 
 [node name="Bridge" type="Area3D" parent="." unique_id=809542154]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.8, 43.95, 59.22)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.84, 43.95, 59.22)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
