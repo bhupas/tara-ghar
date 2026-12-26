@@ -309,7 +309,7 @@ func test_the_whole_story() -> void:
 		if Story.step.id not in seen: seen.append(Story.step.id)
 		if Story.step.id == "live": print("  the end on day %d" % Game.day); break
 	var dark := range(1, 109).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)
-	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
+	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); Story.start(); check(Story.step.id == "live", "and is still over after Continue; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
 	check(Home.data.rooms.keys().all(func(room: String) -> bool: return Game.has_flag("whole_" + room)), "every room is whole")
 	check(Story.asks.all(func(ask: Dictionary) -> bool: return ask.has("farm") or Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
 	Story.moment.disconnect(hear)

@@ -47,7 +47,7 @@ func start() -> void:
 	for s: Dictionary in steps:
 		if s.id == Game.flags.get("step", ""):
 			step = s
-	if step == steps[-1]:          # an old save stands at the end: give it what has been written since
+	if step == steps[-1] and not Game.has_flag("new_year"):          # an old save stands at the end of a shorter story: give it what has been written since
 		step = steps.slice(steps.find_custom(func(s: Dictionary) -> bool: return s.id == "clapper") + 1).filter(func(s: Dictionary) -> bool: return not s.until.all(holds))[0]
 	step_changed.emit(step)
 
