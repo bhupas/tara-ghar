@@ -53,6 +53,11 @@ func test_a_whole_room_gives_something() -> void:
 	check(Game.has_flag("whole_prayer") and Game.count("decor_marigold_string") == 1 and said.any(func(words: String) -> bool: return "Prayer room" in words), "whole: %s" % [said])
 	Home.pieces.balcony_floor = 1; Home.pieces.balcony_rail = 1; Game.give("plank", 2); does("home_mend_balcony_floor"); does("home_mend_balcony_rail"); check(not Game.has_flag("whole_balcony"), "it still sleeps"); Game.set_flag("room_balcony"); check(Game.has_flag("whole_balcony"), "whole when it wakes")
 
+func test_the_whole_house() -> void:
+	for room: String in Home.data.rooms: Game.set_flag("room_" + room); check(Story.talk.is_empty(), "not yet: " + room); for id: String in Home.data.mends: if Home.data.mends[id].room == room: Game.set_flag("mended_" + id)
+	for room: String in Home.data.rooms: Home.look(room)
+	check(Story.talk == Story.talks.house_whole, "the neighbours come"); Story.finish_talk(); check(Game.count("decor_star_map") == 1, "with a present")
+
 func test_material_is_near() -> void:
 	does("home_mud"); check(Game.count("mud") == 3, "mud"); does("home_mud"); check(Game.count("mud") == 6 and Story.rule("home_mud").do == [], "both hands full"); does("home_slates"); check(Game.count("slate") == 2, "slates")
 	check(Story.rule("home_saw").do == [], "nothing to saw"); Game.give("log"); does("home_saw"); check(Game.count("log") == 0 and Game.count("plank") == 2, "sawn")

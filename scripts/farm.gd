@@ -145,9 +145,9 @@ static func recipe(what: String, times := 1) -> String:
 	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
 
 ## Long lists come in pages.
-static func page(answers: Array, go: String, from: int) -> Array:
-	if answers.size() <= PAGE + 1: return answers
-	return answers.slice(from, from + PAGE) + [{"text": data.words.more, "go": "%s:%d" % [go, from + PAGE if from + PAGE < answers.size() else 0]}]
+static func page(answers: Array, go: String, from: int, most := PAGE) -> Array:
+	if answers.size() <= most + 1: return answers
+	return answers.slice(from, from + most) + [{"text": data.words.more, "go": "%s:%d" % [go, from + most if from + most < answers.size() else 0]}]
 
 # ---- the night
 

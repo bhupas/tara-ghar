@@ -60,4 +60,4 @@ static func talk(about: String) -> Dictionary:
 	var line := "You have %d rupees." % Game.count("rupees")
 	if stall == "sell" and answers.is_empty():
 		return {"lines": [["market", "Nothing to sell? Then sit. Sitting is free."]]}
-	return {"lines": [["market", line]], "choose": Farm.page(answers, "market_" + stall, from) + more + [{"text": "That is all, thank you"}]}
+	return {"lines": [["market", line]], "choose": Farm.page(answers, "market_" + stall, from, Farm.PAGE + (2 - more.size() if more else 0)) + more + [{"text": "That is all, thank you"}]}
