@@ -163,7 +163,12 @@ func test_ground_knows_the_valley() -> void:
 
 # ---- the story and the market
 
+## A room is cleaned first, by the same rules (home_test.gd has the details).
+func _tidy(room: String) -> void:
+	for turn in 2: for id: String in (Home.todo(room) if room in Home.data.rooms and Home.dirty(room) else []): if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_")) else: Story.run(Story.rule(id).do)
+
 func _do(id: String) -> void:
+	if id.begins_with("wake_"): _tidy(id.trim_prefix("wake_"))
 	var thing := Interactable.new()
 	thing.id = id
 	add_child(thing)

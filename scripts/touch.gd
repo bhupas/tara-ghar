@@ -46,9 +46,9 @@ func _buttons() -> Array:
 	if ui.mode == "game": return [all[0], ["use", "Use", end - Vector2(180, 170), 96.0], ["jump", "Jump", end - Vector2(385, 110), 68.0]]
 	if ui.mode != "play": return []
 	var riding := player.bike != null
-	all.append(["use", "Get off" if riding else "Use", end - Vector2(180, 170), 96.0])
-	all.append(["jump", "Stand up" if player.seat else "Hop" if riding else "Jump", end - Vector2(385, 110), 68.0])
-	if riding or ui.chooses_seed(): all.append(["bell", "Bell" if riding else "Seeds", end - Vector2(150, 390), 60.0])
+	all.append(["use", "Get off" if riding else "Put" if Decor.held else "Use", end - Vector2(180, 170), 96.0])
+	all.append(["jump", "Back" if Decor.held else "Stand up" if player.seat else "Hop" if riding else "Jump", end - Vector2(385, 110), 68.0])
+	if riding or ui.other(): all.append(["bell", "Bell" if riding else ui.other(), end - Vector2(150, 390), 60.0])
 	return all
 
 func _input(event: InputEvent) -> void:
@@ -91,7 +91,7 @@ func _tap(at: Vector2) -> void:
 		"game": get_tree().call_group("tapped", "tap", at)
 		"play":
 			if _on_map(at): _click("notebook")
-			elif player.aim: _click("use")
+			elif player.aim or Decor.held: _click("use")
 		"talk":
 			var answers := ui.answers.get_children()
 			for i in answers.size(): if answers[i].get_global_rect().grow(20.0).has_point(at): ui._choose(i); return _click("use")
@@ -128,7 +128,7 @@ var _was := []
 func _process(_delta: float) -> void:
 	if not on: return
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
-	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.chooses_seed()]
+	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.other(), Decor.held]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
 	_was = now; pad.queue_redraw()

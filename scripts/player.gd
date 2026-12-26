@@ -41,6 +41,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("use"):
 		_use()
+	elif event.is_action_pressed("jump") and Decor.held: Decor.me.drop()
 	elif event.is_action_pressed("jump") and seat: stand_up()
 	elif event.is_action_pressed("bell") and bike: Sound.play("bell_bike", null)
 
@@ -52,6 +53,7 @@ func _turn(by: Vector2) -> void:
 func _use() -> void:
 	if bike:
 		if absf(bike.speed) < 4.0: get_off()
+	elif Decor.held: Decor.me.put()
 	elif aim:
 		var thing := aim
 		if thing is Bike.Saddle: get_on(thing.get_parent())
@@ -91,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, go.x, ease)
 	velocity.z = lerpf(velocity.z, go.z, ease)
 	if is_on_floor():
-		if Input.is_action_just_pressed("jump") and not frozen:
+		if Input.is_action_just_pressed("jump") and not frozen and not Decor.held:
 			velocity.y = 4.2
 			Sound.play("hop", null, -8.0)
 	else:
@@ -132,14 +134,15 @@ func surface() -> String:
 
 func _look_for_things() -> void:
 	var found: Interactable = null
-	if not bike and not frozen:
+	if not bike and not frozen and not Decor.held:
 		var space := get_world_3d().direct_space_state
 		var from := camera.global_position
 		var to := from - camera.global_basis.z * REACH
 		var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4, [get_rid()])
 		ray.collide_with_areas = true
 		var hit := space.intersect_ray(ray)
-		if hit and hit.collider is Interactable:
+		var quiet: Interactable = hit.collider if hit and hit.collider is Interactable and hit.collider.is_in_group("quiet") else null          # a floor to sweep, a rug of your own: only when nothing else is near
+		if hit and hit.collider is Interactable and not quiet:
 			found = hit.collider
 		else:                      # a little forgiving: something close beside the exact middle also counts
 			var near := PhysicsShapeQueryParameters3D.new()
@@ -151,7 +154,8 @@ func _look_for_things() -> void:
 			near.collide_with_bodies = false
 			near.transform.origin = (hit.position if hit else to) + camera.global_basis.z * 0.15
 			for other in space.intersect_shape(near, 4):
-				if other.collider is Interactable and other.collider != seat: found = other.collider
+				if other.collider is Interactable and other.collider != seat and not other.collider.is_in_group("quiet"): found = other.collider
+			if found == null or Story.prompt(found) == "": found = quiet
 	var prompt := Story.prompt(found) if found and found != seat else ""
 	if prompt == "": found = null
 	if found != aim or prompt != aim_prompt:

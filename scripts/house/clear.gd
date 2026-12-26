@@ -6,13 +6,14 @@ extends Interactable
 
 func _ready() -> void:
 	add_to_group("clear")
-	Game.flag_set.connect(func(flag: String, _on: Variant) -> void: if flag == "off_" + thing.name: _off())
+	Game.flag_set.connect(func(flag: String, _on: Variant) -> void: if flag == "off_" + thing.name: _off() elif flag.begins_with("room_"): _look())
 	Game.loaded.connect(_at_once)
 	_at_once()
 
 func _at_once() -> void:
-	var gone := Game.has_flag("off_" + thing.name)
-	thing.visible = not gone; collision_layer = 0 if gone else 4
+	thing.visible = not Game.has_flag("off_" + thing.name); _look()
+
+func _look() -> void: collision_layer = 0 if Story.rule(id).is_empty() else 4
 
 ## It lets go at the top, slides down and is gone in its own dust.
 func _off() -> void:

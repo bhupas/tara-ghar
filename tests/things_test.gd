@@ -10,6 +10,11 @@ func _ready() -> void:
 	for node in main.find_children("*", "Lamp", true, false): lamps[(node as Lamp).id] = true
 	for id: String in Story.things: if id not in there and not id.begins_with("talk_") and id != "hang_door": missing.append("thing " + id)          # the fallen door makes hang_door itself
 	for lamp: String in Story.jobs: for n in range(1, int(Story.jobs[lamp].count) + 1): if "job_%s_%d" % [lamp, n] not in there: missing.append("job_%s_%d" % [lamp, n])
+	for id: String in Home.data.mends: if "home_mend_" + id not in there: missing.append("broken place " + id)
+	for room: String in Home.data.cleared: for thing: String in Home.data.cleared[room]: if "home_clear_" + thing not in there: missing.append("to clear: " + thing)
+	for room: String in Home.data.rooms: for floor: String in Home.data.rooms[room].get("sweep", []): if "home_floor_" + floor not in there: missing.append("floor of " + floor)
+	for id: String in ["broom", "chest", "easel", "saw", "mud", "slates"]: if "home_" + id not in there: missing.append("home_" + id)
+	for what: String in Home.data.things.keys() + Home.data.rooms.values().map(func(room: Dictionary) -> String: return room.gift): if not ResourceLoader.exists(Decor.MODELS % what) or what not in Home.data.things: missing.append("thing for the house: " + what)
 	for lamp in range(1, 109): if lamp not in lamps: missing.append("lamp %d" % lamp)
 	for step: Dictionary in Story.steps: for what: String in step.get("find", []): var id := what.get_slice("?", 1) if "?" in what else what; if not there.keys().any(func(one: String) -> bool: return one.match(id)) and id != "hang_door": missing.append("%s, which the spark of step %s looks for" % [id, step.id])
 	for step: Dictionary in Story.steps + Story.asks: if step.at and UI.place(step.at) == Vector3.ZERO: missing.append("place %s of %s" % [step.at, step.id])
