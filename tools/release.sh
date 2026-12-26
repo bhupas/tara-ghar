@@ -6,6 +6,7 @@
 set -e; cd "$(dirname "$0")/.."; page=bhupas/tara-ghar
 [[ $1 =~ ^[0-9]+\.[0-9]+$ && -n $2 ]] || { echo 'Like this:  bash tools/release.sh 1.1 "What is new"'; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first."; exit 1; }
+git fetch -q origin main; git merge-base --is-ancestor FETCH_HEAD HEAD || { echo "Merge main first: git merge FETCH_HEAD (the last version is not in this branch)."; exit 1; }
 ! gh release view "v$1" --repo $page > /dev/null 2>&1 || { echo "There is a version $1 already."; exit 1; }
 bash tools/test.sh
 code=$(($(sed -n 's/^version.code=//p' export_presets.cfg) + 1))          # a phone refuses a lower number than it has
