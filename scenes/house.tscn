@@ -627,7 +627,7 @@ size = Vector3(1.4492, 1.1742, 1.4612)
 size = Vector3(0.8203, 0.86, 0.8201)
 
 [sub_resource type="BoxShape3D" id="s100"]
-size = Vector3(1.5506, 1.1582, 1.0923)
+size = Vector3(1.5506, 1.1582, 0.8122)
 
 [sub_resource type="BoxShape3D" id="s101"]
 size = Vector3(1.2611, 0.2394, 1.1249)
@@ -2536,7 +2536,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("s99")
 
 [node name="RadioSheet" type="Area3D" parent="ReadingNook/Clear"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6334, 4.0019, -8.5825)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6334, 4.0019, -8.4424)
 script = ExtResource("e52")
 id = "home_clear_RadioSheet"
 what = NodePath("../../Asleep/RadioSheet")

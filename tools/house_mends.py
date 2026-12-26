@@ -17,8 +17,8 @@ def lump(n, mat, at, s, c):
     outward(n, mat, [np.array([p[list(i)]]) for i in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))], p.mean(0), c)
 def splinters(n, x0, x1, y, way, z, long, c=FRESH, k=5, t=.03):
     """The torn end of a board that runs along y: thin teeth, light where the wood has just broken."""
-    e = np.linspace(x0, x1, k + 1)
-    for a, b in zip(e, e[1:]): l = G.uniform(.15, 1.) * long; beam(n, "wood", ((a + b) / 2, y - way * .01, z - t / 2), ((a + b) / 2 + G.normal(0, .008), y + way * l, z - t / 2 - G.uniform(0, .008)), b - a, one(c, .15), h=t, w2=.15)
+    w = np.cumsum(np.r_[0, G.uniform(.35, 1.6, k)]); e = x0 + (x1 - x0) * w / w[-1]
+    for a, b in zip(e, e[1:]): l = (.12 + .88 * G.random() ** 2) * long; m = (a + b) / 2; beam(n, "wood", (m, y - way * .01, z - t / 2), (m + G.normal(0, .012), y + way * l, z - t / 2 - G.uniform(0, .008)), b - a, one(c * G.uniform(.55, 1.), .1), h=t, w2=G.uniform(.05, .6))
 @contextlib.contextmanager
 def tilted(n, at, deg):
     """What follows is built from this point of the place set by put(), its x axis lifted by deg."""
@@ -61,17 +61,17 @@ def crack(n, at, ok, p, way, L, w, eye, mat="plaster"):
     k = max(4, int(L / .06)); t = way + np.cumsum(G.normal(0, .42, k)) * .8; q = np.concatenate([[p], np.asarray(p) + np.cumsum(np.stack([np.cos(t), np.sin(t)], 1) * L / k, 0)]); far = next((i for i, x in enumerate(q) if not ok(x)), k + 1)
     if far < 3: return
     q = q[:far]; d = np.gradient(q, axis=0); d = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1, keepdims=True) * (w * np.linspace(1, .1, len(q)))[:, None]; a, b = at(q - d, .003), at(q + d, .003); towards(n, mat, np.stack([a[:-1], a[1:], b[1:], b[:-1]], 1), eye, DARK * 1.6)
-def rubble(n, at, h, eye):
+def rubble(n, at, h, eye, mat="plaster"):
     """Field stones of all sizes laid in mud, as the old walls are: every stone its own shape and tone."""
     from scipy.spatial import Voronoi
     s = V(.33, .22); lo, hi = V(h[0], h[1]), V(h[2], h[3]); k = np.maximum(np.ceil((hi - lo) / s), 1).astype(int); g = np.stack(np.meshgrid(np.arange(k[0]), np.arange(k[1]), indexing="ij"), -1).reshape(-1, 2) + .5; g[:, 0] += (g[:, 1] % 2 - .5) * .5; p = g / k + G.uniform(-.3, .3, g.shape) / k; p = np.clip(p, .02, .98); m = len(p)
-    vor = Voronoi(np.concatenate([p, p * V(-1, 1), p * V(1, -1), V(2, 0) + p * V(-1, 1), V(0, 2) + p * V(1, -1)]) * V(1., .72))
+    W = (hi - lo) * V(1., 1.35); vor = Voronoi(np.concatenate([p, p * V(-1, 1), p * V(1, -1), V(2, 0) + p * V(-1, 1), V(0, 2) + p * V(1, -1)]) * W)
     for i in range(m):
-        q = vor.vertices[vor.regions[vor.point_region[i]]] / V(1., .72); q = lo + np.clip(q, 0, 1) * (hi - lo); c = q.mean(0); q = q[np.argsort(np.arctan2(*(q - c).T[::-1]))]; f = np.roll(q, -1, 0); q = np.stack([q * .72 + f * .28, q * .28 + f * .72], 1).reshape(-1, 2); e = q - c; L = np.linalg.norm(e, axis=1).mean()
+        q = vor.vertices[vor.regions[vor.point_region[i]]] / W; q = lo + np.clip(q, 0, 1) * (hi - lo); c = q.mean(0); q = q[np.argsort(np.arctan2(*(q - c).T[::-1]))]; f = np.roll(q, -1, 0); q = np.stack([q * .72 + f * .28, q * .28 + f * .72], 1).reshape(-1, 2); e = q - c; L = np.linalg.norm(e, axis=1).mean()
         if L < .035: continue
         D = G.uniform(.03, .062); t = G.normal(0, .12, 2); up = lambda r, d: at(c + e * r, -.103 + d * (1 + e @ t / L)); w = 1 - .011 / L; K = V(*STONES[G.integers(len(STONES))]) * G.uniform(.75, 1.2); j = np.roll(np.arange(len(q)), -1); a, b, d = up(w, 0.), up(w * .93, D * .65), up(w * .66, D)
-        for x, y, z in ((a, b, .5), (b, d, .85)): towards(n, "plaster", np.stack([x, x[j], y[j], y], 1), eye, np.clip(K * z * (1 + .35 * np.sin(np.arctan2(e[:, 1], e[:, 0])))[:, None], 0, 1))
-        towards(n, "plaster", np.stack([d, d[j], np.repeat(at(c, -.103 + D * 1.06)[None], len(d), 0)], 1), eye, K * 1.05)
+        for x, y, z in ((a, b, .5), (b, d, .85)): towards(n, mat, np.stack([x, x[j], y[j], y], 1), eye, np.clip(K * z * (1 + .35 * np.sin(np.arctan2(e[:, 1], e[:, 0])))[:, None], 0, 1))
+        towards(n, mat, np.stack([d, d[j], np.repeat(at(c, -.103 + D * 1.06)[None], len(d), 0)], 1), eye, K * 1.05)
 STONES = V([.42, .35, .27], [.36, .33, .29], [.46, .40, .32], [.34, .27, .2], [.29, .29, .28], [.44, .33, .23])
 def wound(id):
     """Fallen plaster: a jagged edge with the old mud under it, and behind that what the wall is made of. Below it lies what has come down."""
@@ -192,8 +192,8 @@ def roof_holes():
     with tilted(n, (0, 0, 0), -68): box(n, "wood", (0, -.06, -.012), (.62, .06, .012), OLD * 1.2, .004)                     # one board hangs down by its end
     n.put(); f = F[2] + .004; e = also("kitchen_roof", "Daylight"); foot = V(m[0] + .02, m[1] + .3); t = np.arange(29) * 2 * math.pi / 28; top = np.array([ceil(*(m + V(math.cos(a) * .66, math.sin(a) * .3))) for a in t]); bot = np.stack([foot[0] + np.cos(t) * .8, foot[1] + np.sin(t) * .5, 0 * t + f + .004], 1)
     v = np.linspace(0, 1, 7); P = top[:, None] * (1 - v[None, :, None]) + bot[:, None] * v[None, :, None]; Q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:]); k = np.repeat(v[None], 29, 0); nn = np.stack([np.cos(t)[:, None] / (.66 + .14 * v), np.sin(t)[:, None] / (.3 + .2 * v), 0 * k], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); e.quads("shaft", Q(P), (1, 1, 1), Q(nn), np.stack([Q(np.minimum(.3 + 4 * k, 1.12 - .95 * k)), Q(0 * k)], -1))
-    a, r = np.meshgrid(t, np.linspace(0, 1, 6), indexing="ij"); P = np.stack([foot[0] + np.cos(a) * r * .95, foot[1] + np.sin(a) * r * .62, 0 * a + f + .006], -1); e.quads("shaft", Q(P), (1, 1, 1), np.broadcast_to(Z, (28 * 5, 4, 3)), np.stack([Q(1 - r), Q(0 * r + 1)], -1))          # and the bright patch it makes on the floor
-    pool(e, (foot[0] - .02, foot[1], f + .002), 1.15, .8, DAMP, 1.3); puddle(e, V(foot[0] - .05, foot[1] - .02, f), .42, .27, 3)
+    a, r = np.meshgrid(t, np.linspace(0, 1, 6), indexing="ij"); P = np.stack([foot[0] + np.cos(a) * r * .95, foot[1] + np.sin(a) * r * .62, 0 * a + f + .006], -1); e.quads("shaft", Q(P), (1, 1, 1), np.broadcast_to(Z, (28 * 5, 4, 3)), np.stack([Q((1 - r) ** 1.6), Q(0 * r + 1)], -1))          # and the bright patch it makes on the floor
+    pool(e, (foot[0] - .02, foot[1], f + .002), 1.3, .9, DAMP * 1.15, 1.1); puddle(e, V(foot[0] - .05, foot[1] - .02, f), .42, .27, 3)
     soak(e, "kitchen", "s", most(drip(1.3, 9., .3, 2.2), drip(2.05, 9., .35, 1.5), drip(2.6, 9., .25, 2.4)), DAMP, a=(.6, 2.95))
     for k in range(4):
         y0, y1 = h[1] + (h[3] - h[1]) * k / 4 - .03 * (k == 0), h[1] + (h[3] - h[1]) * (k + 1) / 4 + .03 * (k == 3); n = piece("kitchen_roof", k + 1, ceil(m[0], (y0 + y1) / 2)); p, q = ceil(h[0] - .03, (y0 + y1) / 2), ceil(h[2] + .03, (y0 + y1) / 2); dy = V(0, (y1 - y0) / 2, float(roof(y1) - roof(y0)) / 2); c = one(FRESH * .8, .1); d = V(0, 0, .02)
@@ -248,10 +248,10 @@ def wooden():
     for k, h_ in ((2, 6.85), (3, 7.22)): beam(piece("terrace_rail", k, (.12, 2.8, h_)), "wood", (.12 + .05 * (k == 2), ys[0] - .08, h_), (.12 + .05 * (k == 2), ys[2] + .08, h_), .075, one(FRESH, .06))
     # porch: the post that fell, and a pit for the winter's radishes with a rotten lid
     c = FRESH * .9; id = "porch_post"; box(piece(id, 1, (-1.85, 3.2, .78)), "wood", (-2., 3.05, .7), (-1.7, 3.35, .8), c * .9, .015); top = V(-1.85, 3.2, 2.33); beam(piece(id, 2, (-1.85, 3.2, 1.5)), "wood", (-1.85, 3.2, .8), top, .2, c, w2=.88); p = piece(id, 3, top + V(0, 0, .1)); box(p, "wood", top - V(.13, .13, .02), top + V(.13, .13, .1), c * 1.1, .02); [box(p, "wood", top + V(-.07, -.55 + .16 * k, .1 + .05 * k), top + V(.07, .55 - .16 * k, .15 + .05 * k), one(c, .05), .015) for k in (0, 1)]
-    a, b, c_, d = PORCH_PIT; f = .5; n = mend("porch_floor", "outside", ((a + c_) / 2, (b + d) / 2, f), (a, b, f - .02), (c_, d, f + .14), True); e = np.linspace(b, d, 6); old = OLD * 1.15; n.put(); n.R = V([0, 1, 0], [1, 0, 0], [0, 0, 1])
+    a, b, c_, d = PORCH_PIT; f = .5; n = mend("porch_floor", "outside", ((a + c_) / 2, (b + d) / 2, f), (a, b, f - .02), (c_, d, f + .14), True); e = np.linspace(b, d, 6); old = OLD * 2.1; n.put(); n.R = V([0, 1, 0], [1, 0, 0], [0, 0, 1])
     for i, (l, r) in enumerate(((1.25, 0), (.5, .3), (.2, .55), (.42, .12), (1.25, 0))):
         for x, w, s in ((a, l, 1), (c_, r, -1)):
-            if w: box(n, "wood", (e[i] + .008, *sorted((x, x + s * w))[:1], f - .035), (e[i + 1] - .008, sorted((x, x + s * w))[1], f + .008), one(old, .16), .005); w < 1 and splinters(n, e[i] + .01, e[i + 1] - .01, x + s * w, s, f + .008, .2, OLD * 1.9, t=.036)
+            if w: box(n, "wood", (e[i] + .008, *sorted((x, x + s * w))[:1], f - .035), (e[i + 1] - .008, sorted((x, x + s * w))[1], f + .008), one(old, .16), .005); w < 1 and splinters(n, e[i] + .01, e[i + 1] - .01, x + s * w, s, f + .008, .2, FRESH, t=.036)
     n.put(((a + c_) / 2 + .2, (e[2] + e[3]) / 2, f - .06), 170)
     with tilted(n, (0, 0, 0), -34): box(n, "wood", (-.1, -.1, -.02), (.62, .1, .02), one(old), .005)
     n.put(); [box(piece("porch_floor", k + 1, ((a + c_) / 2, (e[i] + e[j]) / 2, f)), "wood", (a - .02, e[i] + .003, f - .03), (c_ + .02, e[j] - .003, f + .014), one(FRESH, .08), .006) for k, (i, j) in enumerate(((0, 1), (1, 2), (2, 3), (3, 4), (4, 5)))]
@@ -270,7 +270,7 @@ def stones():
     _, z0, w, z1 = CORNER; n = mend("house_corner", "outside", (0, 0, (z0 + z1) / 2), (-.16, -.16, z0), (w, w, z1), True); k = .26; mortar = V(.1, .078, .058)
     for q in ([(k, k, z0), (k, w, z0), (k, w, z1), (k, k, z1)], [(k, k, z0), (w, k, z0), (w, k, z1), (k, k, z1)], [(0, w, z0), (k, w, z0), (k, w, z1), (0, w, z1)], [(w, 0, z0), (w, k, z0), (w, k, z1), (w, 0, z1)]): towards(n, "stone", [q], (-1, -1, 1), mortar)
     for z, s in ((z0, 1), (z1, -1)): towards(n, "stone", [[(0, 0, z), (w, 0, z), (w, k, z), (0, k, z)], [(0, k, z), (k, k, z), (k, w, z), (0, w, z)]], (0, 0, z + 9 * s), mortar * 1.2)
-    for o, u, l in ((V(k - .05, 0, 0), Y, -X), (V(0, k - .05, 0), X, -Y)): blocks(n, "stone", o, u, l, (k - .02, w + .02), (z0, z1), [], lambda p: 0 * p + STONE * 1.25, (.12, .26), (.09, .17), .07, lambda p: G.random(len(p)) > .12, .2)
+    rubble(n, lambda p, e: V(k - .103, 0, 0) + np.asarray(p)[..., :1] * Y + np.asarray(p)[..., 1:] * Z - np.asarray(e)[..., None] * X, (k - .02, z0, w, z1), (-3, .4, 1.), "stone"); rubble(n, lambda p, e: V(0, k - .103, 0) + np.asarray(p)[..., :1] * X + np.asarray(p)[..., 1:] * Z - np.asarray(e)[..., None] * Y, (k - .02, z0, w, z1), (.4, -3, 1.), "stone")
     for (lo, hi, c), (x, y, yaw, dip) in zip(FELL, ((-.75, -.5, 24, 9), (-1.25, .45, -50, -7), (-.5, -1.3, 75, 12))):
         s = (hi - lo) / 2; n.put((x, y, -.02), yaw)
         with tilted(n, (0, 0, 0), dip): box(n, "stone", -s * V(1, 1, .75), s * V(1, 1, .75), c * 1.05, .04)
@@ -321,7 +321,7 @@ def worn():
         z0, z1, z2 = F
         for a in (("LivingHeap", "living", (.95, 12.0, z0), .42, .17, "plaster"), ("HallHeap", "hall0", (10.05, 6.35, z0), .5, .24, "leaves"), ("KitchenHeap", "kitchen", (2.75, 7.45, z2), .42, .16, "roof"), ("BedroomHeap", "bedroom", (1.75, 1.0, z1), .46, .22, "leaves"),
                   ("NookHeap", "nook", (1.05, 8.35, z1), .48, .2, "plaster"), ("ArtHeap", "art2", (9.95, 11.95, z1), .5, .19, "plaster"), ("BathHeap", "bath", (9.35, 1.0, z0), .42, .2, "leaves")): heap(*a)
-        n = thing("RadioSheet", "nook", (3.65, 8.6, z1), "asleep"); sheet(n, [(3.16, 8.36, 4.15, 8.84, z1 + .72), (3.37, 8.46, 3.93, 8.76, z1 + 1.03)], z1, seed=41); n = thing("WashSheet", "bath", (10.2, 1.6, z0), "asleep"); sheet(n, [(9.96, 1.08, 10.5, 2.12, z0 + .81), (10.03, 1.41, 10.41, 1.79, z0 + .92)], z0, seed=42)
+        n = thing("RadioSheet", "nook", (3.65, 8.6, z1), "asleep"); sheet(n, [(3.16, 8.36, 4.15, 8.84, z1 + .72), (3.37, 8.46, 3.93, 8.76, z1 + 1.03)], z1, seed=41, north=8.84); n = thing("WashSheet", "bath", (10.2, 1.6, z0), "asleep"); sheet(n, [(9.96, 1.08, 10.5, 2.12, z0 + .81), (10.03, 1.41, 10.41, 1.79, z0 + .92)], z0, seed=42)
         n = thing("WheelSheet", "art", (2.9, 9.7, z1), "asleep"); sheet(n, [(2.46, 9.26, 3.34, 10.14, z1 + .45), (2.74, 9.54, 3.06, 9.86, z1 + .63)], z1, seed=43)
 def to_use():
     """The chest for what you put into the house, and a saw-horse beside the log wall."""

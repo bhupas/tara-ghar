@@ -332,7 +332,7 @@ def roofs():
 STEPS = []          # the front steps before they sank
 def veranda(s):
     st = weather(STONE * 1.2, 16)
-    face(s, "earth", (0, 0, .5), X, Y, Z, (-2.1, 0), (.6, 12.4), [PORCH_PIT], c=tint(V(.30, .15, .085), .5, 1.2, 5), step=.4); reveal_floor(s, PORCH_PIT[::2] + PORCH_PIT[1::2], .5, .02); a, b, c, d = PORCH_PIT; face(s, "earth", (0, 0, .02), X, Y, Z, (a, c), (b, d), c=V(.05, .035, .025), step=2.)
+    face(s, "earth", (0, 0, .5), X, Y, Z, (-2.1, 0), (.6, 12.4), [PORCH_PIT], c=tint(V(.30, .15, .085), .5, 1.2, 5), step=.4); reveal_floor(s, PORCH_PIT, .5, .02); a, b, c, d = PORCH_PIT; face(s, "earth", (0, 0, .02), X, Y, Z, (a, c), (b, d), c=V(.05, .035, .025), step=2.)
     face(s, "stone", (-2.1, 0, 0), Y, Z, -X, (.6, 12.4), (-.6, .5), c=lambda p: st(p) * .5, step=.8); blocks(s, "stone", (-2.1, 0, 0), Y, -X, (.6, 12.4), (-.4, .4), [], st)
     for y, l in ((.6, -Y), (12.4, Y)): face(s, "stone", (0, y, 0), X, Z, l, (-2.1, 0), (-.6, .5), c=lambda p: st(p) * .5, step=.8); blocks(s, "stone", (0, y, 0), X, l, (-2.1, 0), (-.4, .4), [], st)
     for i, y in enumerate(np.arange(.6, 12.2, .985)): box(s, "stone", (-2.22, y + .012, .36), (-1.8, min(y + .973, 12.44), .52), one(STONE * 1.35, .12), .035)
