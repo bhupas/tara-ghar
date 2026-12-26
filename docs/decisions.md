@@ -15,4 +15,7 @@
 | 2026-10-05 | Stylised look: layers of coloured air, clean simple shapes, painted colour, chunky houses; lessons from nine games in style.md, nothing copied | asked for |
 | 2026-12-25 | Updates: `tools/release.sh` makes both builds with the one signing key and puts them on GitHub under links that never change | asked for: the game can be updated; the saved game stays |
 | 2026-12-26 | A complete farm: seasons, compost, tools, animals to look after, a work bench, a crate and wishes, all optional; crops out of season grow slowly instead of dying, wishes wait a week and cost nothing | asked for: a farm sim; cosy means nobody is ever late |
+| 2026-12-26 | The house is broken when you come: 37 places to mend, rooms to clear and to sweep by hand, then furniture, colours and own pictures. Nothing of it is ever needed for the story except sweeping | asked for: an old house she can repair and make her own |
+| 2026-12-26 | Keys are drawn as key caps, and what one holds is named in a bar at the bottom; on a phone the round buttons say what they do | asked for: the line of keys was hard to read, and it has to work on a phone |
+| 2026-12-26 | Small boards with a paw print along the first ride | the first minute had nothing to read or to laugh about |
 | 2026-12-26 | The farm has pages of its own in the notebook instead of more signs on the screen | asked for: not too much to set or to read |
