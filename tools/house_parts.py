@@ -228,4 +228,7 @@ def daylight(nodes, cell=.11, rays=160, bounces=4, bright=.62):
     p = T[j, 0] + (T[j, 1] - T[j, 0]) * r[:, :1] + (T[j, 2] - T[j, 0]) * r[:, 1:]; nn = M[j]; at = tuple(np.clip(((p - lo) / cell).astype(int), 0, np.array(dims) - 1).T); val = np.zeros(dims, np.float32); num = np.zeros(dims, np.float32); np.add.at(num, at, 1)
     for _ in range(bounces):
         e = _gather(p, nn, occ, val, lo, cell, D[::2]); new = np.zeros(dims, np.float32); np.add.at(new, at, e * bright); val = new / np.maximum(num, 1)
-    return lambda q, m: _gather(np.asarray(q, float), np.asarray(m, float), occ, val, lo, cell, D)
+    def light(q, m):
+        e = _gather(np.asarray(q, float), np.asarray(m, float), occ, val, lo, cell, D); i = np.unique(np.column_stack([np.round(q, 3), np.round(m)]) + 0., axis=0, return_inverse=True)[1].ravel()
+        return (np.bincount(i, e) / np.bincount(i))[i]        # triangles that share a corner share its light: in a bent wall they start in different cells, and one of them stood out
+    return light
