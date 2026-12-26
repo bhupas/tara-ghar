@@ -18,7 +18,7 @@ const DUST := preload("res://art/models/house/dust.tres")
 const SEEN_FROM_OUTSIDE := ["Door", "FrontDoor", "BackDoor", "BalconyDoor", "TerraceDoor", "KitchenDoor"]          ## "CatDoor" is in the front door
 
 var seen := true                       ## could you see into it from where you are?
-var _dust: ShaderMaterial
+var _dust: ShaderMaterial = DUST.duplicate()        # before _ready: the floor of the room is ready first and asks for it
 var _waking: Tween
 
 var _things: Array[GeometryInstance3D] = []
@@ -38,7 +38,6 @@ func _ready() -> void:
 		if seen.layers != 1 << 19 and seen.visibility_range_end > 0.0:       # through a window you see no further than this
 			seen.visibility_range_end = 14.0
 			seen.visibility_range_end_margin = 2.5
-	_dust = DUST.duplicate()
 	_dust.set_shader_parameter("heart", to_global(heart))
 	_dust.set_shader_parameter("clean", Vector4(to_global(Vector3(clean.x, clean.y, clean.z)).x, to_global(Vector3(clean.x, clean.y, clean.z)).y, to_global(Vector3(clean.x, clean.y, clean.z)).z, clean.w))
 	Game.flag_set.connect(func(f: String, on: Variant) -> void: if f == flag and on: wake())

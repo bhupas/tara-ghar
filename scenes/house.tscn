@@ -51,206 +51,248 @@
 [ext_resource type="PackedScene" path="res://art/models/house/things/LibraryBook.glb" id="e49"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="e50"]
 [ext_resource type="Script" path="res://scripts/house/story_thing.gd" id="e51"]
-[ext_resource type="Script" path="res://scripts/house/crows.gd" id="e52"]
-[ext_resource type="PackedScene" path="res://scenes/people/crow.tscn" id="e53"]
-[ext_resource type="PackedScene" path="res://scenes/lamp.tscn" id="e54"]
-[ext_resource type="Script" path="res://scripts/house/lamp_switch.gd" id="e55"]
-[ext_resource type="Script" path="res://scripts/house/when.gd" id="e56"]
-[ext_resource type="Material" path="res://art/models/house/flame.tres" id="e57"]
-[ext_resource type="Material" path="res://art/models/house/puff.tres" id="e58"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Gift.glb" id="e59"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Stove.glb" id="e60"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/StoveDoor.glb" id="e61"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/FirewoodBasket.glb" id="e62"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CatBed.glb" id="e63"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/DustedChair.glb" id="e64"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/HouseComputer.glb" id="e65"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/EyeAwake.glb" id="e66"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LowTable.glb" id="e67"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/OilLamp.glb" id="e68"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Rug.glb" id="e69"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Divan.glb" id="e70"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/DivanSheet.glb" id="e71"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Bookshelf.glb" id="e72"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Workbench.glb" id="e73"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/OldTable.glb" id="e74"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/OldTableSheet.glb" id="e75"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Trunk.glb" id="e76"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Coats.glb" id="e77"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Umbrella.glb" id="e78"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/WallWorks.glb" id="e79"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Pipes.glb" id="e80"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Valve.glb" id="e81"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BulbsAwake.glb" id="e82"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PotsAwake.glb" id="e83"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NewsCrate.glb" id="e84"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/HallBench.glb" id="e85"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Logs.glb" id="e86"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Broom.glb" id="e87"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Picture0.glb" id="e88"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Picture1.glb" id="e89"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Picture2.glb" id="e90"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Picture3.glb" id="e91"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Picture4.glb" id="e92"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight0.glb" id="e93"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight1.glb" id="e94"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight2.glb" id="e95"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Bed.glb" id="e96"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Quilt.glb" id="e97"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedSheet.glb" id="e98"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Chest.glb" id="e99"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedStool.glb" id="e100"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedLamp.glb" id="e101"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedRug.glb" id="e102"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedCoats.glb" id="e103"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BedPicture.glb" id="e104"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/SkyAwake.glb" id="e105"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Hearth.glb" id="e106"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/HearthPots.glb" id="e107"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Shelves.glb" id="e108"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Worktable.glb" id="e109"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/HangingPots.glb" id="e110"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/FallenPots.glb" id="e111"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/KitchenSheet.glb" id="e112"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/RoundTable.glb" id="e113"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha1.glb" id="e114"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha2.glb" id="e115"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha3.glb" id="e116"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Sink.glb" id="e117"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Cabinet.glb" id="e118"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/WaterPot1.glb" id="e119"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/WaterPot2.glb" id="e120"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/RiceSack.glb" id="e121"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Strings.glb" id="e122"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Nanglo.glb" id="e123"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/KitchenLamp.glb" id="e124"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/KitlerBowl.glb" id="e125"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryShelf1.glb" id="e126"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Globe.glb" id="e127"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GlobeSheet.glb" id="e128"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryTable.glb" id="e129"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryTableSheet.glb" id="e130"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryLamp.glb" id="e131"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Tub.glb" id="e132"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TubSheet.glb" id="e133"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Bucket.glb" id="e134"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Washstand.glb" id="e135"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BathLamp.glb" id="e136"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Easel.glb" id="e137"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/EaselSheet.glb" id="e138"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Wheel.glb" id="e139"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/ArtLamp.glb" id="e140"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Loom.glb" id="e141"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LoomSheet.glb" id="e142"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BaySeat.glb" id="e143"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BayStep.glb" id="e144"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookChair.glb" id="e145"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookSheet.glb" id="e146"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookRadio.glb" id="e147"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookLamp.glb" id="e148"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBed.glb" id="e149"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestSheet.glb" id="e150"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestLamp.glb" id="e151"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestTrunk.glb" id="e152"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Shrine.glb" id="e153"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerLamp.glb" id="e154"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerMat.glb" id="e155"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerGarland.glb" id="e156"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/StarSeat.glb" id="e157"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceLamp.glb" id="e158"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot1.glb" id="e159"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot2.glb" id="e160"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot3.glb" id="e161"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot4.glb" id="e162"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot5.glb" id="e163"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceFlowersAwake.glb" id="e164"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/RoofTree.glb" id="e165"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Leaves.glb" id="e166"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PulleyBasket.glb" id="e167"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyPots.glb" id="e168"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLamp.glb" id="e169"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PorchLeaves.glb" id="e170"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PorchAwake.glb" id="e171"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvyFront.glb" id="e172"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvyFrontNorth.glb" id="e173"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvyCornerUp.glb" id="e174"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvySouthUp.glb" id="e175"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvyNorthUp.glb" id="e176"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvySouth.glb" id="e177"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/IvyGuest.glb" id="e178"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/RoofCreeper.glb" id="e179"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PorchVines.glb" id="e180"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/WallWeeds.glb" id="e181"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/FootWeeds.glb" id="e182"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsLiving.glb" id="e183"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsArt.glb" id="e184"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsGuest.glb" id="e185"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsBath.glb" id="e186"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TopShutters1.glb" id="e187"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TopShutters2.glb" id="e188"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web0.glb" id="e189"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web1.glb" id="e190"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web2.glb" id="e191"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web3.glb" id="e192"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web4.glb" id="e193"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web5.glb" id="e194"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web6.glb" id="e195"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web7.glb" id="e196"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web8.glb" id="e197"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web9.glb" id="e198"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web10.glb" id="e199"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web11.glb" id="e200"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web12.glb" id="e201"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/Web13.glb" id="e202"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookRugAwake.glb" id="e203"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookCushionAwake.glb" id="e204"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/NookAwake.glb" id="e205"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryRugAwake.glb" id="e206"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryBooksAwake.glb" id="e207"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryAwake.glb" id="e208"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/MapAwake.glb" id="e209"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBlanketAwake.glb" id="e210"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestAwake.glb" id="e211"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestPictureAwake.glb" id="e212"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/GuestRugAwake.glb" id="e213"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CanvasAwake.glb" id="e214"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PaintsAwake.glb" id="e215"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrintsAwake.glb" id="e216"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LoomAwake.glb" id="e217"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/SkeinsAwake.glb" id="e218"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/DhakaAwake.glb" id="e219"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BathAwake.glb" id="e220"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TowelsAwake.glb" id="e221"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerAwake.glb" id="e222"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLeaves.glb" id="e223"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyAwake.glb" id="e224"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LeafHeap.glb" id="e225"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceMatAwake.glb" id="e226"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CurtainRod.glb" id="e227"]
-[ext_resource type="Script" path="res://scripts/village/shown.gd" id="e228"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CurtainAwake.glb" id="e229"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/BowlShelf.glb" id="e230"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/SixteenBowls.glb" id="e231"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LogbookDesk.glb" id="e232"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LastLamp.glb" id="e233"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CatBowl.glb" id="e234"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CatFood.glb" id="e235"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LeafPlateAwake.glb" id="e236"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/CrowRiceAwake.glb" id="e237"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LetterStone.glb" id="e238"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LetterStoneMoved.glb" id="e239"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/LetterPaper.glb" id="e240"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TiharPorch.glb" id="e241"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/TiharPorchBalcony.glb" id="e242"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/SixthDay.glb" id="e243"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/ClothRod.glb" id="e244"]
-[ext_resource type="PackedScene" path="res://art/models/house/things/MomoPlate.glb" id="e245"]
-[ext_resource type="PackedScene" path="res://scenes/house/pottery.tscn" id="e246"]
-[ext_resource type="PackedScene" path="res://scenes/house/weaving.tscn" id="e247"]
-[ext_resource type="PackedScene" path="res://scenes/house/momo.tscn" id="e248"]
-[ext_resource type="PackedScene" path="res://scenes/house/yourpot.tscn" id="e249"]
-[ext_resource type="PackedScene" path="res://scenes/house/yourcloth.tscn" id="e250"]
-[ext_resource type="PackedScene" path="res://scenes/house/yourmomos.tscn" id="e251"]
+[ext_resource type="Script" path="res://scripts/house/clear.gd" id="e52"]
+[ext_resource type="Script" path="res://scripts/house/floor.gd" id="e53"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/living_floor.glb" id="e54"]
+[ext_resource type="Script" path="res://scripts/house/mend.gd" id="e55"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/living_wall.glb" id="e56"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/living_pane.glb" id="e57"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/living_shelf.glb" id="e58"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/hall_stair.glb" id="e59"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/hall_wall.glb" id="e60"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/landing_rail.glb" id="e61"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/kitchen_roof.glb" id="e62"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/kitchen_wall.glb" id="e63"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/kitchen_shelf.glb" id="e64"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/bedroom_wall.glb" id="e65"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/bedroom_floor.glb" id="e66"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/bedroom_pane.glb" id="e67"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/nook_wall.glb" id="e68"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/nook_floor.glb" id="e69"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/library_wall.glb" id="e70"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/library_shelf.glb" id="e71"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/library_floor.glb" id="e72"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/guest_wall.glb" id="e73"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/guest_floor.glb" id="e74"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/guest_pane.glb" id="e75"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/art_wall.glb" id="e76"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/art_floor.glb" id="e77"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/art_pane.glb" id="e78"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/bath_wall.glb" id="e79"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/bath_pipe.glb" id="e80"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/prayer_wall.glb" id="e81"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/prayer_floor.glb" id="e82"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/balcony_floor.glb" id="e83"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/balcony_rail.glb" id="e84"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/terrace_rail.glb" id="e85"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/terrace_tiles.glb" id="e86"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/porch_post.glb" id="e87"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/porch_roof.glb" id="e88"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/porch_floor.glb" id="e89"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/front_steps.glb" id="e90"]
+[ext_resource type="PackedScene" path="res://art/models/house/mends/outside/house_corner.glb" id="e91"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Broom.glb" id="e92"]
+[ext_resource type="Script" path="res://scripts/village/shown.gd" id="e93"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/HomeChest.glb" id="e94"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SawHorse.glb" id="e95"]
+[ext_resource type="Script" path="res://scripts/house/crows.gd" id="e96"]
+[ext_resource type="PackedScene" path="res://scenes/people/crow.tscn" id="e97"]
+[ext_resource type="PackedScene" path="res://scenes/lamp.tscn" id="e98"]
+[ext_resource type="Script" path="res://scripts/house/lamp_switch.gd" id="e99"]
+[ext_resource type="Script" path="res://scripts/house/when.gd" id="e100"]
+[ext_resource type="Material" path="res://art/models/house/flame.tres" id="e101"]
+[ext_resource type="Material" path="res://art/models/house/puff.tres" id="e102"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Gift.glb" id="e103"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Stove.glb" id="e104"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/StoveDoor.glb" id="e105"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/FirewoodBasket.glb" id="e106"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CatBed.glb" id="e107"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/DustedChair.glb" id="e108"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/HouseComputer.glb" id="e109"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/EyeAwake.glb" id="e110"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LowTable.glb" id="e111"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/OilLamp.glb" id="e112"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Rug.glb" id="e113"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Divan.glb" id="e114"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/DivanSheet.glb" id="e115"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Bookshelf.glb" id="e116"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Workbench.glb" id="e117"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/OldTable.glb" id="e118"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/OldTableSheet.glb" id="e119"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Trunk.glb" id="e120"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Coats.glb" id="e121"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Umbrella.glb" id="e122"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/WallWorks.glb" id="e123"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Pipes.glb" id="e124"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Valve.glb" id="e125"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BulbsAwake.glb" id="e126"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PotsAwake.glb" id="e127"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NewsCrate.glb" id="e128"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/HallBench.glb" id="e129"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Logs.glb" id="e130"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Picture0.glb" id="e131"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Picture1.glb" id="e132"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Picture2.glb" id="e133"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Picture3.glb" id="e134"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Picture4.glb" id="e135"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight0.glb" id="e136"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight1.glb" id="e137"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/StairLight2.glb" id="e138"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Bed.glb" id="e139"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Quilt.glb" id="e140"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedSheet.glb" id="e141"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Chest.glb" id="e142"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedStool.glb" id="e143"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedLamp.glb" id="e144"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedRug.glb" id="e145"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedCoats.glb" id="e146"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BedPicture.glb" id="e147"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SkyAwake.glb" id="e148"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Hearth.glb" id="e149"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/HearthPots.glb" id="e150"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Shelves.glb" id="e151"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Worktable.glb" id="e152"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/HangingPots.glb" id="e153"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/FallenPots.glb" id="e154"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/KitchenSheet.glb" id="e155"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/RoundTable.glb" id="e156"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha1.glb" id="e157"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha2.glb" id="e158"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Mudha3.glb" id="e159"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Sink.glb" id="e160"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Cabinet.glb" id="e161"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/WaterPot1.glb" id="e162"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/WaterPot2.glb" id="e163"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/RiceSack.glb" id="e164"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Strings.glb" id="e165"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Nanglo.glb" id="e166"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/KitchenLamp.glb" id="e167"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/KitlerBowl.glb" id="e168"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryShelf1.glb" id="e169"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Globe.glb" id="e170"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GlobeSheet.glb" id="e171"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryTable.glb" id="e172"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryTableSheet.glb" id="e173"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryLamp.glb" id="e174"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Tub.glb" id="e175"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TubSheet.glb" id="e176"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Bucket.glb" id="e177"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Washstand.glb" id="e178"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BathLamp.glb" id="e179"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Easel.glb" id="e180"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/EaselSheet.glb" id="e181"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Wheel.glb" id="e182"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/ArtLamp.glb" id="e183"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Loom.glb" id="e184"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LoomSheet.glb" id="e185"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BaySeat.glb" id="e186"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BayStep.glb" id="e187"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookChair.glb" id="e188"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookSheet.glb" id="e189"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookRadio.glb" id="e190"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookLamp.glb" id="e191"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBed.glb" id="e192"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestSheet.glb" id="e193"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestLamp.glb" id="e194"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestTrunk.glb" id="e195"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Shrine.glb" id="e196"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerLamp.glb" id="e197"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerMat.glb" id="e198"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerGarland.glb" id="e199"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/StarSeat.glb" id="e200"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceLamp.glb" id="e201"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot1.glb" id="e202"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot2.glb" id="e203"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot3.glb" id="e204"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot4.glb" id="e205"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerracePot5.glb" id="e206"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceFlowersAwake.glb" id="e207"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/RoofTree.glb" id="e208"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Leaves.glb" id="e209"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PulleyBasket.glb" id="e210"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyPots.glb" id="e211"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLamp.glb" id="e212"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PorchLeaves.glb" id="e213"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PorchAwake.glb" id="e214"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvyFront.glb" id="e215"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvyFrontNorth.glb" id="e216"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvyCornerUp.glb" id="e217"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvySouthUp.glb" id="e218"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvyNorthUp.glb" id="e219"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvySouth.glb" id="e220"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/IvyGuest.glb" id="e221"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/RoofCreeper.glb" id="e222"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PorchVines.glb" id="e223"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/WallWeeds.glb" id="e224"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/FootWeeds.glb" id="e225"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsLiving.glb" id="e226"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsArt.glb" id="e227"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsGuest.glb" id="e228"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BoardsBath.glb" id="e229"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TopShutters1.glb" id="e230"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TopShutters2.glb" id="e231"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web0.glb" id="e232"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web1.glb" id="e233"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web2.glb" id="e234"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web3.glb" id="e235"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web4.glb" id="e236"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web5.glb" id="e237"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web6.glb" id="e238"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web7.glb" id="e239"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web8.glb" id="e240"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web9.glb" id="e241"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web10.glb" id="e242"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web11.glb" id="e243"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web12.glb" id="e244"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/Web13.glb" id="e245"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookRugAwake.glb" id="e246"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookCushionAwake.glb" id="e247"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/NookAwake.glb" id="e248"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryRugAwake.glb" id="e249"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryBooksAwake.glb" id="e250"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LibraryAwake.glb" id="e251"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/MapAwake.glb" id="e252"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestBlanketAwake.glb" id="e253"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestAwake.glb" id="e254"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestPictureAwake.glb" id="e255"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/GuestRugAwake.glb" id="e256"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PaintingAwake.glb" id="e257"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PaintsAwake.glb" id="e258"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrintsAwake.glb" id="e259"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LoomAwake.glb" id="e260"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SkeinsAwake.glb" id="e261"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/DhakaAwake.glb" id="e262"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BathAwake.glb" id="e263"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TowelsAwake.glb" id="e264"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/PrayerAwake.glb" id="e265"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyLeaves.glb" id="e266"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BalconyAwake.glb" id="e267"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LeafHeap.glb" id="e268"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TerraceMatAwake.glb" id="e269"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CurtainRod.glb" id="e270"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CurtainAwake.glb" id="e271"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/BowlShelf.glb" id="e272"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SixteenBowls.glb" id="e273"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LogbookDesk.glb" id="e274"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LastLamp.glb" id="e275"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CatBowl.glb" id="e276"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CatFood.glb" id="e277"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LeafPlateAwake.glb" id="e278"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/CrowRiceAwake.glb" id="e279"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LetterStone.glb" id="e280"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LetterStoneMoved.glb" id="e281"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LetterPaper.glb" id="e282"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TiharPorch.glb" id="e283"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/TiharPorchBalcony.glb" id="e284"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/SixthDay.glb" id="e285"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/ClothRod.glb" id="e286"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/MomoPlate.glb" id="e287"]
+[ext_resource type="PackedScene" path="res://scenes/house/pottery.tscn" id="e288"]
+[ext_resource type="PackedScene" path="res://scenes/house/weaving.tscn" id="e289"]
+[ext_resource type="PackedScene" path="res://scenes/house/momo.tscn" id="e290"]
+[ext_resource type="PackedScene" path="res://scenes/house/yourpot.tscn" id="e291"]
+[ext_resource type="PackedScene" path="res://scenes/house/yourcloth.tscn" id="e292"]
+[ext_resource type="PackedScene" path="res://scenes/house/yourmomos.tscn" id="e293"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(5.3, 2.65, 12.8)
@@ -449,38 +491,281 @@ size = Vector3(0.84, 0.57, 0.76)
 size = Vector3(0.5, 0.25, 0.5)
 
 [sub_resource type="BoxShape3D" id="s63"]
+size = Vector3(2.8301, 1.0355, 1.4802)
+
+[sub_resource type="BoxShape3D" id="s64"]
+size = Vector3(2.6501, 1.1531, 1.4802)
+
+[sub_resource type="BoxShape3D" id="s65"]
+size = Vector3(2.0762, 0.05, 11.602)
+
+[sub_resource type="BoxShape3D" id="s66"]
+size = Vector3(0.8282, 0.86, 0.8235)
+
+[sub_resource type="BoxShape3D" id="s67"]
+size = Vector3(0.9203, 0.97, 0.9253)
+
+[sub_resource type="BoxShape3D" id="s68"]
+size = Vector3(0.6206, 0.64, 0.6202)
+
+[sub_resource type="BoxShape3D" id="s69"]
+size = Vector3(0.8203, 0.86, 0.8244)
+
+[sub_resource type="BoxShape3D" id="s70"]
+size = Vector3(0.8202, 0.86, 0.8201)
+
+[sub_resource type="BoxShape3D" id="s71"]
+size = Vector3(0.8746, 0.1, 0.3787)
+
+[sub_resource type="BoxShape3D" id="s72"]
+size = Vector3(1.2533, 1.1797, 3.1118)
+
+[sub_resource type="BoxShape3D" id="s73"]
+size = Vector3(0.8287, 0.945, 0.8203)
+
+[sub_resource type="BoxShape3D" id="s74"]
+size = Vector3(0.7202, 0.7613, 0.7201)
+
+[sub_resource type="BoxShape3D" id="s75"]
+size = Vector3(2.5633, 1.2346, 1.8413)
+
+[sub_resource type="BoxShape3D" id="s76"]
+size = Vector3(0.8245, 0.86, 0.8203)
+
+[sub_resource type="BoxShape3D" id="s77"]
+size = Vector3(0.7202, 0.75, 0.7201)
+
+[sub_resource type="BoxShape3D" id="s78"]
+size = Vector3(1.5701, 1.4018, 1.5701)
+
+[sub_resource type="BoxShape3D" id="s79"]
+size = Vector3(1.9301, 1.1025, 1.3901)
+
+[sub_resource type="BoxShape3D" id="s80"]
+size = Vector3(0.9203, 0.97, 0.9201)
+
+[sub_resource type="BoxShape3D" id="s81"]
+size = Vector3(2.3801, 0.7749, 1.4801)
+
+[sub_resource type="BoxShape3D" id="s82"]
+size = Vector3(1.2802, 1.0288, 0.24)
+
+[sub_resource type="BoxShape3D" id="s83"]
+size = Vector3(0.8282, 0.86, 0.8202)
+
+[sub_resource type="BoxShape3D" id="s84"]
+size = Vector3(1.6621, 1.9727, 1.3082)
+
+[sub_resource type="BoxShape3D" id="s85"]
+size = Vector3(2.69, 1.8757, 2.0979)
+
+[sub_resource type="BoxShape3D" id="s86"]
+size = Vector3(0.24, 1.0681, 1.1052)
+
+[sub_resource type="BoxShape3D" id="s87"]
+size = Vector3(0.9299, 0.97, 0.9203)
+
+[sub_resource type="BoxShape3D" id="s88"]
+size = Vector3(1.4866, 1.185, 1.4899)
+
+[sub_resource type="BoxShape3D" id="s89"]
+size = Vector3(0.8203, 0.86, 0.8201)
+
+[sub_resource type="BoxShape3D" id="s90"]
+size = Vector3(2.5621, 0.818, 1.6775)
+
+[sub_resource type="BoxShape3D" id="s91"]
+size = Vector3(1.17, 1.1742, 0.24)
+
+[sub_resource type="BoxShape3D" id="s92"]
+size = Vector3(0.8202, 0.86, 0.8245)
+
+[sub_resource type="BoxShape3D" id="s93"]
+size = Vector3(6.4106, 0.05, 5.5506)
+
+[sub_resource type="BoxShape3D" id="s94"]
+size = Vector3(11, 0.45, 0.25)
+
+[sub_resource type="BoxShape3D" id="s95"]
+size = Vector3(0.25, 0.45, 6)
+
+[sub_resource type="BoxShape3D" id="s96"]
+size = Vector3(1.1811, 1.7874, 1.249)
+
+[sub_resource type="BoxShape3D" id="s97"]
+size = Vector3(7.2537, 0.05, 1.1643)
+
+[sub_resource type="BoxShape3D" id="s98"]
+size = Vector3(4.5, 0.05, 4.25)
+
+[sub_resource type="BoxShape3D" id="s99"]
+size = Vector3(4.5, 0.05, 3.5)
+
+[sub_resource type="BoxShape3D" id="s100"]
+size = Vector3(4.5, 0.05, 3)
+
+[sub_resource type="BoxShape3D" id="s101"]
+size = Vector3(1.25, 0.16, 1.9)
+
+[sub_resource type="BoxShape3D" id="s102"]
+size = Vector3(0.15, 1.42, 1.36)
+
+[sub_resource type="BoxShape3D" id="s103"]
+size = Vector3(0.18, 0.95, 1)
+
+[sub_resource type="BoxShape3D" id="s104"]
+size = Vector3(1.05, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="s105"]
+size = Vector3(0.96, 0.7414, 0.9908)
+
+[sub_resource type="BoxShape3D" id="s106"]
+size = Vector3(0.15, 0.66, 1.2)
+
+[sub_resource type="BoxShape3D" id="s107"]
+size = Vector3(0.2, 1.05, 1.65)
+
+[sub_resource type="BoxShape3D" id="s108"]
+size = Vector3(1.5, 0.6, 0.7)
+
+[sub_resource type="BoxShape3D" id="s109"]
+size = Vector3(1.18, 1.22, 0.15)
+
+[sub_resource type="BoxShape3D" id="s110"]
+size = Vector3(1.1, 0.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="s111"]
+size = Vector3(1.16, 1.32, 0.15)
+
+[sub_resource type="BoxShape3D" id="s112"]
+size = Vector3(0.7105, 0.16, 1.15)
+
+[sub_resource type="BoxShape3D" id="s113"]
+size = Vector3(0.18, 1.3, 1.05)
+
+[sub_resource type="BoxShape3D" id="s114"]
+size = Vector3(1.64, 1.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="s115"]
+size = Vector3(0.7105, 0.16, 1.45)
+
+[sub_resource type="BoxShape3D" id="s116"]
+size = Vector3(0.15, 0.66, 1.3)
+
+[sub_resource type="BoxShape3D" id="s117"]
+size = Vector3(0.3, 0.8, 1.05)
+
+[sub_resource type="BoxShape3D" id="s118"]
+size = Vector3(0.7105, 0.16, 0.95)
+
+[sub_resource type="BoxShape3D" id="s119"]
+size = Vector3(1.02, 1.36, 0.15)
+
+[sub_resource type="BoxShape3D" id="s120"]
+size = Vector3(0.7105, 0.16, 1.2)
+
+[sub_resource type="BoxShape3D" id="s121"]
+size = Vector3(1, 1.3, 0.18)
+
+[sub_resource type="BoxShape3D" id="s122"]
+size = Vector3(0.15, 1.5, 1.02)
+
+[sub_resource type="BoxShape3D" id="s123"]
+size = Vector3(0.7105, 0.16, 1.1)
+
+[sub_resource type="BoxShape3D" id="s124"]
+size = Vector3(1.6, 1.3, 0.18)
+
+[sub_resource type="BoxShape3D" id="s125"]
+size = Vector3(0.15, 1.3, 1.3)
+
+[sub_resource type="BoxShape3D" id="s126"]
+size = Vector3(0.2, 0.6, 0.28)
+
+[sub_resource type="BoxShape3D" id="s127"]
+size = Vector3(1.14, 1.1, 0.15)
+
+[sub_resource type="BoxShape3D" id="s128"]
+size = Vector3(0.4737, 0.16, 1)
+
+[sub_resource type="BoxShape3D" id="s129"]
+size = Vector3(1.42, 0.14, 0.68)
+
+[sub_resource type="BoxShape3D" id="s130"]
+size = Vector3(2.05, 1.08, 0.3)
+
+[sub_resource type="BoxShape3D" id="s131"]
+size = Vector3(0.34, 0.95, 2.25)
+
+[sub_resource type="BoxShape3D" id="s132"]
+size = Vector3(1.36, 0.65, 0.8)
+
+[sub_resource type="BoxShape3D" id="s133"]
+size = Vector3(0.5, 2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s134"]
+size = Vector3(1.03, 0.65, 0.98)
+
+[sub_resource type="BoxShape3D" id="s135"]
+size = Vector3(1.25, 0.16, 1.2)
+
+[sub_resource type="BoxShape3D" id="s136"]
+size = Vector3(1.17, 0.7, 0.97)
+
+[sub_resource type="BoxShape3D" id="s137"]
+size = Vector3(0.78, 1.17, 0.78)
+
+[sub_resource type="BoxShape3D" id="s138"]
+size = Vector3(0.5, 1.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="s139"]
+size = Vector3(0.58, 0.56, 0.9)
+
+[sub_resource type="BoxShape3D" id="s140"]
+size = Vector3(1.5, 1.1, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="s141"]
+albedo_color = Color(0.86, 0.82, 0.74, 1)
+roughness = 1.0
+metallic_specular = 0.1
+
+[sub_resource type="QuadMesh" id="s142"]
+size = Vector2(0.8, 0.6)
+material = SubResource("s141")
+
+[sub_resource type="BoxShape3D" id="s143"]
 size = Vector3(0.36, 0.5, 0.36)
 
-[sub_resource type="QuadMesh" id="s64"]
+[sub_resource type="QuadMesh" id="s144"]
 size = Vector2(0.2, 0.26)
 center_offset = Vector3(0, 0.13, 0)
-material = ExtResource("e57")
+material = ExtResource("e101")
 
-[sub_resource type="QuadMesh" id="s65"]
+[sub_resource type="QuadMesh" id="s145"]
 size = Vector2(0.24, 0.312)
 center_offset = Vector3(0, 0.156, 0)
-material = ExtResource("e57")
+material = ExtResource("e101")
 
-[sub_resource type="QuadMesh" id="s66"]
+[sub_resource type="QuadMesh" id="s146"]
 size = Vector2(0.16, 0.208)
 center_offset = Vector3(0, 0.104, 0)
-material = ExtResource("e57")
+material = ExtResource("e101")
 
-[sub_resource type="Gradient" id="s67"]
+[sub_resource type="Gradient" id="s147"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.62, 0.6, 0.66, 0, 0.62, 0.6, 0.66, 0.5, 0.62, 0.6, 0.66, 0)
 
-[sub_resource type="GradientTexture1D" id="s68"]
-gradient = SubResource("s67")
+[sub_resource type="GradientTexture1D" id="s148"]
+gradient = SubResource("s147")
 
-[sub_resource type="Curve" id="s69"]
+[sub_resource type="Curve" id="s149"]
 _data = [Vector2(0, 0.2059), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="s70"]
-curve = SubResource("s69")
+[sub_resource type="CurveTexture" id="s150"]
+curve = SubResource("s149")
 
-[sub_resource type="ParticleProcessMaterial" id="s71"]
+[sub_resource type="ParticleProcessMaterial" id="s151"]
 emission_shape = 1
 emission_sphere_radius = 0.08
 direction = Vector3(0, 1, 0)
@@ -492,27 +777,27 @@ angle_min = 0.0
 angle_max = 360.0
 scale_min = 1.36
 scale_max = 2.04
-scale_curve = SubResource("s70")
-color_ramp = SubResource("s68")
+scale_curve = SubResource("s150")
+color_ramp = SubResource("s148")
 
-[sub_resource type="QuadMesh" id="s72"]
-material = ExtResource("e58")
+[sub_resource type="QuadMesh" id="s152"]
+material = ExtResource("e102")
 
-[sub_resource type="Gradient" id="s73"]
+[sub_resource type="Gradient" id="s153"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.85, 0.82, 0.8, 0, 0.85, 0.82, 0.8, 0.35, 0.85, 0.82, 0.8, 0)
 
-[sub_resource type="GradientTexture1D" id="s74"]
-gradient = SubResource("s73")
+[sub_resource type="GradientTexture1D" id="s154"]
+gradient = SubResource("s153")
 
-[sub_resource type="Curve" id="s75"]
+[sub_resource type="Curve" id="s155"]
 _data = [Vector2(0, 0.24), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="s76"]
-curve = SubResource("s75")
+[sub_resource type="CurveTexture" id="s156"]
+curve = SubResource("s155")
 
-[sub_resource type="ParticleProcessMaterial" id="s77"]
+[sub_resource type="ParticleProcessMaterial" id="s157"]
 emission_shape = 1
 emission_sphere_radius = 0.05
 direction = Vector3(0, 1, 0)
@@ -524,10 +809,10 @@ angle_min = 0.0
 angle_max = 360.0
 scale_min = 0.4
 scale_max = 0.6
-scale_curve = SubResource("s76")
-color_ramp = SubResource("s74")
+scale_curve = SubResource("s156")
+color_ramp = SubResource("s154")
 
-[sub_resource type="BoxShape3D" id="s78"]
+[sub_resource type="BoxShape3D" id="s158"]
 size = Vector3(0.58, 0.55, 5)
 
 [node name="House" type="Node3D"]
@@ -1788,25 +2073,876 @@ id = "crow_plate"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("s62")
 
-[node name="Crows" type="Node3D" parent="Terrace"]
-script = ExtResource("e52")
+[node name="Clear" type="Node3D" parent="LivingRoom"]
 
-[node name="Crow1" parent="Terrace/Crows" instance=ExtResource("e53")]
+[node name="DivanSheet" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0452, 1.0315, -0.92)
+script = ExtResource("e52")
+id = "home_clear_DivanSheet"
+what = NodePath("../../Asleep/DivanSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/DivanSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s63")
+
+[node name="OldTableSheet" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4052, 1.0904, -11.97)
+script = ExtResource("e52")
+id = "home_clear_OldTableSheet"
+what = NodePath("../../Asleep/OldTableSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/OldTableSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s64")
+
+[node name="PorchLeaves" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0619, 0.525, -6.4755)
+script = ExtResource("e52")
+id = "home_clear_PorchLeaves"
+what = NodePath("../../Asleep/PorchLeaves")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/PorchLeaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s65")
+
+[node name="Web0" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9314, 2.68, -0.9193)
+script = ExtResource("e52")
+id = "home_clear_Web0"
+what = NodePath("../../Asleep/Web0")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/Web0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s66")
+
+[node name="Web1" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5675, 2.625, -12.0281)
+script = ExtResource("e52")
+id = "home_clear_Web1"
+what = NodePath("../../Asleep/Web1")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/Web1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s67")
+
+[node name="Web2" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8122, 2.76, -8.501)
+script = ExtResource("e52")
+id = "home_clear_Web2"
+what = NodePath("../../Asleep/Web2")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/Web2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s68")
+
+[node name="Web12" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1092, 2.68, -4.0715)
+script = ExtResource("e52")
+id = "home_clear_Web12"
+what = NodePath("../../Asleep/Web12")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/Web12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s69")
+
+[node name="Web13" type="Area3D" parent="LivingRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0961, 5.58, -8.4691)
+script = ExtResource("e52")
+id = "home_clear_Web13"
+what = NodePath("../../Asleep/Web13")
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Clear/Web13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s70")
+
+[node name="Clear" type="Node3D" parent="Kitchen"]
+
+[node name="FallenPots" type="Area3D" parent="Kitchen/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6854, 6.36, -11.4007)
+script = ExtResource("e52")
+id = "home_clear_FallenPots"
+what = NodePath("../../Asleep/FallenPots")
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Clear/FallenPots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s71")
+
+[node name="KitchenSheet" type="Area3D" parent="Kitchen/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8257, 6.904, -9.5496)
+script = ExtResource("e52")
+id = "home_clear_KitchenSheet"
+what = NodePath("../../Asleep/KitchenSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Clear/KitchenSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s72")
+
+[node name="Web3" type="Area3D" parent="Kitchen/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9945, 8.6051, -12.1261)
+script = ExtResource("e52")
+id = "home_clear_Web3"
+what = NodePath("../../Asleep/Web3")
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Clear/Web3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s73")
+
+[node name="Web4" type="Area3D" parent="Kitchen/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6386, 8.2156, -6.7147)
+script = ExtResource("e52")
+id = "home_clear_Web4"
+what = NodePath("../../Asleep/Web4")
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Clear/Web4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s74")
+
+[node name="Clear" type="Node3D" parent="Bedroom"]
+
+[node name="BedSheet" type="Area3D" parent="Bedroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.04, 4.0315, -1.1336)
+script = ExtResource("e52")
+id = "home_clear_BedSheet"
+what = NodePath("../../Asleep/BedSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Clear/BedSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s75")
+
+[node name="Web5" type="Area3D" parent="Bedroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9364, 5.58, -4.0136)
+script = ExtResource("e52")
+id = "home_clear_Web5"
+what = NodePath("../../Asleep/Web5")
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Clear/Web5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s76")
+
+[node name="Web6" type="Area3D" parent="Bedroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6943, 5.635, -0.8291)
+script = ExtResource("e52")
+id = "home_clear_Web6"
+what = NodePath("../../Asleep/Web6")
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Clear/Web6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s77")
+
+[node name="Clear" type="Node3D" parent="Library"]
+
+[node name="GlobeSheet" type="Area3D" parent="Library/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5852, 1.2172, -10.5851)
+script = ExtResource("e52")
+id = "home_clear_GlobeSheet"
+what = NodePath("../../Asleep/GlobeSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Clear/GlobeSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s78")
+
+[node name="LibraryTableSheet" type="Area3D" parent="Library/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6451, 1.0649, -10.5751)
+script = ExtResource("e52")
+id = "home_clear_LibraryTableSheet"
+what = NodePath("../../Asleep/LibraryTableSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Clear/LibraryTableSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s79")
+
+[node name="Web7" type="Area3D" parent="Library/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0675, 2.625, -12.0538)
+script = ExtResource("e52")
+id = "home_clear_Web7"
+what = NodePath("../../Asleep/Web7")
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Clear/Web7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s80")
+
+[node name="Clear" type="Node3D" parent="Bathroom"]
+
+[node name="TubSheet" type="Area3D" parent="Bathroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3703, 0.9026, -1.2)
+script = ExtResource("e52")
+id = "home_clear_TubSheet"
+what = NodePath("../../Asleep/TubSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Clear/TubSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s81")
+
+[node name="BoardsBath" type="Area3D" parent="Bathroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0134, 1.8978, -0.5)
+script = ExtResource("e52")
+id = "home_clear_BoardsBath"
+what = NodePath("../../Asleep/BoardsBath")
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Clear/BoardsBath"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s82")
+
+[node name="Web8" type="Area3D" parent="Bathroom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4314, 2.68, -0.9006)
+script = ExtResource("e52")
+id = "home_clear_Web8"
+what = NodePath("../../Asleep/Web8")
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Clear/Web8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s83")
+
+[node name="Clear" type="Node3D" parent="ArtRoom"]
+
+[node name="EaselSheet" type="Area3D" parent="ArtRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6335, 4.3995, -11.3807)
+script = ExtResource("e52")
+id = "home_clear_EaselSheet"
+what = NodePath("../../Asleep/EaselSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Clear/EaselSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s84")
+
+[node name="Clear" type="Node3D" parent="ArtRoomEast"]
+
+[node name="LoomSheet" type="Area3D" parent="ArtRoomEast/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0448, 4.3522, -11.6257)
+script = ExtResource("e52")
+id = "home_clear_LoomSheet"
+what = NodePath("../../Asleep/LoomSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoomEast/Clear/LoomSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s85")
+
+[node name="BoardsArt" type="Area3D" parent="ArtRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 4.7679, -10.7993)
+script = ExtResource("e52")
+id = "home_clear_BoardsArt"
+what = NodePath("../../Asleep/BoardsArt")
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Clear/BoardsArt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s86")
+
+[node name="Web9" type="Area3D" parent="ArtRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.013, 5.525, -12.0636)
+script = ExtResource("e52")
+id = "home_clear_Web9"
+what = NodePath("../../Asleep/Web9")
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Clear/Web9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s87")
+
+[node name="Clear" type="Node3D" parent="ReadingNook"]
+
+[node name="NookSheet" type="Area3D" parent="ReadingNook/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6267, 4.006, -5.3023)
+script = ExtResource("e52")
+id = "home_clear_NookSheet"
+what = NodePath("../../Asleep/NookSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Clear/NookSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s88")
+
+[node name="Web11" type="Area3D" parent="ReadingNook/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6142, 5.58, -4.9791)
+script = ExtResource("e52")
+id = "home_clear_Web11"
+what = NodePath("../../Asleep/Web11")
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Clear/Web11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s89")
+
+[node name="Clear" type="Node3D" parent="GuestRoom"]
+
+[node name="GuestSheet" type="Area3D" parent="GuestRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0904, 3.8221, -1.0793)
+script = ExtResource("e52")
+id = "home_clear_GuestSheet"
+what = NodePath("../../Asleep/GuestSheet")
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Clear/GuestSheet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s90")
+
+[node name="BoardsGuest" type="Area3D" parent="GuestRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.182, 4.7048, -0.5)
+script = ExtResource("e52")
+id = "home_clear_BoardsGuest"
+what = NodePath("../../Asleep/BoardsGuest")
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Clear/BoardsGuest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s91")
+
+[node name="Web10" type="Area3D" parent="GuestRoom/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1443, 5.58, -0.9368)
+script = ExtResource("e52")
+id = "home_clear_Web10"
+what = NodePath("../../Asleep/Web10")
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Clear/Web10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s92")
+
+[node name="Clear" type="Node3D" parent="Terrace"]
+
+[node name="Leaves" type="Area3D" parent="Terrace/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5653, 6.325, -3.0248)
+script = ExtResource("e52")
+id = "home_clear_Leaves"
+what = NodePath("../../Asleep/Leaves")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Clear/Leaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s93")
+
+[node name="WallWeeds" type="Area3D" parent="Terrace/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 7.125, -0.125)
+script = ExtResource("e52")
+id = "home_clear_WallWeeds"
+what = NodePath("../../Asleep/WallWeeds")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Clear/WallWeeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s94")
+
+[node name="Shape2" type="CollisionShape3D" parent="Terrace/Clear/WallWeeds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.375, 0, -2.875)
+shape = SubResource("s95")
+
+[node name="LeafHeap" type="Area3D" parent="Terrace/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6359, 7.1266, -2.6737)
+script = ExtResource("e52")
+id = "home_clear_LeafHeap"
+what = NodePath("../../Asleep/LeafHeap")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Clear/LeafHeap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s96")
+
+[node name="Clear" type="Node3D" parent="Balcony"]
+
+[node name="BalconyLeaves" type="Area3D" parent="Balcony/Clear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7428, 3.425, 0.6007)
+script = ExtResource("e52")
+id = "home_clear_BalconyLeaves"
+what = NodePath("../../Asleep/BalconyLeaves")
+
+[node name="Shape" type="CollisionShape3D" parent="Balcony/Clear/BalconyLeaves"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s97")
+
+[node name="Floor" type="Area3D" parent="ReadingNook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.4, -4.6)
+script = ExtResource("e53")
+id = "home_floor_nook"
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -2.125)
+shape = SubResource("s98")
+
+[node name="Floor" type="Area3D" parent="Library"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -9)
+script = ExtResource("e53")
+id = "home_floor_library"
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.75)
+shape = SubResource("s99")
+
+[node name="Floor" type="Area3D" parent="GuestRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, -0.5)
+script = ExtResource("e53")
+id = "home_floor_guest"
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.5)
+shape = SubResource("s100")
+
+[node name="Floor" type="Area3D" parent="ArtRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.4, -9)
+script = ExtResource("e53")
+id = "home_floor_art"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.75)
+shape = SubResource("s99")
+
+[node name="Floor" type="Area3D" parent="ArtRoomEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, -9)
+script = ExtResource("e53")
+id = "home_floor_art2"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoomEast/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.75)
+shape = SubResource("s99")
+
+[node name="Floor" type="Area3D" parent="Bathroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -0.5)
+script = ExtResource("e53")
+id = "home_floor_bathroom"
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.5)
+shape = SubResource("s100")
+
+[node name="Floor" type="Area3D" parent="PrayerRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6.3, -9)
+script = ExtResource("e53")
+id = "home_floor_prayer"
+
+[node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, -0.015, -1.75)
+shape = SubResource("s99")
+
+[node name="Mends" type="Node3D" parent="LivingRoom"]
+
+[node name="living_floor" parent="LivingRoom/Mends" instance=ExtResource("e54")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.125, 0.5, -6.5)
+script = ExtResource("e55")
+id = "home_mend_living_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Mends/living_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s101")
+
+[node name="living_wall" parent="LivingRoom/Mends" instance=ExtResource("e56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.15, -4.68)
+script = ExtResource("e55")
+id = "home_mend_living_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Mends/living_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0, 0)
+shape = SubResource("s102")
+
+[node name="living_pane" parent="LivingRoom/Mends" instance=ExtResource("e57")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 1.825, -10.8)
+script = ExtResource("e55")
+id = "home_mend_living_pane"
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Mends/living_pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0, 0)
+shape = SubResource("s103")
+
+[node name="living_shelf" parent="LivingRoom/Mends" instance=ExtResource("e58")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 1.95, -0.5)
+script = ExtResource("e55")
+id = "home_mend_living_shelf"
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Mends/living_shelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -0.15)
+shape = SubResource("s104")
+
+[node name="Mends" type="Node3D" parent="HallGround"]
+
+[node name="hall_stair" parent="HallGround/Mends" instance=ExtResource("e59")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.53, 1.8464, -6.0723)
+script = ExtResource("e55")
+id = "home_mend_hall_stair"
+
+[node name="Shape" type="CollisionShape3D" parent="HallGround/Mends/hall_stair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0161)
+shape = SubResource("s105")
+
+[node name="hall_wall" parent="HallGround/Mends" instance=ExtResource("e60")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.98, -4.9)
+script = ExtResource("e55")
+id = "home_mend_hall_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="HallGround/Mends/hall_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0, 0)
+shape = SubResource("s106")
+
+[node name="Mends" type="Node3D" parent="HallFirst"]
+
+[node name="landing_rail" parent="HallFirst/Mends" instance=ExtResource("e61")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 3.9, -6.575)
+script = ExtResource("e55")
+id = "home_mend_landing_rail"
+
+[node name="Shape" type="CollisionShape3D" parent="HallFirst/Mends/landing_rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.025, 0)
+shape = SubResource("s107")
+
+[node name="Mends" type="Node3D" parent="Kitchen"]
+
+[node name="kitchen_roof" parent="Kitchen/Mends" instance=ExtResource("e62")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 9.5564, -7.3)
+script = ExtResource("e55")
+id = "home_mend_kitchen_roof"
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Mends/kitchen_roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("s108")
+
+[node name="kitchen_wall" parent="Kitchen/Mends" instance=ExtResource("e63")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 7.85, -12.5)
+script = ExtResource("e55")
+id = "home_mend_kitchen_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Mends/kitchen_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+shape = SubResource("s109")
+
+[node name="kitchen_shelf" parent="Kitchen/Mends" instance=ExtResource("e64")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 8.05, -6.4)
+script = ExtResource("e55")
+id = "home_mend_kitchen_shelf"
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Mends/kitchen_shelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -0.15)
+shape = SubResource("s110")
+
+[node name="Mends" type="Node3D" parent="Bedroom"]
+
+[node name="bedroom_wall" parent="Bedroom/Mends" instance=ExtResource("e65")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.96, -0.5)
+script = ExtResource("e55")
+id = "home_mend_bedroom_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Mends/bedroom_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.045)
+shape = SubResource("s111")
+
+[node name="bedroom_floor" parent="Bedroom/Mends" instance=ExtResource("e66")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6447, 3.4, -3.025)
+script = ExtResource("e55")
+id = "home_mend_bedroom_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Mends/bedroom_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s112")
+
+[node name="bedroom_pane" parent="Bedroom/Mends" instance=ExtResource("e67")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 4.75, -2.275)
+script = ExtResource("e55")
+id = "home_mend_bedroom_pane"
+
+[node name="Shape" type="CollisionShape3D" parent="Bedroom/Mends/bedroom_pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0, 0)
+shape = SubResource("s113")
+
+[node name="Mends" type="Node3D" parent="ReadingNook"]
+
+[node name="nook_wall" parent="ReadingNook/Mends" instance=ExtResource("e68")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.18, 5.02, -8.85)
+script = ExtResource("e55")
+id = "home_mend_nook_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Mends/nook_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+shape = SubResource("s114")
+
+[node name="nook_floor" parent="ReadingNook/Mends" instance=ExtResource("e69")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6447, 3.4, -6.025)
+script = ExtResource("e55")
+id = "home_mend_nook_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Mends/nook_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s115")
+
+[node name="Mends" type="Node3D" parent="Library"]
+
+[node name="library_wall" parent="Library/Mends" instance=ExtResource("e70")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.98, -9.95)
+script = ExtResource("e55")
+id = "home_mend_library_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Mends/library_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0, 0)
+shape = SubResource("s116")
+
+[node name="library_shelf" parent="Library/Mends" instance=ExtResource("e71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.8, -11.45)
+script = ExtResource("e55")
+id = "home_mend_library_shelf"
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Mends/library_shelf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.1, 0)
+shape = SubResource("s117")
+
+[node name="library_floor" parent="Library/Mends" instance=ExtResource("e72")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1447, 0.5, -9.625)
+script = ExtResource("e55")
+id = "home_mend_library_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="Library/Mends/library_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s118")
+
+[node name="Mends" type="Node3D" parent="GuestRoom"]
+
+[node name="guest_wall" parent="GuestRoom/Mends" instance=ExtResource("e73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.95, 4.98, -0.5)
+script = ExtResource("e55")
+id = "home_mend_guest_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Mends/guest_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.045)
+shape = SubResource("s119")
+
+[node name="guest_floor" parent="GuestRoom/Mends" instance=ExtResource("e74")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9079, 3.4, -2.35)
+script = ExtResource("e55")
+id = "home_mend_guest_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Mends/guest_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s120")
+
+[node name="guest_pane" parent="GuestRoom/Mends" instance=ExtResource("e75")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 4.75, -0.055)
+script = ExtResource("e55")
+id = "home_mend_guest_pane"
+
+[node name="Shape" type="CollisionShape3D" parent="GuestRoom/Mends/guest_pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.475)
+shape = SubResource("s121")
+
+[node name="Mends" type="Node3D" parent="ArtRoom"]
+
+[node name="art_wall" parent="ArtRoom/Mends" instance=ExtResource("e76")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5.05, -9.61)
+script = ExtResource("e55")
+id = "home_mend_art_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Mends/art_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0, 0)
+shape = SubResource("s122")
+
+[node name="art_floor" parent="ArtRoom/Mends" instance=ExtResource("e77")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9342, 3.4, -11.7)
+script = ExtResource("e55")
+id = "home_mend_art_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Mends/art_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s123")
+
+[node name="art_pane" parent="ArtRoom/Mends" instance=ExtResource("e78")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 4.75, -12.945)
+script = ExtResource("e55")
+id = "home_mend_art_pane"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Mends/art_pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.475)
+shape = SubResource("s124")
+
+[node name="Mends" type="Node3D" parent="Bathroom"]
+
+[node name="bath_wall" parent="Bathroom/Mends" instance=ExtResource("e79")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.09, -2.55)
+script = ExtResource("e55")
+id = "home_mend_bath_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Mends/bath_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045, 0, 0)
+shape = SubResource("s125")
+
+[node name="bath_pipe" parent="Bathroom/Mends" instance=ExtResource("e80")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.04, 2.08, -1.22)
+script = ExtResource("e55")
+id = "home_mend_bath_pipe"
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/Mends/bath_pipe"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0, 0)
+shape = SubResource("s126")
+
+[node name="Mends" type="Node3D" parent="PrayerRoom"]
+
+[node name="prayer_wall" parent="PrayerRoom/Mends" instance=ExtResource("e81")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.99, 7.81, -12.5)
+script = ExtResource("e55")
+id = "home_mend_prayer_wall"
+
+[node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Mends/prayer_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+shape = SubResource("s127")
+
+[node name="prayer_floor" parent="PrayerRoom/Mends" instance=ExtResource("e82")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9474, 6.3, -9.8)
+script = ExtResource("e55")
+id = "home_mend_prayer_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Mends/prayer_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s128")
+
+[node name="Mends" type="Node3D" parent="Balcony"]
+
+[node name="balcony_floor" parent="Balcony/Mends" instance=ExtResource("e83")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, 0.79)
+script = ExtResource("e55")
+id = "home_mend_balcony_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="Balcony/Mends/balcony_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.05, 0)
+shape = SubResource("s129")
+
+[node name="balcony_rail" parent="Balcony/Mends" instance=ExtResource("e84")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 3.9, 1.28)
+script = ExtResource("e55")
+id = "home_mend_balcony_rail"
+
+[node name="Shape" type="CollisionShape3D" parent="Balcony/Mends/balcony_rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0.06, -0.03)
+shape = SubResource("s130")
+
+[node name="Mends" type="Node3D" parent="Terrace"]
+
+[node name="terrace_rail" parent="Terrace/Mends" instance=ExtResource("e85")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 6.8, -2.825)
+script = ExtResource("e55")
+id = "home_mend_terrace_rail"
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Mends/terrace_rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.075, 0)
+shape = SubResource("s131")
+
+[node name="terrace_tiles" parent="Terrace/Mends" instance=ExtResource("e86")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 8.3789, -5.4)
+script = ExtResource("e55")
+id = "home_mend_terrace_tiles"
+
+[node name="Shape" type="CollisionShape3D" parent="Terrace/Mends/terrace_tiles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.02)
+shape = SubResource("s132")
+
+[node name="Mends" type="Node3D" parent="Garden"]
+
+[node name="porch_post" parent="Garden/Mends" instance=ExtResource("e87")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 0.5, -3.2)
+script = ExtResource("e55")
+id = "home_mend_porch_post"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Mends/porch_post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("s133")
+
+[node name="porch_roof" parent="Garden/Mends" instance=ExtResource("e88")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.06, 2.3705, -3.47)
+script = ExtResource("e55")
+id = "home_mend_porch_roof"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Mends/porch_roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.025, 0)
+shape = SubResource("s134")
+
+[node name="porch_floor" parent="Garden/Mends" instance=ExtResource("e89")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 0.5, -4.5)
+script = ExtResource("e55")
+id = "home_mend_porch_floor"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Mends/porch_floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("s135")
+
+[node name="front_steps" parent="Garden/Mends" instance=ExtResource("e90")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.1, -6.5)
+script = ExtResource("e55")
+id = "home_mend_front_steps"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Mends/front_steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.035, 0.05, 0.715)
+shape = SubResource("s136")
+
+[node name="house_corner" parent="Garden/Mends" instance=ExtResource("e91")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+script = ExtResource("e55")
+id = "home_mend_house_corner"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Mends/house_corner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0, -0.23)
+shape = SubResource("s137")
+
+[node name="Broom_" type="Area3D" parent="HallGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.5, -4)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "home_broom"
+
+[node name="Shape" type="CollisionShape3D" parent="HallGround/Broom_"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.75, 0)
+shape = SubResource("s138")
+
+[node name="Model" parent="HallGround/Broom_" instance=ExtResource("e92")]
+script = ExtResource("e93")
+flag = "!has_broom"
+
+[node name="Chest_" type="Area3D" parent="LivingRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.5, -3.4)
+script = ExtResource("e50")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "home_chest"
+
+[node name="Shape" type="CollisionShape3D" parent="LivingRoom/Chest_"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.28, 0)
+shape = SubResource("s139")
+
+[node name="Model" parent="LivingRoom/Chest_" instance=ExtResource("e94")]
+
+[node name="Saw_" type="Area3D" parent="Garden"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, -0.15, 2.3)
+script = ExtResource("e51")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "home_saw"
+
+[node name="Shape" type="CollisionShape3D" parent="Garden/Saw_"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("s140")
+
+[node name="Model" parent="Garden/Saw_" instance=ExtResource("e95")]
+
+[node name="Easel_" type="Area3D" parent="ArtRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -11.3)
+script = ExtResource("e51")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "home_easel"
+
+[node name="Shape" type="CollisionShape3D" parent="ArtRoom/Easel_"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.025, 1.025, -0.075)
+shape = SubResource("s52")
+
+[node name="Canvas" type="MeshInstance3D" parent="ArtRoom/Easel_"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 0.208)
+cast_shadow = 0
+mesh = SubResource("s142")
+
+[node name="Crows" type="Node3D" parent="Terrace"]
+script = ExtResource("e96")
+
+[node name="Crow1" parent="Terrace/Crows" instance=ExtResource("e97")]
 transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 1.34, 6.3, -3.35)
 shy = 1.0
 roams = 0.3
 
-[node name="Crow2" parent="Terrace/Crows" instance=ExtResource("e53")]
+[node name="Crow2" parent="Terrace/Crows" instance=ExtResource("e97")]
 transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, 1.86, 6.3, -3.42)
 shy = 1.0
 roams = 0.3
 
-[node name="Crow3" parent="Terrace/Crows" instance=ExtResource("e53")]
+[node name="Crow3" parent="Terrace/Crows" instance=ExtResource("e97")]
 transform = Transform3D(-0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, -0.9848, 1.52, 6.3, -3.98)
 shy = 1.0
 roams = 0.3
 
-[node name="Lamp1" parent="LivingRoom" instance=ExtResource("e54")]
+[node name="Lamp1" parent="LivingRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.2, -4.45)
 id = 1
 energy = 2.4
@@ -1823,7 +2959,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp1Switch" type="Area3D" parent="LivingRoom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.2, -4.45)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1831,9 +2967,9 @@ lamp = NodePath("../Lamp1")
 
 [node name="Shape" type="CollisionShape3D" parent="LivingRoom/Lamp1Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp5" parent="Kitchen" instance=ExtResource("e54")]
+[node name="Lamp5" parent="Kitchen" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 8.2, -9.5)
 id = 5
 energy = 2.2
@@ -1850,7 +2986,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp5Switch" type="Area3D" parent="Kitchen" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 8.2, -9.5)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1858,9 +2994,9 @@ lamp = NodePath("../Lamp5")
 
 [node name="Shape" type="CollisionShape3D" parent="Kitchen/Lamp5Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp6" parent="Bedroom" instance=ExtResource("e54")]
+[node name="Lamp6" parent="Bedroom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.76, 4.14, -2.12)
 id = 6
 energy = 1.6
@@ -1877,7 +3013,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp6Switch" type="Area3D" parent="Bedroom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.76, 4.14, -2.12)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1885,9 +3021,9 @@ lamp = NodePath("../Lamp6")
 
 [node name="Shape" type="CollisionShape3D" parent="Bedroom/Lamp6Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp7" parent="GuestRoom" instance=ExtResource("e54")]
+[node name="Lamp7" parent="GuestRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 5.5, -2.3)
 id = 7
 energy = 1.6
@@ -1904,7 +3040,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp7Switch" type="Area3D" parent="GuestRoom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 5.5, -2.3)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1912,9 +3048,9 @@ lamp = NodePath("../Lamp7")
 
 [node name="Shape" type="CollisionShape3D" parent="GuestRoom/Lamp7Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp8" parent="ReadingNook" instance=ExtResource("e54")]
+[node name="Lamp8" parent="ReadingNook" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5.5, -6.5)
 id = 8
 energy = 1.6
@@ -1931,7 +3067,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp8Switch" type="Area3D" parent="ReadingNook" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5.5, -6.5)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1939,9 +3075,9 @@ lamp = NodePath("../Lamp8")
 
 [node name="Shape" type="CollisionShape3D" parent="ReadingNook/Lamp8Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp9" parent="Balcony" instance=ExtResource("e54")]
+[node name="Lamp9" parent="Balcony" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 5, 0.45)
 id = 9
 energy = 1.4
@@ -1958,7 +3094,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp9Switch" type="Area3D" parent="Balcony" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 5, 0.45)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1966,9 +3102,9 @@ lamp = NodePath("../Lamp9")
 
 [node name="Shape" type="CollisionShape3D" parent="Balcony/Lamp9Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp10" parent="PrayerRoom" instance=ExtResource("e54")]
+[node name="Lamp10" parent="PrayerRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.55, 7.78, -10.75)
 id = 10
 energy = 1.3
@@ -1985,7 +3121,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp10Switch" type="Area3D" parent="PrayerRoom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.55, 7.78, -10.75)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -1993,9 +3129,9 @@ lamp = NodePath("../Lamp10")
 
 [node name="Shape" type="CollisionShape3D" parent="PrayerRoom/Lamp10Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp11" parent="Terrace" instance=ExtResource("e54")]
+[node name="Lamp11" parent="Terrace" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 7.9, -4.75)
 id = 11
 energy = 1.6
@@ -2012,7 +3148,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp11Switch" type="Area3D" parent="Terrace" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 7.9, -4.75)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2020,9 +3156,9 @@ lamp = NodePath("../Lamp11")
 
 [node name="Shape" type="CollisionShape3D" parent="Terrace/Lamp11Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="LampLibrary" parent="Library" instance=ExtResource("e54")]
+[node name="LampLibrary" parent="Library" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.62, -9.75)
 id = 12
 energy = 1.5
@@ -2039,7 +3175,7 @@ distance_fade_length = 4.0
 
 [node name="LampLibrarySwitch" type="Area3D" parent="Library" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.62, -9.75)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2047,9 +3183,9 @@ lamp = NodePath("../LampLibrary")
 
 [node name="Shape" type="CollisionShape3D" parent="Library/LampLibrarySwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="LampBath" parent="Bathroom" instance=ExtResource("e54")]
+[node name="LampBath" parent="Bathroom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 2.62, -2.4)
 id = 24
 energy = 1.5
@@ -2066,7 +3202,7 @@ distance_fade_length = 4.0
 
 [node name="LampBathSwitch" type="Area3D" parent="Bathroom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 2.62, -2.4)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2074,9 +3210,9 @@ lamp = NodePath("../LampBath")
 
 [node name="Shape" type="CollisionShape3D" parent="Bathroom/LampBathSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="LampArt" parent="ArtRoom" instance=ExtResource("e54")]
+[node name="LampArt" parent="ArtRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.5, -10.2)
 id = 56
 energy = 1.5
@@ -2093,7 +3229,7 @@ distance_fade_length = 4.0
 
 [node name="LampArtSwitch" type="Area3D" parent="ArtRoom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.5, -10.2)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2101,9 +3237,9 @@ lamp = NodePath("../LampArt")
 
 [node name="Shape" type="CollisionShape3D" parent="ArtRoom/LampArtSwitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp104" parent="LivingRoom" instance=ExtResource("e54")]
+[node name="Lamp104" parent="LivingRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72, 2, -3.82)
 id = 104
 energy = 1.3
@@ -2120,7 +3256,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp104Switch" type="Area3D" parent="LivingRoom" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72, 2, -3.82)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2128,9 +3264,9 @@ lamp = NodePath("../Lamp104")
 
 [node name="Shape" type="CollisionShape3D" parent="LivingRoom/Lamp104Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp105" parent="Kitchen" instance=ExtResource("e54")]
+[node name="Lamp105" parent="Kitchen" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 6.91, -9.5)
 id = 105
 energy = 1.0
@@ -2147,7 +3283,7 @@ distance_fade_length = 4.0
 
 [node name="Lamp105Switch" type="Area3D" parent="Kitchen" node_paths=PackedStringArray("lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 6.91, -9.5)
-script = ExtResource("e55")
+script = ExtResource("e99")
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2155,9 +3291,9 @@ lamp = NodePath("../Lamp105")
 
 [node name="Shape" type="CollisionShape3D" parent="Kitchen/Lamp105Switch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-shape = SubResource("s63")
+shape = SubResource("s143")
 
-[node name="Lamp108" parent="LivingRoom" instance=ExtResource("e54")]
+[node name="Lamp108" parent="LivingRoom" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.74, 0.875, -4.4)
 id = 108
 energy = 1.3
@@ -2172,7 +3308,7 @@ distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
 
-[node name="Bulb0" parent="HallGround/Awake" instance=ExtResource("e54")]
+[node name="Bulb0" parent="HallGround/Awake" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.13, 2.33, -4.35)
 id = 0
 energy = 0.8
@@ -2187,7 +3323,7 @@ distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
 
-[node name="Bulb1" parent="HallFirst/Awake" instance=ExtResource("e54")]
+[node name="Bulb1" parent="HallFirst/Awake" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.13, 5.23, -4.35)
 id = 0
 energy = 0.8
@@ -2202,7 +3338,7 @@ distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
 
-[node name="Bulb2" parent="HallTop/Awake" instance=ExtResource("e54")]
+[node name="Bulb2" parent="HallTop/Awake" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.13, 8.13, -4.75)
 id = 0
 energy = 0.8
@@ -2217,7 +3353,7 @@ distance_fade_begin = 45.0
 distance_fade_shadow = 8.0
 distance_fade_length = 4.0
 
-[node name="Bulb3" parent="ArtRoomEast/Awake" instance=ExtResource("e54")]
+[node name="Bulb3" parent="ArtRoomEast/Awake" instance=ExtResource("e98")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.5, -10.2)
 id = 0
 energy = 1.4
@@ -2233,7 +3369,7 @@ distance_fade_shadow = 8.0
 distance_fade_length = 4.0
 
 [node name="StoveFire" type="Node3D" parent="LivingRoom"]
-script = ExtResource("e56")
+script = ExtResource("e100")
 flag = "stove_lit"
 
 [node name="Glow" type="OmniLight3D" parent="LivingRoom/StoveFire"]
@@ -2254,19 +3390,19 @@ distance_fade_length = 4.0
 [node name="FlameA" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.13, 0.95, -6.21)
 cast_shadow = 0
-mesh = SubResource("s64")
+mesh = SubResource("s144")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="FlameB" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0.95, -6.37)
 cast_shadow = 0
-mesh = SubResource("s65")
+mesh = SubResource("s145")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="FlameC" type="MeshInstance3D" parent="LivingRoom/StoveFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.12, 0.95, -6.3)
 cast_shadow = 0
-mesh = SubResource("s66")
+mesh = SubResource("s146")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Smoke" type="GPUParticles3D" parent="LivingRoom/StoveFire"]
@@ -2277,11 +3413,11 @@ lifetime = 6.0
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s71")
-draw_pass_1 = SubResource("s72")
+process_material = SubResource("s151")
+draw_pass_1 = SubResource("s152")
 
 [node name="HearthFire" type="Node3D" parent="Kitchen"]
-script = ExtResource("e56")
+script = ExtResource("e100")
 flag = "cooking"
 
 [node name="Glow" type="OmniLight3D" parent="Kitchen/HearthFire"]
@@ -2302,13 +3438,13 @@ distance_fade_length = 4.0
 [node name="Flame0a" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 6.42, -9.3)
 cast_shadow = 0
-mesh = SubResource("s64")
+mesh = SubResource("s144")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Flame0b" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 6.42, -9.41)
 cast_shadow = 0
-mesh = SubResource("s65")
+mesh = SubResource("s145")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Steam0" type="GPUParticles3D" parent="Kitchen/HearthFire"]
@@ -2319,19 +3455,19 @@ lifetime = 2.6
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s77")
-draw_pass_1 = SubResource("s72")
+process_material = SubResource("s157")
+draw_pass_1 = SubResource("s152")
 
 [node name="Flame1a" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 6.42, -9.82)
 cast_shadow = 0
-mesh = SubResource("s64")
+mesh = SubResource("s144")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Flame1b" type="MeshInstance3D" parent="Kitchen/HearthFire"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 6.42, -9.93)
 cast_shadow = 0
-mesh = SubResource("s65")
+mesh = SubResource("s145")
 custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
 
 [node name="Steam1" type="GPUParticles3D" parent="Kitchen/HearthFire"]
@@ -2342,632 +3478,629 @@ lifetime = 2.6
 preprocess = 0.0
 cast_shadow = 0
 visibility_aabb = AABB(-4, -1, -4, 8, 12, 8)
-process_material = SubResource("s77")
-draw_pass_1 = SubResource("s72")
+process_material = SubResource("s157")
+draw_pass_1 = SubResource("s152")
 
 [node name="Gift" type="Node3D" parent="LivingRoom"]
-script = ExtResource("e56")
+script = ExtResource("e100")
 flag = "gift_1"
 
-[node name="Model" parent="LivingRoom/Gift" instance=ExtResource("e59")]
+[node name="Model" parent="LivingRoom/Gift" instance=ExtResource("e103")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.5, -7.35)
 
-[node name="Stove" parent="LivingRoom" instance=ExtResource("e60")]
+[node name="Stove" parent="LivingRoom" instance=ExtResource("e104")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.42, 0.5, -6.3)
 
-[node name="StoveDoor" parent="LivingRoom" instance=ExtResource("e61")]
+[node name="StoveDoor" parent="LivingRoom" instance=ExtResource("e105")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.985, 1.1, -6.48)
 
-[node name="FirewoodBasket" parent="LivingRoom" instance=ExtResource("e62")]
+[node name="FirewoodBasket" parent="LivingRoom" instance=ExtResource("e106")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 0.5, -7.3)
 
-[node name="CatBed" parent="LivingRoom" instance=ExtResource("e63")]
+[node name="CatBed" parent="LivingRoom" instance=ExtResource("e107")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0.5, -4.95)
 
-[node name="DustedChair" parent="LivingRoom" instance=ExtResource("e64") groups=["no_dust"]]
+[node name="DustedChair" parent="LivingRoom" instance=ExtResource("e108") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -4.72)
 
-[node name="HouseComputer" parent="LivingRoom" instance=ExtResource("e65")]
+[node name="HouseComputer" parent="LivingRoom" instance=ExtResource("e109")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.5, -11.05)
 
-[node name="EyeAwake" parent="LivingRoom/Awake" instance=ExtResource("e66")]
+[node name="EyeAwake" parent="LivingRoom/Awake" instance=ExtResource("e110")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 1.59, -11.05)
 
-[node name="LowTable" parent="LivingRoom" instance=ExtResource("e67")]
+[node name="LowTable" parent="LivingRoom" instance=ExtResource("e111")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.5, -4.35)
 
-[node name="OilLamp" parent="LivingRoom" instance=ExtResource("e68")]
+[node name="OilLamp" parent="LivingRoom" instance=ExtResource("e112")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.9, -4.45)
 
-[node name="Rug" parent="LivingRoom" instance=ExtResource("e69")]
+[node name="Rug" parent="LivingRoom" instance=ExtResource("e113")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -4)
 
-[node name="Divan" parent="LivingRoom" instance=ExtResource("e70")]
+[node name="Divan" parent="LivingRoom" instance=ExtResource("e114")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, -1)
 
-[node name="DivanSheet" parent="LivingRoom/Asleep" instance=ExtResource("e71")]
+[node name="DivanSheet" parent="LivingRoom/Asleep" instance=ExtResource("e115")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, -1)
 
-[node name="Bookshelf" parent="LivingRoom" instance=ExtResource("e72")]
+[node name="Bookshelf" parent="LivingRoom" instance=ExtResource("e116")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.5, -2.1)
 
-[node name="Workbench" parent="LivingRoom" instance=ExtResource("e73")]
+[node name="Workbench" parent="LivingRoom" instance=ExtResource("e117")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 0.5, -9.5)
 
-[node name="OldTable" parent="LivingRoom" instance=ExtResource("e74")]
+[node name="OldTable" parent="LivingRoom" instance=ExtResource("e118")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.5, -11.95)
 
-[node name="OldTableSheet" parent="LivingRoom/Asleep" instance=ExtResource("e75")]
+[node name="OldTableSheet" parent="LivingRoom/Asleep" instance=ExtResource("e119")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.5, -11.95)
 
-[node name="Trunk" parent="LivingRoom" instance=ExtResource("e76")]
+[node name="Trunk" parent="LivingRoom" instance=ExtResource("e120")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 0.5, -9.55)
 
-[node name="Coats" parent="LivingRoom" instance=ExtResource("e77")]
+[node name="Coats" parent="LivingRoom" instance=ExtResource("e121")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.1, -7.85)
 
-[node name="Umbrella" parent="LivingRoom" instance=ExtResource("e78")]
+[node name="Umbrella" parent="LivingRoom" instance=ExtResource("e122")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0.5, -8.55)
 
-[node name="WallWorks" parent="LivingRoom" instance=ExtResource("e79")]
+[node name="WallWorks" parent="LivingRoom" instance=ExtResource("e123")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.97, 2, -9.55)
 
-[node name="Pipes" parent="LivingRoom" instance=ExtResource("e80")]
+[node name="Pipes" parent="LivingRoom" instance=ExtResource("e124")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.92, 2.92, -8.5)
 
-[node name="Valve" parent="LivingRoom" instance=ExtResource("e81")]
+[node name="Valve" parent="LivingRoom" instance=ExtResource("e125")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.87, 2.1, -7.05)
 
-[node name="BulbsAwake" parent="LivingRoom/Awake" instance=ExtResource("e82")]
+[node name="BulbsAwake" parent="LivingRoom/Awake" instance=ExtResource("e126")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.92, 2.75, -8.6)
 
-[node name="PotsAwake" parent="LivingRoom/Awake" instance=ExtResource("e83")]
+[node name="PotsAwake" parent="LivingRoom/Awake" instance=ExtResource("e127")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.36, -2.3)
 
-[node name="NewsCrate" parent="LivingRoom" instance=ExtResource("e84")]
+[node name="NewsCrate" parent="LivingRoom" instance=ExtResource("e128")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.5, -11.9)
 
-[node name="HallBench" parent="HallGround" instance=ExtResource("e85")]
+[node name="HallBench" parent="HallGround" instance=ExtResource("e129")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0.5, -7.4)
 
-[node name="Logs" parent="HallGround" instance=ExtResource("e86")]
+[node name="Logs" parent="HallGround" instance=ExtResource("e130")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, -7)
 
-[node name="Broom" parent="HallGround" instance=ExtResource("e87")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.5, -4)
-
-[node name="Picture0" parent="HallGround" instance=ExtResource("e88")]
+[node name="Picture0" parent="HallGround" instance=ExtResource("e131")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 1.75, -8.845)
 
-[node name="Picture1" parent="HallFirst" instance=ExtResource("e89")]
+[node name="Picture1" parent="HallFirst" instance=ExtResource("e132")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.49, 4.75, -7.6)
 
-[node name="Picture2" parent="HallFirst" instance=ExtResource("e90")]
+[node name="Picture2" parent="HallFirst" instance=ExtResource("e133")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.49, 4.8, -5)
 
-[node name="Picture3" parent="HallTop" instance=ExtResource("e91")]
+[node name="Picture3" parent="HallTop" instance=ExtResource("e134")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.49, 7.6, -5.35)
 
-[node name="Picture4" parent="HallFirst" instance=ExtResource("e92")]
+[node name="Picture4" parent="HallFirst" instance=ExtResource("e135")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 4.7, -8.845)
 
-[node name="StairLight0" parent="HallGround" instance=ExtResource("e93")]
+[node name="StairLight0" parent="HallGround" instance=ExtResource("e136")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.2, -4.35)
 
-[node name="StairLight1" parent="HallFirst" instance=ExtResource("e94")]
+[node name="StairLight1" parent="HallFirst" instance=ExtResource("e137")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.1, -4.35)
 
-[node name="StairLight2" parent="HallTop" instance=ExtResource("e95")]
+[node name="StairLight2" parent="HallTop" instance=ExtResource("e138")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 8, -4.35)
 
-[node name="Bed" parent="Bedroom" instance=ExtResource("e96")]
+[node name="Bed" parent="Bedroom" instance=ExtResource("e139")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.4, -1.15)
 
-[node name="Quilt" parent="Bedroom/Awake" instance=ExtResource("e97")]
+[node name="Quilt" parent="Bedroom/Awake" instance=ExtResource("e140")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 3.8, -1.15)
 
-[node name="BedSheet" parent="Bedroom/Asleep" instance=ExtResource("e98")]
+[node name="BedSheet" parent="Bedroom/Asleep" instance=ExtResource("e141")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.4, -1.15)
 
-[node name="Chest" parent="Bedroom" instance=ExtResource("e99")]
+[node name="Chest" parent="Bedroom" instance=ExtResource("e142")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 3.4, -2.28)
 
-[node name="BedStool" parent="Bedroom" instance=ExtResource("e100")]
+[node name="BedStool" parent="Bedroom" instance=ExtResource("e143")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 3.4, -2.08)
 
-[node name="BedLamp" parent="Bedroom" instance=ExtResource("e101")]
+[node name="BedLamp" parent="Bedroom" instance=ExtResource("e144")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.76, 3.88, -2.12)
 
-[node name="BedRug" parent="Bedroom" instance=ExtResource("e102")]
+[node name="BedRug" parent="Bedroom" instance=ExtResource("e145")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 3.4, -2.75)
 
-[node name="BedCoats" parent="Bedroom" instance=ExtResource("e103")]
+[node name="BedCoats" parent="Bedroom" instance=ExtResource("e146")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 5, -4.35)
 
-[node name="BedPicture" parent="Bedroom" instance=ExtResource("e104")]
+[node name="BedPicture" parent="Bedroom" instance=ExtResource("e147")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.985, 4.9, -3.2)
 
-[node name="SkyAwake" parent="Bedroom/Awake" instance=ExtResource("e105")]
+[node name="SkyAwake" parent="Bedroom/Awake" instance=ExtResource("e148")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 6.03, -2.45)
 
-[node name="Hearth" parent="Kitchen" instance=ExtResource("e106")]
+[node name="Hearth" parent="Kitchen" instance=ExtResource("e149")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.3, -9.6)
 
-[node name="HearthPots" parent="Kitchen" instance=ExtResource("e107")]
+[node name="HearthPots" parent="Kitchen" instance=ExtResource("e150")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.36, 6.75, -9.6)
 
-[node name="Shelves" parent="Kitchen" instance=ExtResource("e108")]
+[node name="Shelves" parent="Kitchen" instance=ExtResource("e151")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 7.4, -9.5)
 
-[node name="Worktable" parent="Kitchen" instance=ExtResource("e109")]
+[node name="Worktable" parent="Kitchen" instance=ExtResource("e152")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 6.3, -9.5)
 
-[node name="HangingPots" parent="Kitchen/Awake" instance=ExtResource("e110")]
+[node name="HangingPots" parent="Kitchen/Awake" instance=ExtResource("e153")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 7.85, -9.5)
 
-[node name="FallenPots" parent="Kitchen/Asleep" instance=ExtResource("e111")]
+[node name="FallenPots" parent="Kitchen/Asleep" instance=ExtResource("e154")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 6.3, -11.3)
 
-[node name="KitchenSheet" parent="Kitchen/Asleep" instance=ExtResource("e112")]
+[node name="KitchenSheet" parent="Kitchen/Asleep" instance=ExtResource("e155")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 6.3, -9.5)
 
-[node name="RoundTable" parent="Kitchen" instance=ExtResource("e113")]
+[node name="RoundTable" parent="Kitchen" instance=ExtResource("e156")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.3, -9.4)
 
-[node name="Mudha1" parent="Kitchen" instance=ExtResource("e114")]
+[node name="Mudha1" parent="Kitchen" instance=ExtResource("e157")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 6.3, -9.1)
 
-[node name="Mudha2" parent="Kitchen" instance=ExtResource("e115")]
+[node name="Mudha2" parent="Kitchen" instance=ExtResource("e158")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.3, -8.55)
 
-[node name="Mudha3" parent="Kitchen" instance=ExtResource("e116")]
+[node name="Mudha3" parent="Kitchen" instance=ExtResource("e159")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 6.3, -10.05)
 
-[node name="Sink" parent="Kitchen" instance=ExtResource("e117")]
+[node name="Sink" parent="Kitchen" instance=ExtResource("e160")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 6.3, -12.2)
 
-[node name="Cabinet" parent="Kitchen" instance=ExtResource("e118")]
+[node name="Cabinet" parent="Kitchen" instance=ExtResource("e161")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 6.3, -6.75)
 
-[node name="WaterPot1" parent="Kitchen" instance=ExtResource("e119")]
+[node name="WaterPot1" parent="Kitchen" instance=ExtResource("e162")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.62, 6.3, -12.15)
 
-[node name="WaterPot2" parent="Kitchen" instance=ExtResource("e120")]
+[node name="WaterPot2" parent="Kitchen" instance=ExtResource("e163")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 6.3, -12.2)
 
-[node name="RiceSack" parent="Kitchen" instance=ExtResource("e121")]
+[node name="RiceSack" parent="Kitchen" instance=ExtResource("e164")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 6.3, -11.72)
 
-[node name="Strings" parent="Kitchen" instance=ExtResource("e122")]
+[node name="Strings" parent="Kitchen" instance=ExtResource("e165")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 8.7, -11)
 
-[node name="Nanglo" parent="Kitchen" instance=ExtResource("e123")]
+[node name="Nanglo" parent="Kitchen" instance=ExtResource("e166")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.97, 7.75, -7.1)
 
-[node name="KitchenLamp" parent="Kitchen" instance=ExtResource("e124")]
+[node name="KitchenLamp" parent="Kitchen" instance=ExtResource("e167")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 8.2, -9.5)
 
-[node name="KitlerBowl" parent="Kitchen" instance=ExtResource("e125")]
+[node name="KitlerBowl" parent="Kitchen" instance=ExtResource("e168")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 6.3, -12.25)
 
-[node name="LibraryShelf1" parent="Library" instance=ExtResource("e126")]
+[node name="LibraryShelf1" parent="Library" instance=ExtResource("e169")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.5, -12.3)
 
-[node name="Globe" parent="Library" instance=ExtResource("e127")]
+[node name="Globe" parent="Library" instance=ExtResource("e170")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.5, -10.6)
 
-[node name="GlobeSheet" parent="Library/Asleep" instance=ExtResource("e128")]
+[node name="GlobeSheet" parent="Library/Asleep" instance=ExtResource("e171")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.5, -10.6)
 
-[node name="LibraryTable" parent="Library" instance=ExtResource("e129")]
+[node name="LibraryTable" parent="Library" instance=ExtResource("e172")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, -10.6)
 
-[node name="LibraryTableSheet" parent="Library/Asleep" instance=ExtResource("e130")]
+[node name="LibraryTableSheet" parent="Library/Asleep" instance=ExtResource("e173")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, -10.6)
 
-[node name="LibraryLamp" parent="Library" instance=ExtResource("e131")]
+[node name="LibraryLamp" parent="Library" instance=ExtResource("e174")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 2.62, -9.75)
 
-[node name="Tub" parent="Bathroom" instance=ExtResource("e132")]
+[node name="Tub" parent="Bathroom" instance=ExtResource("e175")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.5, -1.2)
 
-[node name="TubSheet" parent="Bathroom/Asleep" instance=ExtResource("e133")]
+[node name="TubSheet" parent="Bathroom/Asleep" instance=ExtResource("e176")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.5, -1.2)
 
-[node name="Bucket" parent="Bathroom" instance=ExtResource("e134")]
+[node name="Bucket" parent="Bathroom" instance=ExtResource("e177")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0.5, -0.85)
 
-[node name="Washstand" parent="Bathroom" instance=ExtResource("e135")]
+[node name="Washstand" parent="Bathroom" instance=ExtResource("e178")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0.5, -1.6)
 
-[node name="BathLamp" parent="Bathroom" instance=ExtResource("e136")]
+[node name="BathLamp" parent="Bathroom" instance=ExtResource("e179")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 2.62, -2.4)
 
-[node name="Easel" parent="ArtRoom" instance=ExtResource("e137")]
+[node name="Easel" parent="ArtRoom" instance=ExtResource("e180")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -11.3)
 
-[node name="EaselSheet" parent="ArtRoom/Asleep" instance=ExtResource("e138")]
+[node name="EaselSheet" parent="ArtRoom/Asleep" instance=ExtResource("e181")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -11.3)
 
-[node name="Wheel" parent="ArtRoom" instance=ExtResource("e139")]
+[node name="Wheel" parent="ArtRoom" instance=ExtResource("e182")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 3.4, -9.7)
 
-[node name="ArtLamp" parent="ArtRoom" instance=ExtResource("e140")]
+[node name="ArtLamp" parent="ArtRoom" instance=ExtResource("e183")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.5, -10.2)
 
-[node name="Loom" parent="ArtRoomEast" instance=ExtResource("e141")]
+[node name="Loom" parent="ArtRoomEast" instance=ExtResource("e184")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -11.6)
 
-[node name="LoomSheet" parent="ArtRoomEast/Asleep" instance=ExtResource("e142")]
+[node name="LoomSheet" parent="ArtRoomEast/Asleep" instance=ExtResource("e185")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -11.6)
 
-[node name="BaySeat" parent="ReadingNook" instance=ExtResource("e143")]
+[node name="BaySeat" parent="ReadingNook" instance=ExtResource("e186")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 3.95, -6.5)
 
-[node name="BayStep" parent="ReadingNook" instance=ExtResource("e144")]
+[node name="BayStep" parent="ReadingNook" instance=ExtResource("e187")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 3.4, -6.5)
 
-[node name="NookChair" parent="ReadingNook" instance=ExtResource("e145")]
+[node name="NookChair" parent="ReadingNook" instance=ExtResource("e188")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -5.3)
 
-[node name="NookSheet" parent="ReadingNook/Asleep" instance=ExtResource("e146")]
+[node name="NookSheet" parent="ReadingNook/Asleep" instance=ExtResource("e189")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -5.3)
 
-[node name="NookRadio" parent="ReadingNook" instance=ExtResource("e147")]
+[node name="NookRadio" parent="ReadingNook" instance=ExtResource("e190")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 3.4, -8.6)
 
-[node name="NookLamp" parent="ReadingNook" instance=ExtResource("e148")]
+[node name="NookLamp" parent="ReadingNook" instance=ExtResource("e191")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5.5, -6.5)
 
-[node name="GuestBed" parent="GuestRoom" instance=ExtResource("e149")]
+[node name="GuestBed" parent="GuestRoom" instance=ExtResource("e192")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.4, -1.1)
 
-[node name="GuestSheet" parent="GuestRoom/Asleep" instance=ExtResource("e150")]
+[node name="GuestSheet" parent="GuestRoom/Asleep" instance=ExtResource("e193")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.4, -1.1)
 
-[node name="GuestLamp" parent="GuestRoom" instance=ExtResource("e151")]
+[node name="GuestLamp" parent="GuestRoom" instance=ExtResource("e194")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 5.5, -2.3)
 
-[node name="GuestTrunk" parent="GuestRoom" instance=ExtResource("e152")]
+[node name="GuestTrunk" parent="GuestRoom" instance=ExtResource("e195")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 3.4, -1.1)
 
-[node name="Shrine" parent="PrayerRoom" instance=ExtResource("e153") groups=["no_dust"]]
+[node name="Shrine" parent="PrayerRoom" instance=ExtResource("e196") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 6.3, -10.75)
 
-[node name="PrayerLamp" parent="PrayerRoom" instance=ExtResource("e154") groups=["no_dust"]]
+[node name="PrayerLamp" parent="PrayerRoom" instance=ExtResource("e197") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.55, 7.85, -10.75)
 
-[node name="PrayerMat" parent="PrayerRoom" instance=ExtResource("e155") groups=["no_dust"]]
+[node name="PrayerMat" parent="PrayerRoom" instance=ExtResource("e198") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 6.3, -10.75)
 
-[node name="PrayerGarland" parent="PrayerRoom/Awake" instance=ExtResource("e156") groups=["no_dust"]]
+[node name="PrayerGarland" parent="PrayerRoom/Awake" instance=ExtResource("e199") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.6, -10.75)
 
-[node name="StarSeat" parent="Terrace" instance=ExtResource("e157")]
+[node name="StarSeat" parent="Terrace" instance=ExtResource("e200")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 11.47, -9.5)
 
-[node name="TerraceLamp" parent="Terrace" instance=ExtResource("e158")]
+[node name="TerraceLamp" parent="Terrace" instance=ExtResource("e201")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 6.3, -4.75)
 
-[node name="TerracePot1" parent="Terrace" instance=ExtResource("e159")]
+[node name="TerracePot1" parent="Terrace" instance=ExtResource("e202")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 6.3, -5.5)
 
-[node name="TerracePot2" parent="Terrace" instance=ExtResource("e160")]
+[node name="TerracePot2" parent="Terrace" instance=ExtResource("e203")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 6.3, -5.65)
 
-[node name="TerracePot3" parent="Terrace" instance=ExtResource("e161")]
+[node name="TerracePot3" parent="Terrace" instance=ExtResource("e204")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 6.3, -0.7)
 
-[node name="TerracePot4" parent="Terrace" instance=ExtResource("e162")]
+[node name="TerracePot4" parent="Terrace" instance=ExtResource("e205")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 6.3, -0.55)
 
-[node name="TerracePot5" parent="Terrace" instance=ExtResource("e163")]
+[node name="TerracePot5" parent="Terrace" instance=ExtResource("e206")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.35, 6.3, -3.9)
 
-[node name="TerraceFlowersAwake" parent="Terrace/Awake" instance=ExtResource("e164")]
+[node name="TerraceFlowersAwake" parent="Terrace/Awake" instance=ExtResource("e207")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.3, -3)
 
-[node name="RoofTree" parent="Terrace" instance=ExtResource("e165")]
+[node name="RoofTree" parent="Terrace" instance=ExtResource("e208")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 6.3, -1.7)
 
-[node name="Leaves" parent="Terrace/Asleep" instance=ExtResource("e166")]
+[node name="Leaves" parent="Terrace/Asleep" instance=ExtResource("e209")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.3, -3)
 
-[node name="PulleyBasket" parent="Balcony" instance=ExtResource("e167")]
+[node name="PulleyBasket" parent="Balcony" instance=ExtResource("e210")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 3.4, 1.5)
 
-[node name="BalconyPots" parent="Balcony" instance=ExtResource("e168")]
+[node name="BalconyPots" parent="Balcony" instance=ExtResource("e211")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 3.4, 0.35)
 
-[node name="BalconyLamp" parent="Balcony" instance=ExtResource("e169")]
+[node name="BalconyLamp" parent="Balcony" instance=ExtResource("e212")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 5, 0.45)
 
-[node name="PorchLeaves" parent="LivingRoom/Asleep" instance=ExtResource("e170")]
+[node name="PorchLeaves" parent="LivingRoom/Asleep" instance=ExtResource("e213")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.5, -6.5)
 
-[node name="PorchAwake" parent="LivingRoom/Awake" instance=ExtResource("e171")]
+[node name="PorchAwake" parent="LivingRoom/Awake" instance=ExtResource("e214")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.5, -9.9)
 
-[node name="IvyFront" parent="LivingRoom/Asleep" instance=ExtResource("e172")]
+[node name="IvyFront" parent="LivingRoom/Asleep" instance=ExtResource("e215")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.45, -2.6)
 
-[node name="IvyFrontNorth" parent="LivingRoom/Asleep" instance=ExtResource("e173")]
+[node name="IvyFrontNorth" parent="LivingRoom/Asleep" instance=ExtResource("e216")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.45, -10.65)
 
-[node name="IvyCornerUp" parent="Bedroom/Asleep" instance=ExtResource("e174")]
+[node name="IvyCornerUp" parent="Bedroom/Asleep" instance=ExtResource("e217")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 3.3, -2.3)
 
-[node name="IvySouthUp" parent="Bedroom/Asleep" instance=ExtResource("e175")]
+[node name="IvySouthUp" parent="Bedroom/Asleep" instance=ExtResource("e218")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 3.45, 0.05)
 
-[node name="IvyNorthUp" parent="Kitchen/Asleep" instance=ExtResource("e176")]
+[node name="IvyNorthUp" parent="Kitchen/Asleep" instance=ExtResource("e219")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 3.3, -10.8)
 
-[node name="IvySouth" parent="Bathroom/Asleep" instance=ExtResource("e177")]
+[node name="IvySouth" parent="Bathroom/Asleep" instance=ExtResource("e220")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -0.05, 0.05)
 
-[node name="IvyGuest" parent="GuestRoom/Asleep" instance=ExtResource("e178")]
+[node name="IvyGuest" parent="GuestRoom/Asleep" instance=ExtResource("e221")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 3.45, 0.05)
 
-[node name="RoofCreeper" parent="Kitchen/Asleep" instance=ExtResource("e179")]
+[node name="RoofCreeper" parent="Kitchen/Asleep" instance=ExtResource("e222")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 9, -7.5)
 
-[node name="PorchVines" parent="LivingRoom/Asleep" instance=ExtResource("e180")]
+[node name="PorchVines" parent="LivingRoom/Asleep" instance=ExtResource("e223")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.3, -6.5)
 
-[node name="WallWeeds" parent="Terrace/Asleep" instance=ExtResource("e181")]
+[node name="WallWeeds" parent="Terrace/Asleep" instance=ExtResource("e224")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7, 0)
 
-[node name="FootWeeds" parent="Garden" instance=ExtResource("e182")]
+[node name="FootWeeds" parent="Garden" instance=ExtResource("e225")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
 
-[node name="BoardsLiving" parent="LivingRoom/Asleep" instance=ExtResource("e183")]
+[node name="BoardsLiving" parent="LivingRoom/Asleep" instance=ExtResource("e226")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.35, -2.3)
 
-[node name="BoardsArt" parent="ArtRoom/Asleep" instance=ExtResource("e184")]
+[node name="BoardsArt" parent="ArtRoom/Asleep" instance=ExtResource("e227")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 4.1, -10.775)
 
-[node name="BoardsGuest" parent="GuestRoom/Asleep" instance=ExtResource("e185")]
+[node name="BoardsGuest" parent="GuestRoom/Asleep" instance=ExtResource("e228")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.15, 4.1, 0.15)
 
-[node name="BoardsBath" parent="Bathroom/Asleep" instance=ExtResource("e186")]
+[node name="BoardsBath" parent="Bathroom/Asleep" instance=ExtResource("e229")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.3, 0.15)
 
-[node name="TopShutters1" parent="Kitchen" instance=ExtResource("e187")]
+[node name="TopShutters1" parent="Kitchen" instance=ExtResource("e230")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 7, -11.5)
 
-[node name="TopShutters2" parent="Kitchen" instance=ExtResource("e188")]
+[node name="TopShutters2" parent="Kitchen" instance=ExtResource("e231")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 7, -7.5)
 
-[node name="Web0" parent="LivingRoom/Asleep" instance=ExtResource("e189")]
+[node name="Web0" parent="LivingRoom/Asleep" instance=ExtResource("e232")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.13, -0.5)
 
-[node name="Web1" parent="LivingRoom/Asleep" instance=ExtResource("e190")]
+[node name="Web1" parent="LivingRoom/Asleep" instance=ExtResource("e233")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.13, -12.5)
 
-[node name="Web2" parent="LivingRoom/Asleep" instance=ExtResource("e191")]
+[node name="Web2" parent="LivingRoom/Asleep" instance=ExtResource("e234")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.1, -8.8)
 
-[node name="Web3" parent="Kitchen/Asleep" instance=ExtResource("e192")]
+[node name="Web3" parent="Kitchen/Asleep" instance=ExtResource("e235")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 8.95, -12.5)
 
-[node name="Web4" parent="Kitchen/Asleep" instance=ExtResource("e193")]
+[node name="Web4" parent="Kitchen/Asleep" instance=ExtResource("e236")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 8.6, -6.4)
 
-[node name="Web5" parent="Bedroom/Asleep" instance=ExtResource("e194")]
+[node name="Web5" parent="Bedroom/Asleep" instance=ExtResource("e237")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 6.03, -4.4)
 
-[node name="Web6" parent="Bedroom/Asleep" instance=ExtResource("e195")]
+[node name="Web6" parent="Bedroom/Asleep" instance=ExtResource("e238")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.03, -0.5)
 
-[node name="Web7" parent="Library/Asleep" instance=ExtResource("e196")]
+[node name="Web7" parent="Library/Asleep" instance=ExtResource("e239")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3.13, -12.5)
 
-[node name="Web8" parent="Bathroom/Asleep" instance=ExtResource("e197")]
+[node name="Web8" parent="Bathroom/Asleep" instance=ExtResource("e240")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.13, -0.5)
 
-[node name="Web9" parent="ArtRoom/Asleep" instance=ExtResource("e198")]
+[node name="Web9" parent="ArtRoom/Asleep" instance=ExtResource("e241")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 6.03, -12.5)
 
-[node name="Web10" parent="GuestRoom/Asleep" instance=ExtResource("e199")]
+[node name="Web10" parent="GuestRoom/Asleep" instance=ExtResource("e242")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 6.03, -0.5)
 
-[node name="Web11" parent="ReadingNook/Asleep" instance=ExtResource("e200")]
+[node name="Web11" parent="ReadingNook/Asleep" instance=ExtResource("e243")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.03, -4.6)
 
-[node name="Web12" parent="LivingRoom/Asleep" instance=ExtResource("e201")]
+[node name="Web12" parent="LivingRoom/Asleep" instance=ExtResource("e244")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3.13, -3.65)
 
-[node name="Web13" parent="LivingRoom/Asleep" instance=ExtResource("e202")]
+[node name="Web13" parent="LivingRoom/Asleep" instance=ExtResource("e245")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 6.03, -8.85)
 
-[node name="NookRugAwake" parent="ReadingNook/Awake" instance=ExtResource("e203")]
+[node name="NookRugAwake" parent="ReadingNook/Awake" instance=ExtResource("e246")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.4, -6.8)
 
-[node name="NookCushionAwake" parent="ReadingNook/Awake" instance=ExtResource("e204")]
+[node name="NookCushionAwake" parent="ReadingNook/Awake" instance=ExtResource("e247")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 4.08, -5.78)
 
-[node name="NookAwake" parent="ReadingNook/Awake" instance=ExtResource("e205")]
+[node name="NookAwake" parent="ReadingNook/Awake" instance=ExtResource("e248")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.4, -5.1)
 
-[node name="LibraryRugAwake" parent="Library/Awake" instance=ExtResource("e206")]
+[node name="LibraryRugAwake" parent="Library/Awake" instance=ExtResource("e249")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.5, -10.6)
 
-[node name="LibraryBooksAwake" parent="Library/Awake" instance=ExtResource("e207")]
+[node name="LibraryBooksAwake" parent="Library/Awake" instance=ExtResource("e250")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.5, -12.2)
 
-[node name="LibraryAwake" parent="Library/Awake" instance=ExtResource("e208")]
+[node name="LibraryAwake" parent="Library/Awake" instance=ExtResource("e251")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.5, -10.8)
 
-[node name="MapAwake" parent="Library/Awake" instance=ExtResource("e209")]
+[node name="MapAwake" parent="Library/Awake" instance=ExtResource("e252")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.05, -10.6)
 
-[node name="GuestBlanketAwake" parent="GuestRoom/Awake" instance=ExtResource("e210")]
+[node name="GuestBlanketAwake" parent="GuestRoom/Awake" instance=ExtResource("e253")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.9, -1.1)
 
-[node name="GuestAwake" parent="GuestRoom/Awake" instance=ExtResource("e211")]
+[node name="GuestAwake" parent="GuestRoom/Awake" instance=ExtResource("e254")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 3.4, -1.2)
 
-[node name="GuestPictureAwake" parent="GuestRoom/Awake" instance=ExtResource("e212")]
+[node name="GuestPictureAwake" parent="GuestRoom/Awake" instance=ExtResource("e255")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.055, 4.9, -2.4)
 
-[node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e213")]
+[node name="GuestRugAwake" parent="GuestRoom/Awake" instance=ExtResource("e256")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.4, -2.4)
 
-[node name="CanvasAwake" parent="ArtRoom/Awake" instance=ExtResource("e214")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 4.2, -11.1)
+[node name="PaintingAwake" parent="ArtRoom/Awake" instance=ExtResource("e257")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 5, -12.49)
 
-[node name="PaintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e215")]
+[node name="PaintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e258")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 3.4, -12.1)
 
-[node name="PrintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e216")]
+[node name="PrintsAwake" parent="ArtRoom/Awake" instance=ExtResource("e259")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 5.4, -9.06)
 
-[node name="LoomAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e217")]
+[node name="LoomAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e260")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, -10.8)
 
-[node name="SkeinsAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e218")]
+[node name="SkeinsAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e261")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.46, 5.1, -10.65)
 
-[node name="DhakaAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e219")]
+[node name="DhakaAwake" parent="ArtRoomEast/Awake" instance=ExtResource("e262")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 5.3, -12.45)
 
-[node name="BathAwake" parent="Bathroom/Awake" instance=ExtResource("e220")]
+[node name="BathAwake" parent="Bathroom/Awake" instance=ExtResource("e263")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.5, -1.3)
 
-[node name="TowelsAwake" parent="Bathroom/Awake" instance=ExtResource("e221")]
+[node name="TowelsAwake" parent="Bathroom/Awake" instance=ExtResource("e264")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 1.7, -2.7)
 
-[node name="PrayerAwake" parent="PrayerRoom/Awake" instance=ExtResource("e222") groups=["no_dust"]]
+[node name="PrayerAwake" parent="PrayerRoom/Awake" instance=ExtResource("e265") groups=["no_dust"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 6.87, -10.75)
 
-[node name="BalconyLeaves" parent="Balcony/Asleep" instance=ExtResource("e223")]
+[node name="BalconyLeaves" parent="Balcony/Asleep" instance=ExtResource("e266")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.4, 0.6)
 
-[node name="BalconyAwake" parent="Balcony/Awake" instance=ExtResource("e224")]
+[node name="BalconyAwake" parent="Balcony/Awake" instance=ExtResource("e267")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 3.4, 0.3)
 
-[node name="LeafHeap" parent="Terrace/Asleep" instance=ExtResource("e225")]
+[node name="LeafHeap" parent="Terrace/Asleep" instance=ExtResource("e268")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 6.3, -2.6)
 
-[node name="TerraceMatAwake" parent="Terrace/Awake" instance=ExtResource("e226")]
+[node name="TerraceMatAwake" parent="Terrace/Awake" instance=ExtResource("e269")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.3, -2.6)
 
-[node name="CurtainRod" parent="Bedroom" instance=ExtResource("e227")]
+[node name="CurtainRod" parent="Bedroom" instance=ExtResource("e270")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 5.6, -2.28)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "room_curtain"
 
-[node name="CurtainAwake" parent="Bedroom" instance=ExtResource("e229")]
+[node name="CurtainAwake" parent="Bedroom" instance=ExtResource("e271")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 5.6, -2.28)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "room_curtain"
 
-[node name="BowlShelf" parent="Kitchen" instance=ExtResource("e230")]
+[node name="BowlShelf" parent="Kitchen" instance=ExtResource("e272")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 6.3, -9.5)
 
-[node name="SixteenBowls" parent="Kitchen" instance=ExtResource("e231")]
+[node name="SixteenBowls" parent="Kitchen" instance=ExtResource("e273")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 6.61, -9.5)
-script = ExtResource("e228")
+script = ExtResource("e93")
 lamps = PackedInt32Array(105)
 
-[node name="LogbookDesk" parent="LivingRoom" instance=ExtResource("e232")]
+[node name="LogbookDesk" parent="LivingRoom" instance=ExtResource("e274")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.76, 0.5, -3.82)
 
-[node name="LastLamp" parent="LivingRoom" instance=ExtResource("e233")]
+[node name="LastLamp" parent="LivingRoom" instance=ExtResource("e275")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.74, 0.5, -4.4)
 
-[node name="CatBowl" parent="LivingRoom" instance=ExtResource("e234")]
+[node name="CatBowl" parent="LivingRoom" instance=ExtResource("e276")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.88, 0.5, -5.26)
 
-[node name="CatFood" parent="LivingRoom" instance=ExtResource("e235")]
+[node name="CatFood" parent="LivingRoom" instance=ExtResource("e277")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.88, 0.5, -5.26)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "he_is_home"
 
-[node name="LeafPlateAwake" parent="Terrace" instance=ExtResource("e236")]
+[node name="LeafPlateAwake" parent="Terrace" instance=ExtResource("e278")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 6.3, -3.6)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "tihar"
 
-[node name="CrowRiceAwake" parent="Terrace" instance=ExtResource("e237")]
+[node name="CrowRiceAwake" parent="Terrace" instance=ExtResource("e279")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 6.3, -3.6)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "crows_fed"
 
 [node name="LetterStoneThere" type="Node3D" parent="Terrace"]
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "tomorrow:letter_back"
 
-[node name="LetterStone" parent="Terrace/LetterStoneThere" instance=ExtResource("e238")]
+[node name="LetterStone" parent="Terrace/LetterStoneThere" instance=ExtResource("e280")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 11.645, -9.36)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "!letter_back"
 
 [node name="LetterStoneMovedThere" type="Node3D" parent="Terrace"]
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "letter_back"
 
-[node name="LetterStoneMoved" parent="Terrace/LetterStoneMovedThere" instance=ExtResource("e239")]
+[node name="LetterStoneMoved" parent="Terrace/LetterStoneMovedThere" instance=ExtResource("e281")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 11.645, -9.22)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "!got_answer"
 
 [node name="LetterPaperThere" type="Node3D" parent="Terrace"]
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "tomorrow:letter_back"
 
-[node name="LetterPaper" parent="Terrace/LetterPaperThere" instance=ExtResource("e240")]
+[node name="LetterPaper" parent="Terrace/LetterPaperThere" instance=ExtResource("e282")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 11.645, -9.36)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "!letter_back"
 
-[node name="TiharPorch" parent="LivingRoom" instance=ExtResource("e241")]
+[node name="TiharPorch" parent="LivingRoom" instance=ExtResource("e283")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.5, -6.5)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "tihar"
 
-[node name="TiharPorchBalcony" parent="Balcony" instance=ExtResource("e242")]
+[node name="TiharPorchBalcony" parent="Balcony" instance=ExtResource("e284")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 4.4, 1.33)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "tihar"
 
-[node name="SixthDay" parent="Garden" instance=ExtResource("e243")]
+[node name="SixthDay" parent="Garden" instance=ExtResource("e285")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.3, -5.4)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "sixth_ready"
 
-[node name="ClothRod" parent="LivingRoom" instance=ExtResource("e244")]
+[node name="ClothRod" parent="LivingRoom" instance=ExtResource("e286")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 2.36, -0.53)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "woven"
 
-[node name="MomoPlate" parent="Kitchen" instance=ExtResource("e245")]
+[node name="MomoPlate" parent="Kitchen" instance=ExtResource("e287")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.701, -9.76)
-script = ExtResource("e228")
+script = ExtResource("e93")
 flag = "momo_folded"
 
-[node name="Pottery" parent="." instance=ExtResource("e246")]
+[node name="Pottery" parent="." instance=ExtResource("e288")]
 
-[node name="Weaving" parent="." instance=ExtResource("e247")]
+[node name="Weaving" parent="." instance=ExtResource("e289")]
 
-[node name="Momo" parent="Kitchen" instance=ExtResource("e248")]
+[node name="Momo" parent="Kitchen" instance=ExtResource("e290")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.724, -9.1)
 
-[node name="YourPot" parent="Kitchen" instance=ExtResource("e249")]
+[node name="YourPot" parent="Kitchen" instance=ExtResource("e291")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 8.546, -9.8)
 
-[node name="YourCloth" parent="LivingRoom" instance=ExtResource("e250")]
+[node name="YourCloth" parent="LivingRoom" instance=ExtResource("e292")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 1.94, -0.54)
 
-[node name="YourMomos" parent="Kitchen" instance=ExtResource("e251")]
+[node name="YourMomos" parent="Kitchen" instance=ExtResource("e293")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 6.701, -9.76)
 
 [node name="Body" type="StaticBody3D" parent="Garden/SixthDay"]
 
 [node name="Shape" type="CollisionShape3D" parent="Garden/SixthDay/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.225, 0)
-shape = SubResource("s78")
+shape = SubResource("s158")
 
 [editable path="LivingRoom/Lamp1"]
 

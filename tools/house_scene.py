@@ -1,5 +1,6 @@
 """Writes scenes/house.tscn: every room, door, lamp and thing as its own named node."""
-from house_story import *
+import json
+from house_mends import *
 
 MODEL = "art/models/house/"; CODE = "scripts/house/"
 NAMES = dict(living="LivingRoom", library="Library", hall0="HallGround", bath="Bathroom", art="ArtRoom", art2="ArtRoomEast", nook="ReadingNook", bedroom="Bedroom", hall1="HallFirst", guest="GuestRoom", kitchen="Kitchen", prayer="PrayerRoom", hall2="HallTop", terrace="Terrace", balcony="Balcony")
@@ -23,20 +24,27 @@ def at(p, yaw=0.):
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); return "Transform3D(%s)" % ", ".join(f(x) for x in (c, 0, s, 0, 1, 0, -s, 0, c, *turn(V(*p))))
 q = lambda t: '"%s"' % t
 class Scene:
-    def __init__(s, root): s.ext_, s.sub_, s.tail = {}, {}, []; s.nodes = ['[node name="%s" type="Node3D"]\nscript = %s' % (root, s.ext(CODE + "house.gd", "Script"))]
+    def __init__(s, root): s.ext_, s.sub_, s.tail, s.made = {}, {}, [], set(); s.nodes = ['[node name="%s" type="Node3D"]\nscript = %s' % (root, s.ext(CODE + "house.gd", "Script"))]
     def ext(s, path, kind="PackedScene"): return 'ExtResource("%s")' % s.ext_.setdefault((kind, "res://" + path), "e%d" % (len(s.ext_) + 1))
     def sub(s, kind, **p): body = "".join("%s = %s\n" % x for x in p.items()); return 'SubResource("%s")' % s.sub_.setdefault((kind, body), "s%d" % (len(s.sub_) + 1))
     def node(s, name, parent=".", kind=None, scene=None, script=None, groups=(), pos=None, yaw=0., **p):
-        paths = [k for k, v in p.items() if str(v).startswith(("NodePath", "[NodePath"))]; head = '[node name="%s"%s parent="%s"%s%s%s]' % (name, ' type="%s"' % kind if kind else "", parent, ' node_paths=PackedStringArray(%s)' % ", ".join(map(q, paths)) if paths else "", ' instance=%s' % s.ext(scene) if scene else "", " groups=[%s]" % ", ".join(map(q, groups)) if groups else "")
+        paths = [k for k, v in p.items() if k != "what" and str(v).startswith(("NodePath", "[NodePath"))]; head = '[node name="%s"%s parent="%s"%s%s%s]' % (name, ' type="%s"' % kind if kind else "", parent, ' node_paths=PackedStringArray(%s)' % ", ".join(map(q, paths)) if paths else "", ' instance=%s' % s.ext(scene) if scene else "", " groups=[%s]" % ", ".join(map(q, groups)) if groups else "")
         first = {} if pos is None else dict(transform=at(pos, yaw))
         if script: first["script"] = s.ext(script, "Script")
-        s.nodes.append(head + "".join("\n%s = %s" % x for x in {**first, **p}.items())); return name if parent == "." else parent + "/" + name
+        s.made.add(name if parent == "." else parent + "/" + name); s.nodes.append(head + "".join("\n%s = %s" % x for x in {**first, **p}.items())); return name if parent == "." else parent + "/" + name
     def shape(s, parent, lo, hi, base=(0, 0, 0), name="Shape"):
         lo, hi, base = V(*lo), V(*hi), V(*base); d = hi - lo; return s.node(name, parent, "CollisionShape3D", pos=(lo + hi) / 2 - base, shape=s.sub("BoxShape3D", size=vec(d[0], d[2], d[1])))
     def save(s, path):
         e = ['[ext_resource type="%s" path="%s" id="%s"]' % (k, p, i) for (k, p), i in s.ext_.items()]; b = ['[sub_resource type="%s" id="%s"]\n%s' % (k, i, body) for (k, body), i in s.sub_.items()]
         open(path, "w", newline="\n").write("[gd_scene format=3]\n\n" + "\n".join(e) + "\n\n" + "\n".join(b) + "\n" + "\n\n".join(s.nodes + s.tail) + "\n")
 
+def aim_box(name):
+    """Where the player points at a thing that lies there, as a box: a little larger than it, and flat for what lies on the floor."""
+    v = np.concatenate([p[0].reshape(-1, 3) for n in FILES["things/" + name] for q in n.parts.values() for p in q]).astype(float) + FILES["things/" + name][0].at; v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1); lo, hi = v.min(0), v.max(0)
+    if name == "WallWeeds": return V(0, 0, 6.9), V(11, .25, 7.35)
+    if name.startswith("Boards"): x0, y0, z0, x1, y1, z1 = *lo, *hi; return (V(.38, y0 + .2, z0), V(.62, y1 - .2, z1)) if x1 < .1 else (V(x0 + .2, .38, z0), V(x1 - .2, .62, z1))          # they are nailed on outside: you reach through the window
+    if name.endswith("Leaves"): z = THINGS[name]["at"][2]; return V(max(lo[0], -2.1), lo[1], z), V(*hi[:2], z + .05)          # not what lies in the yard
+    return lo - V(.02, .02, 0), hi + V(.02, .02, .12 * name.endswith("Sheet"))
 def scene():
     s = Scene("House"); s.node("Outside", scene=MODEL + "outside.glb"); s.node("Bump", scene=MODEL + "bump.glb"); room = {}; s.node("Garden", kind="Node3D"); room["outside"] = "Garden"
     for r, name in NAMES.items():
@@ -52,9 +60,9 @@ def scene():
     s.node("Roof", "Terrace", scene=MODEL + "roof.glb", groups=("no_dust",))                       # not drawn from the lower floors, see room.gd
     # everything that only stands there
     moving = {}
-    def use(name, r, pos, lo, hi, model=None, script="scripts/interactable.gd", groups=(), **p):
+    def use(name, r, pos, lo, hi, model=None, script="scripts/interactable.gd", groups=(), there="", **p):
         n = s.node(name, room.get(r, r), "Area3D", script=script, groups=groups, pos=pos, collision_layer=4, collision_mask=0, monitoring="false", **p); s.shape(n, lo, hi, pos)
-        if model: s.node("Model", n, scene=MODEL + "things/%s.glb" % model); moving[model] = 1
+        if model: s.node("Model", n, scene=MODEL + "things/%s.glb" % model, **(dict(script="scripts/village/shown.gd", flag=q(there)) if there else {})); moving[model] = 1
         return n
     MOVE = CODE + "moves.gd"
     for name, d in DOORS.items():
@@ -79,6 +87,16 @@ def scene():
     # what the story has something to say about later on (scripts/house/story_thing.gd: only then can it be used)
     for nm, r, id, lo, hi in (("CurtainPlace", "bedroom", "wake_bedroom", (.34, 1.7, 4.55), (.98, 2.85, 5.6)), ("BowlShelf_", "kitchen", "bowl_shelf", (.55, 8.3, 6.45), (1.22, 10.7, 7.05)), ("LastLamp_", "living", "last_lamp", (4.58, 4.24, .5), (4.9, 4.56, 1.05)), ("CatBowl_", "living", "cat_bowl", (3.72, 5.1, .5), (3.97, 5.42, .72)),
             ("NookCat_", "nook", "nook_cat", (-.3, 5.4, 4.05), (.54, 6.16, 4.62)), ("NookCushion_", "nook", "wake_nook", (-.3, 5.4, 4.05), (.54, 6.16, 4.62)), ("CrowPlate_", "terrace", "crow_plate", (1.35, 3.35, 6.3), (1.85, 3.85, 6.55))): use(nm, r, (V(*lo) + V(*hi)) / 2, lo, hi, script=CODE + "story_thing.gd", id=q(id))
+    # the worn-down house (scripts/house/home.gd): what lies on it, its dusty floors, what is broken. The lists are in data/home.json.
+    home = json.load(open("data/home.json", encoding="utf8")); key = lambda r: next(k for k in FLAGS if k == r or FLAGS[k] == r)
+    for name in sum(home["cleared"].values(), []):
+        T = THINGS[name]; parent = room[T["room"]] + "/Clear"; parent in s.made or s.node("Clear", room[T["room"]], "Node3D"); lo, hi = aim_box(name); n = s.node("%s" % name, parent, "Area3D", script=CODE + "clear.gd", pos=(lo + hi) / 2, id=q("home_clear_" + name), what='NodePath("../../Asleep/%s")' % name); s.shape(n, lo, hi, (lo + hi) / 2)
+        if name == "WallWeeds": s.shape(n, (0, 0, 6.9), (.25, 6, 7.35), (lo + hi) / 2, "Shape2")
+    for name in sum((r.get("sweep", []) for r in home["rooms"].values()), []): r = key(name); x0, y0, x1, y1, l = ROOMS[r][:5]; n = s.node("Floor", room[r], "Area3D", script=CODE + "floor.gd", pos=(x0, y0, F[l]), id=q("home_floor_" + name)); s.shape(n, (x0, y0, F[l] - .04), (x1, y1, F[l] + .01), (x0, y0, F[l]))
+    for id in home["mends"]:
+        m = MENDS[id]; parent = room[m["room"]] + "/Mends"; parent in s.made or s.node("Mends", room[m["room"]], "Node3D"); n = s.node(id, parent, scene=MODEL + m["file"] + ".glb", script=CODE + "mend.gd", pos=m["at"], id=q("home_mend_" + id)); s.shape(n, m["lo"], m["hi"], m["at"])
+    t = THINGS["Broom"]["at"]; use("Broom_", "hall0", t, (10., 3.7, .5), (10.5, 4.3, 2.), "Broom", there="!has_broom", id=q("home_broom")); t = THINGS["HomeChest"]["at"]; use("Chest_", "living", t, (.5, 2.95, .5), (1.08, 3.85, 1.06), "HomeChest", id=q("home_chest")); t = THINGS["SawHorse"]["at"]; use("Saw_", "outside", t, t + V(-.75, -.35, 0), t + V(.75, .35, 1.1), "SawHorse", CODE + "story_thing.gd", id=q("home_saw"))
+    z = F[1]; t = V(1.6, 11.3, z); n = use("Easel_", "art", t, (1.05, 10.95, z + .2), (2.1, 11.8, z + 1.85), script=CODE + "story_thing.gd", id=q("home_easel")); s.node("Canvas", n, "MeshInstance3D", pos=V(1.6, 11.092, z + 1.075) - t, cast_shadow=0, mesh=s.sub("QuadMesh", size="Vector2(0.8, 0.6)", material=s.sub("StandardMaterial3D", albedo_color="Color(0.86, 0.82, 0.74, 1)", roughness=1., metallic_specular=.1)))
     n = s.node("Crows", room["terrace"], "Node3D", script=CODE + "crows.gd")
     for i, (x, y, yaw) in enumerate(((1.34, 3.35, -60), (1.86, 3.42, 40), (1.52, 3.98, 170))): s.node("Crow%d" % (i + 1), n, scene="scenes/people/crow.tscn", pos=(x, y, 6.3), yaw=yaw, shy=1., roams=.3)
     # lamps: the numbers are in docs/architecture.md. Rooms without a number light up when they wake.

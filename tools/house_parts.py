@@ -23,6 +23,10 @@ def noise(p, seed=0):
         o = np.array([k & 1, k >> 1 & 1, k >> 2]); t = np.sin((i + o) @ V(127.1, 311.7, 74.7)) * 43758.5453
         s = s + (t - np.floor(t)) * np.prod(np.where(o, f, 1 - f), -1)
     return s
+@contextlib.contextmanager
+def aside(seed):
+    """Random numbers of its own: what is made in here does not change anything that comes after it."""
+    old = G.bit_generator.state; G.bit_generator.state = np.random.default_rng(seed).bit_generator.state; yield; G.bit_generator.state = old
 def fbm(p, o=4, seed=0): return sum(noise(np.asarray(p) * 2 ** k, seed + k) * .5 ** (k + 1) for k in range(o)) / (1 - .5 ** o)
 def tint(c, amount=.5, scale=1., seed=0):
     """A colour that wanders softly over a surface."""
@@ -39,12 +43,13 @@ def warp(p):
 class N(glb.Node):
     """A model part in plan axes. `solid` parts block light when the soft shadow is baked."""
     def __init__(s, name, at=(0, 0, 0), solid=True):
-        super().__init__(name, turn(warp(at))); s.solid = solid; s.put(); s.plain = None; s.only = None
+        super().__init__(name, turn(warp(at))); s.solid = solid; s.put(); s.plain = None; s.only = None; s.mark = None
     def put(s, at=(0, 0, 0), yaw=0., scale=1.):
         """Build what follows at this place, turned by yaw degrees (0 looks north, 90 west)."""
         a = math.radians(yaw); s.R = V([math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]) * scale; s.t = np.array(at, float); return s
     def tris(s, mat, v, c=(1, 1, 1), uv=None, n=None):
         v = np.asarray(v, float).reshape(-1, 3, 3)
+        if uv is None and s.mark: uv = np.broadcast_to(s.mark, (len(v), 3, 2))
         p = v @ s.R.T + s.t; a = (mat, turn(p if mat == "x" else warp(p)) - s.at, c, uv, None if n is None else turn(np.asarray(n, float) @ s.R.T / np.linalg.norm(s.R[2])))
         if s.only != "plain": super().tris(*a)
         if s.plain is not None and s.only != "fine": fine, s.parts = s.parts, s.plain; super().tris(*a); s.parts = fine
