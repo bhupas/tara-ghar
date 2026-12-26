@@ -161,7 +161,7 @@ func _pick(words: String) -> void:
 	for i in 40:
 		await _wait(0.2)
 		if main.ui.line.visible_ratio < 1.0: continue
-		heard = main.ui.answers.get_children().map(func(answer: Label) -> String: return answer.get_meta("text"))
+		heard = main.ui.answers.get_children().map(func(answer: KeyLine) -> String: return answer.get_meta("text"))
 		if heard.is_empty(): await _press(); continue          # more to say before the question
 		for n in heard.size():
 			if words in heard[n]:
