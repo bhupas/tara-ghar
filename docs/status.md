@@ -15,7 +15,7 @@
 
 ## Known
 - A file type Godot does not know (`.json`, `.bin`, `.cells`) is only in the finished game if `export_presets.cfg` names it; `test_nothing_is_left_out_of_the_finished_game` watches this.
-- `smooth_speed` on the built-in chip may show one frame of about 30 ms a minute. It is this laptop, not the game: an empty scene beside it skips in the same second, and the NVIDIA chip has none. Fails count when they come more often or twice at the same spot.
+- `smooth_speed` on the built-in chip may show one frame of about 30 ms a minute. It is this laptop, not the game: an empty scene beside it skips in the same second, and the NVIDIA chip has none. Fails count when they come more often or twice at the same spot. Freezes of a whole second ("drawing", no new shaders) came in five of eight rides on 26 December: an empty scene beside the game froze in the same seconds, alone it never did in four minutes, and in the seconds that were logged another program took 200 to 300 MB on that chip (Edge, once caught by name). Close the browser before measuring.
 - Speed is only true on a quiet computer: with other work going on, `speed.tscn` shows up to a quarter more (kitchen 12.4 instead of 10.0 ms). Measure twice before changing anything.
 - Dusty rooms cost up to 2 ms more than clean ones (the dust is a second coat over everything, `_cover` in `room.gd`): the kitchen takes 11.8 ms on Normal and 17.7 on Beautiful until it is swept (`speed.tscn asleep=1`). Clean, every room keeps the limits.
 
