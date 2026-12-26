@@ -22,8 +22,8 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
 	if "menus" in OS.get_cmdline_user_args(): ui.closed.emit(); await _wait(1.2); ui.closed.emit(); await _wait(1.2); await _pause(ui); print("MENUS ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
-	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("letter_cat"); ui.closed.emit(); await _wait(1.6); await _look("ride")
-	player.get_off(); await _wait(1.0); ui.toast("You found a piece of a star map"); await _wait(0.4); await _look("walk")
+	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("letter_cat"); ui.closed.emit(); await _wait(1.6); await _look("ride"); await _moving("riding")
+	player.get_off(); await _wait(1.0); ui.toast("You found a piece of a star map"); await _wait(0.4); await _look("walk"); await _moving("walking")
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "room_living", "room_kitchen", "met_hari", "met_dolma", "met_pema", "has_seeds", "told_kanchha", "has_broom", "met_hajurba"]: Game.flags[flag] = true
 	for item: String in Market.goods.sell.keys().slice(0, 12): Game.give(item, 3)
 	Game.give("rupees", 500); await _wait(5.0)
@@ -101,6 +101,9 @@ func _words(from: Node) -> Array:
 	return all
 
 func _clear(one: Node) -> float: return 1.0 if one == null or one is not CanvasItem else (one as CanvasItem).modulate.a * _clear(one.get_parent())
+
+## The buttons that are only there while you move.
+func _moving(what: String) -> void: var pad: Touch = main.get_node("Touch"); pad._push(Vector2.UP); await _wait(0.4); await _look(what); pad._push(Vector2.ZERO); await _wait(1.6)
 
 func _look(what: String, from: Node = main, picture := true) -> void:
 	seen += 1

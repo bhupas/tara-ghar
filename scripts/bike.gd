@@ -64,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		return
 	else:
 		brake = 0.6
+	var rests := 0.4 if Touch.on and rider and Input.get_vector("left", "right", "forward", "back") == Vector2.ZERO else 0.0          # on the glass no thumb means stop, downhill too
 	under = Ground.surface(here.x, here.z) if here.y - Ground.height(here.x, here.z) < 0.35 else "wood"
 	var ahead := -global_basis.z
 	var grounded := is_on_floor()
@@ -74,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		if not fast: speed -= maxf(0.0, speed - 4.6) * 0.5 * delta          # nobody races down a hill by accident
 		speed -= slope * 9.8 * 0.5 * delta
 		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.022 * speed * speed) * delta)
-		if speed > 0.1: speed = maxf(0.0, speed - brake * 6.0 * delta)
+		if speed > 0.1: speed = maxf(0.0, speed - maxf(brake, rests) * 6.0 * delta)
 		elif brake > 0.0 and rider: speed = maxf(speed - brake * 2.0 * delta, -1.2)
 		elif absf(slope) < 0.3 and pedal == 0.0: speed = move_toward(speed, 0.0, 4.0 * delta)
 		if pedal > 0.0 and (slope > 0.25 or under == "water") and slope < 0.69: speed = maxf(speed, pedal * 0.9)          # up a steep bank and out of the water one pushes: nobody stays down at the river

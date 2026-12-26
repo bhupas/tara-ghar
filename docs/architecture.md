@@ -52,10 +52,12 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   caps for a keyboard, round buttons for a controller and the names of the buttons on the glass, whichever was touched last
   (`data/keys.json`). Never write a letter of a key into a text.
   `{use:Keep} keep it` also names the round button on the glass: there the button says "Keep" and the line leaves it out. In the mode `game` only the buttons a line names are shown.
-  On the glass a thumb is a small picture: `*stick`, `*up`, `*far`, `*down`, `*sides`, `*look`, `*tap` in `data/keys.json`.
+  On the glass a thumb is a small picture: `*stick`, `*up`, `*down`, `*sides`, `*look`, `*tap` in `data/keys.json`.
 - **Few words.** A goal has at most 45 letters, a hint one or two keys and a word each: the star shows the way and the picture says the rest. `test_few_words` watches the goals. Stories and letters may take their time.
 - **Lists:** an answer with a `price` in a talk makes the whole list a shop: a number stands at the right with a coin, words ("3 / 8") without one. The market, the crate and the wishes use it (`UI._show_line`).
 - **The star** (`scripts/guide.gd`) flies ahead along `Ways.route` to your own mark on the map, or else to the goal of the story. At the edge of the picture it waits with an arrow. Tapping it turns you to it, tapping a thing walks there and uses it (`Player.go_to`).
+- **Round buttons on the glass** (`Touch._buttons`) are only there while they do something: what you look at names the big one (Talk, Light, Take), Sprint, Jump or Hop and Bell come
+  while the stick is pushed and fade out after it. Each has its own place, so none changes under a thumb. Sprint counts only together with the stick and ends with it: nothing on the glass moves you by itself.
 - **Bridges.** Nobody may end up below a deck by following the star. `Ways.first` says where the star has to lead before the deck: to the mouth, or in a
   bow around the wall when you come from the side or from the bank; `Ways.helps` turns the handlebar a little onto the middle. Stone walls or rails (`mouths()` in
   `tools/village_bridges.py`) open like a funnel for ten metres before every deck: their shape must stay the same as `Ways._between`. The bicycle feels the ground under each

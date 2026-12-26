@@ -88,16 +88,16 @@ func _draw() -> void:
 		elif part[0] == "cap": _cap(part[1], Rect2(x + high * 0.08, y - high * 0.65, part[2] - high * 0.16, high * 1.3), part[3])
 		x += part[2]
 
-## A small picture of what a thumb does on the glass: "*stick", "*up", "*far", "*down", "*sides", "*look" or "*tap".
+## A small picture of what a thumb does on the glass: "*stick", "*up", "*down", "*sides", "*look" or "*tap".
 func _sign(what: String, at: Vector2, wide: float, clear: float) -> void:
 	var ink := Color(PAPER, clear); var gold := Color(1.0, 0.8, 0.42, clear); var thin := maxf(wide * 0.09, 2.0)
 	if what == "*tap":
 		draw_circle(at, wide * 0.36, gold, true, -1.0, true); draw_circle(at, wide * 0.62, Color(gold, 0.7 * clear), false, thin, true); draw_circle(at, wide * 0.9, Color(gold, 0.35 * clear), false, thin, true); return
-	var ways: Array = {"*stick": [0, 1, 2, 3], "*up": [0], "*far": [0], "*down": [2], "*sides": [1, 3], "*look": [1, 3]}[what]; var push := Vector2.ZERO if ways.size() > 1 else Vector2.UP.rotated(ways[0] * PI / 2.0)
+	var ways: Array = {"*stick": [0, 1, 2, 3], "*up": [0], "*down": [2], "*sides": [1, 3], "*look": [1, 3]}[what]; var push := Vector2.ZERO if ways.size() > 1 else Vector2.UP.rotated(ways[0] * PI / 2.0)
 	if what != "*look": draw_circle(at, wide, Color(0.1, 0.06, 0.08, 0.5 * clear), true, -1.0, true); draw_circle(at, wide, Color(PAPER, 0.8 * clear), false, thin, true)          # the ring of the stick. The other thumb has none: it slides over the picture
 	draw_circle(at - push * wide * 0.3, wide * 0.32, gold, true, -1.0, true)
-	for way: int in ways: for step in (2 if what == "*far" else 1):
-		var to := Vector2.UP.rotated(way * PI / 2.0); var side := to.orthogonal() * wide * 0.2; var tip := at + to * wide * ((0.72 if ways.size() > 1 else 0.6) - 0.32 * step)
+	for way: int in ways:
+		var to := Vector2.UP.rotated(way * PI / 2.0); var side := to.orthogonal() * wide * 0.2; var tip := at + to * wide * (0.72 if ways.size() > 1 else 0.6)
 		draw_polyline([tip - to * wide * 0.18 + side, tip, tip - to * wide * 0.18 - side], ink, thin, true)
 
 ## A key of cream paper with a worn edge below; on a controller and on the glass it is round.

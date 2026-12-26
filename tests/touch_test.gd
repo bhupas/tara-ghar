@@ -22,8 +22,10 @@ func _ready() -> void:
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
 	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 
-	if "star" in OS.get_cmdline_user_args(): await _star(ui, player); await _keeps_going(); player.get_off(); await _wait(0.5); await _taps(ui, player); await _saves(ui); await _hole(ui); print("STAR ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
+	if "star" in OS.get_cmdline_user_args(): await _star(ui, player); await _sprints(); player.get_off(); await _wait(0.5); await _taps(ui, player); await _saves(ui); await _hole(ui); print("STAR ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
+	_true(_shown() == ["use"], "standing still there is only Get off (%s)" % [_shown()]); await _shot("still")
 	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)
+	_true(_shown() == ["run", "jump", "bell"], "riding brings Sprint, Hop and Bell (%s)" % [_shown()])
 	_true(main.bike.speed > 1.5 and not Input.is_action_pressed("run"), "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
 	await _move(0, Vector2(300, 670), Vector2(300, 610)); _true(Input.is_action_pressed("run"), "pushing it far sprints"); await _move(0, Vector2(300, 610), Vector2(110, 800)); _true(not Input.is_action_pressed("run"), "but not in a bend"); await _move(0, Vector2(110, 800), Vector2(300, 670))
 	var yaw: float = player.yaw; var hand := _button("bell")
@@ -32,15 +34,17 @@ func _ready() -> void:
 	_true(felt == [[20, 0.2], [20, 0.4]], "you feel the button and the bell, and nothing while you only ride (%s)" % [felt])
 	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
 	_finger(0, false, Vector2(300, 930)); await _wait(0.1)
-	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _star(ui, player); await _keeps_going(); await _tap(_button("use")); await _wait(0.6)
+	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _star(ui, player); await _sprints(); await _tap(_button("use")); await _wait(0.6)
 	_true(player.bike == null, "Get off gets off")
 
+	player.yaw += 2.5; await _wait(1.6); _true(_shown() == [], "nothing to do, no buttons (%s)" % [_shown()]); await _shot("nothing")
 	yaw = player.yaw; _finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 500)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2, "a finger on the right turns your head (%.2f)" % angle_difference(yaw, player.yaw))
+	var line := KeyLine.new(); line.label_settings = ui.get_node("Hud/Prompt").label_settings; line.text = "{use:Sweep}"; ui.get_node("Hud").add_child(line); await _wait(0.1)
 	var hold := _button("use"); yaw = player.yaw; _finger(3, true, hold); _move(3, hold, hold + Vector2(-200, 0)); await _wait(0.2)
-	_true(absf(angle_difference(yaw, player.yaw)) > 0.2 and Input.is_action_pressed("use"), "the thumb on Use sweeps and turns the head (%.2f)" % angle_difference(yaw, player.yaw)); _finger(3, false, hold + Vector2(-200, 0)); await _wait(0.1); _true(not Input.is_action_pressed("use"), "and lets go")
+	_true(absf(angle_difference(yaw, player.yaw)) > 0.2 and Input.is_action_pressed("use"), "the thumb on Use sweeps and turns the head (%.2f)" % angle_difference(yaw, player.yaw)); _finger(3, false, hold + Vector2(-200, 0)); await _wait(0.1); _true(not Input.is_action_pressed("use"), "and lets go"); line.free()
 	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 600)); await _wait(1.0)
-	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); await _shot("walk")
+	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); _true(_shown() == ["run", "jump"], "walking brings Jump and Sprint (%s)" % [_shown()]); await _shot("walk")
 	_finger(0, false, Vector2(300, 600)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")
 
 	Decor.me.hold("scarf_hanging"); await _wait(0.3); ui.call_out("kanchha", "Oh. Is that for the wall? My grandmother has one like it, but hers has a goat on it, and the goat looks at you wherever you go."); await _wait(0.2)
@@ -92,12 +96,16 @@ func _star(ui: UI, player: Player) -> void:
 	_true(glass.grow(-60.0).has_point(where) and (where.x < 200.0 or where.x > glass.size.x - 200.0), "looking away, it waits at the edge (%s)" % where); await _shot("star_edge")
 	await _tap(where); await _wait(1.0); var to := player.camera.global_position.direction_to(guide.at); _true(-player.camera.global_basis.z.dot(to) > 0.95, "a tap on it turns your head (%.2f)" % -player.camera.global_basis.z.dot(to)); await _shot("star")
 
-## Far above the stick is a place that keeps you going without the thumb. The next touch steers, and pulling down or a tap ends it.
-func _keeps_going() -> void:
-	var from := Vector2(300, 850); var up := from - Vector2(0, Touch.LOCK); _finger(0, true, from); await _move(0, from, up); await _shot("lock"); _finger(0, false, up); await _wait(0.6)
-	_true(Input.is_action_pressed("forward"), "let go up there, you keep going"); _finger(0, true, from); await _move(0, from, from + Vector2(80, 0)); _true(Input.is_action_pressed("forward") and Input.is_action_pressed("right"), "a thumb steers meanwhile")
-	_finger(0, false, from + Vector2(80, 0)); await _wait(0.1); _true(Input.is_action_pressed("forward") and not Input.is_action_pressed("right"), "and lets go of the bend only"); await _tap(from); _true(not Input.is_action_pressed("forward"), "a tap ends it")
-	_finger(0, true, from); await _move(0, from, from + Vector2(0, 130)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "and the brake still brakes"); _finger(0, false, from + Vector2(0, 130)); await _wait(0.1)
+## Sprint makes you faster while the other thumb steers. It never moves you by itself, and stopping ends it.
+func _sprints() -> void:
+	var from := Vector2(300, 850); var up := from - Vector2(0, 100); _finger(0, true, from); await _move(0, from, up); await _wait(0.3); await _tap(_button("run"), 1); await _wait(0.3)
+	_true(Input.is_action_pressed("run") and Input.is_action_pressed("forward"), "a tap on Sprint, and the thumb goes faster"); await _shot("sprint")
+	await _tap(_button("run"), 1); _true(not Input.is_action_pressed("run") and Input.is_action_pressed("forward"), "one more tap, and it goes on slower"); await _tap(_button("run"), 1); var where := _button("run"); _finger(0, false, up); await _wait(0.1)
+	_true(not Input.is_action_pressed("run") and not Input.is_action_pressed("forward") and "run" not in _shown(), "the thumb lets go: no sprint, no push, no button")
+	await _until(func() -> bool: return absf(main.bike.speed) < 0.1, 4.0, "and the bicycle comes to rest, downhill too"); await _tap(where); await _wait(0.6); _true(absf(main.bike.speed) < 0.1 and not Input.is_action_pressed("run"), "a tap where Sprint was moves nobody (%.2f m/s)" % main.bike.speed)
+	_finger(0, true, from); await _move(0, from, up); await _wait(0.3); _true(not Input.is_action_pressed("run"), "the next ride begins calmly"); _finger(0, false, up)
+	for i in 3: _finger(0, true, from); await _move(0, from, from - Vector2(0, 320)); _finger(0, false, from - Vector2(0, 320)); await _wait(0.1); _true(not Input.is_action_pressed("forward"), "wherever the thumb lets go, you stop")
+	await _until(func() -> bool: return absf(main.bike.speed) < 0.1, 8.0, "and stand"); await _wait(1.6)
 
 ## You tap a thing: near by it is used, further off you walk there first. The stick ends the walk.
 func _taps(ui: UI, player: Player) -> void:
@@ -109,7 +117,7 @@ func _taps(ui: UI, player: Player) -> void:
 	stand.call(6.0, 0.35); await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _wait(0.3); _finger(0, true, Vector2(300, 800)); await _move(0, Vector2(300, 800), Vector2(300, 930)); _finger(0, false, Vector2(300, 930)); await _wait(2.5); _true(player.bike == null, "the stick ends the walk")
 	stand.call(1.9, 0.5); player.pitch = -0.3; await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _until(func() -> bool: return player.bike != null, 1.5, "near by one tap is enough"); await _wait(0.3); player.get_off(); await _wait(0.3)
 	stand.call(1.6, 0.0); player.pitch = -0.4; await _wait(0.4); _true(player.aim == saddle and _word("use") == "Ride", "the round button says what it does (%s)" % _word("use"))
-	player.yaw += 2.5; await _wait(0.3); _true(_word("use") == "Use", "and Use when there is nothing"); if ui.mode != "play": _true(false, "still playing: " + ui.mode)
+	player.yaw += 2.5; await _wait(0.3); _true("use" not in _shown(), "and it goes when there is nothing to use"); if ui.mode != "play": _true(false, "still playing: " + ui.mode)
 
 ## What you have done is written down a moment later, and the glass says so.
 func _saves(ui: UI) -> void:
@@ -119,9 +127,9 @@ func _saves(ui: UI) -> void:
 
 ## The camera hole may be on either side, and changes sides when you turn the phone round.
 func _hole(ui: UI) -> void:
-	var was := Touch.cut; var glass := get_viewport().get_visible_rect().size.x; var use := _button("use").x
-	Touch.cut = func() -> Vector2: return Vector2(0.0, 0.05); await _wait(1.2); _true(absf(use - _button("use").x - glass * 0.05) < 2.0 and ui.get_node("Hud").offset_left == 0.0, "a hole at the right moves the buttons in")
-	Touch.cut = func() -> Vector2: return Vector2(0.05, 0.0); await _wait(1.2); _true(absf(use - _button("use").x) < 2.0 and ui.get_node("Hud/Goal").global_position.x > glass * 0.05, "a hole at the left moves the words"); Touch.cut = was; await _wait(1.2)
+	var was := Touch.cut; var glass := get_viewport().get_visible_rect().size.x; var end := _button("pause").x
+	Touch.cut = func() -> Vector2: return Vector2(0.0, 0.05); await _wait(1.2); _true(absf(end - _button("pause").x - glass * 0.05) < 2.0 and ui.get_node("Hud").offset_left == 0.0, "a hole at the right moves the buttons in")
+	Touch.cut = func() -> Vector2: return Vector2(0.05, 0.0); await _wait(1.2); _true(absf(end - _button("pause").x) < 2.0 and ui.get_node("Hud/Goal").global_position.x > glass * 0.05, "a hole at the left moves the words"); Touch.cut = was; await _wait(1.2)
 
 func _word(action: String) -> String: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][1]
 
@@ -181,6 +189,9 @@ func _crafts(ui: UI) -> void:
 		await _tap(_button("jump")); await _until(func() -> bool: return not Story.talk.is_empty(), 45.0, id + " ends")
 		for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
+## The round buttons at the bottom that can be pressed just now.
+func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button: Array) -> String: return button[0]).filter(func(action: String) -> bool: return action not in ["pause", "notebook"])
+
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 
 func _finger(index: int, down: bool, at: Vector2) -> void:
@@ -192,7 +203,7 @@ func _move(index: int, from: Vector2, to: Vector2) -> void:
 		var event := InputEventScreenDrag.new(); event.index = index; event.position = get_viewport().get_screen_transform() * from.lerp(to, (i + 1) / 10.0); event.relative = (to - from) / 10.0
 		Input.parse_input_event(event); await get_tree().process_frame
 
-func _tap(at: Vector2) -> void: _finger(0, true, at); await _wait(0.08); _finger(0, false, at); await _wait(0.12)
+func _tap(at: Vector2, finger := 0) -> void: _finger(finger, true, at); await _wait(0.08); _finger(finger, false, at); await _wait(0.12)
 
 ## How people really tap: it takes a while, and slips.
 func _slow(at: Vector2) -> void: _finger(0, true, at); await _wait(0.7); await _move(0, at, at + Vector2(24, 18)); _finger(0, false, at + Vector2(24, 18)); await _wait(0.12)
