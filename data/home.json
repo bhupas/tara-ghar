@@ -14,15 +14,15 @@
   "outside":  {"name": "Outside", "gift": "prayer_flags"}
 },
 "clear": {
-  "Sheet":  {"prompt": "Pull the sheet off", "sound": "cloth"},
-  "Web":    {"prompt": "Wipe the cobweb away", "sound": "sweep"},
-  "Boards": {"prompt": "Take the boards down", "sound": "hammer", "give": "plank:2"},
-  "Ivy":    {"prompt": "Pull the creeper down", "sound": "pick_crop"},
-  "Vines":  {"prompt": "Pull the creeper down", "sound": "pick_crop"},
-  "Leaves": {"prompt": "Sweep the leaves away", "sound": "sweep"},
-  "Heap":   {"prompt": "Clear the heap away", "sound": "sweep"},
-  "Weeds":  {"prompt": "Pull the weeds out", "sound": "pick_crop"},
-  "Pots":   {"prompt": "Pick the pots up", "sound": "cup"}
+  "Sheet":  {"prompt": "Pull the sheet off", "sound": "cloth", "hands": "cloth"},
+  "Web":    {"prompt": "Wipe the cobweb away", "sound": "sweep", "hands": "cloth"},
+  "Boards": {"prompt": "Take the boards down", "sound": "hammer", "hands": "hammer", "give": "plank:2"},
+  "Ivy":    {"prompt": "Pull the creeper down", "sound": "pick_crop", "hands": "vine"},
+  "Vines":  {"prompt": "Pull the creeper down", "sound": "pick_crop", "hands": "vine"},
+  "Leaves": {"prompt": "Sweep the leaves away", "sound": "sweep", "hands": "sweep"},
+  "Heap":   {"prompt": "Clear the heap away", "sound": "sweep", "hands": "sweep"},
+  "Weeds":  {"prompt": "Pull the weeds out", "sound": "pick_crop", "hands": "vine"},
+  "Pots":   {"prompt": "Pick the pots up", "sound": "cup", "hands": "put"}
 },
 "words": {
   "page": "The house", "head": ["", "clear", "sweep", "mend", ""], "is_whole": "as good as new", "needs": "To mend it", "none": "none", "yours": "And then",

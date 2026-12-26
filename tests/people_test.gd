@@ -290,7 +290,7 @@ func test_your_hands_come_up_and_sink_away() -> void:
 	for i in 4: hands._process(0.02)
 	check(not hands.visible and not hands.is_processing(), "nothing to see and nothing to do before the first stroke")
 	var at := func(kind: String) -> Array: return hands.get_node(kind.capitalize()).get_children().map(func(part: Node3D) -> Transform3D: return part.transform)
-	for kind: String in ["hammer", "smear", "put", "pull", "sweep", "hoe", "water", "plant", "pick", "feed", "stroke", "paint"]:
+	for kind: String in ["hammer", "smear", "put", "pull", "sweep", "hoe", "water", "plant", "pick", "feed", "stroke", "paint", "log", "stack", "cloth", "vine"]:
 		get_tree().call_group("hands", "act", kind); var first: Array = at.call(kind); var moved := 0.0; var up := 0.0
 		for i in 12: hands._process(0.03); up = maxf(up, hands._up); moved = maxf(moved, (first[0] as Transform3D).origin.distance_to(at.call(kind)[0].origin))
 		check(hands.visible and hands.get_node(kind.capitalize()).visible and up == 1.0 and moved > 0.02, "%s is seen and moves %.2f m" % [kind, moved])
@@ -306,7 +306,10 @@ func test_your_hands_come_up_and_sink_away() -> void:
 	check(hands.visible and hands._t < 0.8, "the broom goes on as long as it is asked to")
 	hands._hide()
 	for number: String in Story.jobs: check(hands.BY_SOUND.has(Story.jobs[number].sound), "job %s is done by hand" % number)
+	for one: Dictionary in Home.data.clear.values() + Home.data.kinds.values(): check(hands.has_node(one.hands.capitalize()), "%s: the hands can do it: %s" % [one.prompt, one.hands])
+	for sound: String in hands.BY_SOUND: check(hands.has_node(hands.BY_SOUND[sound].capitalize()), "the sound %s has its stroke" % sound)
 	Story.sound.emit("hammer", Vector3.ZERO); check(hands.visible and hands.kind == "hammer", "a repair of the story shows the hammer"); hands._hide()
+	Story.sound.emit("match", Vector3.ZERO); Story.sound.emit("fire_whoosh", Vector3.ZERO); check(hands.kind == "stack", "a log goes into the stove"); hands._hide()
 	Story.sound.emit("lamp_on", null); Story.sound.emit("knock", Vector3.ZERO); check(not hands.visible, "a lamp or a knock does not"); hands.free()
 
 func test_a_calf_makes_way_for_its_mother() -> void:
