@@ -23,9 +23,29 @@ def splinters(n, x0, x1, y, way, z, long, c=FRESH, k=5, t=.03):
 def tilted(n, at, deg):
     """What follows is built from this point of the place set by put(), its x axis lifted by deg."""
     R, t = n.R, n.t; a = math.radians(deg); n.t = t + R @ V(*at); n.R = R @ V([math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]); yield; n.R, n.t = R, t
-def blot(n, P, k, c):
-    """Damp, soot or rust on whatever is behind the points: k = how much, 0 to 1 (stain.gdshader)."""
-    P, k = np.asarray(P, float), np.asarray(k, float); q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:]); K = q(k); live = K.max(1) > .01; n.quads("stain", q(P)[live], c, uv=np.stack([K, 0 * K], -1)[live])
+FOUR = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:])
+DAMP = V(.60, .47, .32); MOULD = V(.44, .47, .37); RUSTY = V(.58, .33, .18); BARE = V(.70, .52, .38)          # what is left of the light: water from above, damp from below, iron, the mud where the lime has come off
+def blot(n, P, k, c, edge=0.):
+    """Damp, soot or rust on whatever is behind the points: k = how much, 0 to 1 (stain.gdshader). edge 1: something has come off, with a sharp edge."""
+    P, k = np.asarray(P, float), np.asarray(k, float); K = FOUR(k); live = K.max(1) > .02; n.quads("stain", FOUR(P)[live], c, uv=np.stack([K, 0 * K + edge], -1)[live])
+def pool(n, at, rx, ry, c, k=1.2):
+    """A round stain on the floor."""
+    a, r = np.meshgrid(np.arange(21) * 2 * math.pi / 20, np.linspace(0, 1, 7), indexing="ij"); blot(n, V(*at) + np.stack([np.cos(a) * r * rx, np.sin(a) * r * ry, 0 * a], -1), k * (1 - r), c)
+def soak(n, room, side, how, c, edge=0., a=None, z=None, cell=.15, skip=()):
+    """A stain on a wall: how(along, height) says how much of it is where. Not over windows and doors, nor over `skip`."""
+    x0, y0, x1, y1, l = ROOMS[room][:5]; o, u, look = side_of(room, side); a = a or ((y0, y1) if side in "we" else (x0, x1)); z = z or (F[l] + .13, C[l] if l < 2 else 9.6); H = [h for h in ROOMS[room][5 + "wsen".index(side)] + list(skip)]
+    A, B = [np.unique(np.concatenate([np.linspace(*s, round((s[1] - s[0]) / cell) + 1), [x for h in H for x in (h[i], h[i + 2]) if s[0] < x < s[1]]])) for i, s in enumerate((a, z))]; p, q = np.meshgrid(A, B, indexing="ij"); k = np.clip(how(p, q), 0, 1.5)
+    if l == 2: q = np.minimum(q, roof(p if side in "we" else o[1]) - .24)
+    P = V(*o) + p[..., None] * u + q[..., None] * Z + look * .004; m, h = FOUR(p).mean(1), FOUR(q).mean(1); on = np.ptp(FOUR(q), 1) > .001
+    for x in H: on &= ~((m > x[0]) & (m < x[2]) & (h > x[1]) & (h < x[3]))
+    K = FOUR(k); on &= K.max(1) > .02; n.quads("stain", FOUR(P)[on], c, uv=np.stack([K, 0 * K + edge], -1)[on])
+def drip(a, z, w, L, s=1.):
+    """Water that comes out of the wall at height z and runs down."""
+    def how(p, q): y = (z - q) / L; x = (p - a - .05 * np.sin(q * 4 + a * 7)) / (w * (.8 + .5 * np.clip(y, 0, 1))); return s * np.exp(-x * x * 1.3) * np.clip(1.15 - y, 0, 1) * (y > -.01)
+    return how
+most = lambda *f: lambda p, q: np.max([g(p, q) for g in f], 0)
+rising = lambda f, seed, s=.6: lambda p, q: 1.1 - (q - f) / (.25 + s * noise(np.stack([p * 1.1, 0 * p, 0 * p], -1), seed))
+flakes = lambda seed, much=.0: lambda p, q: .5 + 5.5 * (fbm(np.stack([p * 1.15, q * 1.5, 0 * p], -1), 3, seed) - .64 + much)          # lime that has come off in sheets
 def board(n, x0, x1, y0, y1, z, c=FRESH, t=.03):
     """A new floor board along y, nailed at both ends."""
     box(n, "wood", (x0 + .002, y0, z - t), (x1 - .002, y1, z + .004), one(c, .07), .005)
@@ -36,11 +56,23 @@ def inside_wall(id):
     """May there be a crack at this point of the wall?"""
     room, side = WOUNDS[id][:2]; x0, y0, x1, y1, l = ROOMS[room][:5]; a, b = ((y0, y1) if side in "we" else (x0, x1)); top = C[l] if l < 2 else F[l] + 2.3; H = ROOMS[room][5 + "wsen".index(side)]
     return lambda p: a + .02 < p[0] < b - .02 and F[l] + .14 < p[1] < top - .02 and not any(h[0] - .03 < p[0] < h[2] + .03 and h[1] - .03 < p[1] < h[3] + .03 for h in H)
-def crack(n, at, ok, p, way, L, w, eye):
+def crack(n, at, ok, p, way, L, w, eye, mat="plaster"):
     """A dark crooked line that runs out into the plaster and ends in a point."""
     k = max(4, int(L / .06)); t = way + np.cumsum(G.normal(0, .42, k)) * .8; q = np.concatenate([[p], np.asarray(p) + np.cumsum(np.stack([np.cos(t), np.sin(t)], 1) * L / k, 0)]); far = next((i for i, x in enumerate(q) if not ok(x)), k + 1)
     if far < 3: return
-    q = q[:far]; d = np.gradient(q, axis=0); d = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1, keepdims=True) * (w * np.linspace(1, .1, len(q)))[:, None]; a, b = at(q - d, .003), at(q + d, .003); towards(n, "plaster", np.stack([a[:-1], a[1:], b[1:], b[:-1]], 1), eye, DARK * 1.6)
+    q = q[:far]; d = np.gradient(q, axis=0); d = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1, keepdims=True) * (w * np.linspace(1, .1, len(q)))[:, None]; a, b = at(q - d, .003), at(q + d, .003); towards(n, mat, np.stack([a[:-1], a[1:], b[1:], b[:-1]], 1), eye, DARK * 1.6)
+def rubble(n, at, h, eye):
+    """Field stones of all sizes laid in mud, as the old walls are: every stone its own shape and tone."""
+    from scipy.spatial import Voronoi
+    s = V(.33, .22); lo, hi = V(h[0], h[1]), V(h[2], h[3]); k = np.maximum(np.ceil((hi - lo) / s), 1).astype(int); g = np.stack(np.meshgrid(np.arange(k[0]), np.arange(k[1]), indexing="ij"), -1).reshape(-1, 2) + .5; g[:, 0] += (g[:, 1] % 2 - .5) * .5; p = g / k + G.uniform(-.3, .3, g.shape) / k; p = np.clip(p, .02, .98); m = len(p)
+    vor = Voronoi(np.concatenate([p, p * V(-1, 1), p * V(1, -1), V(2, 0) + p * V(-1, 1), V(0, 2) + p * V(1, -1)]) * V(1., .72))
+    for i in range(m):
+        q = vor.vertices[vor.regions[vor.point_region[i]]] / V(1., .72); q = lo + np.clip(q, 0, 1) * (hi - lo); c = q.mean(0); q = q[np.argsort(np.arctan2(*(q - c).T[::-1]))]; f = np.roll(q, -1, 0); q = np.stack([q * .72 + f * .28, q * .28 + f * .72], 1).reshape(-1, 2); e = q - c; L = np.linalg.norm(e, axis=1).mean()
+        if L < .035: continue
+        D = G.uniform(.03, .062); t = G.normal(0, .12, 2); up = lambda r, d: at(c + e * r, -.103 + d * (1 + e @ t / L)); w = 1 - .011 / L; K = V(*STONES[G.integers(len(STONES))]) * G.uniform(.75, 1.2); j = np.roll(np.arange(len(q)), -1); a, b, d = up(w, 0.), up(w * .93, D * .65), up(w * .66, D)
+        for x, y, z in ((a, b, .5), (b, d, .85)): towards(n, "plaster", np.stack([x, x[j], y[j], y], 1), eye, np.clip(K * z * (1 + .35 * np.sin(np.arctan2(e[:, 1], e[:, 0])))[:, None], 0, 1))
+        towards(n, "plaster", np.stack([d, d[j], np.repeat(at(c, -.103 + D * 1.06)[None], len(d), 0)], 1), eye, K * 1.05)
+STONES = V([.42, .35, .27], [.36, .33, .29], [.46, .40, .32], [.34, .27, .2], [.29, .29, .28], [.44, .33, .23])
 def wound(id):
     """Fallen plaster: a jagged edge with the old mud under it, and behind that what the wall is made of. Below it lies what has come down."""
     room, side, h, kind = WOUNDS[id]; at, m, d, R, r = hole(id); o, u, look = side_of(room, side); f = F[ROOMS[room][4]]; eye = at(m, 1.5); w, t = h[2] - h[0], h[3] - h[1]; j = np.roll(np.arange(len(r)), -1); ok = inside_wall(id); low = t < .8
@@ -48,7 +80,7 @@ def wound(id):
     r1 = r - G.uniform(.004, .02, len(r)); r2 = r1 * G.uniform(.72, .96, len(r)); r3 = r2 - .02; q(r, 0., r1, -.024, RAW * 1.7); q(r1, -.024, r2, -.03, RAW * .8); q(r2, -.03, r3, -.055, RAW * .5)
     back = lambda c, deep: towards(n, "plaster", [at(V([h[0], h[1]], [h[2], h[1]], [h[2], h[3]], [h[0], h[3]]), deep)], eye, c); base = at(V(0, 0), -.105); ab, zz = (h[0] - .01, h[2] + .01), (h[1], h[3] + .06)
     if kind == "brick": back(V(.075, .05, .035), -.1); blocks(n, "plaster", base, u, look, ab, zz, [], lambda p: 0 * p + BRICK * 1.7, (.2, .25), (.074, .086), .052, lambda p: G.random(len(p)) > .09, .24)
-    elif kind == "stone": back(V(.085, .065, .05), -.1); blocks(n, "plaster", base, u, look, ab, zz, [], lambda p: 0 * p + STONE * 1.5, (.19, .4), (.13, .23), .056, None, .2)
+    elif kind == "stone": back(V(.085, .06, .042), -.1); rubble(n, at, h, eye)
     elif kind == "slats":                                                   # split laths over the frame, with old mud pressed between them
         back(RAW * .5, -.1)
         for z in np.arange(h[1] + .02, h[3], .068):
@@ -67,21 +99,20 @@ def wound(id):
         if all(ok(x) for x in e): a = at(e, .0022); towards(n, "plaster", np.stack([a, np.roll(a, -1, 0), np.repeat(at(p, .0022)[None], 9, 0)], 1), eye, one(RAW * 1.05, .12))
     if f + .02 < h[1]:
         for _ in range(16): s = G.uniform(.03, .11); p = at(V(m[0] + G.normal(0, w * .3), f), .05 + .4 * G.random() ** 1.6); lump(n, "plaster", p, (s, s * G.uniform(.5, 1), s * G.uniform(.25, .5)), one(CREAM * .8 if G.random() < .45 else RAW if kind != "brick" or G.random() < .6 else BRICK * 1.6, .15))
+    e = also(id, "Daylight"); top = C[ROOMS[room][4]] if ROOMS[room][4] < 2 else 9.; wide = (max(h[0] - .75, ROOMS[room][1 if side in "we" else 0]), min(h[2] + .75, ROOMS[room][3 if side in "we" else 2]))
+    if low: soak(e, room, side, rising(f + .1, 5 + list(WOUNDS).index(id), 1.1), MOULD, a=wide)
+    else: soak(e, room, side, most(drip(h[0] + .1 * w, top, .3, top - h[1] + .5), drip(h[0] + .62 * w, top, .42, top - h[1] + .2), drip(h[0] + .3 * w, h[1] + .1, .13, .75, .9), drip(h[2] - .22 * w, h[1] + .1, .1, 1., .9)), DAMP, a=wide)
 def smears(id, k):
-    """Handfuls of red mud, one over the other until the hole is closed. They dry lighter than they went on, but never quite as pale as the wall."""
-    room, side, h, _ = WOUNDS[id]; at, m, d, R, r = hole(id); u, look = side_of(room, side)[1:]; e = d * r[:, None]; lo, hi = e.min(0), e.max(0); ax = 0 if hi[0] - lo[0] > hi[1] - lo[1] else 1; H = (hi - lo) / 2 / np.where(np.arange(2) == ax, k, 1); low = h[3] - h[1] < .8
-    c = np.repeat(((lo + hi) / 2)[None], k, 0); c[:, ax] = lo[ax] + H[ax] * (2 * np.arange(k) + 1); c[:, 1 - ax] += G.normal(0, .03, k); tilt = G.normal(0, .16, k); R_ = np.stack([np.cos(tilt), -np.sin(tilt), np.sin(tilt), np.cos(tilt)], 1).reshape(-1, 2, 2); half = H * np.where(np.arange(2) == ax, 1.3, 1.02); ph = G.uniform(0, 6.28, (k, 3))
-    def deep(i, p):                                                         # 0 in the middle of a smear, 1 at its rim
-        s = (p - c[i]) @ R_[i] / half; t = np.arctan2(s[..., 1], s[..., 0]); return (np.abs(s) ** 2.8).sum(-1) ** (1 / 2.8) / (1 + .05 * np.sin(3 * t + ph[i, 0]) + .035 * np.sin(5 * t + ph[i, 1]))
-    inner = np.concatenate([e * q for q in np.linspace(.05, 1.015, 24)])
-    while np.min([deep(i, inner) for i in range(k)], 0).max() > .95: half *= 1.02
-    tone = OCHRE * 1.32 if low else CREAM * .5 + MUD * .62; base = BAND if low else UPPER
+    """Red mud, smoothed on by hand: broad flat strokes side by side, each a little over the one before. Together they have one even edge, a little wider than the hole.
+    They dry to a warmer patch of wall."""
+    room, side, h, _ = WOUNDS[id]; at, m, d, R, r = hole(id); u, look = side_of(room, side)[1:]; low = h[3] - h[1] < .8; H = V(h[2] - h[0], h[3] - h[1]) / 2 * 1.02; ax = 0 if H[0] > H[1] else 1; e = d * r[:, None] / H; assert ((np.abs(e) ** 5).sum(1) < 1).all(), id + ": the mud does not cover the hole"
+    tone = OCHRE * 1.3 if low else CREAM * .7 + MUD * .4; cut = np.linspace(-.997, .997, k + 1); bump_ = G.uniform(0, 6.28, 2)          # it stops at the rail
     for i in range(k):
-        t = np.arange(33) * 2 * math.pi / 32; q = np.linspace(0, 1, 9) ** .8; S = np.stack([np.cos(t), np.sin(t)], 1); w = (1 + .05 * np.sin(3 * t + ph[i, 0]) + .035 * np.sin(5 * t + ph[i, 1])) / (np.abs(S) ** 2.8).sum(1) ** (1 / 2.8); p = c[i] + (S * w[:, None])[:, None] * q[None, :, None] * half @ R_[i].T
-        def high(p): s = (p - c[i]) @ R_[i] / half; e_ = deep(i, p); return .002 + .003 * i + .016 * (1 - np.clip(e_, 0, 1) ** 5) + .0045 * np.sin(s[..., 1] * half[1] * 62 + 1.6 * np.sin(s[..., 0] * 2.2 + ph[i, 2])) * np.clip(1 - e_ ** 3, 0, 1)
-        z = high(p); g = [(high(p + V(*x) * .004) - high(p - V(*x) * .004)) / .008 for x in ((1, 0), (0, 1))]; nn = look - g[0][..., None] * u - g[1][..., None] * Z; nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-        K = np.clip(tone * (1 + 11 * (z - .013 - .003 * i))[..., None] * (1 + .2 * (fbm(at(m + p).reshape(-1, 3) * 5, 2, i).reshape(z.shape) - .5))[..., None], 0, 1)
-        four = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape(-1, 4, A.shape[-1]); n = piece(id, i + 1, at(m + c[i], .01)); n.mark = base; Q, N_, K = four(at(m + p, z)), four(nn), four(K); f = np.cross(Q[-1, 1] - Q[-1, 0], Q[-1, 2] - Q[-1, 0]) @ look < 0; s = slice(None, None, -1 if f else 1); n.quads("plaster", Q[:, s], K[:, s], N_[:, s])
+        s, v = np.meshgrid(np.linspace(0, 1, 13), np.linspace(-1, 1, 21), indexing="ij"); wave = lambda j: (0 if j in (0, k) else 1) * (.035 * np.sin(v * 3.1 + j * 2) + .02 * np.sin(v * 7 + j)); a = np.clip((cut[i] - .05 * (i > 0) + wave(i)) * (1 - s) + (cut[i + 1] + .05 * (i < k - 1) + wave(i + 1)) * s, -.997, .997)
+        b = v * (1 - np.abs(a) ** 5) ** .2; p = np.stack([a, b][::1 if ax == 0 else -1], -1) * H; w = np.arctan2(p[..., 1], p[..., 0]); p = p * (1 + .035 * (1 + np.sin(3 * w + bump_[0])) + .02 * (1 + np.sin(5 * w + bump_[1])))[..., None]; p[..., 1] = np.clip(p[..., 1], -H[1] * 1.01, H[1] * (1.01 if low else 2)); ph = G.uniform(0, 6.28); flow = lambda s, v: np.sin((s * .55 + .16 * np.sin(v * 2.2 + ph)) * 34) * (1 - np.abs(v) ** 6) * (1 - np.abs(2 * s - 1) ** 6)          # the trace of four fingers
+        z = .0025 + .0011 * i + .0035 * (1 - np.abs(2 * s - 1) ** 6) * (1 - np.abs(v) ** 14); da = (flow(s + .01, v) - flow(s - .01, v)) * .06; nn = look + (-da)[..., None] * (u if ax == 0 else Z); nn = nn / np.linalg.norm(nn, axis=-1, keepdims=True)
+        K = np.clip(tone * (1 + .035 * flow(s, v) + G.normal(0, .025))[..., None] * (1 + .22 * (fbm(at(m + p).reshape(-1, 3) * 3, 3, 9).reshape(z.shape) - .5))[..., None], 0, 1)
+        n = piece(id, i + 1, at(m + p[6, 10], .005)); n.mark = BAND if low else UPPER; Q, N_, K = FOUR(at(m + p, z)), FOUR(nn), FOUR(K); f = np.cross(Q[9, 1] - Q[9, 0], Q[9, 2] - Q[9, 0]) @ look < 0; o = slice(None, None, -1 if f else 1); n.quads("plaster", Q[:, o], K[:, o], N_[:, o])
 
 def gap(id):
     """A real hole in the floor: torn boards round it, joists in the dark below, one board has sprung up and one has gone through."""
@@ -98,6 +129,7 @@ def gap(id):
     x0, y0, x1, y1 = q[0]; n.put(((x0 + x1) / 2, y0, z - .01), 90)
     with tilted(n, (0, 0, 0), -13): box(n, "wood", (0, -w, -.03), ((y1 - y0) * .6, w, 0), one(old * .8), .004)
     n.put(); [lump(n, "wood", (G.uniform(a - .15, c + .05), G.uniform(b - .25, d + .25), z), (.03, .09, .012), one(FRESH, .2)) for _ in range(7)]
+    pool(also(id, "Daylight"), ((a + c) / 2, (b + d) / 2 + .1, z + .004), .95, 1.25, DAMP, 1.05)
     for i, (x0, y0, x1, y1) in enumerate(q): board(piece(id, i + 1, ((x0 + x1) / 2, (y0 + y1) / 2, z)), x0, x1, y0, y1, z)
 
 def pane(id):
@@ -119,7 +151,7 @@ def pane(id):
                 l, b = G.uniform(.12, .42), G.uniform(.1, .2); a = P(x, y); q = [P(x - dy * b, y - dx * b), P(x + dy * b, y + dx * b), P(x + dx * l + G.normal(0, .05), y + dy * l + G.normal(0, .05))]; two(e, "glass", [np.clip(q, P(0, 0), P(1, 1))]); [beam(n, "paint", q[z_], q[2], .004, V(.62, .7, .7), h=.004, caps=False) for z_ in (0, 1)]
         new = piece(id, k + 1, at); frame(new, side, mid, h[1], wall); q = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)]; new.quads("glass", [q, q[::-1]]); b = .014          # a clean pane in a bed of fresh putty
         for a, c in (((0, 0), (1, 0)), ((1, 0), (1, 1)), ((1, 1), (0, 1)), ((0, 1), (0, 0))): beam(new, "paint", P(*a, .012), P(*c, .012), b, CREAM * 1.25, h=.02, caps=False)
-    n.put()
+    n.put(); soak(e, room, side, most(*[drip(h[0] + w * x, h[1] + .04, .1, .55 + .35 * x, 1.) for x in (.12, .5, .9)]), DAMP, a=(h[0] - .3, h[2] + .3), z=(max(F[ROOMS[room][4]] + .13, h[1] - 1.), h[1] - .02), cell=.1)          # years of rain have run down under it
 
 def shelf_(id, room, at, yaw, w, kind):
     """A shelf that hangs from its last nail, and everything on it has slid to the end."""
@@ -154,16 +186,17 @@ def stubs(n, top, h, k, c, along="x", room=.5):
 def roof_holes():
     # kitchen: you look up through two layers of broken boards into the sky
     h = KITCHEN_HOLE; m = V((h[0] + h[2]) / 2, (h[1] + h[3]) / 2); S, nu, nv = SLOPES["roof"]; on = lambda x, y, d=0.: S(np.float64((x + 1.35) / 13.35), np.float64((y - 5.2) / 4.3), np.float64(d)); ceil = lambda x, y: V(x, y, float(roof(y)) - .235); z = ceil(*m)[2]
-    n = mend("kitchen_roof", "kitchen", (*m, z), (h[0], h[1], z - .3), (h[2], h[3], z + .3)); stubs(n, ceil, h, 5, WOOD * 2.3); stubs(n, lambda x, y: on(x, y, -.03), h, 4, OLD * .9)
+    n = mend("kitchen_roof", "kitchen", (*m, z), (h[0] - .15, h[1] - .1, z - 1.05), (h[2] + .15, h[3] + .25, z + .2)); stubs(n, ceil, h, 5, WOOD * 2.3); stubs(n, lambda x, y: on(x, y, -.03), h, 4, OLD * .9)
     for a, b in (((h[0], h[1]), (h[2], h[1])), ((h[2], h[1]), (h[2], h[3])), ((h[2], h[3]), (h[0], h[3])), ((h[0], h[3]), (h[0], h[1]))): p, q = ceil(*a), ceil(*b); towards(n, "wood", [[p, q, on(*b), on(*a)]], (*m, z), WOOD * .9)
     n.put(ceil(h[0] + .5, h[3] - .1), 20)
     with tilted(n, (0, 0, 0), -68): box(n, "wood", (0, -.06, -.012), (.62, .06, .012), OLD * 1.2, .004)                     # one board hangs down by its end
-    n.put(); f = F[2] + .004; e = also("kitchen_roof", "Daylight"); foot = V(m[0] + .02, m[1] + .3); t = np.arange(29) * 2 * math.pi / 28; top = np.array([ceil(*(m + V(np.clip(1.5 * math.cos(a), -1, 1) * .72, np.clip(1.5 * math.sin(a), -1, 1) * .33))) for a in t]); bot = np.stack([foot[0] + np.cos(t) * .8, foot[1] + np.sin(t) * .5, 0 * t + f + .004], 1)
-    v = np.linspace(0, 1, 7); P = top[:, None] * (1 - v[None, :, None]) + bot[:, None] * v[None, :, None]; Q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:]); k = np.repeat(v[None], 29, 0); nn = np.stack([np.cos(t), np.sin(t), 0 * t], 1)[:, None] + 0 * P; e.quads("shaft", Q(P), (1, 1, 1), Q(nn), np.stack([Q(1 - .75 * k), Q(0 * k)], -1))
+    n.put(); f = F[2] + .004; e = also("kitchen_roof", "Daylight"); foot = V(m[0] + .02, m[1] + .3); t = np.arange(29) * 2 * math.pi / 28; top = np.array([ceil(*(m + V(math.cos(a) * .66, math.sin(a) * .3))) for a in t]); bot = np.stack([foot[0] + np.cos(t) * .8, foot[1] + np.sin(t) * .5, 0 * t + f + .004], 1)
+    v = np.linspace(0, 1, 7); P = top[:, None] * (1 - v[None, :, None]) + bot[:, None] * v[None, :, None]; Q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:]); k = np.repeat(v[None], 29, 0); nn = np.stack([np.cos(t)[:, None] / (.66 + .14 * v), np.sin(t)[:, None] / (.3 + .2 * v), 0 * k], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True); e.quads("shaft", Q(P), (1, 1, 1), Q(nn), np.stack([Q(np.minimum(.3 + 4 * k, 1.12 - .95 * k)), Q(0 * k)], -1))
     a, r = np.meshgrid(t, np.linspace(0, 1, 6), indexing="ij"); P = np.stack([foot[0] + np.cos(a) * r * .95, foot[1] + np.sin(a) * r * .62, 0 * a + f + .006], -1); e.quads("shaft", Q(P), (1, 1, 1), np.broadcast_to(Z, (28 * 5, 4, 3)), np.stack([Q(1 - r), Q(0 * r + 1)], -1))          # and the bright patch it makes on the floor
-    puddle(e, V(foot[0] - .05, foot[1] - .02, f), .52, .33, 3)
+    pool(e, (foot[0] - .02, foot[1], f + .002), 1.15, .8, DAMP, 1.3); puddle(e, V(foot[0] - .05, foot[1] - .02, f), .42, .27, 3)
+    soak(e, "kitchen", "s", most(drip(1.3, 9., .3, 2.2), drip(2.05, 9., .35, 1.5), drip(2.6, 9., .25, 2.4)), DAMP, a=(.6, 2.95))
     for k in range(4):
-        y0, y1 = h[1] + (h[3] - h[1]) * k / 4, h[1] + (h[3] - h[1]) * (k + 1) / 4; n = piece("kitchen_roof", k + 1, ceil(m[0], (y0 + y1) / 2)); p, q = ceil(h[0] - .03, (y0 + y1) / 2), ceil(h[2] + .03, (y0 + y1) / 2); dy = V(0, (y1 - y0) / 2, float(roof(y1) - roof(y0)) / 2); c = one(FRESH * .8, .1); d = V(0, 0, .02)
+        y0, y1 = h[1] + (h[3] - h[1]) * k / 4 - .03 * (k == 0), h[1] + (h[3] - h[1]) * (k + 1) / 4 + .03 * (k == 3); n = piece("kitchen_roof", k + 1, ceil(m[0], (y0 + y1) / 2)); p, q = ceil(h[0] - .03, (y0 + y1) / 2), ceil(h[2] + .03, (y0 + y1) / 2); dy = V(0, (y1 - y0) / 2, float(roof(y1) - roof(y0)) / 2); c = one(FRESH * .8, .1); d = V(0, 0, .02)
         outward(n, "wood", [np.array([[p - dy, q - dy, q + dy, p + dy], [p - dy + d, q - dy + d, q + dy + d, p + dy + d], [p - dy, q - dy, q - dy + d, p - dy + d]])], (p + q) / 2 + d / 2, c); q = [on(x, y, -.025) for x, y in ((h[0], y0), (h[2], y0), (h[2], y1), (h[0], y1))]; towards(n, "wood", [q], (*m, 99), OLD); slates(n, "roof", [x for x in KITCHEN_SLATES if x[1] == 5 + k])
     # the edge of the big roof over the terrace, right of the kitchen door
     h = EAVES_HOLE; z = float(roof(h[1])); n = mend("terrace_tiles", "terrace", ((h[0] + h[2]) / 2, 5.4, z), (h[0] - .1, 5.02, z - .3), (h[2] + .1, h[3], z + .35), True); under = lambda x, y: V(x, y, float(roof(y)) - .14)
@@ -261,6 +294,35 @@ def mends():
         shelf_("living_shelf", "living", (3.95, .5, 1.95), 180, 1.05, "books"); shelf_("kitchen_shelf", "kitchen", (1.7, 6.4, 8.05), 180, 1.1, "pots"); shelf_("library_shelf", "library", (10.5, 11.45, 1.8), -90, 1.05, "books")
         roof_holes(); wooden(); stones(); pipe()
 
+def heap(name, room, at, r, h, kind):
+    """What has come down or blown in, on one heap."""
+    n = thing(name, room, at, "asleep", False); a, q = np.meshgrid(np.arange(15) * 2 * math.pi / 14, np.linspace(0, 1, 5), indexing="ij"); w = 1 + .22 * np.sin(2 * a + r * 40) + .12 * np.sin(5 * a + h * 50); z = h * (1 - q ** 1.4) * (.8 + .5 * noise(np.stack([np.cos(a) * q * 3, np.sin(a) * q * 3, 0 * a], -1), 4)); P = V(*at) + np.stack([np.cos(a) * q * r * w, np.sin(a) * q * r * w, z + .004], -1); base = dict(plaster=CREAM * .55 + RAW * .3, leaves=V(.12, .07, .03), roof=RAW * .8)[kind]
+    n.quads("plaster", FOUR(P), vary(base, 56, .14)); on = lambda: (lambda b, s: (V(*at) + V(math.cos(b) * s * r, math.sin(b) * s * r, max(0., h * (1 - s ** 1.4) * .85)), s))(G.uniform(0, 6.28), G.random() ** .6 * 1.25)
+    for _ in range(dict(plaster=30, leaves=5, roof=9)[kind]): p, s = on(); k = G.uniform(.05, .17); lump(n, "plaster", p, (k, k * G.uniform(.5, 1), k * G.uniform(.2, .45)), one(CREAM * .85 if G.random() < .45 else RAW * 1.1, .15))
+    if kind == "roof":
+        for _ in range(9): p, s = on(); n.put(p + V(0, 0, .03), G.uniform(0, 360)); [box(n, "plaster", (-.13, -.17, 0), (.13, G.uniform(-.02, .17), .016), one(TILE * .9, .2)) for tilted_ in (0,)]; n.put()
+        for b, l in ((.4, .75), (2.2, .6), (4.4, .7)): d = V(math.cos(b), math.sin(b), 0) * l; beam(n, "wood", V(*at) + V(0, 0, h * .8) - d * .3, V(*at) + d + V(0, 0, .03), .1, one(OLD * 1.1), h=.022)
+    if kind != "plaster": litter(n, np.array([on()[0] + V(0, 0, .02) for _ in range(170 if kind == "leaves" else 40)]))
+def worn():
+    """What years without anybody have done to the sleeping rooms: water down the walls, damp from below, lime that has come off, cracks. Each room has it in one mesh, Wear<Room>,
+    and it goes when the room wakes. The prayer room was kept."""
+    with aside(79):
+        for i, room in enumerate(("living", "hall0", "hall1", "kitchen", "bedroom", "nook", "library", "guest", "art", "art2", "bath")):
+            x0, y0, x1, y1, l = ROOMS[room][:5]; f = F[l]; top = C[l] if l < 2 else 9.; n = thing("Wear" + room.capitalize(), room, ((x0 + x1) / 2, (y0 + y1) / 2, f), "asleep", False)
+            for j, side in enumerate("wsen"):
+                a, b = (y0, y1) if side in "we" else (x0, x1); H = ROOMS[room][5 + j]; seed = i * 4 + j; under = [drip(h[0] + (h[2] - h[0]) * x, h[1] + .02, .09, G.uniform(.45, .8), 1.) for h in H if h[1] > f + .3 for x in (.06, .94)]
+                falls = [drip(p, top + .05, G.uniform(.12, .38), G.uniform(.7, 2.4), G.uniform(.9, 1.2)) for p in (a + .1, b - .12, *G.uniform(a, b, 1 + int((b - a) / 3)))]
+                soak(n, room, side, most(*falls, *under), DAMP); soak(n, room, side, rising(f + .02, seed), MOULD, z=(f + .13, f + 1.2)); soak(n, room, side, flakes(seed), BARE, 1., skip=[w[2] for w in WOUNDS.values() if w[:2] == (room, side)])
+                o, u, look = side_of(room, side); at = lambda p, deep=0., o=o, u=u, look=look: V(*o) + np.asarray(p)[..., :1] * u + np.asarray(p)[..., 1:] * Z + look * deep; ok = (lambda p, H=H, a=a, b=b: a + .02 < p[0] < b - .02 and f + .14 < p[1] < min(top, f + 2.6) - .02 and not any(h[0] - .1 < p[0] < h[2] + .1 and h[1] - .1 < p[1] < h[3] + .1 for h in H)); n.mark = (2, 1)
+                for h in H:
+                    if h[1] > f + .3: crack(n, at, ok, (h[0] - .12, h[3] + .12), 2.3 + G.normal(0, .3), G.uniform(.4, 1.1), .006, at(V(h[0], h[1]), 2.), "stain")
+                for p in G.uniform(a + .3, b - .3, 2): crack(n, at, ok, (p, min(top, f + 2.6) - .04), -1.57 + G.normal(0, .4), G.uniform(.5, 1.5), .007, at(V(p, f + 1), 2.), "stain")
+                n.mark = None
+        z0, z1, z2 = F
+        for a in (("LivingHeap", "living", (.95, 12.0, z0), .42, .17, "plaster"), ("HallHeap", "hall0", (10.05, 6.35, z0), .5, .24, "leaves"), ("KitchenHeap", "kitchen", (2.75, 7.45, z2), .42, .16, "roof"), ("BedroomHeap", "bedroom", (1.75, 1.0, z1), .46, .22, "leaves"),
+                  ("NookHeap", "nook", (1.05, 8.35, z1), .48, .2, "plaster"), ("ArtHeap", "art2", (9.95, 11.95, z1), .5, .19, "plaster"), ("BathHeap", "bath", (9.35, 1.0, z0), .42, .2, "leaves")): heap(*a)
+        n = thing("RadioSheet", "nook", (3.65, 8.6, z1), "asleep"); sheet(n, [(3.16, 8.36, 4.15, 8.84, z1 + .72), (3.37, 8.46, 3.93, 8.76, z1 + 1.03)], z1, seed=41); n = thing("WashSheet", "bath", (10.2, 1.6, z0), "asleep"); sheet(n, [(9.96, 1.08, 10.5, 2.12, z0 + .81), (10.03, 1.41, 10.41, 1.79, z0 + .92)], z0, seed=42)
+        n = thing("WheelSheet", "art", (2.9, 9.7, z1), "asleep"); sheet(n, [(2.46, 9.26, 3.34, 10.14, z1 + .45), (2.74, 9.54, 3.06, 9.86, z1 + .63)], z1, seed=43)
 def to_use():
     """The chest for what you put into the house, and a saw-horse beside the log wall."""
     with aside(78):

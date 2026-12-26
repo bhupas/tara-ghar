@@ -49,7 +49,7 @@ def write():
         if not os.path.exists(path + ".import"): open(path + ".import", "w", newline="\n").write(IMPORT.replace('root_type=""', 'root_type="Area3D"') if name.startswith("mends/") else IMPORT)
     print(total, "triangles in all")
 if __name__ == "__main__":
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); story(); crafts(); mends(); to_use(); bump(); shade(); far(); mid()
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); outside(); inside(); everything(); story(); crafts(); mends(); worn(); to_use(); bump(); shade(); far(); mid()
     matt(); outer()
     if "scene" not in sys.argv: write()
     scene()

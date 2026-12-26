@@ -40,9 +40,9 @@ X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 # What is broken. The holes are cut here; what you see in them and what mends them is in house_mends.py.
 # walls: room, side, the hole as (along, bottom, along, top) and what the plaster has hidden; floors: room and (board, from, to)
 WOUNDS = dict(
-    living_wall=("living", "w", (4., 1.44, 5.36, 2.86), "stone"), hall_wall=("hall0", "e", (4.3, .65, 5.5, 1.31), "stone"), kitchen_wall=("kitchen", "n", (3.66, 7.24, 4.84, 8.46), "brick"),
-    bedroom_wall=("bedroom", "s", (.62, 4.3, 1.78, 5.62), "slats"), nook_wall=("nook", "n", (1.36, 4.32, 3., 5.72), "bamboo"), library_wall=("library", "w", (9.3, .65, 10.6, 1.31), "brick"),
-    guest_wall=("guest", "s", (7.44, 4.3, 8.46, 5.66), "bamboo"), art_wall=("art", "w", (9.1, 4.3, 10.12, 5.8), "brick"), bath_wall=("bath", "w", (1.9, 1.44, 3.2, 2.74), "stone"), prayer_wall=("prayer", "n", (6.42, 7.26, 7.56, 8.36), "slats"))
+    living_wall=("living", "w", (3.75, 1.42, 5.6, 2.93), "stone"), hall_wall=("hall0", "e", (4.05, .64, 5.55, 1.322), "stone"), kitchen_wall=("kitchen", "n", (3.58, 7.2, 4.92, 8.72), "brick"),
+    bedroom_wall=("bedroom", "s", (.56, 4.28, 1.82, 5.85), "slats"), nook_wall=("nook", "n", (1.1, 4.28, 3.1, 5.85), "bamboo"), library_wall=("library", "w", (9.15, .64, 11.2, 1.322), "brick"),
+    guest_wall=("guest", "s", (7.4, 4.28, 8.5, 5.85), "bamboo"), art_wall=("art", "w", (9.06, 4.28, 10.18, 5.92), "brick"), bath_wall=("bath", "w", (1.75, 1.42, 3.38, 2.86), "stone"), prayer_wall=("prayer", "n", (6.3, 7.22, 7.74, 8.6), "slats"))
 GAPS = dict(
     bedroom_floor=("bedroom", ((16, 2.75, 3.45), (17, 2.45, 3.6), (18, 2.6, 3.25))), nook_floor=("nook", ((16, 5.6, 6.5), (17, 5.3, 6.75), (18, 5.5, 6.25))), library_floor=("library", ((16, 9.35, 9.95), (17, 9.15, 10.1), (18, 9.4, 9.85))),
     guest_floor=("guest", ((15, 1.9, 2.7), (16, 1.75, 2.95), (17, 2.05, 2.6))), art_floor=("art", ((13, 11.35, 12.05), (14, 11.15, 12.25), (15, 11.45, 11.95))), prayer_floor=("prayer", ((3, 9.3, 10.15), (4, 9.5, 10.3))))
@@ -60,13 +60,18 @@ def cuts(room, side): return [id for id, w in WOUNDS.items() if w[:2] == (room, 
 def hole(id):
     """The jagged edge of the plaster: middle, directions, how far the straight cut and how far the edge is that way; and at(points, depth) on that wall."""
     room, side, (a0, z0, a1, z1), _ = WOUNDS[id]; g = np.random.default_rng(list(WOUNDS).index(id) + 40); o, u, look = side_of(room, side); m, h = V(a0 + a1, z0 + z1) / 2, V(a1 - a0, z1 - z0) / 2
-    t = np.sort(np.concatenate([np.arange(34) * math.pi / 17 + g.uniform(-.07, .07, 34), np.arctan2((-1, -1, 1, 1) * h[1:], (-1, 1, 1, -1) * h[:1])])); d = np.stack([np.cos(t), np.sin(t)], 1); R = 1 / np.abs(d / h).max(1); a = g.uniform(0, 6.28, 3)
-    r = np.minimum(.94 * R, (.8 + .13 * np.sin(2 * t + a[0]) + .1 * np.sin(3 * t + a[1]) + .07 * np.sin(5 * t + a[2]) + g.uniform(-.075, .075, len(t))) / np.linalg.norm(d / h, axis=1))
+    k = 44; t = (np.arange(k) + g.uniform(-.3, .3, k)) * 2 * math.pi / k; d = np.stack([np.cos(t), np.sin(t)], 1); R = 1 / np.abs(d / h).max(1); a = g.uniform(0, 6.28, 4)
+    r = np.minimum(.95 * R, (.86 + .06 * np.sin(2 * t + a[0]) + .06 * np.sin(3 * t + a[1]) + .05 * np.sin(5 * t + a[2]) + .035 * np.sin(9 * t + a[3]) + g.uniform(-.05, .05, k)) / ((d / h) ** 4).sum(1) ** .25)
     return lambda p, deep=0.: V(*o) + np.asarray(p)[..., :1] * u + np.asarray(p)[..., 1:] * Z + np.asarray(deep)[..., None] * look, m, d, R, r
-def rim(n, id, c):
-    """The wall between the straight cut and the jagged edge."""
-    at, m, d, R, r = hole(id); a, b = at(m + d * R[:, None]), at(m + d * r[:, None]); j = np.roll(np.arange(len(R)), -1); q = np.stack([a, a[j], b[j], b], 1); look = side_of(*WOUNDS[id][:2])[2]
-    q = q if np.cross(q[0, 1] - q[0, 0], q[0, 2] - q[0, 0]) @ look > 0 else q[:, ::-1]; n.quads("plaster", q, c(q.reshape(-1, 3)).reshape(-1, 4, 3))
+def rim(n, id, c, A, B):
+    """The wall between the straight cut and the jagged edge. Along the cut it has the corners of the wall round it (A and B, from face) and no others, so that light and colour run on."""
+    from scipy.spatial import Delaunay
+    at, m, d, R, r = hole(id); a0, z0, a1, z1 = WOUNDS[id][2]; look = side_of(*WOUNDS[id][:2])[2]; k = len(r); e = m + d * r[:, None]; A, B = A[(A > a0 - 1e-6) & (A < a1 + 1e-6)], B[(B > z0 - 1e-6) & (B < z1 + 1e-6)]
+    p = np.concatenate([e, *[[(x, y) for x in A] for y in (z0, z1)], *[[(x, y) for y in B[1:-1]] for x in (a0, a1)]]); t = p[Delaunay(p).simplices]; x = t.mean(1); f = np.roll(e, -1, 0); y = x[:, None, 1]
+    with np.errstate(divide="ignore"): inside = (((e[:, 1] > y) != (f[:, 1] > y)) & (x[:, None, 0] < (f - e)[:, 0] * (y - e[:, 1]) / (f - e)[:, 1] + e[:, 0])).sum(1) % 2 == 1
+    t = t[~inside]; area = lambda q: np.abs(np.linalg.det(q[:, 1:] - q[:, :1])).sum() / 2
+    assert abs(area(t) + area(np.stack([e, f, np.repeat(m[None], k, 0)], 1)) - (a1 - a0) * (z1 - z0)) < 1e-6, id + ": the wall round the hole has a gap"
+    q = at(t); w = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ look < 0; q[w] = q[w][:, ::-1]; n.tris("plaster", q, c(q.reshape(-1, 3)).reshape(-1, 3, 3))
 def gaps(room):
     x0, _, x1 = ROOMS[room][:3]; e = np.linspace(x0, x1, round((x1 - x0) / .24) + 1); return {id: [(e[i], a, e[i + 1], b) for i, a, b in g] for id, (r, g) in GAPS.items() if r == room}
 
@@ -361,8 +366,8 @@ def inside():
         ceil = {"hall2": lambda y: np.where(y < 7.6, dormer(y), roof(y)) - .22}.get(name, lambda y: roof(y) - .22) if l == 2 else None
         for side, look, o, u, ab, H in (("w", X, (x0, 0, 0), Y, (y0, y1), w), ("e", -X, (x1, 0, 0), Y, (y0, y1), e), ("s", Y, (0, y0, 0), X, (x0, x1), s), ("n", -Y, (0, y1, 0), X, (x0, x1), n_)):
             t = None if l < 2 else ceil if u is Y else (lambda a, y=o[1]: 0 * a + float(ceil(V(y))[0]))
-            C_ = H + [WOUNDS[id][2] for id in cuts(name, side)]; n.mark = BAND; face(n, "plaster", o, u, Z, look, ab, (z0, dado), C_, red(i), .4); n.mark = UPPER; face(n, "plaster", o, u, Z, look, ab, (dado, z1), C_, wall(i), .4, t and (lambda a, t=t: t(a) + .05), (9.5, 7.6) if u is Y else ())
-            for id in cuts(name, side): low = WOUNDS[id][2][1] < dado; n.mark = BAND if low else UPPER; rim(n, id, (red if low else wall)(i))
+            C_ = H + [WOUNDS[id][2] for id in cuts(name, side)]; n.mark = BAND; low_ = face(n, "plaster", o, u, Z, look, ab, (z0, dado), C_, red(i), .4); n.mark = UPPER; high = face(n, "plaster", o, u, Z, look, ab, (dado, z1), C_, wall(i), .4, t and (lambda a, t=t: t(a) + .05), (9.5, 7.6) if u is Y else ())
+            for id in cuts(name, side): low = WOUNDS[id][2][1] < dado; n.mark = BAND if low else UPPER; rim(n, id, (red if low else wall)(i), *(low_ if low else high))
             n.mark = None
             d = V(*o) + look * .012                                                                 # skirting board and a wood rail over the red clay
             for a, b in spans(ab, [h for h in H if h[1] < z0 + .05]): lo, hi = np.sort(np.stack([d + u * a - look * .012, d + u * b + look * .015]), 0); box(n, "wood", lo + Z * z0, hi + Z * (z0 + .12), one(WOOD * 1.6, .06))
