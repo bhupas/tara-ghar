@@ -4,7 +4,7 @@ class_name Farm
 ## rule() says what can be done with them now, act() does it, talk() asks what you would like.
 ## State in Game.flags: crate {what: how many}, wishes [numbers], make_<place> {what, n, ready}, last_<thing> day, tally {what: how many so far}, earned.
 
-static var data: Dictionary = Bed.FARM
+static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/farm.json"))          ## not Bed.FARM: which script loads first is not certain
 const TREATS := 1.7             ## a wish pays so many times the price
 const SEASON_DAYS := 8          ## after the end of the story
 const YEAR := {"winter": "spring", "spring": "monsoon", "monsoon": "autumn", "autumn": "winter", "dashain": "winter", "tihar": "winter"}
@@ -145,9 +145,9 @@ static func recipe(what: String, times := 1) -> String:
 	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
 
 ## Long lists come in pages.
-static func page(answers: Array, go: String, from: int) -> Array:
-	if answers.size() <= PAGE + 1: return answers
-	return answers.slice(from, from + PAGE) + [{"text": data.words.more, "go": "%s:%d" % [go, from + PAGE if from + PAGE < answers.size() else 0]}]
+static func page(answers: Array, go: String, from: int, most := PAGE) -> Array:
+	if answers.size() <= most + 1: return answers
+	return answers.slice(from, from + most) + [{"text": data.words.more, "go": "%s:%d" % [go, from + most if from + most < answers.size() else 0]}]
 
 # ---- the night
 

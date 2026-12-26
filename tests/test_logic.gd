@@ -163,7 +163,15 @@ func test_ground_knows_the_valley() -> void:
 
 # ---- the story and the market
 
+## A room is cleaned first, by the same rules (home_test.gd has the details).
+func _tidy(room: String) -> void:
+	for turn in 2:
+		for id: String in (Home.todo(room) if room in Home.data.rooms and Home.dirty(room) else []):
+			if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_"))
+			else: Story.run(Story.rule(id).do)
+
 func _do(id: String) -> void:
+	if id.begins_with("wake_"): _tidy(id.trim_prefix("wake_"))
 	var thing := Interactable.new()
 	thing.id = id
 	add_child(thing)
@@ -281,10 +289,11 @@ func test_the_whole_story() -> void:
 	Story.moment.connect(hear)
 	var ids: Array = Story.things.keys().filter(func(id: String) -> bool: return not id.begins_with("market"))
 	for lamp: String in Story.jobs: for i in Story.jobs[lamp].count: ids.append("job_%s_%d" % [lamp, i + 1])
+	for id: String in Home.data.mends: ids.append("home_mend_" + id)
 	for turn in 900:
 		Game.hour = [6.5, 8.0, 10.0, 12.5, 15.5, 16.5, 17.5, 18.5, 19.2][turn % 9]
 		if turn % 9 == 0: Game.day += 1; Story.new_day()
-		for food: String in ["radish", "maize", "chilli", "seed_mustard", "seed_radish", "log", "rice", "lentils", "plank", "rope", "slate", "sapling", "straw", "asala"]: if Game.count(food) < 9: Game.give(food, 9)
+		for food: String in ["radish", "maize", "chilli", "seed_mustard", "seed_radish", "log", "rice", "lentils", "plank", "rope", "slate", "sapling", "straw", "asala", "mud", "glass"]: if Game.count(food) < 9: Game.give(food, 9)
 		for i in 3: Game.set_flag("bed_%d" % (i + 1), {"crop": "radish", "watered": true})
 		if Game.has_flag("has_rod"): Game.set_flag("found_slipper"); if not Game.has_flag("slipper_back") and Game.count("slipper") == 0: Game.give("slipper")
 		if Story.holds("ask:ball") and Game.count("ball") == 0: Game.give("ball")
@@ -293,6 +302,7 @@ func test_the_whole_story() -> void:
 		if turn > 100 and Game.has_flag("cat_on_wall"): if not Game.has_flag("saw_cat_wall"): Story.say("cat_wall")
 		if turn % 9 == 3: _once_a_day(turn / 9)
 		for id: String in ids:
+			if id.begins_with("wake_"): _tidy(id.trim_prefix("wake_"))
 			_answer(turn); if Game.has_flag("gone:" + id) or Story.rule(id).get("do", []) == []: continue
 			var thing := Interactable.new(); thing.id = id; add_child(thing); Story.use(thing); thing.queue_free(); _answer(turn)
 		Story.advance(); _answer(turn)
@@ -300,6 +310,7 @@ func test_the_whole_story() -> void:
 		if Story.step.id == "live": print("  the end on day %d" % Game.day); break
 	var dark := range(1, 109).filter(func(lamp: int) -> bool: return lamp not in Game.lamps)
 	check(Story.step.id == "live", "the story ends; it stands at " + Story.step.id); check(dark.is_empty(), "all lamps burn, but not %s" % [dark])
+	check(Home.data.rooms.keys().all(func(room: String) -> bool: return Game.has_flag("whole_" + room)), "every room is whole")
 	check(Story.asks.all(func(ask: Dictionary) -> bool: return ask.has("farm") or Game.has_flag("done_" + ask.id)), "every wish is fulfilled, but not %s" % [Story.asks.filter(func(ask: Dictionary) -> bool: return not Game.has_flag("done_" + ask.id)).map(func(ask: Dictionary) -> String: return ask.id)])
 	Story.moment.disconnect(hear)
 

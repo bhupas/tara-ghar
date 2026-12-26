@@ -414,7 +414,7 @@ func on_foot(space: PhysicsDirectSpaceState3D, at: Vector3, thing: Interactable 
 
 ## the things of data/story.json that stand in places far apart, and the flag each kind waits for
 const FINDS := {"map_piece": 3, "coal": 5, "comb": 3, "book": 4, "lens": 3, "pema_lamp": 3, "diya": 8, "eyepiece": 0, "star_shell": 0, "star_cat": 0, "star_view": 0, "colour_bowl": 0, "trail": 11,
-	"farm_crate": 0, "farm_board": 0, "farm_jars": 0, "farm_churn": 0, "farm_mat": 0, "farm_needles": 0, "farm_compost": 0, "farm_hay": 0, "farm_hives": 0, "farm_trees": 3}
+	"farm_crate": 0, "farm_board": 0, "farm_jars": 0, "farm_churn": 0, "farm_mat": 0, "farm_needles": 0, "farm_compost": 0, "farm_hay": 0, "farm_hives": 0, "farm_trees": 3, "home_mud": 0, "home_slates": 0}
 const OPENS := ["map_open", "coal_open", "lal_ready", "books_open", "holi_day", "tihar_night", "rice_days", "bridge_open"]
 
 func test_every_thing_can_be_reached_on_foot() -> void:
@@ -446,6 +446,18 @@ func test_the_farm_shows_what_it_has() -> void:
 		if not one.id.begins_with("farm_"): continue
 		check(one.get_node("Shape").shape.size[one.get_node("Shape").shape.size.min_axis_index()] >= 0.35, one.id + " is big enough for a finger")
 		for other: Interactable in things: check(other == one or not box_of.call(one).intersects(box_of.call(other)), "%s and %s are not in the same place" % [one.id, other.id])
+
+## "things" in data/home.json and the models of tools/decor.py
+func test_every_thing_for_the_house_can_be_put_down() -> void:
+	var home: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/home.json")); var gifts: Array = home.rooms.values().map(func(r: Dictionary) -> String: return r.gift)
+	check(gifts.all(func(id: String) -> bool: return id in home.things), "every present is a thing"); check(home.things.size() == 31, "31 things, not %d" % home.things.size())
+	for id: String in home.things:
+		var row: Dictionary = home.things[id]; var one: Node3D = load("res://art/models/decor/%s.glb" % id).instantiate(); add_child(one); var mesh: MeshInstance3D = one.get_node("Model"); var box := mesh.get_aabb(); var many := mesh.mesh.get_faces().size() / 3
+		check(row.price == 0 if id in gifts else row.price >= 20 and row.price <= 220, "%s for %d rupees" % [id, row.price]); check(many >= 300 and many <= 2500, "%s has %d triangles" % [id, many])
+		if row.on == "wall": check(absf(box.end.z) < 0.3 and box.position.z > -0.012 and absf(box.get_center().x) < 0.03, "%s hangs flat: %s" % [id, box])
+		else: check(absf(box.position.y) < 0.012 and Vector2(box.get_center().x, box.get_center().z).length() < 0.13, "%s stands on its foot: %s" % [id, box])
+		for i in mesh.mesh.get_surface_count(): check(mesh.mesh.surface_get_material(i).resource_path.ends_with(".tres"), id + " uses the materials of the house")
+		check(one.has_node("Flame") == (id in ["lantern", "oil_lamp"]) and one.has_node("Picture") == (id == "frame"), id + " has a flame or a picture where it should"); one.free()
 
 func test_the_things_of_the_story_wait_for_it() -> void:
 	var village := scene_of("village"); var farm := scene_of("farm"); var seen := func(scene: Node, path: String) -> bool: return (scene.get_node(path) as Node3D).is_visible_in_tree()

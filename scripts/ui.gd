@@ -34,7 +34,7 @@ func _ready() -> void:
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
 	Game.loaded.connect(_load_seen)
-	if player: player.aim_changed.connect(func(thing: Interactable, prompt: String) -> void: $Hud/Prompt.text = prompt if Touch.on or not prompt or not Story.acts(thing) else "%s   %s" % [_key("use"), prompt] + ("        %s   %s" % [_key("bell"), Bed.FARM.prompts.other] if chooses_seed() else ""))
+	if player: player.aim_changed.connect(_on_aim)
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
 	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
@@ -42,6 +42,22 @@ func _ready() -> void:
 
 ## Looking at dug soil with more than one kind of seed in the bag: the key of the bicycle bell takes the next kind.
 func chooses_seed() -> bool: return player.bike == null and player.aim and player.aim.has_method("chooses") and player.aim.chooses()
+
+## What the key of the bicycle bell does on foot, in one word: the next seed, turn what you hold, take up what stands there. "" for nothing.
+func other() -> String:
+	if player.bike: return ""
+	if Decor.held: return Home.data.words.turn if Home.thing(Decor.held).on not in ["wall", "paint"] else ""
+	return Home.data.words.move if player.aim is Decor.Piece else "Seeds" if chooses_seed() else ""
+
+func _on_aim(thing: Interactable, prompt: String) -> void:
+	var words: Dictionary = Home.data.words; var said := []; var second := other(); var on: String = Home.thing(Decor.held).on if Decor.held else ""
+	if Decor.held:
+		if Decor.fits: said.append([_key("use"), words.get({"wall": "hang", "paint": "paint"}.get(on, "put"))])
+		said.append([_key("jump"), words.away])
+	elif prompt: said.append(["" if not Story.acts(thing) else _key("use"), prompt])
+	if second: said.insert(mini(1, said.size()), [_key("bell"), second if not chooses_seed() else Bed.FARM.prompts.other])
+	if Touch.on: said = said.slice(0, 1 if prompt else 0)          # there the buttons say it
+	$Hud/Prompt.text = "        ".join(said.map(func(one: Array) -> String: return one[1] if Touch.on or one[0] == "" else "   ".join(one)))
 
 func _set_mode(value: String) -> void:
 	mode = value
@@ -52,7 +68,7 @@ func _set_mode(value: String) -> void:
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
 	if player: player.frozen = value != "play"
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
 		$Menu/Options.visible = false; $Menu/Buttons/Save.text = "Save"
 		$Menu/Buttons/Resume.grab_focus()
@@ -69,7 +85,10 @@ func _input(event: InputEvent) -> void:
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
-	elif mode == "play" and event.is_action_pressed("bell") and chooses_seed(): Bed.other_seed(); Sound.play("paper")
+	elif mode == "play" and event.is_action_pressed("bell") and other():
+		if Decor.held: Decor.me.turn()
+		elif player.aim is Decor.Piece: Decor.me.move(player.aim)
+		else: Bed.other_seed(); Sound.play("paper")
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply()
 	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
@@ -164,7 +183,7 @@ func _fill_book() -> void:
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
 	var bag := []
 	for item: String in Game.items:
-		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
+		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)) and not item.begins_with("decor_"): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 	$Book/Page/Bag.text = "In my bag: " + (", ".join(bag) if bag else "nothing but the letter")
 	var called := Story.cat_names()
 	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
@@ -178,17 +197,34 @@ func _fill_book() -> void:
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
 	_show_page(_page)
 
-## The pages after the map, once you have seeds: the farm, and what one can make.
+const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house"}
+## The map; the house, once you live in it; the farm and what one can make, once you have seeds.
+func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else [])
+func _after(page: int) -> int: return _pages()[(_pages().find(page) + 1) % _pages().size()]
+
 func turn_page() -> void:
-	if not Game.has_flag("has_seeds"): return
-	_show_page((_page + 1) % 3); Sound.play("page")
+	if _pages().size() < 2: return
+	_show_page(_after(_page)); Sound.play("page")
 
 var _page := 0
 func _show_page(page: int) -> void:
-	_page = page
-	for part: Control in $Book/Page.get_children(): part.visible = Game.has_flag("has_seeds") if part.name == "Turn" else (part.name == "Farm") == (page > 0)
-	if page: _fill_farm()
-	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Farm.data.words.pages[(page + 1) % 3]]).strip_edges()
+	_page = page if page in _pages() else 0; page = _page
+	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 if part.name == "Turn" else (part.name == "Farm") == (page > 0)
+	if page == 3: _fill_house()
+	elif page: _fill_farm()
+	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Home.data.words.pages[PAGE_OF[_after(page)]]]).strip_edges()
+
+## Room by room: what lies on it, what is broken, and where the material is.
+func _fill_house() -> void:
+	var words: Dictionary = Home.data.words; var head := "[font_size=38]%s[/font_size]\n"; var cell := "[cell padding=0,0,26,0]%s[/cell]"; var pale := "[color=#7a5c48]%s[/color]"; var rows := ""
+	for title: String in words.head: rows += cell % (pale % title)
+	for room: String in Home.data.rooms:
+		var left := Home.left(room); var done := Game.has_flag("whole_" + room)
+		rows += cell % Home.data.rooms[room].name + "".join([left.clear, left.sweep, left.mend].map(func(n: int) -> String: return cell % ("-" if n == 0 else str(n)))) + cell % (words.is_whole if done else "")
+	$Book/Page/Farm/Left.text = head % words.page + "[font_size=28][table=5]" + rows + "[/table][/font_size]"
+	var stock := ""
+	for what: String in words.stock: stock += "%s: %s\n   %s\n" % [words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
+	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28]" + stock + "[/font_size]\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
 
 func _farms(item: String) -> bool: return item.begins_with("seed_") or item in Market.goods.sell or item in Farm.data.animals or item in ["compost", "hay"]
 
@@ -300,6 +336,7 @@ func _load_seen() -> void:
 	_seen_texture.update(_seen)
 
 func _nice(item: String, amount: int) -> String:
+	if item.begins_with("decor_"): return Home.thing(item.trim_prefix("decor_")).name
 	if item == "compost": return "handful of compost" if amount == 1 else "handfuls of compost"
 	if item == "hay": return "armful of hay" if amount == 1 else "armfuls of hay"
 	if item.begins_with("seed_"): return item.trim_prefix("seed_") + (" seeds" if amount > 1 else " seed")
@@ -311,7 +348,7 @@ var _had := {}
 func _on_item(item: String, count: int) -> void:
 	var change: int = count - _had.get(item, 0)
 	_had[item] = count
-	if change and mode != "menu" and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))])
+	if change and mode != "menu" and item != "decor_" + Decor.held and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))])
 
 ## Many lamps may be lit in one night: they are counted once.
 func _count_lamps(_id: int) -> void:

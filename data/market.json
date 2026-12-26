@@ -60,6 +60,7 @@
   "plank": {"name": "a plank", "price": 12},
   "rope": {"name": "a coil of rope", "price": 15},
   "slate": {"name": "a roof slate", "price": 18},
+  "glass": {"name": "a pane of window glass", "price": 25},
   "sapling": {"name": "an orange sapling", "price": 30},
   "straw": {"name": "a bale of straw", "price": 8}
 },

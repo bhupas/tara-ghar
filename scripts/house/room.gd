@@ -43,6 +43,7 @@ func _ready() -> void:
 	_dust.set_shader_parameter("clean", Vector4(to_global(Vector3(clean.x, clean.y, clean.z)).x, to_global(Vector3(clean.x, clean.y, clean.z)).y, to_global(Vector3(clean.x, clean.y, clean.z)).z, clean.w))
 	Game.flag_set.connect(func(f: String, on: Variant) -> void: if f == flag and on: wake())
 	Game.loaded.connect(_at_once)
+	Game.flag_set.connect(func(f: String, _on: Variant) -> void: if f == "walls": _paint(1.6))
 	_at_once()
 
 ## Fast has no shadows from fires and lamps.
@@ -65,15 +66,33 @@ func _at_once() -> void:
 	if _waking: _waking.kill()
 	for thing: Node3D in $Asleep.get_children() + $Awake.get_children(): thing.scale = Vector3.ONE
 	var awake := Game.has_flag(flag)
-	_cover(not awake)
+	_cover(not awake); _paint(0.0)
 	$Asleep.visible = not awake
 	$Awake.visible = awake
 	if has_node("Wake"): $Wake.process_mode = PROCESS_MODE_DISABLED if awake else PROCESS_MODE_INHERIT        # off: nobody can bump into it or use it any more
+
+## Lime wash of your own choice: Game.flags.walls {name of the room: {"wall": colour, "band": colour}}, see decor.gd.
+var _washed := {"wall": Color(0, 0, 0, 0), "band": Color(0, 0, 0, 0)}
+func _paint(seconds: float) -> void:
+	var mine: Dictionary = Game.flags.get("walls", {}).get(String(name), {})
+	for part: String in _washed:
+		var was: Color = _washed[part]; var now := Color(Home.data.limes[mine[part]].colour).srgb_to_linear() if part in mine else Color(0, 0, 0, 0)
+		if was == now: continue
+		if was.a == 0.0: was = Color(now, 0.0)
+		_washed[part] = now; var show := func(k: float) -> void: for wall in _walls: wall.set_instance_shader_parameter(part + "_colour", was.lerp(now, k))
+		if seconds: create_tween().tween_method(show, 0.0, 1.0, seconds)
+		else: show.call(1.0)
 
 func _cover(on: bool) -> void:
 	_dust.set_shader_parameter("cleared", 0.0)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if not (mesh.layers != layer or $Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
+
+## What the broom has done so far (floor.gd): white where it is clean, laid over the floor by `place`.
+func show_swept(clean: Texture2D, place: Transform3D, all: bool) -> void:
+	_dust.set_shader_parameter("swept", clean); _dust.set_shader_parameter("to_floor", Projection(place.affine_inverse())); _dust.set_shader_parameter("blown", 1.0 if all else 0.0)
+
+func blow_away() -> void: create_tween().tween_method(func(k: float) -> void: _dust.set_shader_parameter("blown", k), 0.0, 1.0, 1.6)
 
 func wake() -> void:
 	$Awake.visible = true

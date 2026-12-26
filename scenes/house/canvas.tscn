@@ -1,0 +1,301 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/house/canvas.gd" id="1"]
+[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="2"]
+[ext_resource type="Theme" path="res://art/theme.tres" id="3"]
+
+[sub_resource type="LabelSettings" id="words"]
+font = ExtResource("2")
+font_size = 34
+font_color = Color(1, 0.96, 0.88, 1)
+outline_size = 7
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+
+[sub_resource type="LabelSettings" id="keys"]
+font = ExtResource("2")
+font_size = 24
+font_color = Color(1, 0.96, 0.88, 0.85)
+outline_size = 6
+outline_color = Color(0.05, 0.03, 0.04, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="drop"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 46
+corner_radius_top_right = 38
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 40
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="ring"]
+bg_color = Color(1, 1, 1, 0.12)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 200
+corner_radius_top_right = 200
+corner_radius_bottom_right = 200
+corner_radius_bottom_left = 200
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="wood"]
+bg_color = Color(0.36, 0.2, 0.12, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.5, 0.3, 0.17, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 22
+
+[node name="Canvas" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1")
+
+[node name="Dark" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.05, 0.07, 0.72)
+mouse_filter = 2
+
+[node name="Page" type="Control" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+mouse_filter = 2
+
+[node name="Board" type="Panel" parent="Page"]
+offset_left = -544
+offset_top = -444
+offset_right = 544
+offset_bottom = 384
+mouse_filter = 2
+theme_override_styles/panel = SubResource("wood")
+
+[node name="Sheet" type="TextureRect" parent="Page"]
+offset_left = -520
+offset_top = -420
+offset_right = 520
+offset_bottom = 360
+mouse_filter = 2
+expand_mode = 1
+texture_filter = 2
+
+[node name="Colours" type="Control" parent="Page"]
+offset_left = -800
+offset_top = -420
+offset_right = -580
+offset_bottom = 360
+mouse_filter = 2
+
+[node name="C1" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 0
+offset_right = 92
+offset_bottom = 92
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C2" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 0
+offset_right = 204
+offset_bottom = 92
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C3" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 112
+offset_right = 92
+offset_bottom = 204
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C4" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 112
+offset_right = 204
+offset_bottom = 204
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C5" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 224
+offset_right = 92
+offset_bottom = 316
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C6" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 224
+offset_right = 204
+offset_bottom = 316
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C7" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 336
+offset_right = 92
+offset_bottom = 428
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C8" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 336
+offset_right = 204
+offset_bottom = 428
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C9" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 448
+offset_right = 92
+offset_bottom = 540
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C10" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 448
+offset_right = 204
+offset_bottom = 540
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C11" type="Panel" parent="Page/Colours"]
+offset_left = 0
+offset_top = 560
+offset_right = 92
+offset_bottom = 652
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="C12" type="Panel" parent="Page/Colours"]
+offset_left = 112
+offset_top = 560
+offset_right = 204
+offset_bottom = 652
+mouse_filter = 2
+pivot_offset = Vector2(46, 46)
+theme_override_styles/panel = SubResource("drop")
+
+[node name="Brushes" type="Control" parent="Page"]
+offset_left = 590
+offset_top = -420
+offset_right = 870
+offset_bottom = -280
+mouse_filter = 2
+
+[node name="B1" type="Panel" parent="Page/Brushes"]
+offset_left = 11
+offset_top = 45
+offset_right = 29
+offset_bottom = 63
+mouse_filter = 2
+theme_override_styles/panel = SubResource("drop")
+
+[node name="B2" type="Panel" parent="Page/Brushes"]
+offset_left = 54
+offset_top = 36
+offset_right = 90
+offset_bottom = 72
+mouse_filter = 2
+theme_override_styles/panel = SubResource("drop")
+
+[node name="B3" type="Panel" parent="Page/Brushes"]
+offset_left = 111
+offset_top = 23
+offset_right = 173
+offset_bottom = 85
+mouse_filter = 2
+theme_override_styles/panel = SubResource("drop")
+
+[node name="B4" type="Panel" parent="Page/Brushes"]
+offset_left = 192
+offset_top = 4
+offset_right = 292
+offset_bottom = 104
+mouse_filter = 2
+theme_override_styles/panel = SubResource("drop")
+
+[node name="Does" type="Control" parent="Page"]
+offset_left = 590
+offset_top = -220
+offset_right = 920
+offset_bottom = 390
+mouse_filter = 2
+
+[node name="Undo" type="Label" parent="Page/Does"]
+offset_left = 0
+offset_top = 0
+offset_right = 330
+offset_bottom = 60
+text = "Take back"
+label_settings = SubResource("words")
+
+[node name="Fresh" type="Label" parent="Page/Does"]
+offset_left = 0
+offset_top = 92
+offset_right = 330
+offset_bottom = 152
+text = "New paper"
+label_settings = SubResource("words")
+
+[node name="Frame" type="Label" parent="Page/Does"]
+offset_left = 0
+offset_top = 184
+offset_right = 330
+offset_bottom = 244
+text = "Frame it"
+label_settings = SubResource("words")
+
+[node name="Leave" type="Label" parent="Page/Does"]
+offset_left = 0
+offset_top = 276
+offset_right = 330
+offset_bottom = 336
+text = "Leave it there"
+label_settings = SubResource("words")
+
+[node name="Keys" type="Label" parent="Page"]
+offset_left = -520
+offset_top = 406
+offset_right = 520
+offset_bottom = 450
+horizontal_alignment = 1
+label_settings = SubResource("keys")
+
+[node name="Brush" type="Panel" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 40
+offset_bottom = 40
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ring")
