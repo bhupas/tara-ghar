@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="1_2rdvi"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LetterPaper.glb" id="2_uy50o"]
+[ext_resource type="PackedScene" path="res://art/models/house/things/LetterStone.glb" id="3_dq583"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r6urf"]
+size = Vector3(0.36, 0.32, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p8m01"]
+size = Vector3(0.36, 0.42, 0.56)
+
+[node name="Notes" type="Node3D" unique_id=574580840]
+
+[node name="Bridge" type="Area3D" parent="." unique_id=809542154]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 55.8, 43.95, 59.22)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_2rdvi")
+id = "b_note_1"
+
+[node name="Paper" type="Node3D" parent="Bridge" unique_id=2047194434 instance=ExtResource("2_uy50o")]
+transform = Transform3D(1.2685851, 0, -0.46172717, -0.46172717, 0, -1.2685851, 0, 1.35, 0, -0.051509667, -0.037711967, 0.012)
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge" unique_id=725513927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+shape = SubResource("BoxShape3D_r6urf")
+
+[node name="Nail" type="Node3D" parent="Bridge" unique_id=286518445 instance=ExtResource("3_dq583")]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 0.055, 0.03)
+
+[node name="Tea_shop" type="Area3D" parent="." unique_id=817877996]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -122.915, 60.85, 22.17)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_2rdvi")
+id = "b_note_2"
+
+[node name="Paper" type="Node3D" parent="Tea_shop" unique_id=1273614106 instance=ExtResource("2_uy50o")]
+transform = Transform3D(1.1807367, 0, -0.654493, -0.654493, 0, -1.1807367, 0, 1.35, 0, -0.056774944, -0.029189784, 0.012)
+
+[node name="Shape" type="CollisionShape3D" parent="Tea_shop" unique_id=552739740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+shape = SubResource("BoxShape3D_r6urf")
+
+[node name="Nail" type="Node3D" parent="Tea_shop" unique_id=171613332 instance=ExtResource("3_dq583")]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 0.055, 0.03)
+
+[node name="School" type="Area3D" parent="." unique_id=810852496]
+transform = Transform3D(-0.40018892, 0, 0.9164326, 0, 1, 0, -0.9164326, 0, -0.40018892, -250.838, 97.95, 65.528)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_2rdvi")
+id = "b_note_3"
+
+[node name="Paper" type="Node3D" parent="School" unique_id=1223601471 instance=ExtResource("2_uy50o")]
+transform = Transform3D(1.2603335, 0, -0.48379675, -0.48379675, 0, -1.2603335, 0, 1.35, 0, -0.052159984, -0.03680725, 0.012)
+
+[node name="Shape" type="CollisionShape3D" parent="School" unique_id=724176262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+shape = SubResource("BoxShape3D_r6urf")
+
+[node name="Nail" type="Node3D" parent="School" unique_id=1903782340 instance=ExtResource("3_dq583")]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 0.055, 0.03)
+
+[node name="River" type="Area3D" parent="." unique_id=677358424]
+transform = Transform3D(0.43568245, 0, -0.90010047, 0, 1, 0, 0.90010047, 0, 0.43568245, -28.55, 28.564, 561.75)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_2rdvi")
+id = "b_note_4"
+
+[node name="Paper" type="Node3D" parent="River" unique_id=1508017630 instance=ExtResource("2_uy50o")]
+transform = Transform3D(1.2977033, 0, -0.37211043, 0, 1.35, 0, 0.37211043, 0, 1.2977033, -0.048753537, 0.012, 0.04121323)
+
+[node name="Shape" type="CollisionShape3D" parent="River" unique_id=1893630968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("BoxShape3D_p8m01")
+
+[node name="Stone" type="Node3D" parent="River" unique_id=2143049418 instance=ExtResource("3_dq583")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.016, -0.04)
+
+[node name="Kite_hill" type="Area3D" parent="." unique_id=1752870143]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -501, 173.9907, 233.55)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_2rdvi")
+id = "b_note_5"
+
+[node name="Paper" type="Node3D" parent="Kite_hill" unique_id=1716705092 instance=ExtResource("2_uy50o")]
+transform = Transform3D(1.0638145, 0, -0.831143, 0, 1.35, 0, 0.831143, 0, 1.0638145, -0.060642242, 0.012, 0.019948848)
+
+[node name="Shape" type="CollisionShape3D" parent="Kite_hill" unique_id=8963055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+shape = SubResource("BoxShape3D_p8m01")
+
+[node name="Stone" type="Node3D" parent="Kite_hill" unique_id=1570985796 instance=ExtResource("3_dq583")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.016, -0.04)

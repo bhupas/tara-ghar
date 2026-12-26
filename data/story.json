@@ -238,6 +238,11 @@
  "nook_cat": [{"when": ["storm_on", "!saw_cat_storm"], "prompt": "Go nearer, softly", "do": ["say:storm_near_him"]}],
  "wake_bedroom": [{"when": ["curtain>=1"], "prompt": "Hang the curtain", "do": ["take:curtain", "sound:basket", "flag:room_curtain", "lamp:6", "say:curtain_done", "save"]}],
  "bowl_shelf": [{"when": ["names>=16", "!lamp:105"], "prompt": "Set out the sixteen bowls", "do": ["sound:cup", "say:bowls_done"]}],
+ "b_note_1": [{"when": [], "prompt": "Read", "do": ["sound:paper", "say:note_1"]}],
+ "b_note_2": [{"when": [], "prompt": "Read", "do": ["sound:paper", "say:note_2"]}],
+ "b_note_3": [{"when": [], "prompt": "Read", "do": ["sound:paper", "say:note_3"]}],
+ "b_note_4": [{"when": [], "prompt": "Read", "do": ["sound:paper", "say:note_4"]}],
+ "b_note_5": [{"when": [], "prompt": "Read", "do": ["sound:paper", "say:note_5"]}],
  "last_lamp": [{"when": ["eve_ready", "hour>=17.4", "!lamp:108"], "prompt": "Light it, all together", "do": ["moment:last_lamp"]}, {"when": ["eve_ready", "!lamp:108"], "prompt": "Look", "do": ["say:last_lamp_wait"]}],
  "crow_plate": [{"when": ["tihar_1", "!crows_fed"], "prompt": "Put the plate down", "do": ["sound:crow", "say:crows_fed", "flag:crows_fed"]}],
  "cat_bowl": [{"when": ["he_came", "!he_is_home"], "prompt": "Fill the bowl", "do": ["sound:cup", "say:bowl_full"]}]

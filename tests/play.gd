@@ -80,6 +80,7 @@ func _first_day() -> void:
 
 func _sixteen_dinners() -> void:
 	await _at(9.5)
+	for i in 5: await _use("b_note_%d" % (i + 1)); _true(main.ui.mode == "talk" and Story.talk == Story.talks["note_%d" % (i + 1)], "the note of B. can be read")
 	for who: String in ["maya", "hari", "dolma", "bir", "sarita", "hajurba"]: await _use("talk_" + who); await _check("name_" + who)
 	await _step("forge"); await _use("talk_bir")
 	for i in [1, 2, 3]: await _use("log_%d" % i)
