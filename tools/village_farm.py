@@ -296,10 +296,32 @@ def channel():
     with t.pen(V[0][0], V[0][1] - .06, V[0][2], .5): t.quads('water', [[[-.17, .09, .13], [.17, .09, .13], [.17, .09, -.13], [-.17, .09, -.13]]], (.09, .34, .34))
     write('farm_channel', [m, t], ground=None, ao=False)
 
+def mud():
+    """where the path from the house meets the pond: wet red earth, dug out for the walls, with straw to mix in. In metres of the valley from (320.6, 134.9); the open side looks to the path"""
+    re(180); m, n = M('Mud_to110_noshadow'), M('Straw_to50_noshadow'); O = np.array([320.6, land(320.6, 134.9), 134.9]); k, l = 26, 20; U, W_ = np.meshgrid(np.linspace(-1.12, 1.12, k + 1), np.linspace(-1.12, 1.12, l + 1), indexing='ij'); X, Z = U * 1.45, W_ * 1.0; a = np.arctan2(W_, U); r = np.hypot(U, W_) * (1 + .07 * np.sin(a * 3 + 1) + .05 * np.sin(a * 7))
+    back = .5 + .5 * np.sin(a); f = .62 * (.22 + .78 * back ** 1.5) * np.exp(-((r - .66) / .20) ** 2) * (1 - .9 * np.exp(-((a + math.pi / 2) / .55) ** 2)) + .045 * (r < .9) + G.normal(0, .014, X.shape); f = np.where(r > 1, -.10 * (r - 1) * 5 - .02, f * np.clip((1.02 - r) / .12, 0, 1))
+    Y = np.vectorize(lambda x, z: land(x + O[0], z + O[2]))(X, Z) - O[1] + f; P = np.stack([X, Y, Z], -1); q = lambda A: np.stack([A[:-1, :-1], A[:-1, 1:], A[1:, 1:], A[1:, :-1]], 2).reshape(-1, 4, A.shape[-1]); ok = q(r[..., None]).min((1, 2)) < 1.03; wet = np.clip(1 - r / .62, 0, 1)[..., None]
+    c = np.array((.36, .125, .055)) * (1 - wet * .55) * (1 + .5 * np.clip(f, 0, .3)[..., None]); m.quads('soil', q(P)[ok], q(c)[ok].astype(np.float32)); y = Y[k // 2, l // 2]; g = np.arange(10) * 2 * math.pi / 10
+    m.tris('water', [[(0, y + .03, .02), (math.cos(p + .628) * .52, y + .025, math.sin(p + .628) * .26 + .02), (math.cos(p) * .52, y + .025, math.sin(p) * .26 + .02)] for p in g], (.20, .10, .06))
+    for x, z, s in ((-.62, -.52, .15), (-.38, -.70, .10), (.70, -.45, .13), (.48, -.68, .09), (.12, -.80, .07)): m.rock('soil', (x, land(x + O[0], z + O[2]) - O[1] + s * .45, z), (s, s * .7, s * .9), (.30, .10, .045), 0, 7, 4)          # lumps somebody has dug
+    n.blades(np.stack([G.uniform(-.8, .8, 46), y + .10 + G.uniform(-.02, .05, 46), G.uniform(.25, .45, 46)], 1), .30, STRAW, .010, 'leaf', .55); [n.beam('cloth', p, p + d, .012, vary(STRAW, 1, .2)[0] * 1.2, sides=3) for p, d in zip(np.stack([G.uniform(-.7, .7, 34), np.full(34, y + .05), G.uniform(-.75, .15, 34)], 1), np.stack([G.normal(0, .16, 34), G.uniform(0, .03, 34), G.normal(0, .12, 34)], 1))]
+    h = np.array((.86, Y[-6, l // 2] + .02, .05)); n.beam('wood', h + [0, .02, 0], h + [.16, .92, -.10], .045, W * 3.2, sides=6); n.box('metal', h + [-.10, -.06, -.02], h + [.08, .14, .015], (.16, .16, .18))          # a hoe left standing
+    write('mud_bank', [m, n, solid('Rim', [((-.95, -.4, .42), (.95, Y.max() - .12, .85))])], ground=None, reach=.8, cell=.05)
+def slates():
+    """slates from the old roof, stacked against the back wall of the house; +z looks away from the wall"""
+    re(190); m = M('Slates_to100'); c = np.array((.165, .175, .205))
+    for x, z, w, d, k, yaw in ((-.42, .05, .38, .29, 15, 0), (.40, .10, .34, .27, 8, .45)):
+        y = 0.
+        for i in range(k): h = G.uniform(.028, .045); m.slab('slate', (x + G.normal(0, .035), y + h, z + G.normal(0, .03)), w + G.normal(0, .02), d, h, vary(c, 1, .17)[0], yaw + G.normal(0, .10), 5, .10); y += h + .004
+    for i, (x, l, w) in enumerate(((.10, .98, .46), (.52, .90, .44), (.92, .80, .42), (.72, .68, .38))):          # some lean on the wall
+        with m.pen(x, -.01, -.06 + .05 * i, G.normal(0, .06), -.24 - .03 * i, G.normal(0, .05)): t = .032; k = vary(c * 1.1, 1, .15)[0]; o = [(-w / 2, 0), (w / 2, .01), (w / 2 - .01, l * .93), (w / 2 - .07, l), (-w / 2 + .05, l - .01), (-w / 2, l * .9)]; F = [(a, b, t) for a, b in o]; B = [(a, b, 0) for a, b in o]; m.tris('slate', [[F[0], F[j], F[j + 1]] for j in range(1, 5)], k); m.tris('slate', [[B[0], B[j + 1], B[j]] for j in range(1, 5)], k * .7); m.quads('slate', [[F[j], B[j], B[(j + 1) % 6], F[(j + 1) % 6]] for j in range(6)], k * 1.25)
+    m.slab('slate', (-.52, .055, .52), .24, .17, .035, c * 1.1, .7, 5, .16); m.slab('slate', (.12, .05, .48), .15, .12, .03, c * .9, 2.1, 4, .2); [m.rock('leaf', p, r_, MOSS, 0, 6, 3) for p, r_ in (((-.50, .58, .05), (.12, .03, .09)), ((.45, .325, .13), (.10, .025, .08)), ((-.05, .02, .34), (.10, .05, .07)))]
+    write('slate_heap', [m, solid('Slates', [((-.80, 0, -.28), (1.05, .56, .34))])], reach=.8, cell=.04)
+
 FARM = dict(beds=beds, fences=fence, farm_gate=gate, farm_sheds=sheds, farm_yard=yard, scarecrow=scarecrow, farm_pond=pond, farm_things=things, crop_potato=lambda: crop('potato', 14, 2, potato), crop_mustard=lambda: crop('mustard', 16, 2, mustard), crop_radish=lambda: crop('radish', 22, 2, radish), crop_chilli=lambda: crop('chilli', 14, 2, chilli), crop_maize=lambda: crop('maize', 12, 2, maize_plant), crop_pumpkin=lambda: crop('pumpkin', 5, 1, pumpkin),
     square_soil=square_soil, square_radish=lambda: square('radish', [(-.26, -.25), (.24, -.25), (-.24, .25), (.26, .25)], radish), square_mustard=lambda: square('mustard', [(-.25, -.25), (.25, -.24), (0, .25)], mustard),
     square_potato=lambda: square('potato', [(-.24, -.25), (.22, .25)], potato), square_chilli=lambda: square('chilli', [(-.22, .25), (.24, -.25)], chilli), square_maize=lambda: square('maize', [(-.24, -.25), (.24, .25)], maize_plant), square_pumpkin=lambda: square('pumpkin', [(0, 0)], pumpkin),
-    farm_works=works, farm_crate=crate, farm_channel=channel,
+    mud_bank=mud, slate_heap=slates, farm_works=works, farm_crate=crate, farm_channel=channel,
     crop_garlic=lambda: crop('garlic', 24, 2, garlic), crop_cauliflower=lambda: crop('cauliflower', 8, 2, cauliflower), crop_buckwheat=lambda: crop('buckwheat', 36, 2, buckwheat), crop_tomato=lambda: crop('tomato', 12, 2, tomato), crop_bean=lambda: crop('bean', 5, 1, bean), crop_marigold=lambda: crop('marigold', 16, 2, marigold),
     square_garlic=lambda: square('garlic', [(x, z) for x in (-.30, .02, .32) for z in (-.25, .25)], garlic), square_cauliflower=lambda: square('cauliflower', [(0, 0)], cauliflower), square_buckwheat=lambda: square('buckwheat', [(-.32, -.27), (.02, -.24), (.33, -.28), (-.14, .02), (.20, .05), (-.28, .29), (.08, .31)], buckwheat),
     square_tomato=lambda: square('tomato', [(-.24, -.25), (.24, .25)], tomato), square_bean=lambda: square('bean', [(0, 0)], bean), square_marigold=lambda: square('marigold', [(-.25, -.25), (.26, -.22), (.0, .26)], marigold))
