@@ -1,6 +1,6 @@
 extends Node
 ## Plays with fingers only, as on a phone: the letter, riding, getting off, walking, looking, talking, the notebook, pausing.
-## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures; the window has the shape of a phone; short or tablet gives it another; board plays only the board)
+## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures; the window has the shape of a phone; short or tablet gives it another; board plays only the board, star only the star, tapping and saving)
 
 var main: Main
 var wrong := 0
@@ -22,24 +22,26 @@ func _ready() -> void:
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
 	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 
+	if "star" in OS.get_cmdline_user_args(): await _star(ui, player); await _keeps_going(); player.get_off(); await _wait(0.5); await _taps(ui, player); await _saves(ui); await _hole(ui); print("STAR ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)
-	_true(main.bike.speed > 2.0, "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
+	_true(main.bike.speed > 1.5 and not Input.is_action_pressed("run"), "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
+	await _move(0, Vector2(300, 670), Vector2(300, 610)); _true(Input.is_action_pressed("run"), "pushing it far sprints"); await _move(0, Vector2(300, 610), Vector2(110, 800)); _true(not Input.is_action_pressed("run"), "but not in a bend"); await _move(0, Vector2(110, 800), Vector2(300, 670))
 	var yaw: float = player.yaw; var hand := _button("bell")
 	var felt := []; Touch.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])
 	_finger(1, true, hand); await _wait(0.1); _true("bell" in pad._does.values(), "the bell while riding"); _finger(1, false, hand)
 	_true(felt == [[20, 0.2], [20, 0.4]], "you feel the button and the bell, and nothing while you only ride (%s)" % [felt])
 	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
 	_finger(0, false, Vector2(300, 930)); await _wait(0.1)
-	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _tap(_button("use")); await _wait(0.6)
+	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _star(ui, player); await _keeps_going(); await _tap(_button("use")); await _wait(0.6)
 	_true(player.bike == null, "Get off gets off")
 
 	yaw = player.yaw; _finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 500)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2, "a finger on the right turns your head (%.2f)" % angle_difference(yaw, player.yaw))
 	var hold := _button("use"); yaw = player.yaw; _finger(3, true, hold); _move(3, hold, hold + Vector2(-200, 0)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2 and Input.is_action_pressed("use"), "the thumb on Use sweeps and turns the head (%.2f)" % angle_difference(yaw, player.yaw)); _finger(3, false, hold + Vector2(-200, 0)); await _wait(0.1); _true(not Input.is_action_pressed("use"), "and lets go")
-	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 640)); await _wait(1.0)
+	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 600)); await _wait(1.0)
 	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); await _shot("walk")
-	_finger(0, false, Vector2(300, 640)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")
+	_finger(0, false, Vector2(300, 600)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")
 
 	Decor.me.hold("scarf_hanging"); await _wait(0.3); ui.call_out("kanchha", "Oh. Is that for the wall? My grandmother has one like it, but hers has a goat on it, and the goat looks at you wherever you go."); await _wait(0.2)
 	_true(not ui.get_node("Talk").get_global_rect().intersects(ui.get_node("Hud/Hold").get_global_rect()), "who speaks while you hold something speaks above its name"); await _shot("hold"); Decor.me.drop(); ui.get_node("Talk").visible = false
@@ -57,12 +59,15 @@ func _ready() -> void:
 	await _slow(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
-	await _board(ui, player); await _wing(ui, player); await _crafts(ui)
+	await _taps(ui, player); await _saves(ui); await _hole(ui); await _board(ui, player); await _wing(ui, player); await _crafts(ui)
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
 	var map: Rect2 = ui.get_node("Book/Page/Map").get_global_rect(); await _tap(map.position + map.size * 0.4)
 	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _slow(map.position + map.size * 0.4 + Vector2(20, -25)); _true(not Game.flags.get("mark"), "one more near it takes it away")
 	var spot: Vector2 = ui._spots().keys()[0]; await _tap(ui.get_node("Book/Page/Map").get_global_transform() * ui._on_map(spot) + Vector2(24, 20)); _true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(spot) < 1.0, "a tap 2 mm beside a place means that place"); Game.flags.erase("mark")
-	Game.set_flag("has_seeds"); ui._show_page(0); for page in [1, 2, 0]: await _tap(ui.get_node("Book/Page/Turn").get_global_rect().get_center()); _true(ui.mode == "book" and ui._page == page, "a tap on the words below turns to page %d" % page)
+	Game.set_flag("has_seeds"); ui._show_page(0); _true(not ui.get_node("Book/Page/Turn").visible, "round buttons take the place of the words below")
+	for page in [1, 2, 0]: await _tap(_button("page_%d" % page)); _true(ui.mode == "book" and ui._page == page, "a tap on its button opens page %d" % page)
+	for page in [1, 2]: _finger(0, true, Vector2(1500, 600)); await _move(0, Vector2(1500, 600), Vector2(1100, 630)); _finger(0, false, Vector2(1100, 630)); await _wait(0.1); _true(ui.mode == "book" and ui._page == page, "a finger to the left turns to page %d (%d)" % [page, ui._page])
+	for page in [1, 0]: _finger(0, true, Vector2(900, 600)); await _move(0, Vector2(900, 600), Vector2(1300, 580)); _finger(0, false, Vector2(1300, 580)); await _wait(0.1); _true(ui.mode == "book" and ui._page == page, "and to the right back to page %d (%d)" % [page, ui._page])
 	await _tap(map.position - Vector2(40, 0)); _true(ui.mode == "play", "and a tap beside the map closes the book")
 	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); _true(ui.mode == "book", "a tap on the small map opens it again"); await _tap(map.position - Vector2(40, 0))
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
@@ -76,6 +81,49 @@ func _ready() -> void:
 	if wrong: return get_tree().quit(1)
 	ui.mode = "menu"; await get_tree().process_frame; ui.get_node("Menu/Buttons/Quit").pressed.emit(); await _wait(1.0)
 	_true(false, "Exit leaves the game"); get_tree().quit(1)
+
+## The star flies ahead along the road. When you look away it waits at the edge of the glass, and a tap on it turns your head to it.
+func _star(ui: UI, player: Player) -> void:
+	var guide: Guide = ui.get_node("Hud/Guide"); await _wait(1.0); var here := player.global_position; var far := here.distance_to(guide.at)
+	var road := INF
+	for name: String in Ground.world.roads: for p: Array in Ground.world.roads[name]: road = minf(road, Vector2(p[0] - guide.at.x, p[2] - guide.at.z).length())
+	_true(far > 12.0 and far < 30.0 and road < 7.0, "the star is ahead of you (%.0f m) and over the road (%.1f m from its middle)" % [far, road]); _true("m" in guide.get_node("Words").text, "and says how far it is (%s)" % guide.get_node("Words").text)
+	player.yaw += 2.2; await _wait(0.8); var star: Control = guide.get_node("Star"); var where := star.global_position; var glass := get_viewport().get_visible_rect()
+	_true(glass.grow(-60.0).has_point(where) and (where.x < 200.0 or where.x > glass.size.x - 200.0), "looking away, it waits at the edge (%s)" % where); await _shot("star_edge")
+	await _tap(where); await _wait(1.0); var to := player.camera.global_position.direction_to(guide.at); _true(-player.camera.global_basis.z.dot(to) > 0.95, "a tap on it turns your head (%.2f)" % -player.camera.global_basis.z.dot(to)); await _shot("star")
+
+## Far above the stick is a place that keeps you going without the thumb. The next touch steers, and pulling down or a tap ends it.
+func _keeps_going() -> void:
+	var from := Vector2(300, 850); var up := from - Vector2(0, Touch.LOCK); _finger(0, true, from); await _move(0, from, up); await _shot("lock"); _finger(0, false, up); await _wait(0.6)
+	_true(Input.is_action_pressed("forward"), "let go up there, you keep going"); _finger(0, true, from); await _move(0, from, from + Vector2(80, 0)); _true(Input.is_action_pressed("forward") and Input.is_action_pressed("right"), "a thumb steers meanwhile")
+	_finger(0, false, from + Vector2(80, 0)); await _wait(0.1); _true(Input.is_action_pressed("forward") and not Input.is_action_pressed("right"), "and lets go of the bend only"); await _tap(from); _true(not Input.is_action_pressed("forward"), "a tap ends it")
+	_finger(0, true, from); await _move(0, from, from + Vector2(0, 130)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "and the brake still brakes"); _finger(0, false, from + Vector2(0, 130)); await _wait(0.1)
+
+## You tap a thing: near by it is used, further off you walk there first. The stick ends the walk.
+func _taps(ui: UI, player: Player) -> void:
+	var bike := main.bike; var saddle: Interactable = bike.find_children("*", "Interactable", true, false)[0]
+	var side := bike.global_basis.x; var stand := func(metres: float, turn: float) -> void: var at := bike.global_position + side * metres; player.put(Vector3(at.x, Ways.height(at.x, at.z) + 0.3, at.z), atan2(side.x, side.z) + turn)
+	stand.call(6.0, 0.35); await _wait(0.6); var spot := player.camera.unproject_position(saddle.centre()); _true(player.aim == null and spot.x < 2400.0, "the bicycle stands 6 m away"); await _tap(spot); await _wait(0.4)
+	_true(player.bike == null and player.global_position.distance_to(bike.global_position) < 5.8, "a tap on it, and you walk there (%.1f m)" % player.global_position.distance_to(bike.global_position))
+	await _until(func() -> bool: return player.bike != null, 5.0, "and get on"); await _wait(0.3); player.get_off()
+	stand.call(6.0, 0.35); await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _wait(0.3); _finger(0, true, Vector2(300, 800)); await _move(0, Vector2(300, 800), Vector2(300, 930)); _finger(0, false, Vector2(300, 930)); await _wait(2.5); _true(player.bike == null, "the stick ends the walk")
+	stand.call(1.9, 0.5); player.pitch = -0.3; await _wait(0.4); await _tap(player.camera.unproject_position(saddle.centre())); await _until(func() -> bool: return player.bike != null, 1.5, "near by one tap is enough"); await _wait(0.3); player.get_off(); await _wait(0.3)
+	stand.call(1.6, 0.0); player.pitch = -0.4; await _wait(0.4); _true(player.aim == saddle and _word("use") == "Ride", "the round button says what it does (%s)" % _word("use"))
+	player.yaw += 2.5; await _wait(0.3); _true(_word("use") == "Use", "and Use when there is nothing"); if ui.mode != "play": _true(false, "still playing: " + ui.mode)
+
+## What you have done is written down a moment later, and the glass says so.
+func _saves(ui: UI) -> void:
+	DirAccess.remove_absolute(Game.save_path); var word: Control = ui.get_node("Hud/Saved"); main._saving = 0.0; Game.light(90); await _wait(1.0); _true(not FileAccess.file_exists(Game.save_path), "not in the middle of it")
+	await _until(func() -> bool: return FileAccess.file_exists(Game.save_path), 5.0, "a lamp is lit, and it is written down"); await _wait(0.4); _true(word.modulate.a > 0.5, "a small word says so"); await _shot("autosave"); await _wait(2.6); _true(word.modulate.a < 0.05, "and goes away")
+	DirAccess.remove_absolute(Game.save_path); await _tap(_button("pause")); _true(FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Kept").text, "to pause saves too"); await _tap(ui.get_node("Menu/Buttons/Resume").get_global_rect().get_center()); await _wait(0.2)
+
+## The camera hole may be on either side, and changes sides when you turn the phone round.
+func _hole(ui: UI) -> void:
+	var was := Touch.cut; var glass := get_viewport().get_visible_rect().size.x; var use := _button("use").x
+	Touch.cut = func() -> Vector2: return Vector2(0.0, 0.05); await _wait(1.2); _true(absf(use - _button("use").x - glass * 0.05) < 2.0 and ui.get_node("Hud").offset_left == 0.0, "a hole at the right moves the buttons in")
+	Touch.cut = func() -> Vector2: return Vector2(0.05, 0.0); await _wait(1.2); _true(absf(use - _button("use").x) < 2.0 and ui.get_node("Hud/Goal").global_position.x > glass * 0.05, "a hole at the left moves the words"); Touch.cut = was; await _wait(1.2)
+
+func _word(action: String) -> String: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][1]
 
 ## Bagh-chal: the points are as far apart as fingertips; a finger puts down, slides and takes; the mouse moves the pointer gently.
 func _board(ui: UI, player: Player) -> void:

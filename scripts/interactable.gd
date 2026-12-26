@@ -13,6 +13,11 @@ func _init() -> void:
 	collision_mask = 0
 	monitoring = false
 
+## where its body is: a door hangs beside its hinge
+func centre() -> Vector3:
+	for part in get_children(): if part is CollisionShape3D: return part.global_position
+	return global_position
+
 ## true while its prompt only tells you something and there is nothing to do
 func rests() -> bool: return false
 

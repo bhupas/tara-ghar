@@ -1,12 +1,15 @@
 class_name Touch extends CanvasLayer
-## Playing with two thumbs: a stick wherever the left one lands, the rest of the screen turns your head, and a few round buttons.
+## Playing with two thumbs: a stick wherever the left one lands, the rest of the screen turns your head, a few round buttons, and a tap on a thing uses it.
 ## It presses the same actions as keys and pads do, so nothing else in the game has to know about fingers.
 ## There from the start on phones; on a computer from the first touch until the next key.
 
 const LOOK := 1.3                    ## how far a finger turns your head, compared with the mouse
 const PUSH := 120.0                  ## a full push of the stick
+const SPRINT := 1.5                  ## pushed so much further than that, you sprint
 const TAP := 22.0                    ## a finger that moved less than this only tapped
+const LOCK := 300.0                  ## so far above the place where the stick began is a round spot: let go there and you keep going
 const INK := Color(1.0, 0.95, 0.85)
+const GOLD := Color(1.0, 0.8, 0.42)
 const BIGGER := 1.3                  ## words and menus are this much larger on a phone
 
 ## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
@@ -18,6 +21,7 @@ const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6
 static var on := OS.has_feature("mobile")
 static var motor: Callable = Input.vibrate_handheld          ## the tests put their own here
 static var looking := false          ## a finger is turning your head just now
+static var cut := _cut               ## how much of the width the camera hole takes at the left and at the right. The tests put their own here
 
 @export var ui: UI
 @export var player: Player
@@ -26,6 +30,11 @@ var _does := {}                      ## finger: "stick", "look", "point", or the
 var _began := {}                     ## finger: where and when
 var _stick := Vector2.ZERO
 var _dressed := false
+var _keeps := false                  ## you keep going without a thumb
+var _spot := Vector2.ZERO            ## the round spot above the stick
+var _ring := [Vector2.ZERO, 1.0]     ## a tap that found something: where, and how long ago
+var _clock := 0.0
+@onready var guide: Guide = ui.get_node("Hud/Guide")
 
 func _ready() -> void:
 	pad.draw.connect(_draw_pad)
@@ -53,20 +62,32 @@ func _dress() -> void:
 		if line.has_node("../Title"): letters[line.get_node("../Title").label_settings] = true
 	for one: LabelSettings in letters: one.font_size = roundi(one.font_size * BIGGER)
 	get_tree().call_group("key_lines", "refresh")
-	var screen := Vector2(DisplayServer.screen_get_size()); var safe := DisplayServer.get_display_safe_area()
-	if safe.size.x > 0 and OS.has_feature("mobile"): ui.get_node("Hud").offset_left = safe.position.x / screen.x * get_viewport().get_visible_rect().size.x
+	_inside()
+
+static func _cut() -> Vector2:
+	var wide := float(DisplayServer.screen_get_size().x); var safe := DisplayServer.get_display_safe_area()
+	return Vector2(safe.position.x, wide - safe.end.x).maxf(0.0) / wide if safe.size.x > 0 and OS.has_feature("mobile") else Vector2.ZERO
+
+## Nothing hides behind the camera hole, whichever way you hold the phone.
+func _inside() -> void:
+	var hole: Vector2 = cut.call() * get_viewport().get_visible_rect().size.x; var hud: Control = ui.get_node("Hud")
+	if hole.x == hud.offset_left and -hole.y == hud.offset_right: return
+	hud.offset_left = hole.x; hud.offset_right = -hole.y; pad.offset_right = -hole.y; pad.queue_redraw()
 
 static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vibration: motor.call(ms, strength)
 
 ## [action, word on it, middle, radius]
 func _buttons() -> Array:
 	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0]]
-	if ui.mode == "book": return [["notebook", "", Vector2(end.x - 80, 80), 46.0]]
-	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0, end.y - 130), 76.0]]
+	if ui.mode == "book":
+		var pages := ui._pages(); var names: Dictionary = Home.data.words.tabs
+		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
+	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", "Use"), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
 	if ui.mode == "game": return [all[0]] + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
 	if riding or Decor.held: use[1] = "Get off" if riding else ui.put_word()
+	elif player.aim and Story.acts(player.aim) and "use" not in says: use[1] = player.aim_prompt.get_slice(" ", 0).trim_suffix(",")          # Talk, Light, Take: it says what it will do
 	all.append(use)
 	if Decor.held or player.seat or riding: jump[1] = "Back" if Decor.held else "Stand up" if player.seat else "Hop"
 	all.append(jump)
@@ -92,16 +113,23 @@ func _input(event: InputEvent) -> void:
 func _down(finger: int, at: Vector2) -> void:
 	_began[finger] = [at, Time.get_ticks_msec()]
 	for button: Array in _buttons():
-		if at.distance_to(button[2]) < button[3] * 1.2: _does[finger] = button[0]; buzz(20, 0.2); return _press(button[0], true)
+		if at.distance_to(button[2]) < button[3] * 1.2:
+			_does[finger] = button[0]; buzz(20, 0.2)
+			if button[0] == "use" and _keeps: _keeps = false; _push(Vector2.ZERO)
+			if button[0].begins_with("page_"): ui.show_page(int(button[0].trim_prefix("page_")))
+			return _press(button[0], true)
 	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
 	elif _at_craft(): _does[finger] = "look"; get_tree().call_group("tapped", "touch", at)
 	elif ui.mode == "play" and _on_map(at): _does[finger] = "look"          # not the stick: a tap here opens the big map
-	elif ui.mode in ["play", "game"]: _does[finger] = "stick" if at.x < pad.size.x * 0.42 and "stick" not in _does.values() else "look"
+	elif ui.mode in ["play", "game"]: _does[finger] = "stick" if at.x < pad.size.x * 0.42 and "stick" not in _does.values() else "look"; _spot = at - Vector2(0, LOCK) if _does[finger] == "stick" else _spot
 	looking = "look" in _does.values()
 
 func _drag(event: InputEventScreenDrag) -> void:
 	if _does[event.index] == "point": get_tree().call_group("tapped", "point", event.position)
-	elif _does[event.index] == "stick": _push((event.position - _began[event.index][0]) / PUSH)
+	elif _does[event.index] == "stick":
+		var way: Vector2 = (event.position - _began[event.index][0]) / PUSH
+		if _keeps and way.y > 0.5: _keeps = false
+		_push(Vector2(way.x, -SPRINT) if _keeps else way)
 	elif _does[event.index] == "look" or _does[event.index] == "use" and ui.mode == "play":          # sweep and look around with one thumb
 		var turn := InputEventMouseMotion.new(); turn.relative = event.relative * LOOK
 		get_viewport().push_input.call_deferred(turn, true)
@@ -111,12 +139,15 @@ func _up(finger: int, at: Vector2) -> void:
 	var does: String = _does.get(finger, ""); _does.erase(finger); looking = "look" in _does.values()
 	var walks := ui.mode == "play"          # only there a slow finger looks around; everywhere else it may take its time
 	var tapped: bool = _began.has(finger) and at.distance_to(_began[finger][0]) < (TAP if walks else TAP * 2.0) and (not walks or Time.get_ticks_msec() - _began[finger][1] < 400)
-	if does == "stick": _push(Vector2.ZERO)
+	if does == "stick":
+		if tapped and not _keeps: _tap(at)
+		_keeps = not tapped and (_keeps or at.distance_to(_spot) < 80.0); _push(Vector2(0, -SPRINT) if _keeps else Vector2.ZERO)
+	elif does == "" and ui.mode == "book" and _began.has(finger) and absf(at.x - _began[finger][0].x) > maxf(140.0, 2.0 * absf(at.y - _began[finger][0].y)): ui.turn_page(-1 if at.x > _began[finger][0].x else 1)
 	elif does == "point": get_tree().call_group("tapped", "tap", at)
 	elif does not in ["", "look"]: _press(does, false)
 	elif tapped: _tap(at)
 
-## A tap anywhere reads on; on an answer it chooses it; on what you look at it uses it.
+## A tap anywhere reads on; on an answer it chooses it; on a thing it uses it, and walks there first; on the star it turns your head.
 func _tap(at: Vector2) -> void:
 	match ui.mode:
 		"letter": _click("use")
@@ -124,7 +155,13 @@ func _tap(at: Vector2) -> void:
 		"game": get_tree().call_group("tapped", "tap", at)
 		"play":
 			if _on_map(at): _click("notebook")
-			elif player.aim or Decor.held: _click("use")
+			elif Decor.held: _click("use")
+			else:
+				var chosen := player.under(at); var star := guide.touches(at)
+				if star and chosen == null and guide.thing and guide.thing.centre().distance_to(player.camera.global_position) < Player.FAR and not player.bike: chosen = guide.thing
+				if chosen: player.go_to(chosen); _ring = [at, 0.0]; buzz(20, 0.2)
+				elif star: guide.face()
+				elif player.aim: _click("use")
 		"talk":
 			var answers := ui.answers.get_children()
 			for i in answers.size(): if answers[i].get_global_rect().grow(20.0).has_point(at): ui._choose(i); return _click("use")
@@ -135,6 +172,7 @@ func _on_map(at: Vector2) -> bool: return ui.get_node("Hud/Minimap").visible and
 func _click(action: String) -> void: _press(action, true); _press(action, false)
 
 func _press(action: String, down: bool) -> void:
+	if not InputMap.has_action(action): return          # the pages of the notebook
 	var event := InputEventAction.new(); event.action = action; event.pressed = down
 	Input.parse_input_event(event)
 
@@ -143,13 +181,13 @@ func _push(way: Vector2) -> void:
 	for side: Array in [["left", -_stick.x], ["right", _stick.x], ["forward", -_stick.y], ["back", _stick.y]]:
 		if side[1] > 0.12: Input.action_press(side[0], side[1])
 		elif Input.is_action_pressed(side[0]): Input.action_release(side[0])
-	if way.length() > 1.15 and player.bike == null: Input.action_press("run")
+	if (way.length() if player.bike == null else -way.y) >= SPRINT: Input.action_press("run")          # a bend to the side is no sprint
 	elif Input.is_action_pressed("run"): Input.action_release("run")
 
 ## Nothing stays pressed when the screen changes under the fingers.
 func _let_go() -> void:
 	for does: String in _does.values(): if does not in ["stick", "look", "point"]: _press(does, false)
-	_does.clear(); _began.clear(); looking = false          # a finger from before is not a tap on the new page
+	_does.clear(); _began.clear(); looking = false; _keeps = false          # a finger from before is not a tap on the new page
 	if _stick: _push(Vector2.ZERO)
 
 func _notification(what: int) -> void:
@@ -158,10 +196,13 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED]: pad.visible = what == NOTIFICATION_UNPAUSED
 
 var _was := []
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not on: return
+	_clock -= delta
+	if _clock <= 0.0: _clock = 1.0; _inside()
+	if _ring[1] < 1.0: _ring[1] += delta * 3.0; pad.queue_redraw()
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
-	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.aside, KeyLine.names_now(get_tree()), ui.other(), Decor.held, Decor.fits]
+	var now := [ui.mode, player.bike != null, player.seat != null, player.aim_prompt, ui.aside, ui._page, KeyLine.names_now(get_tree()), ui.other(), Decor.held, Decor.fits]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
 	_was = now; pad.queue_redraw()
@@ -170,13 +211,20 @@ func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
 	for button: Array in _buttons():
 		var at: Vector2 = button[2]; var wide: float = button[3]; var held: bool = button[0] in _does.values()
-		var clear := 0.95 if held or button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) else 0.55
-		pad.draw_circle(at, wide, Color(0.07, 0.04, 0.06, 0.42 if held else 0.26), true, -1.0, true); pad.draw_circle(at, wide, Color(INK, clear * 0.8), false, 3.0, true)
+		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook"]
+		var clear := 0.95 if held or ready_ else 0.6; var gold: bool = ready_ and button[1] and ui.mode != "game" and not player.bike
+		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6) if gold else Color(0.07, 0.04, 0.06, 0.5 if held else 0.34), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if wide > 90.0 else 30, Color(INK, clear))
+		elif ui.mode == "book": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95), 4.0, true)
 		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9), 4.0, true)
 		else:
 			for side: float in [-1.0, 1.0]: pad.draw_polyline([at + Vector2(0, -13), at + Vector2(20 * side, -18), at + Vector2(20 * side, 13), at + Vector2(0, 18), at + Vector2(0, -13)], Color(INK, 0.9), 3.0, true)
+	if _ring[1] < 1.0: pad.draw_circle(_ring[0], 30.0 + 40.0 * _ring[1], Color(GOLD, 1.0 - _ring[1]), false, 5.0, true)
+	if _keeps or _stick.y < -0.7 and "stick" in _does.values():
+		pad.draw_circle(_spot, 56.0, Color(0.32, 0.17, 0.07, 0.6) if _keeps else Color(0.07, 0.04, 0.06, 0.34), true, -1.0, true); pad.draw_circle(_spot, 56.0, Color(GOLD if _keeps else INK, 0.8 if _keeps else 0.5), false, 3.0, true)
+		for y: float in [-14.0, 6.0]: pad.draw_polyline([_spot + Vector2(-20, y + 12), _spot + Vector2(0, y - 6), _spot + Vector2(20, y + 12)], Color(GOLD if _keeps else INK, 0.9 if _keeps else 0.6), 5.0, true)
 	for finger: int in _does:
 		if _does[finger] != "stick": continue
 		var middle: Vector2 = _began[finger][0]
-		pad.draw_circle(middle, PUSH, Color(INK, 0.45), false, 3.0, true); pad.draw_circle(middle + _stick * PUSH, 46.0, Color(INK, 0.55), true, -1.0, true)
+		var fast := Input.is_action_pressed("run"); var paint := GOLD if fast else INK
+		pad.draw_circle(middle, PUSH, Color(paint, 0.8 if fast else 0.45), false, 5.0 if fast else 3.0, true); pad.draw_circle(middle + _stick * PUSH * (1.25 if fast else 1.0), 46.0, Color(paint, 0.6), true, -1.0, true)

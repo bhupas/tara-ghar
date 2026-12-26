@@ -478,6 +478,14 @@ func test_the_picture_keeps_pace() -> void:
 	check(Settings.sharper(0.85, 0.85, 60.0, 2.0) == 0.85, "never sharper than the setting")
 	check(Settings.sharper(0.7, 0.85, 60.0, 12.0) == 0.7, "smooth and busy: leave it alone")
 
+func test_the_star_keeps_ahead_on_the_road() -> void:
+	var road := PackedVector3Array([Vector3.ZERO, Vector3(10, 0, 0), Vector3(10, 0, 20)]); var you := Vector3(2, 0, 1)
+	var next := Guide.ahead(road, you, 5.0); check(next[0].is_equal_approx(Vector3(7, 0, 0)) and next[1] == 0 and is_equal_approx(next[2], 1.0) and is_equal_approx(next[3], 28.0), "five metres ahead of you on the road, 28 to go: %s" % [next])
+	check(Guide.ahead(road, you, 14.0)[0].is_equal_approx(Vector3(10, 0, 6)), "it goes round the bend")
+	check(Guide.ahead(road, you, 99.0)[0].is_equal_approx(road[2]), "and waits at the end")
+	next = Guide.ahead(road, Vector3(11, 0, 19), 5.0, 1); check(next[1] == 1 and next[3] < 1.1, "near the end it is on the last piece: %s" % [next])
+	check(Guide.ahead(PackedVector3Array([you]), Vector3.ZERO, 5.0)[0] == you, "without a road it waits over the place")
+
 func test_a_phone_draws_less_and_stays_steady() -> void:
 	var was := Settings.phone; var before := Settings.values.duplicate()
 	Settings.values.quality = 0; Settings.phone = false; check(Settings.level() == 0, "Fast on a computer"); Settings.phone = true; check(Settings.level() == -1, "Fast on a phone is lighter still")

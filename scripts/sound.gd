@@ -118,7 +118,7 @@ func play(id: String, at: Variant = null, db := 0.0) -> void:
 func step(surface: String, speed := 1.0) -> void:
 	_here()
 	if not _steps.has(surface): return _miss("ground", surface)
-	var db := linear_to_db(clampf(speed, 0.3, 1.6)) - 3.0
+	var db := linear_to_db(clampf(speed, 0.3, 1.6)) - 11.0          # you hear them, but the valley is louder
 	_once(_steps[surface], null, db)
 	if Game.weather == "rain" and not _under_roof and surface not in ["snow", "water"]:
 		_once(_steps.wet, null, db - 5.0)
@@ -127,7 +127,7 @@ func step(surface: String, speed := 1.0) -> void:
 func bike(speed: float, surface: String, pedalling := false) -> void:
 	var pace := clampf(speed / 7.0, 0.0, 1.2)
 	var tyre: String = "tyre_wet" if Game.weather == "rain" and not _under_roof else TYRES.get(surface, "tyre_dirt")
-	_ride = {tyre: sqrt(pace) * 0.4, "ride_wind": pace * pace * 0.25, "chain" if pedalling else "freewheel": minf(pace, 0.35)}
+	_ride = {tyre: sqrt(pace) * 0.17, "ride_wind": pace * pace * 0.12, "chain" if pedalling else "freewheel": minf(pace, 0.35) * 0.4}
 	_ride_left = 0.25
 	if not is_processing(): return
 	for player: AudioStreamPlayer in $Bike.get_children():

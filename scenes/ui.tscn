@@ -32,6 +32,18 @@
 [ext_resource type="Script" path="res://scripts/guide.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
+[sub_resource type="Gradient" id="gold"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.8, 0.36, 0.62, 1, 0.68, 0.24, 0.2, 1, 0.6, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="glow"]
+gradient = SubResource("gold")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="LabelSettings" id="prompt"]
 font = ExtResource("7")
 font_size = 26
@@ -275,6 +287,20 @@ text = "✕"
 layout_mode = 0
 mouse_filter = 2
 
+[node name="Saved" type="Label" parent="Hud"]
+layout_mode = 1
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 96
+offset_top = -76
+offset_right = 400
+offset_bottom = -28
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+text = "Saved"
+label_settings = SubResource("prompt")
+vertical_alignment = 1
+
 [node name="Guide" type="Control" parent="Hud" node_paths=PackedStringArray("ui")]
 layout_mode = 1
 anchors_preset = 15
@@ -283,11 +309,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("26")
 ui = NodePath("../..")
+glow = SubResource("glow")
 
-[node name="Spark" type="Control" parent="Hud/Guide"]
+[node name="Dust" type="Control" parent="Hud/Guide"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Star" type="Control" parent="Hud/Guide"]
 layout_mode = 0
 mouse_filter = 2
 modulate = Color(1, 1, 1, 0)
+
+[node name="Words" type="Label" parent="Hud/Guide"]
+layout_mode = 0
+offset_right = 560
+offset_bottom = 46
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+label_settings = SubResource("prompt")
+horizontal_alignment = 1
 
 [node name="Hint" type="Control" parent="Hud/Guide"]
 mouse_filter = 2
@@ -706,6 +746,18 @@ layout_mode = 2
 text = "Exit"
 alignment = 0
 script = ExtResource("21")
+
+[node name="Kept" type="Label" parent="Menu"]
+layout_mode = 1
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 134
+offset_top = -110
+offset_right = 1100
+offset_bottom = -60
+mouse_filter = 2
+text = "Your story is saved. It also saves itself while you play."
+label_settings = SubResource("prompt")
 
 [node name="Options" parent="Menu" instance=ExtResource("25")]
 visible = false

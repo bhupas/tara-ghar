@@ -3,12 +3,13 @@ class_name Player extends CharacterBody3D
 
 signal aim_changed(thing: Interactable, prompt: String)
 
-const WALK := 3.0
-const RUN := 5.2
+const WALK := 2.2
+const RUN := 5.0
 const REACH := 2.6
 const EYES := 1.6
 const STEP := 0.32
 const DEEP := 1.05            ## metres of water you will not walk into
+const FAR := 12.0             ## metres: a finger chooses things as far off as this
 
 @onready var rig: Node3D = $Rig
 @onready var camera: Camera3D = $Rig/Camera
@@ -25,6 +26,9 @@ var _walked := 0.0
 var _swing := 0.0
 var _seat_eyes := Transform3D()
 var _climbing: Tween
+var _to: Interactable         ## what a finger chose: you turn to it, walk there and use it
+var _dash := false
+var _still := 0.0             ## seconds you got no further on the way there
 
 func _ready() -> void:
 	add_to_group("player")
@@ -77,16 +81,24 @@ func _process(delta: float) -> void:
 		rig.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), Vector3(here.x, _eye + bob, here.z))
 	RenderingServer.global_shader_parameter_set("player_pos", rig.global_position)
 	_look_for_things()
+	if _to: _turn_to_it(delta)
+
+## Faster, on foot and by bicycle: while the key is held, or the stick pushed far. On a controller one press lasts until you let go of the stick.
+func sprints() -> bool: return Input.is_action_pressed("run") or _dash
 
 func _physics_process(delta: float) -> void:
+	_dash = (_dash or KeyLine.pad and Input.is_action_just_pressed("run")) and Input.get_vector("left", "right", "forward", "back") != Vector2.ZERO
 	if seat or bike:
 		return
 	var wish := Vector2.ZERO if frozen else Input.get_vector("left", "right", "forward", "back")
 	var here := global_position
 	var on_ground := here.y - Ground.height(here.x, here.z) < 0.4
 	var depth := Ground.water_depth(here.x, here.z) if on_ground else 0.0
-	var pace := (RUN if Input.is_action_pressed("run") else WALK) * (1.0 - 0.45 * clampf(depth, 0.0, 1.0))
+	var pace := (RUN if sprints() else WALK) * (1.0 - 0.45 * clampf(depth, 0.0, 1.0))
 	var go := Basis(Vector3.UP, yaw) * Vector3(wish.x, 0, wish.y) * pace
+	if _to:
+		var there := (_to.centre() - here) * Vector3(1, 0, 1)
+		if there.length() > 1.0: go = there.normalized() * (RUN if there.length() > 5.0 else WALK)
 	if on_ground and go and Ground.water_depth(here.x + go.x * 0.2, here.z + go.z * 0.2) > maxf(DEEP, depth):
 		go = Vector3.ZERO          # nobody drowns here; you simply stop at the edge of the deep part
 	var ease := 1.0 - exp(-(11.0 if is_on_floor() else 2.0) * delta)
@@ -95,13 +107,13 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if Input.is_action_just_pressed("jump") and not frozen and not Decor.held:
 			velocity.y = 4.2
-			Sound.play("hop", null, -8.0)
+			Sound.play("hop", null, -14.0)
 	else:
 		velocity.y -= 11.0 * delta
 	var falling := velocity.y
 	_climb(delta)
 	move_and_slide()
-	if is_on_floor() and falling < -5.0: Sound.play("land", null, -4.0)
+	if is_on_floor() and falling < -5.0: Sound.play("land", null, -10.0)
 	if here.y < Ground.height(here.x, here.z) - 3.0:       # should never happen; puts you back on your feet if it does
 		global_position = Ground.on(here.x, here.z) + Vector3.UP
 		velocity = Vector3.ZERO
@@ -111,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		_swing += moved / 1.5
 		if _walked > (1.05 if pace > 4.0 else 0.75):
 			_walked = 0.0
-			Sound.step(surface(), pace / WALK)
+			Sound.step(surface(), 1.7 if pace > 4.0 else 1.0)
 
 ## Lifts you over a low step: free above it, free in front of it, floor below it.
 func _climb(delta: float) -> void:
@@ -132,15 +144,44 @@ func surface() -> String:
 		return Ground.surface(here.x, here.z)
 	return "wood"
 
+func _ray(from: Vector3, to: Vector3) -> Dictionary:
+	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4, [get_rid()])
+	ray.collide_with_areas = true
+	return get_world_3d().direct_space_state.intersect_ray(ray)
+
+## What lies under a finger: the thing itself, or the nearest one beside the fingertip that nothing hides.
+func under(glass: Vector2) -> Interactable:
+	if bike or frozen or Decor.held: return null
+	var from := camera.global_position; var hit := _ray(from, from + camera.project_ray_normal(glass) * FAR); var best: Interactable; var near := 90.0
+	if hit and _usable(hit.collider): return hit.collider
+	for thing: Interactable in get_tree().get_nodes_in_group("things"):
+		var at := thing.centre()
+		if from.distance_to(at) > FAR or camera.is_position_behind(at) or not _usable(thing): continue
+		var off := camera.unproject_position(at).distance_to(glass); hit = _ray(from, at)
+		if off < near and (not hit or hit.collider == thing or hit.position.distance_to(at) < 0.9): best = thing; near = off
+	return best
+
+func _usable(what: Object) -> bool: return what is Interactable and what != seat and not what.is_in_group("quiet") and what.is_visible_in_tree() and Story.prompt(what) != ""
+
+func go_to(thing: Interactable) -> void: _to = thing; _still = 0.0
+
+## Any other wish of yours ends it, and so does something in the way.
+func _turn_to_it(delta: float) -> void:
+	if not is_instance_valid(_to) or frozen or bike or Touch.looking or Input.get_vector("left", "right", "forward", "back"): _to = null; return
+	var to := _to.centre() - camera.global_position; var ease := 1.0 - exp(-9.0 * delta); var way := to.normalized()
+	yaw = lerp_angle(yaw, atan2(-to.x, -to.z), ease); pitch = lerpf(pitch, asin(way.y), ease)
+	_still = _still + delta if Vector2(velocity.x, velocity.z).length() < 0.4 else 0.0
+	if aim != _to and _still < 1.0: return
+	if to.length() < REACH + 0.6: aim = _to; _use()
+	_to = null
+
 func _look_for_things() -> void:
 	var found: Interactable = null
 	if not bike and not frozen and not Decor.held:
 		var space := get_world_3d().direct_space_state
 		var from := camera.global_position
 		var to := from - camera.global_basis.z * REACH
-		var ray := PhysicsRayQueryParameters3D.create(from, to, 1 | 2 | 4, [get_rid()])
-		ray.collide_with_areas = true
-		var hit := space.intersect_ray(ray)
+		var hit := _ray(from, to)
 		var quiet: Interactable = hit.collider if hit and hit.collider is Interactable and hit.collider.is_in_group("quiet") else null          # a floor to sweep, a rug of your own: only when nothing else is near
 		if hit and hit.collider is Interactable and not quiet:
 			found = hit.collider

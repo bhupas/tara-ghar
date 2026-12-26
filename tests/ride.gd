@@ -31,6 +31,7 @@ func _ride(road_name: String, first: int, last: int, limit: float) -> bool:
 		var aim := bike.global_transform.affine_inverse() * Vector3(road[i][0], at.y, road[i][2])
 		var turn := clampf(atan2(-aim.x, -aim.z) * 2.5, -1.0, 1.0)
 		Input.action_press("left", maxf(turn, 0.0)); Input.action_press("right", maxf(-turn, 0.0))
+		Input.action_press("run")          # the hardest way to ride it
 		Input.action_press("forward", 0.0 if absf(turn) > 0.7 and bike.speed > 5.0 else 1.0)
 		Input.action_press("back", 0.7 if absf(turn) > 0.6 and bike.speed > 6.5 else 0.0)
 		top = maxf(top, bike.speed); air += 0.0 if bike.is_on_floor() else 1.0 / 60.0

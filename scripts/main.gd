@@ -2,6 +2,7 @@ class_name Main extends Node3D
 ## Puts the parts together: the opening, big story moments, sleeping, saving.
 
 const START := 14          ## how far down the arrival road the story begins, in road points
+const OFTEN := 60.0        ## seconds between two times that everything is written down by itself
 
 @onready var player: Player = $Player
 @onready var bike: Bike = $Bike
@@ -20,9 +21,12 @@ func _ready() -> void:
 	Story.sound.connect(func(id: String, at: Variant) -> void: Sound.play(id, at))
 	Game.flag_set.connect(func(flag: String, _value: Variant) -> void:
 		_fires()
+		if flag.get_slice("_", 0) in ["done", "whole", "room", "swept", "met"]: _keep_soon()
 		if flag == "stove_lit": Sound.mood("home"))
+	Story.step_changed.connect(func(_step: Dictionary) -> void: _keep_soon()); Game.lamp_lit.connect(func(_lamp: int) -> void: _keep_soon())
 	Game.loaded.connect(_fires)
 	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep() else "Could not save. Is the disk full?")
+	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep() else "")
 	await _warm()
 	if fresh: _new_story()
 	else: _go_on()
@@ -61,7 +65,7 @@ func _process(delta: float) -> void:
 	if not _playing: return
 	Settings.keep_pace(delta, get_window())
 	_saving += delta
-	if _saving > 120.0 and ui.mode == "play": keep()
+	if _saving > OFTEN and ui.mode == "play" and not player.frozen: keep()
 	if Game.hour >= 23.8 and ui.mode == "play" and not Game.has_flag("late"):
 		Game.set_flag("late")
 		ui.toast("It is very late. Your bed is warm.")
@@ -80,12 +84,17 @@ func _is_near(who: String, metres: float) -> bool:
 		if person.visible and person.name.to_lower() == who and person.global_position.distance_to(player.global_position) < metres: return true
 	return false
 
+## Something was done that nobody wants to do twice: it is written down as soon as the moment has passed.
+func _keep_soon() -> void: _saving = maxf(_saving, OFTEN - 3.0)
+
 ## Remembers where you and the bicycle are, and writes everything down.
 func keep() -> bool:
 	_saving = 0.0
 	if not _playing: return false
 	Game.where = {"player": player.global_position, "yaw": player.yaw, "bike": bike.global_position, "bike_yaw": bike.rotation.y, "riding": player.bike != null}
-	if Game.save() == OK: return true
+	if Game.save() == OK:
+		if not Game.dreaming: ui.saved()
+		return true
 	ui.toast("Could not save. Is the disk full?")
 	return false
 

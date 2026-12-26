@@ -65,7 +65,9 @@ func _physics_process(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded:
 		var slope := ahead.slide(get_floor_normal()).normalized().y
-		speed += pedal * 2.8 * maxf(0.0, 1.0 - speed / 7.0) * delta
+		var fast := rider != null and rider.sprints() and pedal > 0.0
+		speed += pedal * 2.8 * maxf(0.0, 1.0 - speed / (8.0 if fast else 4.6)) * delta          # on a flat road that ends at 5.5 and at 3.7 m/s
+		if not fast: speed -= maxf(0.0, speed - 4.6) * 0.5 * delta          # nobody races down a hill by accident
 		speed -= slope * 9.8 * 0.5 * delta
 		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.022 * speed * speed) * delta)
 		if speed > 0.1: speed = maxf(0.0, speed - brake * 6.0 * delta)
@@ -74,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("jump") and rider and not rider.frozen:
 			velocity.y = 3.4 + minf(speed, 8.0) * 0.08
 			grounded = false
-			Sound.play("hop", null)
+			Sound.play("hop", null, -9.0)
 	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
 		speed = 0.0
 	speed = clampf(speed, -1.2, 9.0)
@@ -88,7 +90,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if _airborne > 0.35 or falling < -4.0:
 			_shake = 1.0
-			Sound.play("land", null)
+			Sound.play("land", null, -9.0)
 		_airborne = 0.0
 		velocity.y = 0.0
 	else:

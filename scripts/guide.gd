@@ -1,32 +1,49 @@
 class_name Guide extends Control
-## Where to go and what to do: a golden spark over the next thing, a red cross for it on the small map, the way left in metres,
+## Where to go and what to do: a golden star that flies ahead of you along the road and waits over the next thing, a red cross for it on the small map,
 ## and in the beginning which key does what. A hint goes away for good once you have done it.
 
-const SPARK := 45.0                  ## metres from which the spark is seen
+const CLOSE := 45.0                  ## metres: from here the star flies straight to the thing itself, unless deep water lies between
+const LEAD := 14.0                   ## metres it keeps ahead of you, half as many again by bicycle
+const HIGH := 2.3                    ## and above the road
 const HERE := 9.0                    ## so near, your own mark has done its work
 
 @export var ui: UI
+@export var glow: Texture2D
 @onready var small: Control = $"../Minimap"
 @onready var zoom: float = small.material.get_shader_parameter("zoom")
 
 var thing: Interactable              ## the next thing to use, if the story knows one and it is there
 var goal := Vector3.INF              ## it, or the place of today's goal, or the nearest wish. INF: nothing to find
+var at := Vector3.INF                ## where the star is just now
+var _to := Vector3.INF               ## where it leads you: to your own mark, if you set one, or to the goal
+var _there := Vector3.INF            ## where it is flying
+var _left := 0.0                     ## metres you still have to go
+var _way := PackedVector3Array()     ## along the roads. Empty: straight there
+var _from := Vector3.INF             ## where you were when it looked for that way
+var _piece := 0
+var _off := 0.0                      ## metres you are beside it
+var _edge := 0.0                     ## 1 while it waits at the edge of the glass
+var _turn := 0.0                     ## where its arrow points then
+var _news := false                   ## a step of the story is done: the star is glad
+var _dust := []                      ## what falls from it: [place, speed, age]
 var _hints: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/hints.json"))
 var _hint := {}
 var _done := 0.0
 var _wait := 0.0
+var _soon := 0.0
 var _time := 0.0
 
 func _ready() -> void:
-	$Spark.draw.connect(_draw_spark)
+	$Star.draw.connect(_draw_star); $Dust.draw.connect(_draw_dust)
 	small.get_node("Mark").draw.connect(func() -> void: draw_mark(small.get_node("Mark"), Vector2.ZERO))
-	Story.step_changed.connect(func(_step: Dictionary) -> void: _wait = 0.0)
+	Story.step_changed.connect(func(_step: Dictionary) -> void: _wait = 0.0; _news = true)
 
 func _process(delta: float) -> void:
 	if ui.player == null or not is_visible_in_tree(): return
-	_time += delta; _wait -= delta
+	_time += delta; _wait -= delta; _soon -= delta
 	if _wait <= 0.0: _wait = 0.5; look()
-	_show_spark(delta)
+	if _soon <= 0.0: _soon = 0.2; _fly()
+	_show_star(delta)
 	$Hint.visible = ui.mode == "play" and not ui.get_node("Talk").visible          # somebody who calls out comes first
 	_put(small.get_node("Goal"), goal)
 	var mark: Array = Game.flags.get("mark", [])
@@ -46,9 +63,10 @@ func look() -> void:
 	elif Story.step.at: goal = UI.place(Story.step.at)
 	else: goal = ui.nearest_open()
 	var far := Vector2(goal.x - here.x, goal.z - here.z).length()
-	$"../Goal".text = Story.step.today + (("    " + metres(far)) if goal != Vector3.INF and far > 25.0 else "")
+	$"../Goal".text = Story.step.today
 	var mark: Array = Game.flags.get("mark", [])
-	if mark and Vector2(mark[0] - here.x, mark[1] - here.z).length() < HERE: Game.flags.erase("mark")
+	if mark and Vector2(mark[0] - here.x, mark[1] - here.z).length() < HERE: Game.flags.erase("mark"); mark = []
+	_to = Vector3(mark[0], Ways.height(mark[0], mark[1]), mark[1]) if mark else goal
 	_hint = {}
 	for hint: Dictionary in _hints:
 		if Game.flags.get("knows_" + hint.id) or (hint.on == "bike") != (ui.player.bike != null) or far > hint.get("near", INF) or not Story.holds(hint.get("when", "!never")): continue
@@ -61,21 +79,69 @@ func _learnt() -> void:
 	Game.flags["knows_" + _hint.id] = true
 	_hint = {}; _done = 0.0; _wait = 1.0; $Hint.text = ""
 
-## The spark floats over people's heads, and over the middle of everything else.
-func _over(what: Interactable) -> Vector3:
-	var middle := what.global_position
-	for part in what.get_children(): if part is CollisionShape3D: middle = part.global_position
-	return middle + Vector3.UP * (1.15 if what.id.begins_with("talk_") else 0.4)
+## Five times a second: where the star should be. Along the road while it is far; over the thing itself, or over the place, when you are near.
+func _fly() -> void:
+	if _to == Vector3.INF: _there = Vector3.INF; return
+	var here := ui.player.global_position; var flat := Vector2(_to.x - here.x, _to.z - here.z).length()
+	if flat < CLOSE * (1.0 if _way else 1.2) and _dry(here, _to):
+		_way.clear(); _left = flat
+		_there = thing.centre() + Vector3.UP * (1.15 if thing.id.begins_with("talk_") else 0.4) if is_instance_valid(thing) and _to == goal else _to + Vector3.UP * HIGH
+		return
+	if _way.is_empty() or _way[-1].distance_to(_to) > HERE or _off > 25.0 and here.distance_to(_from) > 10.0: _way = Ways.route(here, _to); _from = here; _piece = 0
+	var next := ahead(_way, here, LEAD * (1.5 if ui.player.bike else 1.0), _piece)
+	_piece = next[1]; _off = next[2]; _left = next[2] + next[3]
+	_there = Vector3(next[0].x, Ways.height(next[0].x, next[0].z) + HIGH, next[0].z)
 
-func _show_spark(delta: float) -> void:
-	var clear := 0.0
-	if is_instance_valid(thing) and thing.is_inside_tree() and ui.mode == "play" and ui.player.aim != thing:
-		var camera := ui.player.camera; var at := _over(thing); var far := camera.global_position.distance_to(at)
-		if not camera.is_position_behind(at) and far < SPARK:
-			clear = smoothstep(SPARK, SPARK * 0.7, far)
-			$Spark.position = camera.unproject_position(at) + Vector2(0, sin(_time * 2.2) * 5.0)
-			$Spark.scale = Vector2.ONE * lerpf(1.3, 0.7, far / SPARK) * (1.0 + 0.12 * sin(_time * 3.7))
-	$Spark.modulate.a = move_toward($Spark.modulate.a, clear, delta * 3.0)
+## [the point so many metres further along the way than you are, the piece of it you are on, how far beside it you are, metres from there to its end].
+## Only the pieces around the one you were on are looked at, so a way that comes back past itself does not confuse it.
+static func ahead(way: PackedVector3Array, from: Vector3, metres_: float, near := 0) -> Array:
+	var piece := near; var foot := way[0]; var off := INF
+	for i in range(maxi(near - 3, 0), mini(near + 12, way.size() - 1)):
+		var on := Geometry3D.get_closest_point_to_segment(from, way[i], way[i + 1])
+		if from.distance_to(on) < off: off = from.distance_to(on); foot = on; piece = i
+	if off == INF: off = from.distance_to(foot)
+	var point := foot; var on := foot; var rest := 0.0
+	for i in range(piece + 1, way.size()):
+		var step := on.distance_to(way[i])
+		if rest < metres_ and step > 0.0: point = on.lerp(way[i], minf((metres_ - rest) / step, 1.0))
+		rest += step; on = way[i]
+	return [point, piece, off, rest]
+
+func _dry(from: Vector3, to: Vector3) -> bool:
+	for i in range(1, 15): var p := from.lerp(to, i / 15.0); if Ground.water_depth(p.x, p.z) > Player.DEEP: return false
+	return true
+
+func _show_star(delta: float) -> void:
+	var clear := 0.0; var words := ""; var camera := ui.player.camera; var straight := _way.is_empty(); var its := is_instance_valid(thing) and straight and _to == goal
+	if _there != Vector3.INF and ui.mode == "play" and not (its and ui.player.aim == thing) and (its or _left > 6.0):
+		at = _there if at == Vector3.INF or at.distance_to(_there) > 60.0 else at.lerp(_there, 1.0 - exp(-3.0 * delta))
+		clear = 1.0; var side := camera.global_transform.affine_inverse() * at; var spot := Vector2.ZERO; var out := true
+		if side.z > -0.5: spot = Vector2(INF * signf(side.x), size.y * 0.5)
+		else: spot = camera.unproject_position(at) - global_position + Vector2(0.0, sin(_time * 2.2) * 5.0)
+		if spot.x < 110.0 or spot.x > size.x - 110.0: _turn = PI if spot.x < 110.0 else 0.0; spot = Vector2(clampf(spot.x, 110.0, size.x - 110.0), clampf(spot.y, size.y * 0.41, size.y * 0.55))          # between the small map and the thumbs
+		elif spot.y < 190.0: _turn = -PI / 2.0; spot.y = 190.0
+		elif spot.y > size.y - 300.0: _turn = PI / 2.0; spot.y = size.y - 300.0
+		else: out = false
+		_edge = 1.0 if out else move_toward(_edge, 0.0, delta * 3.0)          # it slides along the edge, but stays on its place in the valley while you see that
+		$Star.position = spot.lerp($Star.position, _edge * exp(-14.0 * delta)) if $Star.modulate.a > 0.05 else spot
+		$Star.scale = Vector2.ONE * (1.0 if out else lerpf(1.25, 0.85, clampf(-side.z / CLOSE, 0.0, 1.0))) * (1.0 + 0.1 * sin(_time * 3.7)); $Star.rotation = 0.07 * sin(_time * 1.3)
+		$Star.self_modulate = Color(0.72, 0.9, 1.0) if _to != goal else Color.WHITE; $Star.queue_redraw()
+		if ui.player.aim == null and not ui.get_node("Talk").visible: words = Story.prompt(thing) if its and _left < HERE else metres(maxf(_left, 10.0))
+		if _news and $Star.modulate.a > 0.5: _news = false; Sound.play("star_chime", null, -10.0); for i in 16: _dust.append([at, Vector3.UP.rotated(camera.global_basis.z, i * TAU / 16.0) * randf_range(0.8, 1.6), 0.0])
+		if fmod(_time, 0.16) < delta and not out: _dust.append([at, Vector3(randf_range(-0.3, 0.3), randf_range(-0.1, 0.3), randf_range(-0.3, 0.3)), 0.0])
+	$Star.modulate.a = move_toward($Star.modulate.a, clear, delta * 3.0)
+	$Words.text = words; $Words.modulate.a = $Star.modulate.a * 0.9; $Words.position = Vector2(clampf($Star.position.x - $Words.size.x / 2.0, 30.0 - $Words.size.x / 2.0 + 60.0, size.x - $Words.size.x / 2.0 - 90.0), $Star.position.y + 42.0)
+	for one: Array in _dust: one[2] += delta; one[1] += Vector3.DOWN * 0.9 * delta; one[0] += one[1] * delta
+	if _dust: _dust = _dust.filter(func(one: Array) -> bool: return one[2] < 1.2); $Dust.queue_redraw()
+
+## A finger on the star?
+func touches(glass: Vector2) -> bool: return $Star.modulate.a > 0.5 and glass.distance_to($Star.global_position) < 90.0
+
+## Turns your head to the star.
+func face() -> void:
+	var me := ui.player; var to := me.camera.global_position.direction_to(at); var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(me, "yaw", me.yaw + angle_difference(me.rig.global_rotation.y, atan2(-to.x, -to.z)), 0.5)
+	turn.tween_property(me, "pitch", asin(to.y) - 0.05, 0.5)
 
 ## On the small map, and at its edge if it is further away.
 func _put(pin: Control, at: Vector3) -> void:
@@ -85,11 +151,21 @@ func _put(pin: Control, at: Vector3) -> void:
 	var way := (Vector2(at.x - rig.global_position.x, at.z - rig.global_position.z) / Ground.SIZE / zoom).rotated(rig.rotation.y)
 	pin.position = small.size * (Vector2(0.5, 0.5) + way.limit_length(0.44)) - pin.size / 2.0
 
-func _draw_spark() -> void:
-	for ring in 6: $Spark.draw_circle(Vector2.ZERO, 5.0 + ring * 4.5, Color(1.0, 0.72, 0.25, 0.09), true, -1.0, true)
-	var star := PackedVector2Array()
-	for i in 8: star.append(Vector2.UP.rotated(i * TAU / 8.0) * (4.0 if i % 2 else 15.0 if i % 4 == 0 else 10.0))
-	$Spark.draw_colored_polygon(star, Color(1.0, 0.93, 0.7))
+func _draw_star() -> void:
+	var star := $Star; star.draw_texture_rect(glow, Rect2(-88, -88, 176, 176), false)
+	shape(star, Vector2.ZERO, 42.0, 0.5 + 0.5 * sin(_time * 5.3))
+	if _edge == 1.0: star.draw_set_transform(Vector2.ZERO, _turn - star.rotation); star.draw_polyline([Vector2(48, -14), Vector2(62, 0), Vector2(48, 14)], Color(1.0, 0.9, 0.62), 5.0, true)
+
+## A star with four long rays and four short ones between them, which twinkle.
+static func shape(on: CanvasItem, where: Vector2, long: float, twinkle := 0.5) -> void:
+	for ink: Array in [[1.0, Color(0.86, 0.47, 0.12, 0.85)], [0.8, Color(1.0, 0.95, 0.76)]]:
+		var star := PackedVector2Array()
+		for i in 16: star.append(where + Vector2.UP.rotated(i * TAU / 16.0) * long * (0.17 * (2.0 - ink[0]) if i % 2 else 1.0 * ink[0] if i % 8 == 0 else 0.74 * ink[0] if i % 4 == 0 else (0.34 + 0.12 * twinkle) * ink[0]))
+		on.draw_colored_polygon(star, ink[1])
+
+func _draw_dust() -> void:
+	var camera := ui.player.camera
+	for one: Array in _dust: if not camera.is_position_behind(one[0]): $Dust.draw_circle(camera.unproject_position(one[0]) - global_position, 4.5 * (1.2 - one[2]), Color(1.0, 0.86, 0.5, 0.8 * (1.2 - one[2])), true, -1.0, true)
 
 ## The mark you set yourself, on both maps.
 static func draw_mark(on: Control, at: Vector2) -> void:

@@ -21,6 +21,7 @@ var _since := 0.0
 var _seen := Image.create_empty(64, 64, false, Image.FORMAT_L8)
 var _seen_texture: ImageTexture
 var _counting := false
+var _said_saved: Tween
 var _map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func _ready() -> void:
 	Game.item_changed.connect(_on_item)
 	Game.lamp_lit.connect(_count_lamps)
 	$Book/Page/Map/Marks.draw.connect(_mark)
+	$Hud/Saved.draw.connect(func() -> void: Guide.shape($Hud/Saved, Vector2(-24, $Hud/Saved.size.y / 2.0 - 2.0), 17.0))
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(_on_aim)
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
@@ -212,19 +214,18 @@ func _fill_book() -> void:
 const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house"}
 ## The map; the house, once you live in it; the farm and what one can make, once you have seeds.
 func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else [])
-func _after(page: int) -> int: return _pages()[(_pages().find(page) + 1) % _pages().size()]
+func _after(page: int, by := 1) -> int: return _pages()[wrapi(_pages().find(page) + by, 0, _pages().size())]
 
-func turn_page() -> void:
-	if _pages().size() < 2: return
-	_show_page(_after(_page)); Sound.play("page")
+func turn_page(by := 1) -> void: if _pages().size() > 1: show_page(_after(_page, by))
+func show_page(page: int) -> void: _show_page(page); Sound.play("page")
 
 var _page := 0
 func _show_page(page: int) -> void:
 	_page = page if page in _pages() else 0; page = _page
-	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 if part.name == "Turn" else (part.name == "Farm") == (page > 0)
+	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 and not Touch.on if part.name == "Turn" else (part.name == "Farm") == (page > 0)
 	if page == 3: _fill_house()
 	elif page: _fill_farm()
-	$Book/Page/Turn.text = ("{%s}" if Touch.on else "{bell} %s") % Home.data.words.pages[PAGE_OF[_after(page)]]
+	$Book/Page/Turn.text = "{bell} %s" % Home.data.words.pages[PAGE_OF[_after(page)]]
 
 ## Room by room: what lies on it, what is broken, and where the material is.
 func _fill_house() -> void:
@@ -389,6 +390,11 @@ func toast(text: String) -> void:
 	var tween := label.create_tween()
 	tween.tween_property(label, "modulate:a", 0.0, 1.0).set_delay(3.0)
 	tween.tween_callback(label.queue_free)
+
+## A small word with a star that comes and goes: what you have done is written down.
+func saved() -> void:
+	var word: Control = $Hud/Saved; if _said_saved: _said_saved.kill()
+	_said_saved = create_tween(); _said_saved.tween_property(word, "modulate:a", 0.85, 0.3); _said_saved.tween_property(word, "modulate:a", 0.0, 0.8).set_delay(1.3)
 
 func fade(dark: float, seconds: float) -> void:
 	await create_tween().tween_property($Fade, "color:a", dark, seconds).finished
