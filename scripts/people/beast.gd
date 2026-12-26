@@ -147,6 +147,10 @@ func _think(delta: float) -> void:
 		_until = 0.5; var side := angle_difference(rotation.y, atan2(global_position.x - player.global_position.x, global_position.z - player.global_position.z))
 		if absf(side) > 1.0 and pose == _upright() and not lamp: rotation.y += signf(side) * delta * 1.6          # round to you; in the shed there is no room for it
 	elif (_follows > 0.0 or (swims and owned and away < 5.0)) and (_until < 0.0 or pose not in EATS): _walk_after(player.global_position)      # ducks come to whoever stands at the pond
+	elif young and player and _mother._follows > 0.0 and _mother.to == null and to == null:          # does it lie where she would like to stand? Then it goes to the side
+		var you := player.global_position - home; you.y = 0.0; var at := global_position - home
+		var aside := you.normalized().rotated(Vector3.UP, 2.1 if you.cross(at).y > 0.0 else -2.1) * roams          # and a little back
+		if _mother.global_position.distance_to(player.global_position) > 1.2 + _mother._room() and global_position.distance_to(home + aside) > 0.5: to = home + aside; pose = _upright(); _until = 6.0      # not _allowed: she is about to leave
 	if _until < 0.0: _choose()
 	_go(delta)
 

@@ -141,7 +141,7 @@ func use() -> void:
 	super()
 
 ## What flies up when you work here: crumbs of earth, drops, leaves. One cloud for the whole farm.
-const PUFFS := {"dig": Color(0.33, 0.20, 0.12), "plant": Color(0.33, 0.20, 0.12), "feed": Color(0.20, 0.13, 0.09), "water": Color(0.62, 0.82, 0.95), "pick": Color(0.45, 0.68, 0.25)}
+const PUFFS := {"dust": Color(0.62, 0.60, 0.66), "dig": Color(0.33, 0.20, 0.12), "plant": Color(0.33, 0.20, 0.12), "feed": Color(0.20, 0.13, 0.09), "water": Color(0.62, 0.82, 0.95), "pick": Color(0.45, 0.68, 0.25)}
 static var _cloud: CPUParticles3D
 static func puff(by: Node, does: String, at: Vector3, wide := 0.3) -> void:
 	if not is_instance_valid(_cloud):
