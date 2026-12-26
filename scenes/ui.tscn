@@ -313,6 +313,7 @@ offset_left = -760
 offset_top = -330
 offset_right = 760
 offset_bottom = -70
+grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("20")
 alignment = 2
