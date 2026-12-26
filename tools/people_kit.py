@@ -8,7 +8,7 @@ from numba import njit
 from skimage.measure import marching_cubes
 
 SKIN, CLOTH, DHAKA, KNIT, PRINT, FUR, EYE, BRASS, GLOW, WICKER, LEATHER, CHECK, HAIR = range(13)
-OUT = 'art/models/people/'
+OUT, PAINT = 'art/models/people/', 'living'
 A = lambda *x: np.array(x, np.float32)
 
 def lin(h):
@@ -221,7 +221,7 @@ class Body:
             if q: nodes[names.index(q)].setdefault('children', []).append(i)
         nodes.append(dict(name='Shape', mesh=0, skin=0)); roots = [i for i, b in enumerate(s.bones) if not b[1]]
         j = json.dumps(dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=roots + [len(nodes) - 1])], nodes=nodes, skins=[dict(joints=list(range(len(names))), inverseBindMatrices=ib, skeleton=roots[0])],
-            meshes=[dict(name=s.name, primitives=[dict(attributes=at, indices=ind, material=0)])], materials=[dict(name='living')], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))])).encode(); j += b' ' * (-len(j) % 4)
+            meshes=[dict(name=s.name, primitives=[dict(attributes=at, indices=ind, material=0)])], materials=[dict(name=PAINT)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))])).encode(); j += b' ' * (-len(j) % 4)
         with open(OUT + s.name + '.glb', 'wb') as f:
             f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(blob))); f.write(struct.pack('<II', len(j), 0x4E4F534A) + j); f.write(struct.pack('<II', len(blob), 0x004E4942) + bytes(blob))
         print(f'{s.name}: {len(t)} triangles, {len(v)} points, {len(names)} bones')

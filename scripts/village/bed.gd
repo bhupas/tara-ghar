@@ -122,7 +122,7 @@ func chooses() -> bool: return state().step == "dug" and seeds().size() > 1
 func use() -> void:
 	var s := state()
 	var sound: String = {"wild": "sweep", "bare": "hoe", "dug": "plant" if seed_in_pocket() else "", "growing": "pick_crop" if grown() >= 1.0 else "water_plants" if not s.watered else "sweep" if _hungry() else ""}[s.step]
-	if sound: Sound.play(sound, global_position); puff(self, {"sweep": "feed" if s.step == "growing" else "dig", "hoe": "dig", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound], global_position, 0.9)
+	if sound: Sound.play(sound, global_position); puff(self, {"sweep": "feed" if s.step == "growing" else "dig", "hoe": "dig", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound], global_position, 0.9); get_tree().call_group("hands", "act", {"sweep": "put" if s.step == "growing" else "pull", "hoe": "hoe", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound])
 	match s.step:
 		"wild": _change({"step": "bare"})
 		"bare": _change({"step": "dug"})

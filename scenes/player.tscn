@@ -1,5 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/hands.tscn" id="2"]
 [sub_resource type="CapsuleShape3D" id="c"]
 radius = 0.3
 height = 1.7
@@ -18,3 +19,4 @@ fov = 75.0
 near = 0.06
 far = 4000.0
 current = true
+[node name="Hands" parent="Rig/Camera" instance=ExtResource("2")]

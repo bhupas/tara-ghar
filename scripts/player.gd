@@ -1,5 +1,5 @@
 class_name Player extends CharacterBody3D
-## You: walk, look, climb, sit, ride and use things. There are no hands to see.
+## You: walk, look, climb, sit, ride and use things. Your hands are in hands.gd.
 
 signal aim_changed(thing: Interactable, prompt: String)
 
