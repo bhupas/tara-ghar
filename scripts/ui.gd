@@ -64,7 +64,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 func _set_mode(value: String) -> void:
 	mode = value
 	$Hud.visible = value in ["play", "talk"]
-	$Hud/Dot.visible = value == "play"; $Hud/Guide/Hint.visible = value == "play"
+	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"

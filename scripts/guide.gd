@@ -27,6 +27,7 @@ func _process(delta: float) -> void:
 	_time += delta; _wait -= delta
 	if _wait <= 0.0: _wait = 0.5; look()
 	_show_spark(delta)
+	$Hint.visible = ui.mode == "play" and not ui.get_node("Talk").visible          # somebody who calls out comes first
 	_put(small.get_node("Goal"), goal)
 	var mark: Array = Game.flags.get("mark", [])
 	_put(small.get_node("Mark"), Vector3(mark[0], 0.0, mark[1]) if mark else Vector3.INF)

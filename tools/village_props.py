@@ -116,6 +116,15 @@ def signpost():
     m = M('Post_to90'); m.beam('wood', (0, -.4, 0), (0, 2.1, 0), .12, W * 1.9, sides=6); m.rock('stone', (0, 0, 0), (.26, .16, .24), STONE, .4, 7, 4); m.beam('wood', (0, 2.1, 0), (0, 2.2, 0), .16, W * 1.4, sides=6, w2=.2); write('signpost', [m, solid('Post', [((-.08, 0, -.08), (.08, 2, .08))])], reach=1., cell=.05)
     m = M('Arm_to90'); m.tris('wood', [[[.95, -.11, .03], [1.1, .02, .03], [.95, .15, .03]], [[.95, .15, -.02], [1.1, .02, -.02], [.95, -.11, -.02]]], W * 2.6); m.box('wood', (.02, -.11, -.02), (.95, .15, .03), W * 2.6, .5); m.quads('wood', [[[.95, .15, .03], [1.1, .02, .03], [1.1, .02, -.02], [.95, .15, -.02]], [[1.1, .02, .03], [.95, -.11, .03], [.95, -.11, -.02], [1.1, .02, -.02]]], W * 2); write('signpost_arm', [m], ground=None, reach=.6, cell=.05)
 
+def paw_board():
+    """two crooked planks on two sticks, nailed together by somebody without thumbs; the words are written on the front (+z)"""
+    m = M('Board_to110'); m.beam('wood', (-.46, -.4, -.05), (-.41, 1.3, -.03), .075, W * 1.5, sides=5, w2=.8); m.beam('wood', (.40, -.4, -.05), (.47, 1.22, -.03), .07, W * 1.5, sides=5, w2=.8)
+    for y, tilt, c, l, r in ((.62, .035, 2.5, -.72, .70), (.90, -.025, 2.9, -.66, .74)):
+        m.quads('wood', [[[l, y + l * tilt, .03], [r, y + r * tilt, .03], [r - .03, y + .26 + r * tilt, .03], [l + .02, y + .26 + l * tilt, .03]]], W * c); m.quads('wood', [[[r, y + r * tilt, -.01], [l, y + l * tilt, -.01], [l + .02, y + .26 + l * tilt, -.01], [r - .03, y + .26 + r * tilt, -.01]], [[l + .02, y + .26 + l * tilt, .03], [r - .03, y + .26 + r * tilt, .03], [r - .03, y + .26 + r * tilt, -.01], [l + .02, y + .26 + l * tilt, -.01]], [[r, y + r * tilt, .03], [r, y + r * tilt, -.01], [r - .03, y + .26 + r * tilt, -.01], [r - .03, y + .26 + r * tilt, .03]], [[l, y + l * tilt, -.01], [l, y + l * tilt, .03], [l + .02, y + .26 + l * tilt, .03], [l + .02, y + .26 + l * tilt, -.01]]], W * c * .8)
+    for x, y, r, s in ((.50, .73, .062, .82), (.405, .80, .026, 1.3), (.462, .845, .027, 1.3), (.53, .85, .027, 1.3), (.59, .81, .026, 1.3)):        # his name
+        k = np.arange(9) * math.tau / 8; m.tris('plaster', [[[x, y, .042], [x + r * math.cos(b), y + r * s * math.sin(b), .042], [x + r * math.cos(c), y + r * s * math.sin(c), .042]] for b, c in zip(k, k[1:])], (.80, .74, .58))
+    write('paw_board', [m], reach=.8, cell=.05)
+
 def rocks():
     for i, (r, mo) in enumerate((((.5, .35, .42), .3), ((.8, .6, .7), .4))): m = M('Rock_to120'); m.rock('stone', (0, r[1] * .4, 0), r, STONE, mo, 9, 6); write(f'rock_{i + 1}', [m, solid('Rock', [((-r[0] * .7, 0, -r[2] * .7), (r[0] * .7, r[1] * 1.2, r[2] * .7))])], reach=1.)
 def banana():
@@ -150,6 +159,6 @@ def lane():
         else: c = FLAGS[i % 5]; m.tris('flag', [[[a - .16, y(a - .16), 0], [a, y(a) - .42, .02], [a + .16, y(a + .16), 0]], [[a + .16, y(a + .16), 0], [a, y(a) - .42, .02], [a - .16, y(a - .16), 0]]], np.array([c, np.array(c) * .8]))
     write('lane_string', [m, g], ao=False)
 PROPS = dict(yard_unswept=unswept, lane_pole=lane, haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, wall_gate=wallgate, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
-             lanterns=lanterns, signpost=signpost, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
+             lanterns=lanterns, signpost=signpost, paw_board=paw_board, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
              tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=700, size=.24),
              tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=70, size=.17, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=4), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})
