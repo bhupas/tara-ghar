@@ -1,6 +1,6 @@
 # Status
 
-**Now:** the whole story can be played to its end, the last night of the year (`data/gift.json`, `_new_year` in `scripts/moments.gd`). `build/See the ending.bat` opens that night from a ready save (`TaraGhar.exe -- save=file`). Since version 0.9: a slower, smoother bicycle, a golden spark over the next thing and a red cross on the map, a map you can click, quieter surroundings, a field of 120 squares, the wing, and **the complete farm** (docs/superpowers/plans/2026-12-26-farm-sim.md). Then all speed tests on a quiet computer and the next version (`tools/release.sh`).
+**Now:** the whole story can be played to its end, the last night of the year (`data/gift.json`, `_new_year` in `scripts/moments.gd`). `build/See the ending.bat` opens that night from a ready save (`TaraGhar.exe -- save=file`). Since version 0.9: a slower, smoother bicycle, a golden spark over the next thing and a red cross on the map, a map you can click, quieter surroundings, a field of 120 squares, the wing, and **the complete farm** (docs/superpowers/plans/2026-12-26-farm-sim.md). Since 0.10: **the old house is cleaned, mended and furnished by hand** (docs/architecture.md), her own pictures and wall colours, hands with tools in them, key caps instead of plain letters, small paw boards along the first ride. Next: sound that somebody has listened to, a real phone.
 
 | Phase | Branch | State | Notes |
 |---|---|---|---|
