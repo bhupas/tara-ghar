@@ -90,6 +90,14 @@ enabled = false
 [node name="Eyes" type="Marker3D" parent="Seat"]
 transform = Transform3D(1, 0, 0, 0, 0.688, 0.7257, 0, -0.7257, 0.688, 0, 0.74, 0.62)
 
+[node name="Above" type="Area3D" parent="."]
+script = ExtResource("2")
+id = "bagh_seat"
+enabled = false
+
+[node name="Eyes" type="Marker3D" parent="Above"]
+transform = Transform3D(1, 0, 0, 0, 0.3420, 0.9397, 0, -0.9397, 0.3420, 0, 0.849, 0.303)
+
 [node name="Words" type="CanvasLayer" parent="."]
 visible = false
 

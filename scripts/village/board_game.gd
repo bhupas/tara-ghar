@@ -1,6 +1,7 @@
 class_name BoardGame extends Node3D
 ## A game of bagh-chal with Hajurba, on his good board. The rules are in scripts/baghchal.gd, his words in data/talk.json ("bagh").
 ## The board lies between you: row 0 is his side, you look along -z. Mouse, keys and pad all move one pointer; the nearest point you may choose has the ring.
+## With fingers you sit higher and look down, so the board fills the height of the glass and a fingertip fits on every point.
 
 signal chosen(move: Vector2i)
 
@@ -27,6 +28,7 @@ var _spots: Array[int] = []             ## what you may choose now
 var _here := -1
 var _from := -1                         ## the piece you have lifted
 var _pointer := Vector2(2, 2)
+var _lifted := false                    ## just now, by the finger that is still down
 var _going := 0.0                       ## seconds in which a second press gets you up
 
 func place(i: int) -> Vector3: return Vector3((i % 5 - 2) * STEP, TOP, (i / 5 - 2) * STEP)
@@ -34,26 +36,26 @@ func place(i: int) -> Vector3: return Vector3((i % 5 - 2) * STEP, TOP, (i / 5 - 
 ## One whole game. Comes back when it is over or you got up.
 func play(side: String, person: Person, player: Player, screen: UI) -> void:
 	him = person; ui = screen; yours = side
-	var body := player.global_position
+	var body := player.global_position; var seat: Interactable = $Above if Touch.on else $Seat; var lens := _fit() if Touch.on else 46.0
 	ui.mode = "game"; Game.clock_runs = false; him.borrowed = true
 	await ui.fade(1.0, 0.5)
 	him.steps.clear(); him._put(Day.spot("chautari_board", him.get_parent()))
 	global_transform = him.global_transform.translated_local(Vector3(0, 0, -0.74)).rotated_local(Vector3.UP, PI)
 	_set_out()
 	var wide := player.camera.fov
-	player.sit($Seat); player.pitch = -0.42
+	player.sit(seat); player.pitch = -0.42
 	await _wait(0.5)
 	ui.fade(0.0, 0.8)
 	_say("start_" + side)
 	await _wait(1.6)
-	_lean(player, $Seat/Eyes.rotation.x, 46.0)
+	_lean(player, seat.get_node("Eyes").rotation.x, lens)
 	var end := await _play()
 	_turn = false; ring.visible = false; dots.visible_instance_count = 0; $Words.visible = false
 	_lean(player, -0.3, wide)
 	if end: await _wait(3.4)
 	await ui.fade(1.0, 0.6)
 	player.camera.fov = wide
-	visible = false; yours = ""; him.reach(null); him.borrowed = false
+	ui.speak_aside(0.0); visible = false; yours = ""; him.reach(null); him.borrowed = false
 	for piece: Node in $Pieces.get_children(): piece.queue_free()
 	player.stand_up(true); player.put(body, atan2(body.x - him.global_position.x, body.z - him.global_position.z))
 	Game.clock_runs = true; Game.pass_time(0.5 if end else 0.1)
@@ -86,6 +88,15 @@ func _play() -> String:
 func _lean(player: Player, pitch: float, fov: float) -> void:
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(player, "pitch", pitch, 1.2); tween.tween_property(player.camera, "fov", fov, 1.2)
+
+## With fingers: the words stand beside the board, where no goats wait. Says how narrow the camera has to look for the board to fill the rest.
+func _fit() -> float:
+	var glass := get_viewport().get_visible_rect().size; var column := maxf(glass.x / 2.0 - 700.0, 330.0); var talk: Control = ui.get_node("Talk"); var count: Label = $Words/Count
+	ui.speak_aside(column if yours == "goats" else -column); ring.scale = Vector3(1.4, 0.35, 1.4)
+	count.anchor_left = talk.anchor_left; count.anchor_right = talk.anchor_left; count.offset_left = talk.offset_left; count.offset_right = talk.offset_right
+	count.offset_top = 60.0 if yours == "goats" else 160.0          # below the pause button
+	count.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; count.label_settings.font_size = clampi(roundi(count.size.x / 9.5), 30, 39)
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(17.4)) * maxf(1.0, glass.y / (glass.x - 840.0))))
 
 ## What the village knows afterwards. He is only at peace when you have beaten him once, or lost three times and meant it.
 func _remember(end: String) -> void:
@@ -173,16 +184,27 @@ func _choose() -> void:
 	else: chosen.emit(Vector2i(_from, _here))
 
 func _input(event: InputEvent) -> void:
-	if _turn and ui.mode == "game" and event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
-		_pointer = (_pointer + event.relative * Settings.values.look * 0.008).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
+	if yours == "" or ui.mode != "game" or event is not InputEventMouseMotion or event.device == InputEvent.DEVICE_ID_EMULATION: return
+	get_viewport().set_input_as_handled()          # your head stays still
+	if _turn: _pointer = (_pointer + event.relative * Settings.values.look * 0.008).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
 
-## A finger on the board takes the point it touches (scripts/touch.gd).
-func tap(at: Vector2) -> void:
-	if not _turn or ui.mode != "game": return
+# ---- a finger (scripts/touch.gd): it takes a piece up where it lands, slides, and chooses where it lets go
+
+func touch(at: Vector2) -> void:
+	_lifted = point(at) and game.board[_here] and _here != _from
+	if _lifted: _choose()
+
+func tap(at: Vector2) -> void: if point(at) and not (_lifted and _here == _from): _choose()
+
+## The ring goes to the point under the finger. False beside the board.
+func point(at: Vector2) -> bool:
+	if not _turn or ui.mode != "game": return false
 	var camera := get_viewport().get_camera_3d(); var from := to_local(camera.project_ray_origin(at)); var way := to_local(camera.project_ray_origin(at) + camera.project_ray_normal(at)) - from
 	var on := from + way * ((TOP - from.y) / way.y); var best := _spots[0]
 	for spot in _spots: if place(spot).distance_to(on) < place(best).distance_to(on): best = spot
-	if place(best).distance_to(on) < STEP * 0.6: _pointer = Vector2(best % 5, best / 5); _look(); _choose()
+	if place(best).distance_to(on) > STEP * 0.6: return false
+	_pointer = Vector2(best % 5, best / 5); _look()
+	return true
 
 func _process(delta: float) -> void:
 	if yours == "" or ui.mode != "game": return
@@ -203,8 +225,10 @@ func _process(delta: float) -> void:
 
 func _count() -> void:
 	var words: Dictionary = Story.bagh
-	$Words/Count.text = (words.waiting % game.to_place + "   " if game.to_place else "") + words.taken % [game.taken, BaghChal.ENOUGH] + "   " + words.shut % game.stuck_tigers()
-	$Words/Keys.text = "{use} %s      {jump} %s" % [words.put, words.up]
+	var said := [words.taken % [game.taken, BaghChal.ENOUGH], words.shut % game.stuck_tigers()]
+	if game.to_place: said.push_front(words.waiting % game.to_place)
+	$Words/Count.text = ("\n" if Touch.on else "   ").join(said) + ("\n\n" + words["touch_" + ("new" if game.to_place and yours == "goats" else yours)] if Touch.on else "")
+	$Words/Keys.visible = not Touch.on; $Words/Keys.text = "{use} %s      {jump} %s" % [words.put, words.up]
 
 func _say(what: String) -> void:
 	ui.call_out("hajurba", Story.bagh[what].pick_random())

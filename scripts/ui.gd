@@ -12,6 +12,7 @@ const DARK := "res://data/lamps.json"          ## where every lamp stands that i
 @onready var line: Label = $Talk/Line
 @onready var answers: VBoxContainer = $Talk/Answers
 
+var aside := 0.0          ## see speak_aside()
 var mode := "dark": set = _set_mode ## play, talk, game (at the board), book, letter, menu, dark
 var _before := "play"               ## where the menu goes back to
 var _lines: Array = []
@@ -134,6 +135,12 @@ func call_out(who: String, words: String) -> void:
 	line.visible_ratio = 1.0
 	await get_tree().create_timer(5.0).timeout
 	if Story.talk.is_empty() and line.text == words: $Talk.visible = false
+
+## Beside the board on a phone who speaks stands in a column this wide at the left, below 0 at the right. 0: in the middle below.
+func speak_aside(column: float) -> void:
+	aside = column; var edge: float = $Hud.offset_left + 30.0          # nothing behind the camera hole, whichever way the phone lies
+	$Talk.anchor_left = 0.5 - 0.5 * signf(column); $Talk.anchor_right = $Talk.anchor_left
+	$Talk.offset_left = minf(column, edge) if column else -760.0; $Talk.offset_right = maxf(column, -edge) if column else 760.0
 
 func _show_line() -> void:
 	_write(_lines.pop_front())

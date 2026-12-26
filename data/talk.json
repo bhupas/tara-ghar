@@ -46,7 +46,7 @@
  "work": "Nobody answers. %s is at work.", "eat": "Nobody answers. %s is having a bite somewhere.", "company": "Nobody answers. %s is out with friends.", "rest": "Nobody answers. %s is resting somewhere in the shade.", "play": "Nobody answers. %s is out playing.", "shelter": "Nobody answers. %s is waiting somewhere for the rain to stop.",
  "feast": "Nobody answers. %s is where everybody is today.", "light": "The door is open. You do not have to knock tonight."},
 "bagh": {
- "waiting": "%d goats still to come", "taken": "%d of %d goats taken", "shut": "%d of 4 tigers shut in", "put": "or click: choose", "up": "get up",
+ "waiting": "%d goats still to come", "taken": "%d of %d goats taken", "shut": "%d of 4 tigers shut in", "put": "or click: choose", "touch_new": "Touch the point where your goat should stand", "touch_goats": "Slide a goat along a line", "touch_tigers": "Slide a tiger along a line", "up": "get up",
  "start_goats": ["Tigers are mine, then. And the walnut is a tiger. Do not laugh at him."],
  "start_tigers": ["You want the tigers? Good. The walnut is the brave one."],
  "eats": ["Sorry. He was standing there.", "Lunch!", "That goat had a good life. A short one.", "You blinked. I saw it.", "The walnut did that. I told you he is brave."],

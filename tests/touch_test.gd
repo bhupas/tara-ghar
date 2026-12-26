@@ -1,6 +1,6 @@
 extends Node
 ## Plays with fingers only, as on a phone: the letter, riding, getting off, walking, looking, talking, the notebook, pausing.
-## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures)
+## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures; the window has the shape of a phone; short or tablet gives it another; board plays only the board)
 
 var main: Main
 var wrong := 0
@@ -9,6 +9,8 @@ var shots := "shots" in OS.get_cmdline_user_args()
 func _ready() -> void:
 	Game.save_path = "user://touch_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	var shape := Vector2i(1440, 1080) if "tablet" in OS.get_cmdline_user_args() else Vector2i(1920, 1080) if "short" in OS.get_cmdline_user_args() else Vector2i(2400, 1080)
+	get_window().mode = Window.MODE_WINDOWED; get_window().size = shape * 2 / 3
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	var pad: Touch = main.get_node("Touch"); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
@@ -17,6 +19,7 @@ func _ready() -> void:
 	await _tap(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them")
 	_true(ui.mode == "play", "a tap puts the letter away (%s)" % ui.mode)
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
+	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 
 	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)
 	_true(main.bike.speed > 2.0, "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
@@ -70,17 +73,38 @@ func _ready() -> void:
 	ui.mode = "menu"; await get_tree().process_frame; ui.get_node("Menu/Buttons/Quit").pressed.emit(); await _wait(1.0)
 	_true(false, "Exit leaves the game"); get_tree().quit(1)
 
-## Bagh-chal: a finger simply touches the point it wants; the mouse moves the pointer gently.
+## Bagh-chal: the points are as far apart as fingertips; a finger puts down, slides and takes; the mouse moves the pointer gently.
 func _board(ui: UI, player: Player) -> void:
 	var board: BoardGame = main.get_node("Baghchal"); Story.moment.emit("bagh_goats")
 	await _until(func() -> bool: return board._turn, 20.0, "Hajurba waits for you"); await _wait(1.5)
-	var at := board._pointer; var mouse := InputEventMouseMotion.new(); mouse.relative = get_viewport().get_screen_transform().basis_xform(Vector2(30, 0)); Input.parse_input_event(mouse); await _wait(0.1)
-	_true(board._pointer.x > at.x and board._pointer.x < at.x + 0.6, "a small move of the mouse is a small move on the board (%.2f)" % (board._pointer.x - at.x)); await _shot("board")
-	await _tap(player.camera.unproject_position(board.to_global(board.place(12)))); await _wait(1.0)
-	_true(board.game.board[12] == BaghChal.GOAT, "a finger puts the goat where it touches")
-	await _until(func() -> bool: return board._turn, 20.0, "he answers"); await _tap(Vector2(60, 60)); _true(board._turn, "a tap beside the board does nothing")
-	await _tap(_button("jump")); await _wait(0.3); await _tap(_button("jump")); await _until(func() -> bool: return ui.mode in ["play", "talk"], 10.0, "Jump twice gets you up"); await _wait(1.0)
+	var spot := func(i: int) -> Vector2: return player.camera.unproject_position(board.to_global(board.place(i)))
+	var room: float = INF; for i in 25: for j in BaghChal.NEAR[i]: room = minf(room, (spot.call(i) as Vector2).distance_to(spot.call(j)))
+	_true(room > 150.0, "a fingertip has room on every point: %.0f, and 150 are 9 mm on a phone" % room)
+	for i in 25: for button: Array in main.get_node("Touch")._buttons(): _true((spot.call(i) as Vector2).distance_to(button[2]) > button[3] * 1.2 + room * 0.4, "%s is not over point %d" % [button[0], i])
+	var at := board._pointer; var yaw := player.yaw; var mouse := InputEventMouseMotion.new(); mouse.relative = get_viewport().get_screen_transform().basis_xform(Vector2(30, 0)); Input.parse_input_event(mouse); await _wait(0.1)
+	_true(board._pointer.x > at.x and board._pointer.x < at.x + 0.6, "a small move of the mouse is a small move on the board (%.2f)" % (board._pointer.x - at.x)); _true(is_equal_approx(player.yaw, yaw), "and your head stays still"); await _shot("board")
+	var clear := func() -> void: for i in 25: for words: Control in [ui.get_node("Talk"), board.get_node("Words/Count")]: _true(not words.visible or not words.get_global_rect().has_point(spot.call(i)), "%s is not over point %d" % [words.name, i])
+	clear.call()
+	_finger(0, true, spot.call(11)); await _wait(0.6); await _move(0, spot.call(11), spot.call(12)); _true(board._here == 12 and board._turn, "the ring goes with the finger"); await _shot("board_finger")
+	_finger(0, false, spot.call(12)); await _wait(0.6); _true(board.game.board[12] == BaghChal.GOAT and board.game.board[11] == 0, "and the goat stands where a slow finger lets go")
+	await _until(func() -> bool: return board._turn, 20.0, "he answers"); await _tap(Vector2(60, 400)); _true(board._turn, "a tap beside the board does nothing")
+	for i in (6 if shots else 18):          # all the others too, wherever he leaves room
+		var free: int = board.game.think(1).y; await _tap(spot.call(free)); await _until(func() -> bool: return board._turn or board.game.winner() != "", 20.0, "goat %d" % (i + 2))
+		if board.game.winner(): break
+		board.game.taken = 0
+	board.game.to_place = 0; board._count(); board._offer(); await _wait(0.3); await _shot("board_full")
+	var move: Vector2i = board.game.moves()[0]; await _tap(spot.call(move.x)); _true(board._from == move.x, "a tap takes a goat up"); await _tap(spot.call(move.x)); _true(board._from == -1, "one more puts it down")
+	_finger(0, true, spot.call(move.x)); await _wait(0.1); await _move(0, spot.call(move.x), spot.call(move.y)); _finger(0, false, spot.call(move.y)); await _wait(0.6)
+	_true(board.game.board[move.x] != BaghChal.GOAT and not board._turn, "a goat slides along its line under the finger"); await _until(func() -> bool: return board._turn, 20.0, "he answers that too")
+	move = board.game.moves()[0]; await _tap(spot.call(move.x)); await _tap(spot.call(move.y)); await _wait(0.5); _true(not board._turn, "a goat, then a gold dot"); await _until(func() -> bool: return board._turn, 20.0, "and he answers again")
+	await _tap(_button("jump")); await _wait(0.3); await _tap(_button("jump")); await _until(func() -> bool: return ui.mode in ["play", "talk"], 10.0, "Get up twice gets you up"); await _wait(1.0)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+	Story.moment.emit("bagh_tigers"); await _until(func() -> bool: return board._turn, 20.0, "the goats have begun"); await _wait(1.5); move = board.game.moves()[0]
+	clear.call(); for goat in board._waiting: _true(not board.get_node("Words/Count").get_global_rect().has_point(player.camera.unproject_position(goat.global_position)), "no goat stands under the words")
+	_finger(0, true, spot.call(move.x)); await _wait(0.1); _true(board._from == move.x, "a finger picks a tiger up"); await _shot("tigers"); await _move(0, spot.call(move.x), spot.call(move.y)); _finger(0, false, spot.call(move.y)); await _wait(0.6); _true(board.game.board[move.y] == BaghChal.TIGER, "and slides it")
+	await _until(func() -> bool: return board._turn, 20.0, "the goats go on"); await _tap(_button("jump")); await _wait(0.3); await _tap(_button("jump")); await _until(func() -> bool: return ui.mode in ["play", "talk"], 10.0, "and up again"); await _wait(1.0)
+	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+	_true(absf(ui.get_node("Talk").get_global_rect().get_center().x - get_viewport().get_visible_rect().size.x / 2.0) < 5.0, "people speak in the middle again")
 
 func _wing(ui: UI, player: Player) -> void:
 	var wing: Paraglider = main.get_node("World/Paraglider"); var step := Story.step; Story.step = Story.steps.filter(func(one: Dictionary) -> bool: return one.id == "kites")[0]; Game.set_flag("wing_read"); wing._open()
@@ -117,4 +141,4 @@ func _true(ok: bool, what: String) -> void:
 func _shot(what: String) -> void:
 	if not shots: return
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://build/shots/touch_%s.png" % what); print("saved touch_%s.png" % what)
+	get_viewport().get_texture().get_image().save_png("res://build/shots/touch_%s_%d.png" % [what, get_window().size.x]); print("saved touch_%s_%d.png" % [what, get_window().size.x])

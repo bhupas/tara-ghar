@@ -15,7 +15,7 @@ static var looking := false          ## a finger is turning your head just now
 @export var ui: UI
 @export var player: Player
 @onready var pad: Control = $Pad
-var _does := {}                      ## finger: "stick", "look", or the action of the button it holds
+var _does := {}                      ## finger: "stick", "look", "point", or the action of the button it holds
 var _began := {}                     ## finger: where and when
 var _stick := Vector2.ZERO
 var _dressed := false
@@ -43,6 +43,7 @@ func _dress() -> void:
 func _buttons() -> Array:
 	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0]]
 	if ui.mode == "book": return [all[1]]
+	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0, end.y - 130), 76.0]]
 	if ui.mode == "game": return [all[0], ["use", "Use", end - Vector2(180, 170), 96.0], ["jump", "Jump", end - Vector2(385, 110), 68.0]]
 	if ui.mode != "play": return []
 	var riding := player.bike != null
@@ -50,6 +51,9 @@ func _buttons() -> Array:
 	all.append(["jump", "Back" if Decor.held else "Stand up" if player.seat else "Hop" if riding else "Jump", end - Vector2(385, 110), 68.0])
 	if riding or ui.other(): all.append(["bell", "Bell" if riding else ui.other(), end - Vector2(150, 390), 60.0])
 	return all
+
+## A game of bagh-chal: there a finger points at the board (scripts/village/board_game.gd).
+func _at_board() -> bool: return ui.mode == "game" and ui.aside != 0.0
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventJoypadButton:
@@ -65,12 +69,14 @@ func _down(finger: int, at: Vector2) -> void:
 	_began[finger] = [at, Time.get_ticks_msec()]
 	for button: Array in _buttons():
 		if at.distance_to(button[2]) < button[3] * 1.2: _does[finger] = button[0]; return _press(button[0], true)
-	if ui.mode == "play" and _on_map(at): _does[finger] = "look"          # not the stick: a tap here opens the big map
+	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
+	elif ui.mode == "play" and _on_map(at): _does[finger] = "look"          # not the stick: a tap here opens the big map
 	elif ui.mode in ["play", "game"]: _does[finger] = "stick" if at.x < pad.size.x * 0.42 and "stick" not in _does.values() else "look"
 	looking = "look" in _does.values()
 
 func _drag(event: InputEventScreenDrag) -> void:
-	if _does[event.index] == "stick": _push((event.position - _began[event.index][0]) / PUSH)
+	if _does[event.index] == "point": get_tree().call_group("tapped", "point", event.position)
+	elif _does[event.index] == "stick": _push((event.position - _began[event.index][0]) / PUSH)
 	elif _does[event.index] == "look" or _does[event.index] == "use" and ui.mode == "play":          # sweep and look around with one thumb
 		var turn := InputEventMouseMotion.new(); turn.relative = event.relative * LOOK
 		get_viewport().push_input.call_deferred(turn, true)
@@ -80,6 +86,7 @@ func _up(finger: int, at: Vector2) -> void:
 	var does: String = _does.get(finger, ""); _does.erase(finger); looking = "look" in _does.values()
 	var tapped: bool = _began.has(finger) and at.distance_to(_began[finger][0]) < TAP and Time.get_ticks_msec() - _began[finger][1] < 400
 	if does == "stick": _push(Vector2.ZERO)
+	elif does == "point": get_tree().call_group("tapped", "tap", at)
 	elif does not in ["", "look"]: _press(does, false)
 	elif tapped: _tap(at)
 
@@ -115,7 +122,7 @@ func _push(way: Vector2) -> void:
 
 ## Nothing stays pressed when the screen changes under the fingers.
 func _let_go() -> void:
-	for does: String in _does.values(): if does not in ["stick", "look"]: _press(does, false)
+	for does: String in _does.values(): if does not in ["stick", "look", "point"]: _press(does, false)
 	_does.clear(); _began.clear(); looking = false          # a finger from before is not a tap on the new page
 	if _stick: _push(Vector2.ZERO)
 
@@ -128,7 +135,7 @@ var _was := []
 func _process(_delta: float) -> void:
 	if not on: return
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
-	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.other(), Decor.held, Decor.fits]
+	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.aside, ui.other(), Decor.held, Decor.fits]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
 	_was = now; pad.queue_redraw()
