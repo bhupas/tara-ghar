@@ -122,7 +122,7 @@ func village() -> void:
 	for home: Dictionary in world.homes:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes); paws()
-	signposts()
+	signposts(); paw_boards()
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
@@ -280,6 +280,7 @@ func signposts() -> void:
 	for c: Dictionary in signs.crossings:
 		var at := Vector2(c.at[0], c.at[1]); var arms := []
 		for arm: Array in c.arms: arms.append([Vector2(arm[0], arm[1]), arm[2]])
+		for id: String in posts.keys(): if posts[id].at.distance_to(at) < 14.0 and posts[id].arms.size() == 1 and arms.any(func(arm: Array) -> bool: return arm[1] == posts[id].arms[0][1]): posts.erase(id)        # the crossing says it already
 		posts["crossing_%d_%d" % c.at] = {"at": at, "arms": arms, "along": Vector2(1, 0).rotated(hash(arms[0][1]) % 6)}
 	for id: String in posts:
 		var at: Vector2 = posts[id].at; var best := at; var room := 0.0
@@ -293,6 +294,17 @@ func signposts() -> void:
 				var text: Label3D = add(Label3D.new(), "Words_%d" % (back + 1), board)
 				text.text = signs.places[arm[1]]; text.font_size = 64; text.pixel_size = 0.0021; text.outline_size = 0; text.modulate = Color(0.93, 0.87, 0.72); text.double_sided = false
 				text.position = Vector3(0.5, 0.02, -0.045 if back else 0.045); text.rotation.y = PI * back; text.visibility_range_end = 30.0; text.width = 420; text.autowrap_mode = TextServer.AUTOWRAP_OFF
+
+## Small boards along the first ride, by whoever wrote the letter: [metres down the road, side, words]
+func paw_boards() -> void:
+	var place := group("Paw_boards"); var road: Array = world.roads.arrival; var gone := 0.0; var next := 0; var signs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).paw
+	for i in road.size() - 1:
+		var a := Vector2(road[i][0], road[i][2]); var b := Vector2(road[i + 1][0], road[i + 1][2]); gone += a.distance_to(b)
+		if next == signs.size() or gone < signs[next][0]: continue
+		var way := (b - a).normalized(); var side: float = signs[next][1]; var at := b + Vector2(-way.y, way.x) * side * 3.4; next += 1
+		var board := model("paw_board", "Board_%d" % next, Ground.on(at.x, at.y), atan2(-way.x, -way.y) + side * 0.3, place, 1.75)
+		var text: Label3D = add(Label3D.new(), "Words", board); text.text = signs[next - 1][2]; text.font = load("res://art/fonts/Kalam-Regular.ttf"); text.font_size = 96; text.pixel_size = 0.00205; text.outline_size = 0; text.line_spacing = -38.0
+		text.modulate = Color(0.95, 0.90, 0.76); text.double_sided = false; text.position = Vector3(-0.14, 0.86, 0.04); text.rotation.z = 0.03; text.visibility_range_end = 60.0
 
 func tea_shop() -> void:
 	var home: Dictionary = world.homes[0]
@@ -727,7 +739,7 @@ func farm() -> void:
 	on_.call("paving_patch", "Stones_at_the_door", 321.6, 112.6, PI / 2); on_.call("paving_patch", "Stones_at_the_gate", 347.8, 131.4, 0.6)
 	for spot: Array in [["banana", 338.6, 123.0], ["banana", 306.0, 127.4], ["rock_1", 341.6, 136.4], ["rock_2", 320.2, 149.0], ["rock_1", 311.0, 134.6], ["tulsi", 319.4, 108.8]]: on_.call(spot[0], (spot[0] as String).capitalize().replace(" ", "_"), spot[1], spot[2], spot[1])
 	var lawn := thing("field", "", Vector3(317, Ground.height(317, 97), 97), Vector3(12, 0.5, 10), null, "res://scripts/village/field.gd"); lawn.get_node("Shape").position.y = -0.15
-	mend_farm(); tihar_farm(); farm_work()
+	mend_farm(); tihar_farm(); farm_work(); for_the_house()
 
 ## What the complete farm is worked with. The words and rules of all farm_ things are in scripts/farm.gd; what is seen follows its flags.
 func farm_work() -> void:
@@ -742,6 +754,11 @@ func farm_work() -> void:
 	model("farm_channel", "Model", Vector3.ZERO, 0.0, shown(group("has_channel", Ground.on(312.4, 120.6)), {"flag": "has_channel"}))
 	thing("farm_compost", "", Vector3(0, 0.45, 0), Vector3(2.1, 0.9, 1.7), top.get_node("First_field/Compost")); thing("farm_hay", "", Vector3(0, 1.0, 0), Vector3(2.6, 2.0, 2.6), top.get_node("Animals/Haystack")); thing("farm_hives", "", Vector3(0, 0.8, 0.1), Vector3(3.0, 1.6, 1.3), top.get_node("Animals/Beehives"))
 	for i in 3: var tree: Node3D = top.get_node("Orchard/Orange_tree_%d" % (i + 1)); thing("farm_trees_%d" % (i + 1), "", tree.position + Vector3(0, 1.25, -0.75), Vector3(1.5, 1.7, 0.9), top.get_node("Orchard"))
+
+## Mud for the walls and slates for the roof (scripts/house/home.gd)
+func for_the_house() -> void:
+	model("mud_bank", "Mud_bank", Ground.on(320.6, 134.9)); thing("home_mud", "", Ground.on(320.6, 134.8) + Vector3(0, 0.25, 0), Vector3(1.9, 0.6, 1.3)); clear.append("[320.60, 134.80, 0.0, 1.5, 1.0]"); clear.append("[321.00, 126.60, 0.0, 0.05, 0.05]")        # no bush between it and the front door
+	var heap := model("slate_heap", "Slate_heap", Ground.on(335.95, 113.2), PI / 2); thing("home_slates", "", Vector3(0.1, 0.4, 0.15), Vector3(1.9, 0.9, 0.9), heap); clear.append("[336.50, 113.10, 0.0, 0.7, 1.1]")
 
 ## ---- what the story asks for in places far apart ----
 

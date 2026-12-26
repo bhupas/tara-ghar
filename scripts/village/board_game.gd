@@ -204,7 +204,7 @@ func _process(delta: float) -> void:
 func _count() -> void:
 	var words: Dictionary = Story.bagh
 	$Words/Count.text = (words.waiting % game.to_place + "   " if game.to_place else "") + words.taken % [game.taken, BaghChal.ENOUGH] + "   " + words.shut % game.stuck_tigers()
-	$Words/Keys.text = "%s   %s      %s   %s" % [ui._key("use"), words.put, ui._key("jump"), words.up]
+	$Words/Keys.text = "{use} %s      {jump} %s" % [words.put, words.up]
 
 func _say(what: String) -> void:
 	ui.call_out("hajurba", Story.bagh[what].pick_random())

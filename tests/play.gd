@@ -41,6 +41,7 @@ func _first_day() -> void:
 	await _until(func() -> bool: return Game.has_flag("saw_cat") or main.ui.mode == "talk", 25.0, "the view comes back"); await _listen(); await _check("saw_cat")
 	_true(player.camera.global_position.distance_to(_v(Ground.world.star_seat)) < 0.5, "sitting on top of the roof"); _true(main.ui.get_node("Hud").modulate.a > 0.0, "the map comes back")
 	await _press(); await _wait(4.0); _true(player.seat == null and player.camera.global_position.distance_to(player.global_position) < 2.0, "down the ladder again")
+	await _use("home_clear_BedSheet"); await _wait(0.8)
 	await _use("my_bed"); await _until(func() -> bool: return Game.day == 2, 10.0, "the night passes")
 	await _wait(5.0); await _listen(); await _check("room_bedroom")
 
@@ -83,15 +84,15 @@ func _sixteen_dinners() -> void:
 	await _use("talk_asha"); await _use("talk_asha"); await _step("paws")
 	for i in 5: await _use("paw_%d" % (i + 1))
 	await _step("page"); await _use("talk_asha"); await _step("nook", 34)
-	await _use("wake_nook"); await _step("school", 8); await _at(10.0)
+	await _use("wake_nook"); _true(not Game.has_flag("room_nook"), "a dusty nook takes no cushion"); await _tidy("nook"); await _use("wake_nook"); await _step("school", 8); await _at(10.0)
 	for i in 4: await _use("slate_%d" % (i + 1))
 	await _use("school_ladder"); await _step("library", 66)
-	await _use("wake_library"); await _step("wall", 12); await _at(14.0)
+	_quickly("library"); await _use("wake_library"); await _step("wall", 12); await _at(14.0)
 	for who: String in ["hari", "dolma", "hari", "dolma"]: await _use("talk_" + who)
 	await _step("gate"); await _use("wall_gate"); await _step("rooms", 58)
-	await _use("wake_guest"); await _use("wake_art"); await _step("visit", 56)
+	_quickly("guest"); _quickly("art"); await _use("wake_guest"); await _use("wake_art"); await _step("visit", 56)
 	for gift: Array in [["log", 2, "bathroom", 24], ["seed_mustard", 2, "prayer", 10], ["chilli", 3, "balcony", 9], ["seed_radish", 3, "terrace", 11]]:
-		Game.give(gift[0], gift[1]); await _use("wake_" + gift[2]); await _listen(); _lamp(gift[3])
+		_quickly(gift[2]); Game.give(gift[0], gift[1]); await _use("wake_" + gift[2]); await _listen(); _lamp(gift[3])
 	player.put(_v(Ground.world.house) + Vector3(0, 0.6, 14.0), 0.0); await _at(18.5); var cat: Kitler = main.get_node("People/Kitler")
 	await _until(func() -> bool: return cat.visible, 5.0, "Kitler sits on the garden wall")
 	player.put(_floor(cat.global_position + (player.global_position - cat.global_position).normalized() * 9.0), 0.0)
@@ -161,7 +162,7 @@ func _pick(words: String) -> void:
 	for i in 40:
 		await _wait(0.2)
 		if main.ui.line.visible_ratio < 1.0: continue
-		heard = main.ui.answers.get_children().map(func(answer: Label) -> String: return answer.get_meta("text"))
+		heard = main.ui.answers.get_children().map(func(answer: KeyLine) -> String: return answer.get_meta("text"))
 		if heard.is_empty(): await _press(); continue          # more to say before the question
 		for n in heard.size():
 			if words in heard[n]:
@@ -171,6 +172,24 @@ func _pick(words: String) -> void:
 	_true(false, "nobody offers '%s', only %s" % [words, heard])
 
 ## Stands near a thing on real floor, looks at it, and presses E when the game offers it.
+## Clears a room and sweeps its floor with the real broom, or only by the rules.
+func _tidy(room: String) -> void:
+	await _use("home_broom")
+	for id: String in Home.todo(room):
+		if not id.begins_with("home_floor_"): await _use(id); await _wait(0.7); continue
+		var floor: DustyFloor = main.find_children("*", "Interactable", true, false).filter(func(one: Interactable) -> bool: return one.id == id)[0]; var middle: Vector3 = floor.get_node("Shape").global_position; var began := Time.get_ticks_msec()
+		player.put(middle, 0.0); player.pitch = -1.1; await _wait(0.3); _true(player.aim == floor, "the floor asks for the broom (%s)" % player.aim_prompt); Input.action_press("use"); var press := InputEventAction.new(); press.action = "use"; press.pressed = true; Input.parse_input_event(press)
+		for i in 900:
+			if Game.has_flag("swept_" + floor.room): break
+			player.yaw += 0.05; player.pitch = -1.1 + 0.45 * sin(i * 0.021); player.global_position = middle + Vector3(sin(i * 0.013), 0, cos(i * 0.017)); await get_tree().process_frame
+		Input.action_release("use"); _true(Game.has_flag("swept_" + floor.room), "swept: %.2f" % floor.swept())
+	_true(not Home.dirty(room), room + " is clean")
+func _quickly(room: String) -> void:
+	for turn in 2:
+		for id: String in (Home.todo(room) if Home.dirty(room) else []):
+			if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_"))
+			else: Story.run(Story.rule(id).do)
+
 func _use(id: String) -> void:
 	await _listen()
 	for i in 600:                            # a moment may still be playing

@@ -90,7 +90,7 @@ func chooses() -> bool: return _next == "plant" and Bed.seeds().size() > 1
 
 func use() -> void:
 	if _next == "": return
-	_does = _next; var p := middle(here); Sound.play(SOUNDS[_does], Vector3(p.x, _heights[here], p.y)); Bed.puff(self, _does, Vector3(p.x, _heights[here] + 0.1, p.y), 1.2 if _wide(_does) else 0.35)
+	_does = _next; var p := middle(here); Sound.play(SOUNDS[_does], Vector3(p.x, _heights[here], p.y)); Bed.puff(self, _does, Vector3(p.x, _heights[here] + 0.1, p.y), 1.2 if _wide(_does) else 0.35); get_tree().call_group("hands", "act", {"dig": "hoe", "feed": "put"}.get(_does, _does))
 	var all := {}; var got := {}; var round := 1 if _wide(_does) else 0; var seed := Bed.seed_in_pocket(); var most := Game.count("seed_" + seed) if _does == "plant" else Game.count("compost") if _does == "feed" else 9
 	for y in range(-round, round + 1): for x in range(-round, round + 1):
 		var q := Vector2i(here % WIDE + x, here / WIDE + y); var i := q.y * WIDE + q.x

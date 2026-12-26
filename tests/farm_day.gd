@@ -26,7 +26,9 @@ func _ready() -> void:
 	await _at("farm_crate"); await _shot("at_crate"); await _tap("use"); await _read(); await _shot("crate"); await _tap("use"); _true(Farm.value(Farm.crate()) > 200, "worth %d in the crate" % Farm.value(Farm.crate())); await _close(); await _shot("crate_full")
 	for place: String in ["farm_compost", "farm_hay", "farm_hives", "farm_trees_1"]: await _at(place); await _shot("at_" + place.trim_prefix("farm_")); await _tap("use")
 	_true(Game.count("compost") >= 4 and Game.count("hay") == 5 and Game.count("own_honey") == 2, "compost, hay and honey: %s" % Game.items)
-	await _tap("notebook"); await _wait(0.4); await _shot("map"); await _tap("bell"); await _wait(0.4); _true(main.ui.get_node("Book/Page/Farm").visible, "the notebook has a farm page"); await _shot("page"); await _tap("bell"); await _wait(0.4); await _shot("makes"); await _tap("bell"); await _tap("notebook")
+	await _tap("notebook"); await _wait(0.4); await _shot("map"); await _tap("bell"); await _wait(0.4)
+	if main.ui._page == 3: await _shot("house"); await _tap("bell")
+	await _wait(0.4); _true(main.ui._page == 1 and main.ui.get_node("Book/Page/Farm").visible, "the notebook has a farm page"); await _shot("page"); await _tap("bell"); await _wait(0.4); await _shot("makes"); await _tap("bell"); await _tap("notebook")
 	had = Game.count("rupees"); var earned: int = Game.flags.earned; var crate := Farm.value(Farm.crate()); Game.hour = 21.0; await main._sleep(); _true(Game.flags.earned == earned + crate and Game.count("rupees") >= had + crate and crate > 0, "the crate was fetched: %d rupees" % crate); _true(Farm.rule("farm_jars").prompt.begins_with("Take") or Bed.now() < Game.flags.make_jars.ready, "the jars take a day")
 	print("FARM ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
@@ -39,7 +41,7 @@ func _at(id: String) -> void:
 	if thing == null: _true(false, "there is no " + id); return
 	var middle: Vector3 = thing.get_node("Shape").global_position
 	for far: float in [1.5, 1.2, 1.9]: for turn in 12:
-		var at := middle + Vector3(far, 0, 0).rotated(Vector3.UP, turn * TAU / 12.0); var up := Ground.height(at.x, at.z) if middle.y < Ground.height(at.x, at.z) + 2.5 else middle.y - 0.9
+		var at := middle + Vector3(far, 0, 0).rotated(Vector3.UP, turn * TAU / 12.0); var down := PhysicsRayQueryParameters3D.create(Vector3(at.x, middle.y + 0.3, at.z), Vector3(at.x, middle.y - 4.5, at.z), 1); var floor := player.get_world_3d().direct_space_state.intersect_ray(down); var up: float = floor.position.y if floor else Ground.height(at.x, at.z)
 		player.put(Vector3(at.x, up + 0.15, at.z), 0.0); await _wait(0.12)
 		var way := player.camera.global_position.direction_to(middle); player.yaw = atan2(-way.x, -way.z); player.pitch = asin(way.y); await _wait(0.2)
 		if player.aim == thing: return

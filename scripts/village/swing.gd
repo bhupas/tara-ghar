@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 		if far() < 0.004: angle = 0.0; speed = 0.0; hang.rotation.z = 0.0; set_process(false)
 		return
 	_carry(delta)
-	$Words/Keys.text = "" if not yours else words.slow if _slow else (words.now if still() > 0.3 and not _pushed and far() < FULL - 0.05 else words.keys).replace("{use}", ui._key("use")).replace("{jump}", ui._key("jump"))
+	$Words/Keys.text = "" if not yours else words.slow if _slow else words.now if still() > 0.3 and not _pushed and far() < FULL - 0.05 else words.keys
 	if _slow and far() < 0.07: _get_off()
 
 ## How far out it will go this time, radians.

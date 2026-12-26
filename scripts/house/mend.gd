@@ -12,7 +12,7 @@ func _ready() -> void:
 	Game.loaded.connect(_at_once)
 	_at_once()
 
-func done() -> int: return mini(Game.flags.get(id.trim_prefix("home_"), 0), parts.size())
+func done() -> int: return parts.size() if Game.has_flag("mended_" + id.trim_prefix("home_mend_")) else mini(Game.flags.get(id.trim_prefix("home_"), 0), parts.size())
 
 func _at_once() -> void:
 	for i in parts.size(): parts[i].visible = i < done(); parts[i].transform = _places[i]

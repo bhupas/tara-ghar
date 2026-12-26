@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://art/materials/kite.tres" id="4"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
 [ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
+[ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="BoxShape3D" id="box"]
 size = Vector3(0.9, 1, 0.7)
@@ -176,7 +177,9 @@ offset_bottom = 150.0
 label_settings = SubResource("hand")
 horizontal_alignment = 1
 
-[node name="Keys" type="Label" parent="Words"]
+[node name="Keys" type="Control" parent="Words"]
+mouse_filter = 2
+script = ExtResource("keyline")
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -184,4 +187,3 @@ anchor_bottom = 1.0
 offset_top = -52.0
 offset_bottom = -18.0
 label_settings = SubResource("keys")
-horizontal_alignment = 1

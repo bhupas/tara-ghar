@@ -1,0 +1,5 @@
+{
+"use": ["E", "A", "Use"], "jump": ["Space", "X", "Jump"], "bell": ["F", "L1", "Bell"], "notebook": ["M", "Y", "map"], "pause": ["Esc", "menu", "II"],
+"forward": ["W", "stick up", "thumb up"], "back": ["S", "stick down", "thumb down"], "sides": [["A", "D"], "stick left, right", "thumb left, right"],
+"walk": [["W", "A", "S", "D"], "left stick", "left thumb"], "run": ["Shift", "press the stick", "push further"], "left": ["left button", "A", ""], "wheel": ["wheel", "", ""], "look": ["mouse", "right stick", "right thumb"]
+}

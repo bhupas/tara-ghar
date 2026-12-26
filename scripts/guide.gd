@@ -27,6 +27,7 @@ func _process(delta: float) -> void:
 	_time += delta; _wait -= delta
 	if _wait <= 0.0: _wait = 0.5; look()
 	_show_spark(delta)
+	$Hint.visible = ui.mode == "play" and not ui.get_node("Talk").visible          # somebody who calls out comes first
 	_put(small.get_node("Goal"), goal)
 	var mark: Array = Game.flags.get("mark", [])
 	_put(small.get_node("Mark"), Vector3(mark[0], 0.0, mark[1]) if mark else Vector3.INF)
@@ -52,7 +53,7 @@ func look() -> void:
 	for hint: Dictionary in _hints:
 		if Game.flags.get("knows_" + hint.id) or (hint.on == "bike") != (ui.player.bike != null) or far > hint.get("near", INF) or not Story.holds(hint.get("when", "!never")): continue
 		_hint = hint; break
-	$Hint.text = _hint.get("touch" if Touch.on else "pad" if Input.get_connected_joypads() else "keys", "")
+	$Hint.text = "" if Decor.held else _hint.get("touch" if Touch.on else "keys", "")
 
 static func metres(far: float) -> String: return "%d m" % snappedi(far, 10)
 

@@ -122,7 +122,7 @@ func chooses() -> bool: return state().step == "dug" and seeds().size() > 1
 func use() -> void:
 	var s := state()
 	var sound: String = {"wild": "sweep", "bare": "hoe", "dug": "plant" if seed_in_pocket() else "", "growing": "pick_crop" if grown() >= 1.0 else "water_plants" if not s.watered else "sweep" if _hungry() else ""}[s.step]
-	if sound: Sound.play(sound, global_position); puff(self, {"sweep": "feed" if s.step == "growing" else "dig", "hoe": "dig", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound], global_position, 0.9)
+	if sound: Sound.play(sound, global_position); puff(self, {"sweep": "feed" if s.step == "growing" else "dig", "hoe": "dig", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound], global_position, 0.9); get_tree().call_group("hands", "act", {"sweep": "put" if s.step == "growing" else "pull", "hoe": "hoe", "plant": "plant", "water_plants": "water", "pick_crop": "pick"}[sound])
 	match s.step:
 		"wild": _change({"step": "bare"})
 		"bare": _change({"step": "dug"})
@@ -147,8 +147,8 @@ static func puff(by: Node, does: String, at: Vector3, wide := 0.3) -> void:
 	if not is_instance_valid(_cloud):
 		_cloud = CPUParticles3D.new(); _cloud.top_level = true; _cloud.one_shot = true; _cloud.emitting = false; _cloud.amount = 22; _cloud.lifetime = 0.7; _cloud.explosiveness = 0.9; _cloud.mesh = BoxMesh.new(); _cloud.mesh.size = Vector3.ONE * 0.05; _cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var paint := StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.roughness = 1.0; _cloud.mesh.material = paint
-		_cloud.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _cloud.spread = 35.0; _cloud.direction = Vector3.UP; _cloud.gravity = Vector3(0, -7, 0); _cloud.angle_max = 90.0; _cloud.scale_amount_min = 0.4; _cloud.scale_amount_max = 1.2; by.add_child(_cloud)
-	_cloud.global_position = at; _cloud.emission_box_extents = Vector3(wide, 0.05, wide); _cloud.color = PUFFS[does]
+		_cloud.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _cloud.spread = 35.0; _cloud.direction = Vector3.UP; _cloud.gravity = Vector3(0, -7, 0); _cloud.angle_max = 90.0; by.add_child(_cloud)
+	_cloud.global_position = at; _cloud.emission_box_extents = Vector3(wide, 0.05, wide); _cloud.color = PUFFS[does]; _cloud.scale_amount_min = 0.12 if does == "dust" else 0.4; _cloud.scale_amount_max = 0.5 if does == "dust" else 1.2          # dust hangs right before your eyes
 	var high := 0.9 if does == "water" else 0.0; _cloud.global_position.y += high; _cloud.initial_velocity_min = 0.2 if high else 1.0; _cloud.initial_velocity_max = 0.6 if high else 2.2; _cloud.restart()
 
 func _hungry() -> bool: return not state().get("fed", false) and Game.count("compost") > 0

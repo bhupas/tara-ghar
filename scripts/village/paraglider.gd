@@ -71,10 +71,7 @@ func _process(delta: float) -> void:
 	if state == RUNS and yours and Input.is_action_just_pressed("use") and _t > 0.5: return _put_down()
 	player.yaw += angle_difference(was, air.yaw); _look(delta); _carry(); _show()
 	Sound.loop("ride_wind", state == FLIES, null, 0.6 + 0.03 * air.speed)
-	$Words/Keys.text = "" if not yours else _keys(words.run) if state == RUNS else _keys(words.fly) if _t < 14.0 else ""
-
-func _keys(text: String) -> String:
-	var keys: Array = words.keys[ui._key("use")]; return text.replace("{use}", ui._key("use")).replace("{run}", keys[0]).replace("{turn}", keys[1]).replace("{back}", keys[2])
+	$Words/Keys.text = "" if not yours else words.run if state == RUNS else words.fly if _t < 14.0 else ""
 
 ## You step in front of it, and it comes up behind you.
 func _rise(delta: float) -> void:

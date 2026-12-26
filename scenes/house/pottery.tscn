@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="font"]
 [ext_resource type="PackedScene" path="res://art/models/house/things/Bat.glb" id="bat"]
 [ext_resource type="Material" path="res://art/models/house/clay.tres" id="clay"]
+[ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="LabelSettings" id="keys"]
 font = ExtResource("font")
@@ -69,12 +70,13 @@ transform = Transform3D(1, 0, 0, 0, 0.7660, 0.6428, 0, -0.6428, 0.7660, 0, 0.84,
 [node name="Words" type="CanvasLayer" parent="."]
 visible = false
 
-[node name="Keys" type="Label" parent="Words"]
+[node name="Keys" type="Control" parent="Words"]
+mouse_filter = 2
+script = ExtResource("keyline")
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -84.0
 offset_bottom = -36.0
-horizontal_alignment = 1
 label_settings = SubResource("keys")

@@ -285,6 +285,30 @@ func test_it_walks_after_you_on_its_own_ground() -> void:
 		for i in 60: one._think(0.1)
 		check(one._follows <= 0.0, "after a while it has other things to do"); you.free()
 
+func test_your_hands_come_up_and_sink_away() -> void:
+	var hands: Node3D = load("res://scenes/hands.tscn").instantiate(); add_child(hands)
+	for i in 4: hands._process(0.02)
+	check(not hands.visible and not hands.is_processing(), "nothing to see and nothing to do before the first stroke")
+	var at := func(kind: String) -> Array: return hands.get_node(kind.capitalize()).get_children().map(func(part: Node3D) -> Transform3D: return part.transform)
+	for kind: String in ["hammer", "smear", "put", "pull", "sweep", "hoe", "water", "plant", "pick", "feed", "stroke", "paint"]:
+		get_tree().call_group("hands", "act", kind); var first: Array = at.call(kind); var moved := 0.0; var up := 0.0
+		for i in 12: hands._process(0.03); up = maxf(up, hands._up); moved = maxf(moved, (first[0] as Transform3D).origin.distance_to(at.call(kind)[0].origin))
+		check(hands.visible and hands.get_node(kind.capitalize()).visible and up == 1.0 and moved > 0.02, "%s is seen and moves %.2f m" % [kind, moved])
+		var triangles := 0
+		for mesh: MeshInstance3D in hands.get_node(kind.capitalize()).find_children("*", "MeshInstance3D", true, false): triangles += mesh.mesh.surface_get_array_index_len(0) / 3; check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadow")
+		check(triangles < 6000, "%s: %d triangles" % [kind, triangles])
+		for i in 70: hands._process(0.03)
+		check(not hands.visible and not hands.is_processing(), "%s is gone after two seconds" % kind)
+	hands.act("hammer"); for i in 4: hands._process(0.03)
+	var before: Array = at.call("hammer"); hands.act("hammer")
+	check((before[0] as Transform3D).is_equal_approx(at.call("hammer")[0]), "a second blow begins where the hand is")
+	hands.act("sweep"); for i in 100: hands.act("sweep"); hands._process(0.03)
+	check(hands.visible and hands._t < 0.8, "the broom goes on as long as it is asked to")
+	hands._hide()
+	for number: String in Story.jobs: check(hands.BY_SOUND.has(Story.jobs[number].sound), "job %s is done by hand" % number)
+	Story.sound.emit("hammer", Vector3.ZERO); check(hands.visible and hands.kind == "hammer", "a repair of the story shows the hammer"); hands._hide()
+	Story.sound.emit("lamp_on", null); Story.sound.emit("knock", Vector3.ZERO); check(not hands.visible, "a lamp or a knock does not"); hands.free()
+
 func test_a_calf_makes_way_for_its_mother() -> void:
 	Game.items = {"buffalo": 1}; Game.flags.born_buffalo = Game.day; var one: Beast = people.get_node("Bought_buffalo1"); var calf: Beast = people.get_node("Young_buffalo"); calf.visible = false
 	for go: int in 8:

@@ -29,6 +29,11 @@ func test_everything_written_down_exists() -> void:
 	for room: String in Home.data.rooms: check(Home.data.mends.values().any(func(m: Dictionary) -> bool: return m.room == room), room + " has something to mend")
 	for kind: String in Home.data.kinds: var take: String = Home.data.kinds[kind].take; check(take in ["", "mud"] or take in Market.goods.timber, "one can get " + take)
 
+func test_every_key_in_the_words_has_a_name() -> void:
+	for file: String in ["hints", "home", "talk"]:
+		for mark in RegEx.create_from_string("\\{([a-z]+)\\}").search_all(FileAccess.get_file_as_string("res://data/%s.json" % file)):
+			check(mark.get_string(1) in KeyLine.NAMES or mark.get_string(1) in ["from", "to"], "%s.json: %s" % [file, mark.get_string()])
+
 func test_things_come_off_one_by_one() -> void:
 	check(says("home_clear_GlobeSheet") == "Pull the sheet off", "a sheet: " + says("home_clear_GlobeSheet")); does("home_clear_GlobeSheet"); check(Game.has_flag("off_GlobeSheet") and says("home_clear_GlobeSheet") == "", "once")
 	does("home_clear_BoardsArt"); check(Game.count("plank") == 2, "old boards are planks"); Game.set_flag("room_library"); check(says("home_clear_Web7") == "", "nothing is left in a room that is awake")
@@ -53,6 +58,11 @@ func test_a_whole_room_gives_something() -> void:
 	check(Game.has_flag("whole_prayer") and Game.count("decor_marigold_string") == 1 and said.any(func(words: String) -> bool: return "Prayer room" in words), "whole: %s" % [said])
 	Home.pieces.balcony_floor = 1; Home.pieces.balcony_rail = 1; Game.give("plank", 2); does("home_mend_balcony_floor"); does("home_mend_balcony_rail"); check(not Game.has_flag("whole_balcony"), "it still sleeps"); Game.set_flag("room_balcony"); check(Game.has_flag("whole_balcony"), "whole when it wakes")
 
+func test_the_whole_house() -> void:
+	for room: String in Home.data.rooms: Game.set_flag("room_" + room); check(Story.talk.is_empty(), "not yet: " + room); for id: String in Home.data.mends: if Home.data.mends[id].room == room: Game.set_flag("mended_" + id)
+	for room: String in Home.data.rooms: Home.look(room)
+	check(Story.talk == Story.talks.house_whole, "the neighbours come"); Story.finish_talk(); check(Game.count("decor_star_map") == 1, "with a present")
+
 func test_material_is_near() -> void:
 	does("home_mud"); check(Game.count("mud") == 3, "mud"); does("home_mud"); check(Game.count("mud") == 6 and Story.rule("home_mud").do == [], "both hands full"); does("home_slates"); check(Game.count("slate") == 2, "slates")
 	check(Story.rule("home_saw").do == [], "nothing to saw"); Game.give("log"); does("home_saw"); check(Game.count("log") == 0 and Game.count("plank") == 2, "sawn")
@@ -61,6 +71,17 @@ func test_what_is_left() -> void:
 	var left := Home.left("guest"); check(left.clear == 3 and left.sweep == 1 and left.mend == 3, "guest room: %s" % left); tidy("guest"); left = Home.left("guest"); check(left.clear == 0 and left.sweep == 0, "clean: %s" % left)
 	Game.set_flag("room_guest"); for id: String in Home.data.mends: if Home.data.mends[id].room == "guest": Game.set_flag("mended_" + id)
 	check(Home.left("guest").values().all(func(n: int) -> bool: return n == 0), "nothing left")
+
+func test_the_spark_leads_through_the_work() -> void:
+	for id: String in ["wake_library", "home_broom", "home_clear_GlobeSheet", "home_clear_Web7", "home_floor_library"]: var thing := Interactable.new(); thing.id = id; add_child(thing); thing.position.x = get_child_count()
+	Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "library")[0]; Game.give("books"); var next := func() -> String: var thing := Story.find(Vector3.ZERO); return thing.id if thing else "nothing"
+	check(next.call() == "home_broom", "first the broom, not " + next.call()); does("home_broom"); check(next.call() == "home_clear_GlobeSheet", "then the nearest: " + next.call()); does("home_clear_GlobeSheet"); check(next.call() == "home_clear_Web7", "the next: " + next.call())
+	tidy("library"); check(next.call() == "wake_library", "then the shelf: " + next.call())
+
+func test_the_market_sells_for_the_house() -> void:
+	Game.give("rupees", 40); check(Market.buy("decor_lime_ochre") and Game.count("decor_lime_ochre") == 1 and Game.count("rupees") == 20, "a pot of colour"); check(not Market.buy("decor_lime_sky"), "too dear")
+	check(Home.owned() == ["lime_ochre"] and "chest" in Home.rule("home_chest").prompt.to_lower() or Home.rule("home_chest").do, "in the chest: %s" % [Home.rule("home_chest")]); var talk := Home.talk("chest"); check(talk.choose.size() == 2 and talk.choose[0].do == ["home:hold_lime_ochre"], "%s" % [talk.choose])
+	check(Market.talk("home").choose.size() <= Farm.PAGE + 4, "in pages"); Game.give("scarf"); check(Home.talk("chest").choose[0].do == ["home:own_scarf"], "what you knitted comes first")
 
 func _floor() -> DustyFloor:
 	var floor := DustyFloor.new(); floor.id = "home_floor_library"; var shape := CollisionShape3D.new(); shape.name = "Shape"; shape.shape = BoxShape3D.new(); shape.shape.size = Vector3(4, 0.05, 5); shape.position = Vector3(2, -0.025, -2.5); floor.add_child(shape); add_child(floor); return floor

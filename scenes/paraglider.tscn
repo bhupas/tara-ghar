@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://art/models/village/wing.glb" id="3"]
 [ext_resource type="PackedScene" path="res://art/models/village/cheel.glb" id="4"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
+[ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="LabelSettings" id="keys"]
 font = ExtResource("7")
@@ -89,7 +90,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 116, 0)
 
 [node name="Words" type="CanvasLayer" parent="."]
 
-[node name="Keys" type="Label" parent="Words"]
+[node name="Keys" type="Control" parent="Words"]
+mouse_filter = 2
+script = ExtResource("keyline")
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -97,4 +100,3 @@ anchor_bottom = 1.0
 offset_top = -52.0
 offset_bottom = -18.0
 label_settings = SubResource("keys")
-horizontal_alignment = 1

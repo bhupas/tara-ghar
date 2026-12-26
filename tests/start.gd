@@ -26,7 +26,7 @@ func _ready() -> void:
 	if main.ui.mode != "play": return _end(false, "the letter does not go away")
 	var from := main.bike.global_position
 	Input.action_press("forward")
-	await _wait(1.5); await _picture("start2"); var hint: Label = main.ui.get_node("Hud/Guide/Hint"); var first := hint.text
+	await _wait(1.5); await _picture("start2"); var hint: KeyLine = main.ui.get_node("Hud/Guide/Hint"); var first := hint.text
 	await _wait(4.0); await _picture("start3")
 	Input.action_release("forward")
 	var gone := main.bike.global_position.distance_to(from)
