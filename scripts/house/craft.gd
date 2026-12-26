@@ -79,8 +79,9 @@ func _input(event: InputEvent) -> void:
 
 ## a finger that taps anywhere (touch.gd)
 func tap(_where: Vector2) -> void: if is_processing(): use()
+func touch(_where: Vector2) -> void: pass                    ## it lands
 
 func _show_keys(use_word := "use", jump_word := "jump") -> void:
-	$Words/Keys.text = "%s{use} %s      {jump} %s" % [words.hand + "      " if words.hand else "", words[use_word], words[jump_word]]
+	$Words/Keys.text = words.hand + "      " + words[use_word] + "      " + words[jump_word]
 
 func _wait(seconds: float) -> void: await get_tree().create_timer(seconds, false).timeout

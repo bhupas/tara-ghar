@@ -4,6 +4,7 @@ class_name Options extends GridContainer
 const ROWS := [["Sound", "Master", 0.0, 1.0], ["Music", "Music", 0.0, 1.0], ["Mouse speed", "look", 0.3, 2.5], ["Picture", "quality"]]
 
 func _ready() -> void:
+	if Touch.on: add_theme_constant_override("v_separation", 6)
 	for row: Array in ROWS:
 		var key: String = row[1]
 		var name_label := Label.new()
@@ -19,7 +20,8 @@ func _ready() -> void:
 			control = OptionButton.new()
 			for q: String in ["Fast", "Normal", "Beautiful"]: control.add_item(q)
 			control.selected = Settings.values[key]
+			if Touch.on: control.get_popup().add_theme_font_size_override("font_size", 44); control.get_popup().add_theme_constant_override("v_separation", 52)
 			visibility_changed.connect(func() -> void: control.selected = Settings.values[key])          # the game may have chosen since
 			control.item_selected.connect(func(i: int) -> void: Settings.put(key, i, get_tree()))
-		control.custom_minimum_size = Vector2(380, 44)
+		control.custom_minimum_size = Vector2(380, 86 if Touch.on else 44)
 		add_child(control)

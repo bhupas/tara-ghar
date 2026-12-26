@@ -1,4 +1,5 @@
 {
+"more": " and %d more",
 "hint": "Click where you want to go. The small map will show it too.",
 "hint_touch": "Tap where you want to go. The small map will show it too.",
 "mark": "Your mark: %s, %s away.",

@@ -185,15 +185,17 @@ func _fill_book() -> void:
 	var step := Story.step
 	$Book/Page/Chapter.text = step.chapter
 	$Book/Page/Left/Goals.text = "%s\n\nToday\n%s\n\nI wonder\n%s" % [step.big, step.today, step.wonder]
-	var wishes := _wishes()
-	$Book/Page/Left/Wishes.text = "Somebody could use a hand\n" + "\n".join(wishes.slice(0, 2).map(func(ask: Dictionary) -> String: return ask.today + ".")) if wishes else ""
-	if wishes.size() > 2: $Book/Page/Left/Wishes.text += "\n%d more: the dots on the map." % (wishes.size() - 2)
+	var wishes := _wishes(); var left: Control = $Book/Page/Left; var room: float = $Book/Page/Lamps.position.y - left.position.y - 14.0 - _high(left.get_node("Goals"))
+	for n: int in [2, 1, 0]:          # as many of them as there is room for above the lamps
+		var rest := wishes.size() - n
+		$Book/Page/Left/Wishes.text = "\n".join(["Somebody could use a hand"] + wishes.slice(0, n).map(func(ask: Dictionary) -> String: return ask.today + ".") + (["%d %s: the dots on the map." % [rest, "more" if n else "places" if rest > 1 else "place"]] if rest > 0 else [])) if wishes else ""
+		if _high($Book/Page/Left/Wishes) < room: break
 	$Book/Page/Map/Marks.queue_redraw()
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
 	var bag := []
 	for item: String in Game.items:
 		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)) and not item.begins_with("decor_"): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
-	$Book/Page/Bag.text = "In my bag: " + (", ".join(bag) if bag else "nothing but the letter")
+	$Book/Page/Bag.text = "In my bag: " + (_some(bag, 9) if bag else "nothing but the letter")
 	var called := Story.cat_names()
 	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
 	var at := player.rig.global_position
@@ -235,10 +237,18 @@ func _fill_house() -> void:
 	for what: String in words.stock: stock += "%s: %s\n   %s\n" % [words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
 	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28]" + stock + "[/font_size]\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
 
+## How high its words stand, also before the page is open.
+func _high(words: Label) -> float:
+	var look := words.label_settings; var line_ := look.font.get_height(look.font_size)
+	return look.font.get_multiline_string_size(words.text, 0, words.custom_minimum_size.x, look.font_size).y / line_ * (line_ + look.line_spacing)
+
+## A full bag does not run off the page.
+func _some(all: Array, most: int) -> String: return ", ".join(all.slice(0, most)) + (_map.more % (all.size() - most) if all.size() > most else "")
+
 func _farms(item: String) -> bool: return item.begins_with("seed_") or item in Market.goods.sell or item in Farm.data.animals or item in ["compost", "hay"]
 
 func _fill_farm() -> void:
-	var words: Dictionary = Farm.data.words; var crops: Dictionary = Farm.data.crops; var head := "[font_size=38]%s[/font_size]\n"; var cell := "[cell padding=0,0,18,0]%s[/cell]"; var pale := "[color=#7a5c48]%s[/color]"
+	var words: Dictionary = Farm.data.words; var crops: Dictionary = Farm.data.crops; var head := "[font_size=38]%s[/font_size]\n"; var cell := "[cell padding=0,0,9,0]%s[/cell]"; var pale := "[color=#7a5c48]%s[/color]"
 	if _page == 1:
 		var next := Story.asks.filter(func(ask: Dictionary) -> bool: return ask.has("farm") and Story.is_open(ask)).slice(0, 3).map(func(ask: Dictionary) -> String: return "• %s." % ask.today)
 		var beasts := []
@@ -250,11 +260,11 @@ func _fill_farm() -> void:
 		var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 		var rows := "".join(words.head.map(func(title: String) -> String: return cell % (pale % title))); var tally: Dictionary = Game.flags.get("tally", {})
 		for crop: String in crops: for it: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += cell % it
-		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=24][table=5]" + rows + "[/table][/font_size]\n" + head % words.bag + "[font_size=22]%s[/font_size]" % ", ".join(bag if bag else [words.bag_empty])
+		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=27][table=5]" + rows + "[/table]\n[/font_size]\n" + head % words.bag + "[font_size=27]%s[/font_size]" % (_some(bag, 13) if bag else words.bag_empty)
 	else:
 		var sides := ["", ""]
 		for place: String in Farm.data.makers:
-			var side := int(place in ["needles", "hearth"]); sides[side] += head % (Farm.data.makers[place].name.capitalize() + ("" if Farm.owns(place) else "  [font_size=24]%s[/font_size]" % (pale % words.buy)))
+			var side := int(place in ["needles", "hearth"]); sides[side] += head % (Farm.data.makers[place].name.capitalize() + ("" if Farm.owns(place) else "  [font_size=27]%s[/font_size]" % (pale % words.buy)))
 			for what: String in Farm.data.makes: if Farm.data.makes[what].maker == place: sides[side] += "%s, %d\n   %s\n" % [Market.goods.sell[what].one, Farm.worth(what), pale % Farm.recipe(what)]
 			sides[side] += "\n"
 		$Book/Page/Farm/Left.text = sides[0]; $Book/Page/Farm/Right.text = sides[1]
@@ -298,16 +308,16 @@ func nearest_open() -> Vector3:
 ## ponytail: a controller has no pointer, so it cannot set marks. Give it one if somebody misses it.
 func tap_book(at: Vector2) -> void:
 	var map: Control = $Book/Page/Map
-	if $Book/Page/Turn.visible and $Book/Page/Turn.get_global_rect().grow(16.0).has_point(at): turn_page(); return
+	if $Book/Page/Turn.visible and turn_room().has_point(at): turn_page(); return
 	if $Book/Page/Farm.visible or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return
-	var here := at - map.get_global_rect().position; var old: Array = Game.flags.get("mark", [])
-	if old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < 16.0:
+	var here := map.get_global_transform().affine_inverse() * at; var reach := 45.0 if Touch.on else 16.0; var old: Array = Game.flags.get("mark", [])
+	if old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < reach:
 		Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
 		var spot := (here / map.size - Vector2(0.5, 0.5)) * Ground.SIZE * 0.86
-		var words: String = _map.open if _known(spot) else _map.blank; var near := 16.0; var spots := _spots()
+		var words: String = _map.open if _known(spot) else _map.blank; var near := reach; var spots := _spots()
 		for other: Vector2 in spots:
 			if here.distance_to(_on_map(other)) < near: near = here.distance_to(_on_map(other)); spot = other; words = spots[other]
 		Game.flags.mark = [spot.x, spot.y]
@@ -321,6 +331,9 @@ static func place(id: String) -> Vector3:
 	for home: Dictionary in Ground.world.homes:
 		if home.id == id: return Vector3(home.x, home.y, home.z)
 	return Vector3.ZERO
+
+## A finger needs more room than an arrow.
+func turn_room() -> Rect2: return $Book/Page/Turn.get_global_rect().grow(36.0 if Touch.on else 16.0)
 
 func _pin(pin: Control, at: Vector2) -> void:
 	pin.pivot_offset = pin.size / 2.0

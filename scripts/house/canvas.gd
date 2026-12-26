@@ -23,7 +23,7 @@ var _stamps := {}
 
 func _ready() -> void:
 	visible = false; set_process(false); set_process_input(false); sheet.texture = _shown
-	for i in COLOURS.size(): $Page/Colours.get_child(i).self_modulate = Color(COLOURS[i])
+	for i in COLOURS.size(): $Page/Colours.get_child(i).self_modulate = Color(COLOURS[i]).lightened(0.2 if i == 0 else 0.0)          # ink on a dark page would not be seen
 	Story.moment.connect(func(what: String) -> void: if what == "easel": open())
 	Game.loaded.connect(_on_easel); _on_easel.call_deferred()
 
@@ -87,7 +87,11 @@ func _press() -> void:
 	for i in BRUSHES.size(): if _is_at($Page/Brushes.get_child(i)): brush = i; Sound.play("tap", null, -12.0)
 	for button: Control in $Page/Does.get_children(): if _is_at(button): Sound.play("paper", null, -8.0); call(button.name.to_lower()); return
 
-func _is_at(what: Control) -> bool: return what.get_global_rect().grow(6.0).has_point(at)
+## Where one may touch it. A thin brush is hard to hit, so each has the same room.
+func room(what: Control) -> Rect2:
+	var box := what.get_global_rect()
+	return Rect2(box.get_center() - Vector2(72, 50), Vector2(144, 100)) if what.get_parent().name == "Brushes" else box.grow(6.0)
+func _is_at(what: Control) -> bool: return room(what).has_point(at)
 func _lift() -> void: _down = false; _last = Vector2.INF
 func _on_paper() -> Vector2: return (at - sheet.global_position) / sheet.size * Vector2(SIZE)
 

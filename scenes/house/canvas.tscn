@@ -221,40 +221,40 @@ theme_override_styles/panel = SubResource("drop")
 
 [node name="Brushes" type="Control" parent="Page"]
 offset_left = 590
-offset_top = -420
-offset_right = 870
-offset_bottom = -280
+offset_top = -446
+offset_right = 882
+offset_bottom = -246
 mouse_filter = 2
 
 [node name="B1" type="Panel" parent="Page/Brushes"]
-offset_left = 11
-offset_top = 45
-offset_right = 29
-offset_bottom = 63
+offset_left = 64
+offset_top = 41
+offset_right = 82
+offset_bottom = 59
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
 [node name="B2" type="Panel" parent="Page/Brushes"]
-offset_left = 54
-offset_top = 36
-offset_right = 90
-offset_bottom = 72
+offset_left = 201
+offset_top = 32
+offset_right = 237
+offset_bottom = 68
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
 [node name="B3" type="Panel" parent="Page/Brushes"]
-offset_left = 111
-offset_top = 23
-offset_right = 173
-offset_bottom = 85
+offset_left = 42
+offset_top = 119
+offset_right = 104
+offset_bottom = 181
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
 [node name="B4" type="Panel" parent="Page/Brushes"]
-offset_left = 192
-offset_top = 4
-offset_right = 292
-offset_bottom = 104
+offset_left = 169
+offset_top = 100
+offset_right = 269
+offset_bottom = 200
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 

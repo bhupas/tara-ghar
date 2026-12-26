@@ -81,7 +81,7 @@ func test_the_spark_leads_through_the_work() -> void:
 func test_the_market_sells_for_the_house() -> void:
 	Game.give("rupees", 40); check(Market.buy("decor_lime_ochre") and Game.count("decor_lime_ochre") == 1 and Game.count("rupees") == 20, "a pot of colour"); check(not Market.buy("decor_lime_sky"), "too dear")
 	check(Home.owned() == ["lime_ochre"] and "chest" in Home.rule("home_chest").prompt.to_lower() or Home.rule("home_chest").do, "in the chest: %s" % [Home.rule("home_chest")]); var talk := Home.talk("chest"); check(talk.choose.size() == 2 and talk.choose[0].do == ["home:hold_lime_ochre"], "%s" % [talk.choose])
-	check(Market.talk("home").choose.size() <= Farm.PAGE + 4, "in pages"); Game.give("scarf"); check(Home.talk("chest").choose[0].do == ["home:own_scarf"], "what you knitted comes first")
+	check(Market.talk("home").choose.size() <= Farm.many() + 4, "in pages"); Game.give("scarf"); check(Home.talk("chest").choose[0].do == ["home:own_scarf"], "what you knitted comes first")
 
 func _floor() -> DustyFloor:
 	var floor := DustyFloor.new(); floor.id = "home_floor_library"; var shape := CollisionShape3D.new(); shape.name = "Shape"; shape.shape = BoxShape3D.new(); shape.shape.size = Vector3(4, 0.05, 5); shape.position = Vector3(2, -0.025, -2.5); floor.add_child(shape); add_child(floor); return floor

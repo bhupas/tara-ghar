@@ -24,6 +24,8 @@ func work(delta: float) -> void:
 	$Ring.scale = Vector3.ONE * (lerpf(0.105, 0.052, _phase)); $Ring.transparency = 1.0 - 0.9 * smoothstep(0.0, 0.7, _phase)
 
 func use() -> void: pressed.emit()
+func touch(_where: Vector2) -> void: if is_processing(): use()          # with the beat, not when the finger leaves
+func tap(_where: Vector2) -> void: pass
 func enough() -> void: _by_pema = true; pressed.emit()        ## she folds the rest
 
 func _pressed(quick := 0.12) -> void:
@@ -37,7 +39,7 @@ func _all() -> void:
 		var mesh := ArrayMesh.new(); momo.mesh = mesh; var folds := []
 		shape(folds, 0.0, mesh); momo.position = $Dough.position; Sound.play("cloth", momo.global_position, -12.0)
 		await _to(momo, Vector3.ZERO, 0.45, 0.05)
-		_show_keys("fill"); await _pressed()
+		_show_keys(); await _pressed()
 		$Filling.visible = true; $Filling.position = Vector3(0, 0.1, 0); $Filling.scale = Vector3.ONE
 		var drop := create_tween(); drop.tween_property($Filling, "position:y", 0.012, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); await drop.finished
 		Sound.play("plop", momo.global_position, -14.0)

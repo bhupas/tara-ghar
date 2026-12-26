@@ -1,6 +1,7 @@
 class_name KeyLine extends Control
 ## A line of words with keys in it. "{use} Put down   {jump} Back" shows E and Space as the caps of keys, the round buttons of a controller,
 ## or the buttons on the glass, whatever was touched last (data/keys.json). Three spaces make a wide gap. {-use} is a key that does nothing just now, {anything else} a button with these words.
+## {use:Keep} keep it: on the glass the round button is called Keep while the line stands there, and what begins with it needs no words in the line.
 
 const PAPER := Color("#f6ead0")
 const EDGE := Color("#a87c4f")
@@ -12,6 +13,7 @@ static var pad := false              ## a controller was touched last
 @export var centre := true
 @export var ribbon: StyleBox         ## what lies behind the line
 @export_multiline var text := "": set = _set_text
+var says := {}                      ## {"use": "Keep"}: names for the round buttons
 var _parts := []                     ## [what: "word", "cap", "gap"; words; width; clear]
 var _wide := 0.0
 
@@ -27,17 +29,26 @@ static func heard(event: InputEvent, tree: SceneTree) -> void:
 
 func _ready() -> void: add_to_group("key_lines"); refresh()
 
+## What the round buttons on the glass are called just now, by all the lines one can see.
+static func names_now(tree: SceneTree) -> Dictionary:
+	var all := {}
+	for line: KeyLine in tree.get_nodes_in_group("key_lines"): if line.says and line.is_visible_in_tree(): all.merge(line.says)
+	return all
+
 func _set_text(value: String) -> void:
 	if value == text: return
 	text = value
 	if is_inside_tree(): refresh()
 
 func refresh() -> void:
+	says.clear(); var shown := text
+	for named in RegEx.create_from_string("\\{(use|jump):([^}]+)\\}").search_all(text): says[named.get_string(1)] = named.get_string(2)
+	if device() == 2: shown = "      ".join(Array(text.split("   ", false)).filter(func(part: String) -> bool: return not (part.strip_edges().begins_with("{use:") or part.strip_edges().begins_with("{jump:"))))
 	_parts.clear(); var font := label_settings.font; var high := label_settings.font_size; var clear := 1.0
-	for piece in RegEx.create_from_string("\\{[^}]+\\}|\\s{3,}|(?:(?!\\{|\\s{3,}).)+").search_all(text):
+	for piece in RegEx.create_from_string("\\{[^}]+\\}|\\s{3,}|(?:(?!\\{|\\s{3,}).)+").search_all(shown):
 		var words := piece.get_string()
 		if words.begins_with("{"):
-			clear = 0.35 if words[1] == "-" else 1.0; var key := words.lstrip("{-").rstrip("}"); var names: Variant = NAMES[key][device()] if key in NAMES else key
+			clear = 0.35 if words[1] == "-" else 1.0; var key := words.lstrip("{-").rstrip("}").get_slice(":", 0); var names: Variant = says[key] if key in says and device() == 2 else NAMES[key][device()] if key in NAMES else key
 			for one: String in names if names is Array else [names]:
 				_add("cap", one, maxf(font.get_string_size(one, 0, -1, _small()).x + high * (0.75 if one.length() > 1 else 0.4), high * 1.3) + high * 0.16, clear)
 			_add("gap", "", high * 0.28, clear)

@@ -13,6 +13,7 @@ func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
 	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
+	if Touch.on: for part: Control in [$Buttons, $Options]: part.scale = Vector2.ONE * Touch.BIGGER
 	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
 	$Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_go.bind(true))

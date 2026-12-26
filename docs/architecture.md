@@ -51,6 +51,7 @@ Need a change in someone else's file? Do not make it. Put it in your report.
 - **Keys in words:** `KeyLine` (`scripts/key_line.gd`) draws a line of words with keys in it: `"{use} Put down   {jump} Back"`. It shows
   caps for a keyboard, round buttons for a controller and the names of the buttons on the glass, whichever was touched last
   (`data/keys.json`). Never write a letter of a key into a text.
+  `{use:Keep} keep it` also names the round button on the glass: there the button says "Keep" and the line leaves it out. In the mode `game` only the buttons a line names are shown.
 - **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).
 
 ## The house is cleaned, mended and furnished by hand
@@ -106,6 +107,7 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
   With fingers you look down from the seat `Above`: the points are at least 150 units (9 mm on a phone) apart, a finger slides the pieces, and `ui.speak_aside()` puts the words beside the board.
 - Touch: `scripts/touch.gd` (in main.tscn) presses the same actions as keys and pads do, and turns the right thumb into `InputEventMouseMotion`. A mini-game that uses only `use`, `jump`,
   the four directions and mouse motion works on a phone by itself; skip motion from `InputEvent.DEVICE_ID_EMULATION`. `Touch.on` says whether somebody plays with fingers; `ui._key()` then gives words instead of keys.
+  A phone is about 68 mm high and 1080 units: letters at least 30 units, things to touch at least 100. `tests/phone_test.tscn` opens every screen and measures both, and that no words lie over others: add a new screen there.
 - **The village changes** with the number of lamps lit: numbers only in `scripts/village/shown.gd` (7 fruit, 9 cloth, 12 pots
   and the evening fire, 16 lights over the lane, 20, 40 and 60 a family comes home). The notice board tells each as news
   (`"news"` in `data/market.json`); a new number needs a new line there, a test checks it.

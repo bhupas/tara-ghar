@@ -16,8 +16,8 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	await _wait(1.3)
 	_true(not Touch.on, "no thumbs on a computer until somebody touches the screen")
-	await _tap(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them")
-	_true(ui.mode == "play", "a tap puts the letter away (%s)" % ui.mode)
+	await _slow(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them")
+	_true(ui.mode == "play", "a slow tap that slips a little puts the letter away (%s)" % ui.mode)
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
 	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 
@@ -45,19 +45,20 @@ func _ready() -> void:
 	Story.say(who); await _wait(0.5); _true(ui.mode == "talk", "somebody talks")
 	for i in 40:
 		if ui.answers.get_child_count(): break
-		await _tap(Vector2(900, 300)); await _wait(0.2)
+		await _slow(Vector2(900, 300)); await _wait(0.2)
 	await _wait(0.3); if ui.line.visible_ratio < 1.0: await _tap(Vector2(900, 300)); await _wait(0.3)
 	_true(ui.answers.get_child_count() > 1, "tapping reads on to the answers of %s" % who); await _shot("talk")
 	await _tap(Vector2(900, 200)); _true(ui.mode == "talk" and Story.talk.get("choose", []).size() > 1, "a tap beside the answers chooses nothing")
 	var chosen := [-1]; var last: Control = ui.answers.get_child(ui.answers.get_child_count() - 1); var count: int = ui.answers.get_child_count()
 	Story.talk_changed.connect(func(_talk: Dictionary) -> void: chosen[0] = ui._chosen, CONNECT_ONE_SHOT)
-	await _tap(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
+	await _slow(last.get_global_rect().get_center()); await _wait(0.3); _true(chosen[0] == count - 1, "a tap on an answer chooses it (%d of %d)" % [chosen[0], count]); print("talked: ", who)
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
-	await _board(ui, player); await _wing(ui, player)
+	await _board(ui, player); await _wing(ui, player); await _crafts(ui)
 	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
 	var map: Rect2 = ui.get_node("Book/Page/Map").get_global_rect(); await _tap(map.position + map.size * 0.4)
-	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _tap(map.position + map.size * 0.4); _true(not Game.flags.get("mark"), "one more takes it away")
+	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _slow(map.position + map.size * 0.4 + Vector2(20, -25)); _true(not Game.flags.get("mark"), "one more near it takes it away")
+	var spot: Vector2 = ui._spots().keys()[0]; await _tap(ui.get_node("Book/Page/Map").get_global_transform() * ui._on_map(spot) + Vector2(24, 20)); _true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(spot) < 1.0, "a tap 2 mm beside a place means that place"); Game.flags.erase("mark")
 	Game.set_flag("has_seeds"); ui._show_page(0); for page in [1, 2, 0]: await _tap(ui.get_node("Book/Page/Turn").get_global_rect().get_center()); _true(ui.mode == "book" and ui._page == page, "a tap on the words below turns to page %d" % page)
 	await _tap(map.position - Vector2(40, 0)); _true(ui.mode == "play", "and a tap beside the map closes the book")
 	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); _true(ui.mode == "book", "a tap on the small map opens it again"); await _tap(map.position - Vector2(40, 0))
@@ -115,6 +116,20 @@ func _wing(ui: UI, player: Player) -> void:
 	_finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 700)); await _wait(0.2); _true(absf(angle_difference(player.yaw, wing.air.yaw)) > 0.2, "while the other looks round"); _finger(2, false, Vector2(1100, 700)); _finger(0, false, Vector2(190, 800))
 	wing._home(); Story.step = step; await _wait(0.3); _true(ui.mode == "play", "and back on your feet")
 
+## At a craft every finger is your hand, wherever it lands, and a momo is folded the moment you touch it.
+func _crafts(ui: UI) -> void:
+	for id: String in ["pottery", "momo"]:
+		var craft: Craft = main.find_children("*", "Craft", true, false).filter(func(one: Craft) -> bool: return one.id == id)[0]
+		Story.moment.emit(id); await _until(func() -> bool: return craft.is_processing() and ui.get_node("Fade").color.a < 0.05, 9.0, id + " begins"); await _wait(1.8)
+		if craft is Pottery:
+			var tall: float = craft.tall; _finger(0, true, Vector2(500, 800)); await _move(0, Vector2(500, 800), Vector2(500, 500)); await _wait(0.1); _true(craft.tall > tall + 0.01, "a finger at the left draws the clay up too (%.3f)" % (craft.tall - tall))
+			tall = craft.tall; await _wait(0.5); _true(is_equal_approx(craft.tall, tall), "and holds it when it rests"); _finger(0, false, Vector2(500, 500)); await _wait(0.1)
+			craft.wet = 0.2; await _tap(Vector2(500, 500)); _true(craft.wet > 0.9, "a tap is water")
+		else:
+			_finger(0, true, Vector2(900, 500)); await _until(func() -> bool: return craft._beating, 2.0, "the filling comes as you touch"); _finger(0, false, Vector2(900, 500)); await _wait(0.3); _true(craft.made.is_empty() and craft._beating and craft._phase > 0.2, "letting go does nothing")
+		await _tap(_button("jump")); await _until(func() -> bool: return not Story.talk.is_empty(), 45.0, id + " ends")
+		for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 
 func _finger(index: int, down: bool, at: Vector2) -> void:
@@ -127,6 +142,9 @@ func _move(index: int, from: Vector2, to: Vector2) -> void:
 		Input.parse_input_event(event); await get_tree().process_frame
 
 func _tap(at: Vector2) -> void: _finger(0, true, at); await _wait(0.08); _finger(0, false, at); await _wait(0.12)
+
+## How people really tap: it takes a while, and slips.
+func _slow(at: Vector2) -> void: _finger(0, true, at); await _wait(0.7); await _move(0, at, at + Vector2(24, 18)); _finger(0, false, at + Vector2(24, 18)); await _wait(0.12)
 
 func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout
 

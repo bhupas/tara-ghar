@@ -8,7 +8,7 @@ static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("r
 const TREATS := 1.7             ## a wish pays so many times the price
 const SEASON_DAYS := 8          ## after the end of the story
 const YEAR := {"winter": "spring", "spring": "monsoon", "monsoon": "autumn", "autumn": "winter", "dashain": "winter", "tihar": "winter"}
-const PAGE := 7                 ## so many answers at once
+static func many() -> int: return 5 if Touch.on else 7          ## so many answers at once: fingers need more room
 
 static func season() -> String: return "autumn" if Season.now() in ["dashain", "tihar"] else Season.now()
 static func grows_now(crop: String) -> bool: return season() in data.crops[crop].seasons
@@ -145,7 +145,7 @@ static func recipe(what: String, times := 1) -> String:
 	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
 
 ## Long lists come in pages.
-static func page(answers: Array, go: String, from: int, most := PAGE) -> Array:
+static func page(answers: Array, go: String, from: int, most := many()) -> Array:
 	if answers.size() <= most + 1: return answers
 	return answers.slice(from, from + most) + [{"text": data.words.more, "go": "%s:%d" % [go, from + most if from + most < answers.size() else 0]}]
 

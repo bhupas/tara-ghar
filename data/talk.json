@@ -60,8 +60,8 @@
  "nobody": ["Nobody wins. The tea is cold and we are both right."]
 },
 "fish": {
- "cast": "Cast", "wait": "wait for the float to go under      {use} pull the line in", "bite": "{use} Now!", "pull": "hold {use}: pull while it rests      let go while it runs",
- "keep": "{use} keep it      {jump} let it go", "take": "{use} take it", "goes_back": "{use} let it go", "best": "The biggest so far",
+ "cast": "Cast", "wait": "wait for the float to go under      {use:Pull in} pull the line in", "bite": "Now! {use:Pull}", "pull": "hold {use:Pull}: pull while it rests      let go while it runs",
+ "keep": "{use:Keep} keep it      {jump:Let go} let it go", "take": "{use:Take} take it", "goes_back": "{use:Let go} let it go", "best": "The biggest so far",
  "names": {"asala": "Asala", "katle": "Katle", "sidra": "A little sidra", "sahar": "Sahar, the golden mahseer"},
  "found": {"slipper": "A slipper. The left one.", "ball": "A football, full of river"},
  "nibble": ["That was a nibble. A nibble is only a question.", "He is reading the timetable. Wait.", "Not yet. He has not found his seat."],
@@ -76,18 +76,18 @@
  "paid": ["There. He has paid. Go and see."]
 },
 "kite": {
- "take": "Take the kite", "back": "Put it back", "ready": "{use} let it go into the wind",
- "fly": "hold {use} let out string      {jump} pull      {back} wind it in", "lull": "the wind sleeps      {jump} pull", "wind_in": "it stands      {back} wind it in",
+ "take": "Take the kite", "back": "Put it back", "ready": "{use:Let fly} let it go into the wind",
+ "fly": "hold {use:Let out} for more string      {jump:Pull} pull      {back} wind it in", "lull": "the wind sleeps      {use:Let out} for more string      {jump:Pull} pull", "wind_in": "it stands      {back} wind it in",
  "stands": "Sixty metres of string, and it stands",
  "fell": ["It lies in the grass. That is where kites rest.", "The wind has changed its mind. It will change it again.", "Down. The grass has caught it."]
 },
 "swing": {
- "keys": "{use} when it hangs still: swing higher      {jump} let it come to rest", "now": "{use} Now!      {jump} let it come to rest", "slow": "it comes to rest",
+ "keys": "every time it hangs still: {use:Swing}      {jump:Stop} let it come to rest", "now": "Now! {use:Swing}      {jump:Stop} let it come to rest", "slow": "it comes to rest",
  "off": ["Off the earth, once", "Off the earth, twice", "Off the earth, three times"]
 },
 "wing": {
  "read": "Read the note on the cloth", "take": "Take the wing", "back": "Fold it up", 
- "run": "{forward} run down the hill      {use} leave it here", "fly": "{sides} turn      {forward} faster      {back} slower, and down"
+ "run": "{forward} run down the hill      {use:Leave} leave it here", "fly": "{sides} turn      {forward} faster      {back} slower, and down"
 },
 "talks": {
 "wing": {"lines": [["note", "Pinned to the cloth: Run until the hill ends. It always comes home by itself, I have not found out how. Anju"]]},

@@ -90,8 +90,8 @@ func test_the_year_goes_round_after_the_story() -> void:
 
 func test_long_lists_have_pages() -> void:
 	for what: String in Farm.data.crops: Game.give(what, 3)
-	var first := Farm.talk("crate"); check(first.choose.size() == Farm.PAGE + 2 and first.choose[-2].go == "farm_crate:7", "%s" % [first.choose]); check(Farm.talk("crate:7").choose[-2].go == "farm_crate:0", "and back to the first")
-	check(Market.talk("sell").choose.size() <= Farm.PAGE + 2 and Market.talk("buy:7").choose.size() <= Farm.PAGE + 4, "at the market too")
+	var first := Farm.talk("crate"); check(first.choose.size() == Farm.many() + 2 and first.choose[-2].go == "farm_crate:7", "%s" % [first.choose]); check(Farm.talk("crate:7").choose[-2].go == "farm_crate:0", "and back to the first")
+	check(Market.talk("sell").choose.size() <= Farm.many() + 2 and Market.talk("buy:7").choose.size() <= Farm.many() + 4, "at the market too")
 
 ## Her saved game must never be lost by an update. This file was written by version 0.9.
 func test_a_game_saved_by_version_0_9_goes_on() -> void:
