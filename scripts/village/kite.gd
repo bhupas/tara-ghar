@@ -133,4 +133,4 @@ func _draw(delta: float) -> void:
 		mesh.surface_add_vertex(hand.lerp(end, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t))
 	mesh.surface_end(); $String.visible = true
 
-func _hint(text: String) -> void: $Words/Keys.text = text.replace("{use}", ui._key("use")).replace("{jump}", ui._key("jump")).replace("{back}", words.keys[ui._key("use")])
+func _hint(text: String) -> void: $Words/Keys.text = text

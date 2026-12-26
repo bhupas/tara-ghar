@@ -44,7 +44,7 @@ func _mend() -> void:
 		var kind: String = Home.data.mends[id].kind; if kind in seen or Home.data.mends[id].room not in ["living", "kitchen", "bedroom", "outside", "bathroom"]: continue
 		seen[kind] = true; await _at("home_mend_" + id); await _shot("mend_%s_1" % kind); await _tap("use"); await _shot("mend_%s_2" % kind)
 		for i in Home.pieces.get(id, 3) - 1: await _tap("use")
-		await _wait(0.6); _true(Game.has_flag("mended_" + id), "%s is mended with %d pieces" % [id, Home.pieces.get(id, 0)]); await _shot("mend_%s_3" % kind)
+		await _wait(0.6); _true(Game.has_flag("mended_" + id), "%s is mended with %d of %d pieces, looking at %s" % [id, Game.flags.get("mend_" + id, 0), Home.pieces.get(id, 0), main.player.aim_prompt]); await _shot("mend_%s_3" % kind)
 
 ## Out of the chest, down, up again, turned, and somewhere else.
 func _chest() -> void:

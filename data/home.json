@@ -34,7 +34,7 @@
   "mud": "Dig some mud", "mud_full": "Both hands are full of mud", "slates": "Take two slates", "slates_full": "Four slates are heavy enough",
   "own": {"scarf": ["scarf_hanging", "A scarf I knitted, for the wall"], "garland": ["marigold_string", "A garland I made, for the wall"]},
   "chest": "Things for the house", "chest_empty": "Empty. Suntali sells things for the house at the market", "chest_line": "What goes where?", "chest_done": "Close the chest",
-  "easel": "Paint a picture", "paint_keys": "Hold the left button and paint.   Wheel: brush   F: colour   Space: take back   Esc: leave", "paint_touch": "Paint with your finger", "paint_full": "There are thirty pictures. No more frames", "picture": "my picture no. %d", "lime": "lime wash, %s",
+  "easel": "Paint a picture", "paint_keys": ["hold {left} paint      {wheel} brush      {bell} colour      {jump} take back      {pause} leave", "{walk} move the brush      hold {use} paint      {bell} colour      {jump} take back      {pause} leave", "Paint with your finger"], "paint_full": "There are thirty pictures. No more frames", "picture": "my picture no. %d", "lime": "lime wash, %s",
   "put": "Put down", "hang": "Hang up", "paint": "Paint", "turn": "Turn", "away": "Back into the chest", "move": "Move",
   "saw": "Saw a log into planks", "saw_none": "Needs a log from the wall"
 },

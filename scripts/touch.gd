@@ -46,7 +46,7 @@ func _buttons() -> Array:
 	if ui.mode == "game": return [all[0], ["use", "Use", end - Vector2(180, 170), 96.0], ["jump", "Jump", end - Vector2(385, 110), 68.0]]
 	if ui.mode != "play": return []
 	var riding := player.bike != null
-	all.append(["use", "Get off" if riding else "Put" if Decor.held else "Use", end - Vector2(180, 170), 96.0])
+	all.append(["use", "Get off" if riding else ui.put_word() if Decor.held else "Use", end - Vector2(180, 170), 96.0])
 	all.append(["jump", "Back" if Decor.held else "Stand up" if player.seat else "Hop" if riding else "Jump", end - Vector2(385, 110), 68.0])
 	if riding or ui.other(): all.append(["bell", "Bell" if riding else ui.other(), end - Vector2(150, 390), 60.0])
 	return all
@@ -71,7 +71,7 @@ func _down(finger: int, at: Vector2) -> void:
 
 func _drag(event: InputEventScreenDrag) -> void:
 	if _does[event.index] == "stick": _push((event.position - _began[event.index][0]) / PUSH)
-	elif _does[event.index] == "look":
+	elif _does[event.index] == "look" or _does[event.index] == "use" and ui.mode == "play":          # sweep and look around with one thumb
 		var turn := InputEventMouseMotion.new(); turn.relative = event.relative * LOOK
 		get_viewport().push_input.call_deferred(turn, true)
 	pad.queue_redraw()
@@ -128,7 +128,7 @@ var _was := []
 func _process(_delta: float) -> void:
 	if not on: return
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
-	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.other(), Decor.held]
+	var now := [ui.mode, player.bike != null, player.seat != null, player.aim != null, ui.other(), Decor.held, Decor.fits]
 	if now == _was: return
 	if _was and now[0] != _was[0]: _let_go()
 	_was = now; pad.queue_redraw()
@@ -137,7 +137,7 @@ func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
 	for button: Array in _buttons():
 		var at: Vector2 = button[2]; var wide: float = button[3]; var held: bool = button[0] in _does.values()
-		var clear := 0.95 if held or button[0] == "use" and (player.aim or ui.mode == "game" or player.bike) else 0.55
+		var clear := 0.95 if held or button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) else 0.55
 		pad.draw_circle(at, wide, Color(0.07, 0.04, 0.06, 0.42 if held else 0.26), true, -1.0, true); pad.draw_circle(at, wide, Color(INK, clear * 0.8), false, 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 32 if wide > 90.0 else 25, Color(INK, clear))
 		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9), 4.0, true)

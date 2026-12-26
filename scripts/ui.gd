@@ -49,20 +49,22 @@ func other() -> String:
 	if Decor.held: return Home.data.words.turn if Home.thing(Decor.held).on not in ["wall", "paint"] else ""
 	return Home.data.words.move if player.aim is Decor.Piece else "Seeds" if chooses_seed() else ""
 
+## What Use does with the thing you hold: Put down, Hang up or Paint.
+func put_word() -> String: return Home.data.words[{"wall": "hang", "paint": "paint"}.get(Home.thing(Decor.held).on, "put")]
+
 func _on_aim(thing: Interactable, prompt: String) -> void:
-	var words: Dictionary = Home.data.words; var said := []; var second := other(); var on: String = Home.thing(Decor.held).on if Decor.held else ""
-	if Decor.held:
-		if Decor.fits: said.append([_key("use"), words.get({"wall": "hang", "paint": "paint"}.get(on, "put"))])
-		said.append([_key("jump"), words.away])
-	elif prompt: said.append(["" if not Story.acts(thing) else _key("use"), prompt])
-	if second: said.insert(mini(1, said.size()), [_key("bell"), second if not chooses_seed() else Bed.FARM.prompts.other])
-	if Touch.on: said = said.slice(0, 1 if prompt else 0)          # there the buttons say it
-	$Hud/Prompt.text = "        ".join(said.map(func(one: Array) -> String: return one[1] if Touch.on or one[0] == "" else "   ".join(one)))
+	var words: Dictionary = Home.data.words; var said := []; var second := other()
+	if Decor.held: said = [("{use} " if Decor.fits else "{-use} ") + put_word(), "{jump} " + words.away]
+	elif prompt: said = [("{use} " if Story.acts(thing) and not Touch.on else "") + prompt]
+	if second and not Touch.on: said.insert(mini(1, said.size()), "{bell} " + (second if not chooses_seed() else Bed.FARM.prompts.other))
+	$Hud/Hold.visible = Decor.held != ""; $Hud/Hold/Keys.visible = not Touch.on          # there the round buttons say it
+	if Decor.held: $Hud/Hold/Name.text = Home.title(Decor.held); $Hud/Hold/Keys.text = "      ".join(said); $Hud/Guide/Hint.text = ""
+	$Hud/Prompt.text = "" if Decor.held else "      ".join(said)
 
 func _set_mode(value: String) -> void:
 	mode = value
 	$Hud.visible = value in ["play", "talk"]
-	$Hud/Dot.visible = value == "play"; $Hud/Guide/Hint.visible = value == "play"
+	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
@@ -75,6 +77,7 @@ func _set_mode(value: String) -> void:
 	if value == "book": _fill_book()
 
 func _input(event: InputEvent) -> void:
+	KeyLine.heard(event, get_tree())
 	if event.is_echo(): return
 	if event.is_action_pressed("pause"):
 		match mode:
@@ -136,9 +139,8 @@ func _show_line() -> void:
 	_write(_lines.pop_front())
 	if _lines.is_empty() and "choose" in Story.talk:
 		for answer: Dictionary in Story.talk.choose:
-			var label := Label.new()
-			label.label_settings = $Hud/Prompt.label_settings
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var label := KeyLine.new()
+			label.label_settings = $Hud/Prompt.label_settings; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.set_meta("text", answer.text)
 			answers.add_child(label)
 		_choose(0)
@@ -154,8 +156,8 @@ func _write(said: Array) -> void:
 func _choose(i: int) -> void:
 	_chosen = wrapi(i, 0, answers.get_child_count())
 	for n in answers.get_child_count():
-		var label: Label = answers.get_child(n)
-		label.text = ("%s   " % _key("use") if n == _chosen and not Touch.on else "") + label.get_meta("text")
+		var label: KeyLine = answers.get_child(n)
+		label.text = ("{use} " if n == _chosen and not Touch.on else "") + label.get_meta("text")
 		label.modulate = Color(1.0, 0.86, 0.5) if n == _chosen or Touch.on else Color(1, 1, 1, 0.6)          # fingers choose for themselves
 
 func _next() -> void:
@@ -212,7 +214,7 @@ func _show_page(page: int) -> void:
 	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 if part.name == "Turn" else (part.name == "Farm") == (page > 0)
 	if page == 3: _fill_house()
 	elif page: _fill_farm()
-	$Book/Page/Turn.text = ("%s   %s" % [_key("bell"), Home.data.words.pages[PAGE_OF[_after(page)]]]).strip_edges()
+	$Book/Page/Turn.text = ("{%s}" if Touch.on else "{bell} %s") % Home.data.words.pages[PAGE_OF[_after(page)]]
 
 ## Room by room: what lies on it, what is broken, and where the material is.
 func _fill_house() -> void:
@@ -376,15 +378,9 @@ func show_letter(words := "", then := "Go and see") -> void:
 	if words: $Letter/Sheet/Words.text = words; $Letter/Sheet/Words.label_settings.font_size = 36
 	_since = 0.0
 	$Letter.modulate.a = 0.0
-	$Letter/Hint.text = "%s   %s" % ["Tap" if Touch.on else _key("use"), then]
+	$Letter/Hint.text = ("Tap   " if Touch.on else "{use} ") + then
 	move_child($Letter, -1)
 	create_tween().tween_property($Letter, "modulate:a", 1.0, 1.5)
-
-## The key or button that does this, for the last thing the player touched.
-func _key(action: String) -> String:
-	if Touch.on: return {"use": "Use:", "jump": "Jump:"}.get(action, "")
-	var pad := Input.get_connected_joypads().size() > 0
-	return {"use": "Ⓐ" if pad else "E", "jump": "Ⓧ" if pad else "Space", "bell": "L1" if pad else "F"}.get(action, "")
 
 func _apply() -> void:
 	$Hud/Minimap.visible = Settings.values.minimap

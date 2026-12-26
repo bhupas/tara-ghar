@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d1wm14bhe4rav"
-path="res://.godot/imported/CanvasAwake.glb-3f04ac0d771c51da3a267e6e70794f4c.scn"
+uid="uid://b3hvx3csc8jgv"
+path="res://.godot/imported/PaintingAwake.glb-07ecc12033cae9e968f0bc529db75ba6.scn"
 
 [deps]
 
-source_file="res://art/models/house/things/CanvasAwake.glb"
-dest_files=["res://.godot/imported/CanvasAwake.glb-3f04ac0d771c51da3a267e6e70794f4c.scn"]
+source_file="res://art/models/house/things/PaintingAwake.glb"
+dest_files=["res://.godot/imported/PaintingAwake.glb-07ecc12033cae9e968f0bc529db75ba6.scn"]
 
 [params]
 

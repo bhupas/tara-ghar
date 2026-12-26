@@ -122,7 +122,7 @@ func village() -> void:
 	for home: Dictionary in world.homes:
 		if ResourceLoader.exists(MODELS % ("home_" + home.id)): yard(home, homes)
 	between_the_two(homes); paws()
-	signposts()
+	signposts(); paw_boards()
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
@@ -280,6 +280,7 @@ func signposts() -> void:
 	for c: Dictionary in signs.crossings:
 		var at := Vector2(c.at[0], c.at[1]); var arms := []
 		for arm: Array in c.arms: arms.append([Vector2(arm[0], arm[1]), arm[2]])
+		for id: String in posts.keys(): if posts[id].at.distance_to(at) < 14.0 and posts[id].arms.size() == 1 and arms.any(func(arm: Array) -> bool: return arm[1] == posts[id].arms[0][1]): posts.erase(id)        # the crossing says it already
 		posts["crossing_%d_%d" % c.at] = {"at": at, "arms": arms, "along": Vector2(1, 0).rotated(hash(arms[0][1]) % 6)}
 	for id: String in posts:
 		var at: Vector2 = posts[id].at; var best := at; var room := 0.0
@@ -293,6 +294,17 @@ func signposts() -> void:
 				var text: Label3D = add(Label3D.new(), "Words_%d" % (back + 1), board)
 				text.text = signs.places[arm[1]]; text.font_size = 64; text.pixel_size = 0.0021; text.outline_size = 0; text.modulate = Color(0.93, 0.87, 0.72); text.double_sided = false
 				text.position = Vector3(0.5, 0.02, -0.045 if back else 0.045); text.rotation.y = PI * back; text.visibility_range_end = 30.0; text.width = 420; text.autowrap_mode = TextServer.AUTOWRAP_OFF
+
+## Small boards along the first ride, by whoever wrote the letter: [metres down the road, side, words]
+func paw_boards() -> void:
+	var place := group("Paw_boards"); var road: Array = world.roads.arrival; var gone := 0.0; var next := 0; var signs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/signs.json")).paw
+	for i in road.size() - 1:
+		var a := Vector2(road[i][0], road[i][2]); var b := Vector2(road[i + 1][0], road[i + 1][2]); gone += a.distance_to(b)
+		if next == signs.size() or gone < signs[next][0]: continue
+		var way := (b - a).normalized(); var side: float = signs[next][1]; var at := b + Vector2(-way.y, way.x) * side * 3.4; next += 1
+		var board := model("paw_board", "Board_%d" % next, Ground.on(at.x, at.y), atan2(-way.x, -way.y) + side * 0.3, place, 1.75)
+		var text: Label3D = add(Label3D.new(), "Words", board); text.text = signs[next - 1][2]; text.font = load("res://art/fonts/Kalam-Regular.ttf"); text.font_size = 96; text.pixel_size = 0.00205; text.outline_size = 0; text.line_spacing = -38.0
+		text.modulate = Color(0.95, 0.90, 0.76); text.double_sided = false; text.position = Vector3(-0.14, 0.86, 0.04); text.rotation.z = 0.03; text.visibility_range_end = 60.0
 
 func tea_shop() -> void:
 	var home: Dictionary = world.homes[0]

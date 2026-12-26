@@ -23,7 +23,9 @@ func _ready() -> void:
 	for thing: Node in house.find_children("*", "Area3D", true, false):
 		if thing is Moves and thing.prompt == "Open" and not thing.name.begins_with("Drawer"): thing.use()
 	await _wait(90)
-	var problem := await _walk(PATH)
+	var problem := await _work_in_reach()
+	for thing: Node in get_tree().get_nodes_in_group("clear"): Game.set_flag("off_" + thing.name)          # what lies on a thing comes before the thing
+	if problem == "": problem = await _walk(PATH)
 	if problem == "": print("walked to all %d places" % PATH.size()); problem = _wake_all()
 	if problem == "": problem = _story_things()
 	if problem == "": problem = await _hang_the_door()
@@ -39,6 +41,27 @@ func _in_reach(thing: Interactable) -> bool:
 	ray.collide_with_areas = true
 	return body.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == thing
 
+## Whatever is to be cleared or mended can be pointed at from somewhere on the floor where the player has room to stand.
+func _work_in_reach() -> String:
+	var space := body.get_world_3d().direct_space_state; var fits := PhysicsShapeQueryParameters3D.new(); var own: CollisionShape3D = body.find_children("*", "CollisionShape3D", false, false)[0]; fits.shape = own.shape; fits.collision_mask = 1
+	var work := get_tree().get_nodes_in_group("clear") + get_tree().get_nodes_in_group("mends"); var out: Array[String] = []
+	for thing: Interactable in work:
+		var shape: CollisionShape3D = thing.get_node("Shape"); var size: Vector3 = shape.shape.size; var from := 0
+		for i in 17 * 17:
+			var at := shape.global_position + Vector3(i % 17 - 8, 0, i / 17 - 8) * 0.3
+			for floor: float in [0.5, 3.4, 6.3, 0.0]:
+				var foot := Vector3(at.x, house.global_position.y + floor, at.z)
+				if absf(foot.y + 1.6 - at.y) > 2.6 or space.intersect_ray(PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.4, foot + Vector3.DOWN * 0.4, 1)).is_empty(): continue
+				fits.transform = Transform3D(Basis(), foot + Vector3.UP * 0.06 + own.position)
+				if space.intersect_shape(fits, 1): continue
+				for k in 5:
+					var goal := shape.global_transform * (size * Vector3([0, 0.35, -0.35, 0.35, -0.35][k], [0, 0.3, 0.3, -0.3, -0.3][k], [0, 0.35, 0.35, -0.35, -0.35][k])); var eye := foot + Vector3.UP * 1.6
+					var ray := PhysicsRayQueryParameters3D.create(eye, eye + eye.direction_to(goal) * Player.REACH, 1 | 2 | 4); ray.collide_with_areas = true
+					if space.intersect_ray(ray).get("collider") == thing: from += 1; break
+		if from < 3: out.append("%s (from %d places)" % [thing.id, from])
+	print("%d things to clear and to mend, %d of them out of reach" % [work.size(), out.size()])
+	return "" if out.is_empty() else "out of reach: " + ", ".join(out)
+
 ## A room that is awake has nothing left to wake: the thing must not stand in the way of others.
 func _wake_all() -> String:
 	for thing: Interactable in house.find_children("Wake", "Interactable", true, false):
@@ -53,7 +76,7 @@ func _wake_all() -> String:
 
 ## What only comes later is there exactly then, and nothing of it stands in the way before.
 func _story_things() -> String:
-	var later := house.find_children("*", "Node3D", true, false).filter(func(one: Node) -> bool: return one.get_script() == preload("res://scripts/village/shown.gd"))
+	var later := house.find_children("*", "Node3D", true, false).filter(func(one: Node) -> bool: return one.get_script() == preload("res://scripts/village/shown.gd") and one.flag != "!has_broom")
 	var quiet := house.find_children("*", "Area3D", true, false).filter(func(one: Node) -> bool: return one.get_script() == preload("res://scripts/house/story_thing.gd"))
 	var there := func(name: String) -> bool: return (house.find_child(name, true, false) as Node3D).is_visible_in_tree()
 	Game.flags = {}; Game.items = {}; Game.lamps = []; Game.loaded.emit()

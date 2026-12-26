@@ -41,6 +41,7 @@ func _first_day() -> void:
 	await _until(func() -> bool: return Game.has_flag("saw_cat") or main.ui.mode == "talk", 25.0, "the view comes back"); await _listen(); await _check("saw_cat")
 	_true(player.camera.global_position.distance_to(_v(Ground.world.star_seat)) < 0.5, "sitting on top of the roof"); _true(main.ui.get_node("Hud").modulate.a > 0.0, "the map comes back")
 	await _press(); await _wait(4.0); _true(player.seat == null and player.camera.global_position.distance_to(player.global_position) < 2.0, "down the ladder again")
+	await _use("home_clear_BedSheet"); await _wait(0.8)
 	await _use("my_bed"); await _until(func() -> bool: return Game.day == 2, 10.0, "the night passes")
 	await _wait(5.0); await _listen(); await _check("room_bedroom")
 
@@ -161,7 +162,7 @@ func _pick(words: String) -> void:
 	for i in 40:
 		await _wait(0.2)
 		if main.ui.line.visible_ratio < 1.0: continue
-		heard = main.ui.answers.get_children().map(func(answer: Label) -> String: return answer.get_meta("text"))
+		heard = main.ui.answers.get_children().map(func(answer: KeyLine) -> String: return answer.get_meta("text"))
 		if heard.is_empty(): await _press(); continue          # more to say before the question
 		for n in heard.size():
 			if words in heard[n]:

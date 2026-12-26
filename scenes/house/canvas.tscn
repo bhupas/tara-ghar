@@ -2,6 +2,7 @@
 [ext_resource type="Script" path="res://scripts/house/canvas.gd" id="1"]
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="2"]
 [ext_resource type="Theme" path="res://art/theme.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="LabelSettings" id="words"]
 font = ExtResource("2")
@@ -16,6 +17,18 @@ font_size = 24
 font_color = Color(1, 0.96, 0.88, 0.85)
 outline_size = 6
 outline_color = Color(0.05, 0.03, 0.04, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.13, 0.075, 0.105, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.96, 0.88, 0.35)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
 
 [sub_resource type="StyleBoxFlat" id="drop"]
 bg_color = Color(1, 1, 1, 1)
@@ -255,41 +268,54 @@ mouse_filter = 2
 [node name="Undo" type="Label" parent="Page/Does"]
 offset_left = 0
 offset_top = 0
-offset_right = 330
-offset_bottom = 60
+offset_right = 280
+offset_bottom = 92
 text = "Take back"
 label_settings = SubResource("words")
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("button")
 
 [node name="Fresh" type="Label" parent="Page/Does"]
 offset_left = 0
-offset_top = 92
-offset_right = 330
-offset_bottom = 152
+offset_top = 110
+offset_right = 280
+offset_bottom = 202
 text = "New paper"
 label_settings = SubResource("words")
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("button")
 
 [node name="Frame" type="Label" parent="Page/Does"]
 offset_left = 0
-offset_top = 184
-offset_right = 330
-offset_bottom = 244
+offset_top = 220
+offset_right = 280
+offset_bottom = 312
 text = "Frame it"
 label_settings = SubResource("words")
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("button")
 
 [node name="Leave" type="Label" parent="Page/Does"]
 offset_left = 0
-offset_top = 276
-offset_right = 330
-offset_bottom = 336
+offset_top = 330
+offset_right = 280
+offset_bottom = 422
 text = "Leave it there"
 label_settings = SubResource("words")
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("button")
 
-[node name="Keys" type="Label" parent="Page"]
+[node name="Keys" type="Control" parent="Page"]
+mouse_filter = 2
+script = ExtResource("keyline")
 offset_left = -520
 offset_top = 406
 offset_right = 520
 offset_bottom = 450
-horizontal_alignment = 1
 label_settings = SubResource("keys")
 
 [node name="Brush" type="Panel" parent="."]
