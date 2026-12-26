@@ -1,6 +1,7 @@
 @tool
 extends Node3D
-## Shows tens of thousands of trees or stones that tools/nature.py planted. Near squares get the full shape, far ones ever simpler shapes.
+## Shows tens of thousands of trees or stones that tools/nature.py planted. Near squares get the full shape, far ones ever simpler shapes,
+## and each shape slowly bends into the next one before it is swapped (plant.gdshader), so you do not see it.
 ## Squares are 32 m wide. Only the squares near you exist for the near levels; the far level always covers the whole valley.
 
 @export var file := "trees"                          ## art/nature/<file>.bin, .cells and .glb
@@ -14,6 +15,7 @@ extends Node3D
 @export var thickness: PackedFloat32Array = []       ## collision radius of each kind at size 1; 0 lets you walk through
 @export var tall := 6.0                              ## height of the collision shape; 0 makes it a ball
 @export var smallest := 0.0                          ## things smaller than this never block you
+const AHEAD := 14.0                                  ## metres a square is made before it can be seen
 var bare := 0.0:                                     ## share of the leafy trees that stand without leaves (scripts/world/season.gd)
 	set(share):
 		if share != bare: bare = share; _clear()
@@ -57,11 +59,12 @@ func _wide(level: int) -> int: return 1 if level >= levels.size() else squares[l
 
 ## 0 low, 1 medium, 2 high
 func set_quality(quality: int) -> void:
-	_scale = [0.65, 1.0, 1.5][quality]
+	_scale = [1.0, 1.35, 1.65][quality]
 	var from := -1.0
 	for k in levels.size():
 		var to := reach[k] * _scale
 		levels[k].set_shader_parameter("from", from); levels[k].set_shader_parameter("to", to if to > 0.0 else 1e6)
+		if k + 1 < levels.size(): levels[k].set_shader_parameter("melt", lerpf(maxf(from, 0.0), to, 0.35))
 		from = to
 	if shadow: shadow.set_shader_parameter("to", shadow_reach)
 	_at = Vector2(INF, INF)
@@ -80,13 +83,13 @@ func _process(_delta: float) -> void:
 func _choose() -> void:
 	_todo.clear()
 	for k in _live.size():
-		var r := (shadow_reach if k == levels.size() else reach[k] * _scale) + 7.0
+		var r := (shadow_reach if k == levels.size() else reach[k] * _scale) + AHEAD
 		var size := 32.0 * _wide(k)
 		for key: Vector2i in _live[k].keys():
-			if r > 7.0 and _away(key, size) > r + 10.0:
+			if r > AHEAD and _away(key, size) > r + 10.0:
 				for rid: RID in _live[k][key]: RenderingServer.free_rid(rid)
 				_live[k].erase(key)
-		if r <= 7.0:
+		if r <= AHEAD:
 			if _live[k].size() < _groups[k].size():
 				for key: Vector2i in _groups[k]:
 					if key not in _live[k]: _todo.append([_away(key, size), k, key])

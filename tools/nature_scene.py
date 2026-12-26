@@ -22,7 +22,7 @@ water = material('water', 'water', 0, flow_map=tex('flow.png'), ripples=tex('rip
 falling = material('waterfall', 'fall', 1, noise=tex('noise.png')); spray = material('spray', 'puff', 2, noise=tex('noise.png')); mist = material('mist', 'puff', 3, noise=tex('noise.png'), strand=1.0)
 rain = material('rain', 'rain', 4); peaks = material('far_peaks', 'far', 90)
 def plant(name, **p): return material(name, 'plant', 0, **p)
-trees = [plant(f'trees_{i}') for i in range(4)]; stones = [plant(f'stones_{i}', sway=0.0, small_ends=1.0 if i else 0.0) for i in range(2)]; ghost = plant('tree_shadow')
+trees = [plant(f'trees_{i}') for i in range(5)]; stones = [plant(f'stones_{i}', sway=0.0, small_ends=1.0 if i else 0.0) for i in range(2)]; ghost = plant('tree_shadow')
 maps = dict(colour_map=tex('colour.png'), kinds_map=ext('Texture2D', 'res://art/ground/kinds.png'), way_map=tex('way.png'), bump_map=tex('bumps.png'), noise=tex('noise.png'))
 # name: shape, plants on a square metre, reach, tile, then where it grows: meadow, forest, field, beside ways
 CARPETS = {'Grass': ('grass', 7.5, 40., 8., dict(likes='Vector4(1, 0.34, 1, 0.8)')),
@@ -51,7 +51,7 @@ node('Water', 'Node3D', script=ext('Script', 'res://scripts/world/water.gd'), ma
 ints = lambda *a: f'PackedInt32Array({", ".join(map(str, a))})'; floats = lambda *a: f'PackedFloat32Array({", ".join(map(str, a))})'; words = lambda a: 'PackedStringArray(' + ', '.join(f'"{w}"' for w in a) + ')'; many = lambda a: f'Array[ShaderMaterial]([{", ".join(a)}])'
 import nature
 planted = ext('Script', 'res://scripts/world/planted.gd')
-node('Trees', 'Node3D', script=planted, file='"trees"', kinds=words(nature.TREES), levels=many(trees), reach=floats(30, 85, 230, 0), squares=ints(1, 2, 4, 8), shadow=ghost, thickness=floats(.3, .32, .26, .62, .4, .34, .3, .9, .36))
+node('Trees', 'Node3D', script=planted, file='"trees"', kinds=words(nature.TREES), levels=many(trees), reach=floats(30, 60, 120, 280, 0), squares=ints(1, 1, 2, 4, 8), shadow=ghost, thickness=floats(.3, .32, .26, .62, .4, .34, .3, .9, .36))
 node('Stones', 'Node3D', script=planted, file='"stones"', kinds=words(nature.STONES), levels=many(stones), reach=floats(32, 190), squares=ints(1, 4), thickness=floats(.5, .5, .5, .5, .5, .5, 0, 0, 0), tall=0.0, smallest=0.45)
 node('Plants', 'Node3D')
 node('Season', 'Node', script=ext('Script', 'res://scripts/world/season.gd'))

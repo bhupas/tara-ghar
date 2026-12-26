@@ -35,7 +35,7 @@ void fragment() {
 	vec2 b = texture(bump_map, uv).rg * 2.0 - 1.0;
 	vec3 n = vec3(b.x, sqrt(max(1.0 - dot(b, b), 0.02)), b.y);
 	vec3 col = base.rgb;
-	float near = 1.0 - smoothstep(20.0, 45.0, -VERTEX.z);
+	float near = 1.0 - smoothstep(40.0, 90.0, -VERTEX.z);
 	col *= mix(1.0, 0.72, wet);
 	if (near > 0.0) {
 		vec4 k = texture(kinds_map, uv);

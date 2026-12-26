@@ -1,7 +1,8 @@
 shader_type spatial;
 // Grass, crops, ferns, flowers: the same small tile of plants is laid round the camera again and again, and every plant decides here,
-// from the painted maps under its foot, whether it grows, how tall and in what colour. Plants shrink into the ground with distance.
-render_mode world_vertex_coords, cull_disabled, specular_disabled, shadows_disabled;
+// from the painted maps under its foot, whether it grows, how tall and in what colour. Far plants have the
+// colour and the light of the ground they stand on, so you do not see them come, and the simple shape bends into the fine one as you come near.
+render_mode world_vertex_coords, cull_disabled, specular_disabled;
 #include "common.gdshaderinc"
 #include "res://shaders/air.gdshaderinc"
 global uniform float wet;
@@ -60,10 +61,13 @@ void vertex() {
 	float ground = textureLod(height_map, uv, 0.0).r; grows *= smoothstep(top, top - 25.0, ground);
 	float d = distance(vec3(root.x, ground, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
-	float show = smoothstep(end, end * 0.75, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
+	float show = smoothstep(end, end * 0.65, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
 	if (show <= 0.0) VERTEX = MODEL_MATRIX[3].xyz;                                       // most places grow nothing: nothing more to work out
 	else {
-	vec3 v = (VERTEX - MODEL_MATRIX[3].xyz) * vec3(1.0 + d * 0.022, 1.0, 1.0 + d * 0.022) * size * mix(1.0, tall, 0.85) * show;
+	float bent = smoothstep(0.07, 0.17, d / reach);                                      // carpet.gd swaps the shapes at 0.18
+	float own = smoothstep(end * 0.95, end * 0.4, d);                                    // 0: looks like the ground, 1: like itself
+	mat3 turned = mat3(MODEL_MATRIX);
+	vec3 v = mix(VERTEX - MODEL_MATRIX[3].xyz, turned * CUSTOM0.xyz, bent) * vec3(1.0 + d * 0.022, 1.0, 1.0 + d * 0.022) * size * mix(1.0, tall, 0.85) * show;
 	vec3 world = vec3(root.x + v.x, 0.0, root.y + v.z);
 	world.y = textureLod(height_map, map_uv(world.xz), 0.0).r + v.y;
 	float t = TIME * 1.7 + root.x * 0.35 + root.y * 0.22;
@@ -73,12 +77,15 @@ void vertex() {
 	world.xz += normalize(step_ + 0.001) * smoothstep(0.7, 0.1, length(step_)) * v.y * 0.5 * smoothstep(3.0, 1.0, abs(player_pos.y - world.y));
 	VERTEX = world;
 	haze = air((VIEW_MATRIX * vec4(world, 1.0)).xyz, INV_VIEW_MATRIX);
-	vec3 mine = COLOR.rgb * COLOR.rgb;
+	vec3 mine = mix(COLOR.rgb, next_colour(CUSTOM0.w), bent); mine *= mine;
 	mine = mix(mine, leaf.rgb * dot(mine, vec3(0.3, 0.6, 0.1)) * 3.4, leaf.a * (1.0 - ground_colour) * step(COLOR.r, COLOR.g));
-	vec3 under = textureLod(colour_map, uv, 0.0).rgb;
+	vec4 base = textureLod(colour_map, uv, 0.0); vec3 under = base.rgb;
 	tint = mix(mine, mine * 1.25 * under, ground_colour) * mix(0.88, 1.12, r2);
 	tint = mix(tint, mix(petal_a, petal_b, step(0.5, dice(floor(root * 0.35) + 0.5))), UV.y);
-	NORMAL = normalize(mix(normalize(vec3(b.x, 1.0, b.y)), NORMAL, 1.0 - ground_colour * 0.9));
+	NORMAL = normalize(mix(normalize(vec3(b.x, 1.0, b.y)), mix(NORMAL, turned * CUSTOM1.xyz, bent), 1.0 - ground_colour * 0.9));
+	vec3 flat_ = vec3(b.x, sqrt(max(1.0 - dot(b, b), 0.02)), b.y);                       // from here on as in ground.gdshader
+	tint = mix(under, tint, own); NORMAL = mix(flat_, NORMAL, own);
+	UV.x = mix(mix(0.35, 1.0, base.a) * (0.72 + 0.28 * flat_.y), mix(UV.x, CUSTOM1.w, bent), own);
 	sun = sun_over_hills(root);
 	}
 }

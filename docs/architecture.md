@@ -119,3 +119,7 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
 | people and animals | 50,000 | 1 ms |
 
 Measure with `tools/shot.sh ... gpu=amd fps=1 size=1920x1080`. Things far away use visibility ranges with fade, or shrink.
+Trees, stones and small plants come in levels (`tools/nature_models.py`, up to five for a tree). **Every level knows the next simpler one**: `CUSTOM0` and `CUSTOM1`
+hold where each corner, its normal and its colour go, and `plant.gdshader` / `carpet.gdshader` bend slowly from one into the other, so both look the same when they are
+swapped. Small plants start in the colour, light and shade of the ground under them. A new shape needs its levels from `Shape.nodes()`, or it pops.
+The models are imported without Godot's own mesh levels: they saved no time, and with them Godot counts a whole forest as one tree.

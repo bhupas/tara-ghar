@@ -5,12 +5,12 @@ from numba import njit, prange
 
 class Node:
     def __init__(s, name, at=(0, 0, 0), parent=None): s.name, s.at, s.parent, s.parts = name, at, parent, {}
-    def tris(s, mat, v, c=(1, 1, 1), uv=None, n=None):
-        """v: (n,3,3). c: one colour, one per triangle, or one per corner. Flat normals unless n is given."""
+    def tris(s, mat, v, c=(1, 1, 1), uv=None, n=None, more=None):
+        """v: (n,3,3). c: one colour, one per triangle, or one per corner. Flat normals unless n is given. more: (n,3,8) numbers a shader finds in CUSTOM0 and CUSTOM1."""
         v = np.asarray(v, np.float32).reshape(-1, 3, 3); k = len(v); c = np.asarray(c, np.float32)
         c = np.broadcast_to(c, (k, 3, 3)) if c.ndim == 1 else np.repeat(c[:, None], 3, 1) if c.ndim == 2 else c
         s.parts.setdefault(mat, []).append((v, np.array(c), None if uv is None else np.asarray(uv, np.float32).reshape(-1, 3, 2),
-                                            None if n is None else np.asarray(n, np.float32).reshape(-1, 3, 3)))
+                                            None if n is None else np.asarray(n, np.float32).reshape(-1, 3, 3), *(() if more is None else (np.asarray(more, np.float32).reshape(-1, 3, 8),))))
     def quads(s, mat, q, c=(1, 1, 1), n=None):
         q = np.asarray(q, np.float32).reshape(-1, 4, 3); c = np.asarray(c, np.float32); i = [0, 1, 2, 0, 2, 3]
         s.tris(mat, q[:, i].reshape(-1, 3, 3), np.repeat(c, 2, 0) if c.ndim == 2 else c,
@@ -39,12 +39,13 @@ def save(path, nodes, ao=None):
             v, n, c, uv = nd.all(m); v = v.reshape(-1, 3); n = n.reshape(-1, 3); c = c.reshape(-1, 3); uv = uv.reshape(-1, 2)
             a = np.ones(len(v), np.float32) if ao is None else ao(v + np.asarray(nd.at, np.float32), n)
             rgba = np.clip(np.column_stack([c, a]) * 255, 0, 255).astype(np.uint8)
-            key = np.column_stack([np.round(v, 4), np.round(n, 2), rgba, np.round(uv, 4)]).astype(np.float32)
+            more = np.concatenate([p[4] for p in nd.parts[m]]).reshape(-1, 8) if len(nd.parts[m][0]) > 4 else np.zeros((len(v), 0), np.float32)
+            key = np.column_stack([np.round(v, 4), np.round(n, 2), rgba, np.round(uv, 4), np.round(more, 4)]).astype(np.float32)
             _, first, inv = np.unique(key.view([('', key.dtype)] * key.shape[1]).ravel(), return_index=True, return_inverse=True)
             if m not in mats: mats.append(m)
             col = put(rgba[first], 'VEC4', 5121, 34962); acc[col]['normalized'] = True
             prims.append(dict(attributes=dict(POSITION=put(v[first], 'VEC3', 5126, 34962, True), NORMAL=put(n[first], 'VEC3', 5126, 34962),
-                COLOR_0=col, TEXCOORD_0=put(uv[first], 'VEC2', 5126, 34962)), indices=put(inv.astype(np.uint32), 'SCALAR', 5125, 34963), material=mats.index(m)))
+                COLOR_0=col, TEXCOORD_0=put(uv[first], 'VEC2', 5126, 34962), **{f'TEXCOORD_{i // 2 + 2}': put(np.ascontiguousarray(more[first, i:i + 2]), 'VEC2', 5126, 34962) for i in range(0, more.shape[1], 2)}), indices=put(inv.astype(np.uint32), 'SCALAR', 5125, 34963), material=mats.index(m)))
         if prims: meshes.append(dict(name=nd.name, primitives=prims)); g['mesh'] = len(meshes) - 1
         gn.append(g)
     roots = []

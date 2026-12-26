@@ -91,6 +91,10 @@ render_priority = 0
 shader = ExtResource("16")
 render_priority = 0
 
+[sub_resource type="ShaderMaterial" id="trees_4"]
+shader = ExtResource("16")
+render_priority = 0
+
 [sub_resource type="ShaderMaterial" id="stones_0"]
 shader = ExtResource("16")
 render_priority = 0
@@ -220,7 +224,7 @@ material = SubResource("sky")
 
 [node name="Sky" type="Node3D" parent="."]
 script = ExtResource("18")
-materials = Array[ShaderMaterial]([SubResource("ground"), SubResource("sky"), SubResource("water"), SubResource("waterfall"), SubResource("spray"), SubResource("mist"), SubResource("rain"), SubResource("far_peaks"), SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3"), SubResource("stones_0"), SubResource("stones_1"), SubResource("grass"), SubResource("ferns"), SubResource("flowers"), SubResource("violets"), SubResource("bushes"), SubResource("mushrooms"), SubResource("clover")])
+materials = Array[ShaderMaterial]([SubResource("ground"), SubResource("sky"), SubResource("water"), SubResource("waterfall"), SubResource("spray"), SubResource("mist"), SubResource("rain"), SubResource("far_peaks"), SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3"), SubResource("trees_4"), SubResource("stones_0"), SubResource("stones_1"), SubResource("grass"), SubResource("ferns"), SubResource("flowers"), SubResource("violets"), SubResource("bushes"), SubResource("mushrooms"), SubResource("clover")])
 
 [node name="Sun" type="DirectionalLight3D" parent="Sky"]
 shadow_enabled = true
@@ -279,9 +283,9 @@ spray = SubResource("spray")
 script = ExtResource("24")
 file = "trees"
 kinds = PackedStringArray("broad1", "broad2", "broad3", "oak", "pine1", "pine2", "rhododendron", "bamboo", "dead")
-levels = Array[ShaderMaterial]([SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3")])
-reach = PackedFloat32Array(30, 85, 230, 0)
-squares = PackedInt32Array(1, 2, 4, 8)
+levels = Array[ShaderMaterial]([SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3"), SubResource("trees_4")])
+reach = PackedFloat32Array(30, 60, 120, 280, 0)
+squares = PackedInt32Array(1, 1, 2, 4, 8)
 shadow = SubResource("tree_shadow")
 thickness = PackedFloat32Array(0.3, 0.32, 0.26, 0.62, 0.4, 0.34, 0.3, 0.9, 0.36)
 

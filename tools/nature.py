@@ -3,7 +3,7 @@ art/nature/trees.*     where every tree stands (kinds: TREES below), see write()
 art/nature/stones.*    the same for boulders, crags and path slabs (kinds: STONES below)
 art/nature/flow.png    river water in river space, z across the page, 0.25 m a pixel: r sideways speed, g speed, b foam, a streaks
 art/nature/colour.png  ground colour (what you see from far, and the tint of grass), alpha = open sky
-art/nature/bumps.png   ground normal x z
+art/nature/bumps.png   ground normal x z up (Godot needs all three to make the smaller copies for far away)
 art/nature/way.png     r signed metres from the middle of a road / 12 + .5, g metres from a footpath / 6, b gravel over .35, snow under .25, a crop height
 art/nature/crops.png   which of five crops grows on a terrace, 0 none: the seasons paint and grow them (data/seasons.json "fields")
 art/nature/horizon.png how high the mountains stand (sine) looking to compass 105, 150, 190 and 215 (the sun's path): the sun hides behind them"""
@@ -172,7 +172,7 @@ def maps():
     # light falls on flat faces; roads, fields and the river bed stay smooth
     cut = np.clip(fade((steep - .12) / .22), .25, 1) * (1 - fade((5.5 - road) / 3)) * (1 - fade((2.5 - path) / 1.5)) * (1 - field) * (1 - g); far = (abs(x / 1000) ** 4 + abs(z / 1000) ** 4) ** .25; cut = np.maximum(cut, fade((far - .80) / .05))
     nx, nz = gx * (1 - cut) + fx[face] * cut, gy * (1 - cut) + fz[face] * cut; l = 1 / np.sqrt(1 + nx * nx + nz * nz)
-    Image.fromarray((np.clip(np.stack([-nx * l, -nz * l, l * 0], -1) * .5 + .5, 0, 1) * 255).round().astype(np.uint8)).save(OUT + 'bumps.png')
+    Image.fromarray((np.clip(np.stack([-nx * l, -nz * l, l], -1) * .5 + .5, 0, 1) * 255).round().astype(np.uint8)).save(OUT + 'bumps.png')
     low = gaussian_filter(h, 1.5)[::4, ::4].copy(); compass = lambda a: (np.sin(np.radians(a)), -np.cos(np.radians(a))); hor = np.stack([_horizon(low, 4., *compass(a), 1900.) for a in (105, 150, 190, 215)], -1)
     Image.fromarray((np.clip(hor, 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT + 'horizon.png')
     near = h[::2, ::2].copy(); sky = 1 - np.mean([_horizon(near, 2., *compass(a), 60.) for a in range(0, 360, 30)], 0); sky = zoom(sky, 2, order=1); sky = np.clip(sky / np.percentile(sky, 90), 0, 1)

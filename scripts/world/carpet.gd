@@ -30,7 +30,7 @@ func _ready() -> void:
 
 func set_quality(quality: int) -> void:
 	_clear()
-	_far = reach * [0.7, 1.0, 1.5][quality]
+	_far = reach * [1.0, 1.5, 1.85][quality]
 	material.set_shader_parameter("reach", _far)
 	var part_of: float = [0.7, 1.0, 1.4][quality]          # Fast is what phones use: corners cost them most
 	var count := int(tile * tile * per_metre * part_of); var fat := pow(wide, 1.0 / part_of)

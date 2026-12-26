@@ -22,6 +22,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | `bash tools/test.sh` | all quick tests, side by side (about 15 s). `bash tools/test.sh play ride bridges` runs the slow ones: a robot that plays the whole first day, the ride home, and every bridge on foot and by bicycle |
 | `bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080` | frame times from nine places on each Picture setting; `quality=0 views=yard strip=1` shows what each part costs |
 | `bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080` | rides along the roads and names every stutter and its cause |
+| `bash tools/shot.sh run=res://tests/appear.tscn size=1920x1080 quality=0` | how much of the picture changes only because you come one metre nearer: fails when you would see things appear |
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
 | `bash tools/export.sh windows` or `android` | the finished game: `build/TaraGhar/TaraGhar.exe` or `build/TaraGhar.apk` |
@@ -38,7 +39,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 - **Words live in `data/`**, not in code.
 - **The scene must open in the editor** and be movable by hand: real nodes with clear names, no scenes built only in code.
 - **Performance is a feature:** 60 fps on cheap computers. On this laptop's built-in chip Fast takes at most 7 ms of graphics work, Normal 11 ms
-  (`tests/speed.tscn`), about 500,000 triangles in view, shadows included, and no frame over 20 ms while riding (`tests/smooth_speed.tscn`).
+  (`tests/speed.tscn`), at most 1.2 million triangles in view on Fast, shadows included (until 0.11 the count left out most of the forest and said 500,000), and no frame over 20 ms while riding (`tests/smooth_speed.tscn`).
   A script that runs every frame does nothing it could do ten times a second or once per metre; never walk through a long list in one frame.
   Use Godot's own tools (MultiMesh, visibility ranges, light distance fade) before inventing one.
 - **No popping, no flicker.** Things fade or shrink in.

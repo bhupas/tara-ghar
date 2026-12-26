@@ -25,5 +25,8 @@ float road_from(sampler2D way_map, vec2 uv, float r) {
 	return max(max(g.x, g.y), max(g.z, g.w)) - min(min(g.x, g.y), min(g.z, g.w)) > 0.5 ? 6.0 : abs(r - 0.5) * 12.0;
 }
 
+// The colour a corner has in the next, simpler level of its shape: CUSTOM0.w, packed by toward() in tools/nature_models.py.
+vec3 next_colour(float packed) { uint c = uint(packed + 0.5); return vec3(float(c & 255u), float((c >> 8u) & 255u), float(c >> 16u)) / 255.0; }
+
 // Light in soft steps: a shade side, a turn and a lit side, like a poster.
 float painted(float l) { return 0.55 * smoothstep(0.0, 0.30, l) + 0.45 * smoothstep(0.30, 0.95, l); }
