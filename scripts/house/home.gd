@@ -92,3 +92,4 @@ static func _do(sound: String, hands: String) -> void: Story.run(["sound:" + sou
 static func look(room: String) -> void:
 	if room not in data.rooms or not awake(room) or Game.has_flag("whole_" + room) or left(room).mend: return
 	Game.set_flag("whole_" + room); Game.give("decor_" + data.rooms[room].gift); Story.run(["sound:job_done"]); Story.toast.emit(data.words.whole % data.rooms[room].name)
+	if data.rooms.keys().all(func(one: String) -> bool: return Game.has_flag("whole_" + one)): Story.say("house_whole")

@@ -5,7 +5,7 @@ class_name Canvas extends CanvasLayer
 const SIZE := Vector2i(320, 240)
 const PAPER := Color("#efe6d2")
 const COLOURS := ["#1d1a22", "#f6f0e2", "#a52a2a", "#e0662c", "#f0b429", "#4f7a3a", "#a9c36b", "#1f4e79", "#7db3d1", "#6b3f7a", "#e39aa6", "#7a4a2b"]
-const BRUSHES := [4, 10, 24]
+const BRUSHES := [4, 10, 24, 52]
 const MOST := 30               ## pictures; each takes about 60 kB of the saved game
 const BACK := 12               ## strokes one can take back
 
@@ -65,7 +65,7 @@ func _remember() -> void: _before.append(picture.duplicate()); if _before.size()
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion: at = event.position
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT: at = event.position; call("_press" if event.pressed else "_lift")
-	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: brush = clampi(brush + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1), 0, 2)
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: brush = clampi(brush + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1), 0, BRUSHES.size() - 1)
 	elif event.is_action_pressed("use"): _press()
 	elif event.is_action_released("use"): _lift()
 	elif event.is_action_pressed("bell"): colour = (colour + 1) % COLOURS.size()

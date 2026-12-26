@@ -184,7 +184,10 @@ func _tidy(room: String) -> void:
 		Input.action_release("use"); _true(Game.has_flag("swept_" + floor.room), "swept: %.2f" % floor.swept())
 	_true(not Home.dirty(room), room + " is clean")
 func _quickly(room: String) -> void:
-	for turn in 2: for id: String in (Home.todo(room) if Home.dirty(room) else []): if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_")) else: Story.run(Story.rule(id).do)
+	for turn in 2:
+		for id: String in (Home.todo(room) if Home.dirty(room) else []):
+			if id.begins_with("home_floor_"): Game.set_flag("swept_" + id.trim_prefix("home_floor_"))
+			else: Story.run(Story.rule(id).do)
 
 func _use(id: String) -> void:
 	await _listen()

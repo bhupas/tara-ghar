@@ -214,26 +214,34 @@ offset_bottom = -280
 mouse_filter = 2
 
 [node name="B1" type="Panel" parent="Page/Brushes"]
-offset_left = 36
-offset_top = 40
-offset_right = 56
-offset_bottom = 60
+offset_left = 11
+offset_top = 45
+offset_right = 29
+offset_bottom = 63
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
 [node name="B2" type="Panel" parent="Page/Brushes"]
-offset_left = 109
-offset_top = 29
-offset_right = 151
-offset_bottom = 71
+offset_left = 54
+offset_top = 36
+offset_right = 90
+offset_bottom = 72
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
 [node name="B3" type="Panel" parent="Page/Brushes"]
-offset_left = 197
-offset_top = 7
-offset_right = 283
-offset_bottom = 93
+offset_left = 111
+offset_top = 23
+offset_right = 173
+offset_bottom = 85
+mouse_filter = 2
+theme_override_styles/panel = SubResource("drop")
+
+[node name="B4" type="Panel" parent="Page/Brushes"]
+offset_left = 192
+offset_top = 4
+offset_right = 292
+offset_bottom = 104
 mouse_filter = 2
 theme_override_styles/panel = SubResource("drop")
 
