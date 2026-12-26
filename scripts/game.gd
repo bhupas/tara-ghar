@@ -90,13 +90,17 @@ func save() -> Error:
 	return DirAccess.rename_absolute(save_path + ".tmp", save_path)
 
 func load_save() -> bool:
+	var state := written()
+	if state: be(state)
+	return not state.is_empty()
+
+## The saved story, or {} if there is none.
+func written() -> Dictionary:
 	for path: String in [save_path, save_path + ".bak"]:
 		var file := FileAccess.open(path, FileAccess.READ)
 		if file == null or file.get_length() < 8 or file.get_32() > file.get_length():
 			continue
 		file.seek(0)
 		var state: Variant = file.get_var()
-		if state is Dictionary and state.has_all(KEPT):
-			be(state)
-			return true
-	return false
+		if state is Dictionary and state.has_all(KEPT): return state
+	return {}

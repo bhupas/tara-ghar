@@ -8,15 +8,17 @@ const PAWS := 13
 
 var _drift := Vector2.ZERO
 var _going := false
+var _sure := false
 
 func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
 	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
-	if Touch.on: for part: Control in [$Buttons, $Options]: part.scale = Vector2.ONE * Touch.BIGGER
 	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
 	$Buttons/Resume.pressed.connect(_go.bind(false))
-	$Buttons/New.pressed.connect(_go.bind(true))
+	var before := Game.written(); if before: $Buttons/Resume/Under.text = "Day %d,  %d of 108 lamps" % [before.day, before.lamps.size()]
+	$Buttons/New.pressed.connect(_new)
+	if not $Buttons/Resume.visible: $Buttons/New.theme_type_variation = "Gold"
 	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
@@ -54,6 +56,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if $Options.visible and event.is_action_pressed("ui_cancel"):
 		_settings(false)
 		$Buttons/Settings.grab_focus()
+
+## A new story writes over the old one, so that takes two taps.
+func _new() -> void:
+	var button: Button = $Buttons/New; var words := button.text
+	if not $Buttons/Resume.visible or _sure: return _go(true)
+	_sure = true; button.text = "Start over? Once more"
+	await get_tree().create_timer(4.0).timeout
+	_sure = false; button.text = words
 
 ## The valley steps back into the dark while you choose, so the words are easy to read.
 func _settings(open: bool) -> void:

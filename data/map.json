@@ -1,7 +1,7 @@
 {
 "more": " and %d more",
-"hint": "Click where you want to go. The small map will show it too.",
-"hint_touch": "Tap where you want to go. The small map will show it too.",
+"hint": "Click where you want to go. The star will lead you there.",
+"hint_touch": "Tap where you want to go. The star will lead you there.",
 "mark": "Your mark: %s, %s away.",
 "gone": "The mark is gone.",
 "blank": "a place you have not seen yet",

@@ -1,11 +1,11 @@
 [
-{"id": "ride", "on": "bike", "do": ["forward"], "for": 3.0, "keys": "{forward} rides   {sides} steer   {look} looks around", "touch": "Left thumb rides and steers.  Right thumb looks around."},
-{"id": "sprint", "on": "bike", "do": ["run"], "for": 1.5, "keys": "{run} with {forward}: faster", "touch": "Push the left thumb far up to go faster."},
-{"id": "star", "on": "bike", "do": ["forward"], "for": 5.0, "keys": "The golden star knows the way", "touch": "The golden star knows the way. Tap it to look at it."},
-{"id": "get_off", "on": "bike", "near": 40.0, "do": ["use"], "keys": "{back} brakes   {use} gets off the bicycle", "touch": "Pull the left thumb down to brake, then tap Get off."},
-{"id": "walk", "on": "foot", "do": ["forward", "back", "left", "right"], "for": 2.0, "keys": "{walk} walk   {run} sprints", "touch": "Left thumb walks. Push it far to sprint."},
-{"id": "use", "on": "foot", "do": ["use"], "keys": "Follow the golden star, look at what is under it and press {use}", "touch": "Follow the golden star and tap what is under it."},
-{"id": "book", "on": "foot", "when": "stove_lit", "do": ["notebook"], "keys": "{notebook} opens your map. The red cross is where to go", "touch": "Tap the small round map to open the big one. The red cross is where to go."},
-{"id": "sweep", "on": "foot", "when": "has_broom", "do": ["use"], "for": 2.5, "keys": "Look at the dusty floor, hold {use} and walk: the broom goes before you", "touch": "Look at the dusty floor, hold Use and walk with the left thumb: the broom goes before you."},
-{"id": "farm", "on": "foot", "when": "grew_*>=1", "do": ["notebook"], "keys": "{notebook} opens your notebook, {bell} turns the page: what grows now, and what the farm could use", "touch": "Tap the small round map, then the words at the bottom left: a page about your farm."}
+{"id": "ride", "on": "bike", "do": ["forward"], "for": 3.0, "keys": "{forward} ride   {sides} steer   {look} look", "touch": "{walk} Ride   {look} Look"},
+{"id": "sprint", "on": "bike", "do": ["run"], "for": 1.5, "keys": "{run} faster", "touch": "{run} Faster"},
+{"id": "star", "on": "bike", "do": ["forward"], "for": 5.0, "keys": "Follow the star", "touch": "Follow the star"},
+{"id": "get_off", "on": "bike", "near": 40.0, "do": ["use"], "keys": "{back} brake   {use} get off", "touch": "{back} Brake   {tap} Get off"},
+{"id": "walk", "on": "foot", "do": ["forward", "back", "left", "right"], "for": 2.0, "keys": "{walk} walk   {run} sprint", "touch": "{walk} Walk   {run} Sprint"},
+{"id": "use", "on": "foot", "do": ["use"], "keys": "Follow the star   {use} use what is under it", "touch": "Follow the star   {tap} Tap what is under it"},
+{"id": "book", "on": "foot", "when": "stove_lit", "do": ["notebook"], "keys": "{notebook} open the map", "touch": "{tap} Tap the round map"},
+{"id": "sweep", "on": "foot", "when": "has_broom", "do": ["use"], "for": 2.5, "keys": "Hold {use} and walk over the dust", "touch": "Hold Use and {walk} walk over the dust"},
+{"id": "farm", "on": "foot", "when": "grew_*>=1", "do": ["notebook"], "keys": "{notebook}, then {bell}: what grows now", "touch": "{tap} Round map, then Farm: what grows now"}
 ]

@@ -257,7 +257,7 @@ func test_bought_animals_arrive_and_are_looked_after() -> void:
 	Story.use(hen.care)
 	check(hen.memory().love == 1 and Game.has_flag("stroked") and Story.prompt(hen.care) == "Take the eggs of Phuli", "stroked, and she has eggs: " + Story.prompt(hen.care))
 	Game.give("buckwheat", 2); hen._think(0.1)
-	check(Story.prompt(hen.care) == "Give Phuli something to eat", "but first what you carry: " + Story.prompt(hen.care))
+	check(Story.prompt(hen.care) == "Feed Phuli", "but first what you carry: " + Story.prompt(hen.care))
 	Story.use(hen.care)
 	check(hen.memory().love == 2 and Game.count("buckwheat") == 1 and Game.has_flag("fed_animal") and hen.pose == "peck", "she pecks at it")
 	Story.use(hen.care); check(Game.count("egg") == 3 and Story.prompt(hen.care) == "", "two eggs, one more because she ate, and that is all for today")

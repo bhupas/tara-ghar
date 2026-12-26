@@ -10,7 +10,7 @@ const TAP := 22.0                    ## a finger that moved less than this only 
 const LOCK := 300.0                  ## so far above the place where the stick began is a round spot: let go there and you keep going
 const INK := Color(1.0, 0.95, 0.85)
 const GOLD := Color(1.0, 0.8, 0.42)
-const BIGGER := 1.3                  ## words and menus are this much larger on a phone
+const BIGGER := 1.3                  ## words are this much larger on a phone
 
 ## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
 const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6], "log_pick": [20, 0.3], "hoe": [25, 0.6], "plant": [20, 0.4], "rice_plant": [20, 0.4],
@@ -51,14 +51,13 @@ func _dress() -> void:
 	var wide := get_viewport().get_visible_rect().size.x; var aside := minf(0.0, wide / 2.0 - 1200.0)          # on a short phone the lines below move over, away from the right thumb
 	var map: Control = ui.get_node("Hud/Minimap"); map.set_anchors_preset(Control.PRESET_TOP_LEFT); map.position = Vector2(40, 150)
 	var goal: Label = ui.get_node("Hud/Goal"); goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.offset_right = wide - 280.0; var hint: Control = ui.get_node("Hud/Guide/Hint"); hint.offset_left += aside; hint.offset_right += aside
-	ui.get_node("Hud/Toasts").offset_top += 116.0; ui.answers.add_theme_constant_override("separation", 40); ui.get_node("Talk").grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ui.get_node("Hud/Toasts").offset_top += 116.0; ui.answers.add_theme_constant_override("v_separation", 40); ui.get_node("Talk").add_theme_constant_override("separation", 24); ui.get_node("Talk").grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var page: Control = ui.get_node("Book/Page"); page.pivot_offset = page.size / 2.0; page.scale = Vector2.ONE * 1.12
-	for part: String in ["Buttons", "Options"]: ui.get_node("Menu/" + part).scale = Vector2.ONE * BIGGER
 	var letters := {}          # some lines share theirs
 	for words: String in ["Hud/Prompt", "Hud/Goal", "Talk/Line", "Talk/Speaker"]: letters[ui.get_node(words).label_settings] = true
 	for line: KeyLine in get_tree().get_nodes_in_group("key_lines").filter(func(one: Node) -> bool: return not ui.is_ancestor_of(one)):          # the small games
 		letters[line.label_settings] = true
-		if line.get_parent() is CanvasLayer: line.offset_top = -80.0; line.offset_bottom = -26.0; line.offset_right = aside * 2.0
+		if line.get_parent() is CanvasLayer: line.ribbon = hint.ribbon; line.offset_top = -80.0; line.offset_bottom = -26.0; line.offset_right = aside * 2.0
 		if line.has_node("../Title"): letters[line.get_node("../Title").label_settings] = true
 	for one: LabelSettings in letters: one.font_size = roundi(one.font_size * BIGGER)
 	get_tree().call_group("key_lines", "refresh")
@@ -212,7 +211,7 @@ func _draw_pad() -> void:
 	for button: Array in _buttons():
 		var at: Vector2 = button[2]; var wide: float = button[3]; var held: bool = button[0] in _does.values()
 		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook"]
-		var clear := 0.95 if held or ready_ else 0.6; var gold: bool = ready_ and button[1] and ui.mode != "game" and not player.bike
+		var clear := 0.95 if held or ready_ else 0.85 if ui.mode == "book" else 0.6; var gold: bool = ready_ and button[1] and ui.mode != "game" and not player.bike
 		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6) if gold else Color(0.07, 0.04, 0.06, 0.5 if held else 0.34), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if wide > 90.0 else 30, Color(INK, clear))
 		elif ui.mode == "book": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95), 4.0, true)

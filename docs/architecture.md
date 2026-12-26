@@ -52,6 +52,12 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   caps for a keyboard, round buttons for a controller and the names of the buttons on the glass, whichever was touched last
   (`data/keys.json`). Never write a letter of a key into a text.
   `{use:Keep} keep it` also names the round button on the glass: there the button says "Keep" and the line leaves it out. In the mode `game` only the buttons a line names are shown.
+  On the glass a thumb is a small picture: `*stick`, `*up`, `*far`, `*down`, `*sides`, `*look`, `*tap` in `data/keys.json`.
+- **Few words.** A goal has at most 45 letters, a hint one or two keys and a word each: the star shows the way and the picture says the rest. `test_few_words` watches the goals. Stories and letters may take their time.
+- **Lists:** an answer with a `price` in a talk makes the whole list a shop: a number stands at the right with a coin, words ("3 / 8") without one. The market, the crate and the wishes use it (`UI._show_line`).
+- **The star** (`scripts/guide.gd`) flies ahead along `Ways.route` to your own mark on the map, or else to the goal of the story. At the edge of the picture it waits with an arrow. Tapping it turns you to it, tapping a thing walks there and uses it (`Player.go_to`).
+- **Saving:** `Main` saves 3 s after a step, a lamp or anything finished (`_keep_soon`), when you pause, and every minute. A small "Saved" shows it. The button Save is only for peace of mind.
+- **Menus:** looks are type variations in `art/theme.tres` (`Card`, `Gold`, `GoldBig`, `Part`, `Sheet`, `Plain`, `Head`); buttons with `scripts/lamp_button.gd` slide forward with a flame. Title and pause share `scenes/options.tscn`.
 - **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).
 
 ## The house is cleaned, mended and furnished by hand
@@ -112,6 +118,11 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
 - **The village changes** with the number of lamps lit: numbers only in `scripts/village/shown.gd` (7 fruit, 9 cloth, 12 pots
   and the evening fire, 16 lights over the lane, 20, 40 and 60 a family comes home). The notice board tells each as news
   (`"news"` in `data/market.json`); a new number needs a new line there, a test checks it.
+
+## Phones
+
+`Settings.level()` is 0 Fast, 1 Normal, 2 Beautiful, and -1 for Fast on a phone: lists with one value for each level carry the value of a phone at their END. A phone draws nearer trees in simpler shapes, fewer
+small plants and smaller shadows, starts on Fast, and holds a steady 30 when it cannot hold 60. `phone=1` shows it on a computer in `tests/speed.tscn` (limit 5.5 ms on this laptop) and `tests/appear.tscn`.
 
 ## Budgets (1080p, AMD Radeon integrated chip, whole frame 16 ms)
 

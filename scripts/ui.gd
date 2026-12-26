@@ -10,7 +10,7 @@ const DARK := "res://data/lamps.json"          ## where every lamp stands that i
 
 @export var player: Player
 @onready var line: Label = $Talk/Line
-@onready var answers: VBoxContainer = $Talk/Answers
+@onready var answers: HFlowContainer = $Talk/Answers
 
 var aside := 0.0          ## see speak_aside()
 var mode := "dark": set = _set_mode ## play, talk, game (at the board), book, letter, menu, dark
@@ -29,6 +29,7 @@ func _ready() -> void:
 	$Hud/Minimap.material.set_shader_parameter("seen", _seen_texture)
 	$Book/Page/Map.material.set_shader_parameter("seen", _seen_texture)
 	$Hud/Prompt.text = ""; $Hud/Goal.modulate.a = 0.0; $Talk.visible = false
+	$Talk.visibility_changed.connect(func() -> void: create_tween().tween_property($Shade, "modulate:a", float($Talk.visible and aside == 0.0), 0.35))
 	Story.talk_changed.connect(_on_talk)
 	Story.step_changed.connect(_on_step)
 	Story.toast.connect(toast)
@@ -39,7 +40,7 @@ func _ready() -> void:
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(_on_aim)
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
-	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
+	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible; $Menu/Today.visible = not $Menu/Options.visible)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
 	_apply()
 
@@ -76,7 +77,7 @@ func _set_mode(value: String) -> void:
 	Settings.rest(value in ["book", "letter", "menu"])
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
-		$Menu/Options.visible = false; $Menu/Buttons/Save.text = "Save"
+		$Menu/Options.visible = false; $Menu/Today.visible = true; $Menu/Buttons/Save.text = "Save"; _fill_today()
 		$Menu/Buttons/Resume.grab_focus()
 	if value == "book": _fill_book()
 
@@ -148,10 +149,16 @@ func speak_aside(column: float) -> void:
 func _show_line() -> void:
 	_write(_lines.pop_front())
 	if _lines.is_empty() and "choose" in Story.talk:
+		var shop: bool = Story.talk.choose.any(func(one: Dictionary) -> bool: return "price" in one); var row := 860.0 if Touch.on else 680.0
+		answers.custom_minimum_size.x = row if shop else 0.0; answers.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if shop else Control.SIZE_FILL
 		for answer: Dictionary in Story.talk.choose:
-			var label := KeyLine.new()
+			var label := KeyLine.new(); label.custom_minimum_size.x = $Talk.size.x * 0.6; label.size_flags_horizontal = Control.SIZE_EXPAND_FILL          # one below the other
+			if shop:          # what it is at the left, what it costs at the right; the ways to other shelves and out stand two and two below
+				label.fills = true; label.price = answer.get("price", 0); label.centre = not label.price; label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				label.custom_minimum_size = Vector2(row if label.price else row / 2.0 - 10.0, 0.0 if Touch.on else 64.0)
 			label.label_settings = $Hud/Prompt.label_settings; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.set_meta("text", answer.text)
+			if Touch.on or shop: label.ribbon = $Hud/Hold/Keys.ribbon          # a button of its own for every finger
 			answers.add_child(label)
 		_choose(0)
 
@@ -168,7 +175,7 @@ func _choose(i: int) -> void:
 	for n in answers.get_child_count():
 		var label: KeyLine = answers.get_child(n)
 		label.text = ("{use} " if n == _chosen and not Touch.on else "") + label.get_meta("text")
-		label.modulate = Color(1.0, 0.86, 0.5) if n == _chosen or Touch.on else Color(1, 1, 1, 0.6)          # fingers choose for themselves
+		label.modulate = Color.WHITE if Touch.on else Color(1.0, 0.86, 0.5) if n == _chosen else Color(1, 1, 1, 0.75)          # fingers choose for themselves
 
 func _next() -> void:
 	if _since < 0.15: return
@@ -182,7 +189,13 @@ func _on_step(step: Dictionary) -> void:
 	$Hud/Goal.text = step.today
 	var tween := create_tween()
 	tween.tween_property($Hud/Goal, "modulate:a", 1.0, 1.2).set_delay(1.0)
-	tween.tween_property($Hud/Goal, "modulate:a", 0.65, 2.5).set_delay(9.0)
+	tween.tween_property($Hud/Goal, "modulate:a", 0.85 if Touch.on else 0.65, 2.5).set_delay(9.0)          # a phone is held in the sun
+
+## The card beside the pause: where you are in the story and in the year.
+func _fill_today() -> void:
+	var rows := $Menu/Today/Rows; rows.get_node("Chapter").text = Story.step.chapter; rows.get_node("Goal").text = Story.step.today
+	rows.get_node("Lamps/Bar").value = Game.lamps.size(); rows.get_node("Lamps/Words").text = "%d of 108 lamps" % Game.lamps.size()
+	rows.get_node("When/Words").text = "Day %d,  %s,  %d:%02d" % [Game.day, Farm.data.words["is"][Farm.season()], int(Game.hour), int(fmod(Game.hour, 1.0) * 60.0)]
 
 func _fill_book() -> void:
 	var step := Story.step
@@ -198,7 +211,7 @@ func _fill_book() -> void:
 	var bag := []
 	for item: String in Game.items:
 		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)) and not item.begins_with("decor_"): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
-	$Book/Page/Bag.text = "In my bag: " + (_some(bag, 9) if bag else "nothing but the letter")
+	$Book/Page/Bag.text = "In my bag: " + (_some(bag, 5) if bag else "nothing but the letter")
 	var called := Story.cat_names()
 	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
 	var at := player.rig.global_position
@@ -262,7 +275,7 @@ func _fill_farm() -> void:
 		var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
 		var rows := "".join(words.head.map(func(title: String) -> String: return cell % (pale % title))); var tally: Dictionary = Game.flags.get("tally", {})
 		for crop: String in crops: for it: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += cell % it
-		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=27][table=5]" + rows + "[/table]\n[/font_size]\n" + head % words.bag + "[font_size=27]%s[/font_size]" % (_some(bag, 13) if bag else words.bag_empty)
+		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=27][table=5]" + rows + "[/table]\n[/font_size]\n" + head % words.bag + "[font_size=27]%s[/font_size]" % (_some(bag, 6) if bag else words.bag_empty)
 	else:
 		var sides := ["", ""]
 		for place: String in Farm.data.makers:

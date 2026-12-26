@@ -46,7 +46,7 @@
  "work": "Nobody answers. %s is at work.", "eat": "Nobody answers. %s is having a bite somewhere.", "company": "Nobody answers. %s is out with friends.", "rest": "Nobody answers. %s is resting somewhere in the shade.", "play": "Nobody answers. %s is out playing.", "shelter": "Nobody answers. %s is waiting somewhere for the rain to stop.",
  "feast": "Nobody answers. %s is where everybody is today.", "light": "The door is open. You do not have to knock tonight."},
 "bagh": {
- "waiting": "%d goats still to come", "taken": "%d of %d goats taken", "shut": "%d of 4 tigers shut in", "put": "or click: choose", "touch_new": "Touch the point where your goat should stand", "touch_goats": "Slide a goat along a line", "touch_tigers": "Slide a tiger along a line", "up": "get up",
+ "waiting": "%d goats still to come", "taken": "%d of %d goats taken", "shut": "%d of 4 tigers shut in", "put": "or click: choose", "touch_new": "Tap where the goat should stand", "touch_goats": "Slide a goat along a line", "touch_tigers": "Slide a tiger along a line", "up": "get up",
  "start_goats": ["Tigers are mine, then. And the walnut is a tiger. Do not laugh at him."],
  "start_tigers": ["You want the tigers? Good. The walnut is the brave one."],
  "eats": ["Sorry. He was standing there.", "Lunch!", "That goat had a good life. A short one.", "You blinked. I saw it.", "The walnut did that. I told you he is brave."],
@@ -60,8 +60,8 @@
  "nobody": ["Nobody wins. The tea is cold and we are both right."]
 },
 "fish": {
- "cast": "Cast", "wait": "wait for the float to go under      {use:Pull in} pull the line in", "bite": "Now! {use:Pull}", "pull": "hold {use:Pull}: pull while it rests      let go while it runs",
- "keep": "{use:Keep} keep it      {jump:Let go} let it go", "take": "{use:Take} take it", "goes_back": "{use:Let go} let it go", "best": "The biggest so far",
+ "cast": "Cast", "wait": "Wait until the float dips      {use:Pull in} pull in", "bite": "Now! {use:Pull}", "pull": "Hold {use:Pull} while it rests      Let go while it runs",
+ "keep": "{use:Keep} keep      {jump:Let go} let go", "take": "{use:Take} take", "goes_back": "{use:Let go} let go", "best": "The biggest so far",
  "names": {"asala": "Asala", "katle": "Katle", "sidra": "A little sidra", "sahar": "Sahar, the golden mahseer"},
  "found": {"slipper": "A slipper. The left one.", "ball": "A football, full of river"},
  "nibble": ["That was a nibble. A nibble is only a question.", "He is reading the timetable. Wait.", "Not yet. He has not found his seat."],
@@ -76,18 +76,18 @@
  "paid": ["There. He has paid. Go and see."]
 },
 "kite": {
- "take": "Take the kite", "back": "Put it back", "ready": "{use:Let fly} let it go into the wind",
- "fly": "hold {use:Let out} for more string      {jump:Pull} pull      {back} wind it in", "lull": "the wind sleeps      {use:Let out} for more string      {jump:Pull} pull", "wind_in": "it stands      {back} wind it in",
+ "take": "Take the kite", "back": "Put it back", "ready": "{use:Let fly} let it fly",
+ "fly": "Hold {use:Let out} more string      {jump:Pull} pull      {back} wind in", "lull": "The wind sleeps      {jump:Pull} pull      {use:Let out} more string", "wind_in": "It stands      {back} wind in",
  "stands": "Sixty metres of string, and it stands",
  "fell": ["It lies in the grass. That is where kites rest.", "The wind has changed its mind. It will change it again.", "Down. The grass has caught it."]
 },
 "swing": {
- "keys": "every time it hangs still: {use:Swing}      {jump:Stop} let it come to rest", "now": "Now! {use:Swing}      {jump:Stop} let it come to rest", "slow": "it comes to rest",
+ "keys": "When it hangs still: {use:Swing}      {jump:Stop} stop", "now": "Now! {use:Swing}      {jump:Stop} stop", "slow": "It comes to rest",
  "off": ["Off the earth, once", "Off the earth, twice", "Off the earth, three times"]
 },
 "wing": {
  "read": "Read the note on the cloth", "take": "Take the wing", "back": "Fold it up", 
- "run": "{forward} run down the hill      {use:Leave} leave it here", "fly": "{sides} turn      {forward} faster      {back} slower, and down"
+ "run": "{forward} run down the hill      {use:Leave} leave it", "fly": "{sides} turn      {forward} faster      {back} slower"
 },
 "talks": {
 "wing": {"lines": [["note", "Pinned to the cloth: Run until the hill ends. It always comes home by itself, I have not found out how. Anju"]]},

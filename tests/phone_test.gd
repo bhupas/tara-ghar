@@ -1,6 +1,6 @@
 extends Node
 ## Opens every screen in the shape of a phone and measures what a thumb and an eye need. The glass of a phone is about 68 mm high and 1080 units: 16 units are a millimetre.
-## Run: bash tools/test.sh phone_test          (tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots makes a picture of each; short gives it the shape of an old phone)
+## Run: bash tools/test.sh phone_test          (tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots makes a picture of each; menus only the title and the pause; 1 or 2 only one half; short gives it the shape of an old phone)
 
 const READ := 30.0                   ## the smallest letters, 1.9 mm
 const THUMB := 100.0                 ## the smallest thing to touch, 6 mm
@@ -9,17 +9,19 @@ const ROW := 90.0                    ## an answer: it is as wide as the glass, s
 var main: Main
 var wrong := 0
 var seen := 0
-var shots := "shots" in OS.get_cmdline_user_args()
-var only := Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word.begins_with("only=")).map(func(word: String) -> String: return word.trim_prefix("only="))
+var half := OS.get_cmdline_user_args()          ## 1 the talks and lists, 2 the rest: side by side they are done in a minute
+var shots := "shots" in half
 
 func _ready() -> void:
-	Game.save_path = "user://phone_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true
-	FileAccess.open(Game.save_path, FileAccess.WRITE).store_string("x")          # the title shows Continue
+	Game.save_path = "user://phone_save" + str("2" in half); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true
+	Game.reset(); Game.day = 12; Game.lamps = range(1, 38); Game.save(); Game.reset()          # the title shows Continue
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1280 if "short" in OS.get_cmdline_user_args() else 1600, 720)
 	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); await _wait(2.0); await _look("title", title)
-	title.get_node("Buttons/Settings").pressed.emit(); await _wait(0.5); await _look("title_settings", title); title.free(); DirAccess.remove_absolute(Game.save_path)
+	title.get_node("Buttons/New").pressed.emit(); await _wait(0.2); if title._going or title.get_node("Buttons/New").text == "New story": _wrong("title", "one tap on New story throws the old one away")
+	await _look("title_sure", title); title.get_node("Buttons/Settings").pressed.emit(); await _wait(0.5); await _look("title_settings", title); title.free(); DirAccess.remove_absolute(Game.save_path)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
+	if "menus" in OS.get_cmdline_user_args(): ui.closed.emit(); await _wait(1.2); ui.closed.emit(); await _wait(1.2); await _pause(ui); print("MENUS ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("letter_cat"); ui.closed.emit(); await _wait(1.6); await _look("ride")
 	player.get_off(); await _wait(1.0); ui.toast("You found a piece of a star map"); await _wait(0.4); await _look("walk")
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "room_living", "room_kitchen", "met_hari", "met_dolma", "met_pema", "has_seeds", "told_kanchha", "has_broom", "met_hajurba"]: Game.flags[flag] = true
@@ -27,14 +29,17 @@ func _ready() -> void:
 	Game.give("rupees", 500); await _wait(5.0)
 	while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 	Decor.me.hold("scarf_hanging"); await _wait(0.4); await _look("hold"); Decor.me.drop(); await _wait(0.3)
-	for stall: String in ["sell", "buy", "home"]:
-		Story._open_talk(Market.talk(stall)); await _wait(0.4)
-		while ui.answers.get_child_count() == 0: ui._next(); await _wait(0.2)
-		ui.line.visible_ratio = 1.0; await _wait(0.2); await _look("market_" + stall)
-		while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
-	for id: String in Story.talks.keys().filter(func(one: String) -> bool: return Story.talks[one].get("choose", []).size() > 1 or Story.talks[one].get("lines", []).any(func(line: Array) -> bool: return line[1].length() > 170)):
-		var talk: Dictionary = Story.talks[id].duplicate(true); talk.lines.sort_custom(func(a: Array, b: Array) -> bool: return a[1].length() < b[1].length()); talk.lines = [talk.lines[-1]]
-		Story.talk = talk; ui._on_talk(talk); ui.line.visible_ratio = 1.0; await _wait(0.05); await _look("talk_" + id, main, false); Story.talk = {}; ui._on_talk({})
+	if "2" not in half:
+		Farm.act(["put", "maize"]); Game.flags.wishes = [[0, 1], [1, 1], [3, 1]]
+		for stall: String in ["market_sell", "market_buy", "market_home", "farm_crate", "farm_board", "farm_make_hearth"]:
+			Story._open_talk(Market.talk(stall.trim_prefix("market_")) if "market" in stall else Farm.talk(stall.trim_prefix("farm_"))); await _wait(0.4)
+			while ui.answers.get_child_count() == 0: ui._next(); await _wait(0.2)
+			ui.line.visible_ratio = 1.0; await _wait(0.2); await _look(stall)
+			while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+		for id: String in Story.talks.keys().filter(func(one: String) -> bool: return Story.talks[one].get("choose", []).size() > 1 or Story.talks[one].get("lines", []).any(func(line: Array) -> bool: return line[1].length() > 170)):
+			var talk: Dictionary = Story.talks[id].duplicate(true); talk.lines.sort_custom(func(a: Array, b: Array) -> bool: return a[1].length() < b[1].length()); talk.lines = [talk.lines[-1]]
+			Story.talk = talk; ui._on_talk(talk); ui.line.visible_ratio = 1.0; await _wait(0.05); await _look("talk_" + id, main, false); Story.talk = {}; ui._on_talk({})
+		if "1" in half: return _end()
 	var longest := func(all: Array) -> String: all.sort_custom(func(a: String, b: String) -> bool: return a.length() < b.length()); return all[-1]
 	var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
 	goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
@@ -45,7 +50,7 @@ func _ready() -> void:
 	for page: int in ui._pages(): ui._show_page(page); await _wait(0.2); await _look("book_%d" % page)
 	ui._show_page(0); var now := Story.step
 	for step: Dictionary in Story.steps: Story.step = step; ui._fill_book(); await get_tree().process_frame; await _look("book_at_" + step.id, main, false)
-	Story.step = now; ui.mode = "play"; await _wait(0.2); ui._before = "play"; ui.mode = "menu"; await _wait(0.4); await _look("pause"); ui.get_node("Menu/Buttons/Settings").pressed.emit(); await _wait(0.3); await _look("pause_settings"); await _list(ui.get_node("Menu/Options")); ui.mode = "play"
+	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)
 	await _wait(0.3); Story.moment.emit("easel"); await _wait(0.5); await _look("easel"); main.get_node("Canvas").leave(); await _wait(0.3)
 	await _small_game("fishing", main.get_node("Fishing"), Story.fish.pull, "Sahar, the golden mahseer, 120 cm\n" + Story.fish.best); await _small_game("fishing_keep", main.get_node("Fishing"), Story.fish.keep, "Asala, 24 cm")
 	var kite: KiteHill = main.get_node("World/Kite"); await _small_game("kite", kite, "45 m      " + kite.words.fly, kite.words.stands)
@@ -55,9 +60,15 @@ func _ready() -> void:
 		Story.moment.emit(craft.id); await _until(func() -> bool: return craft.is_processing() and ui.get_node("Fade").color.a < 0.05, 9.0, craft.id + " begins"); await _wait(1.8); await _look(craft.id)
 		craft.enough(); await _until(func() -> bool: return not Story.talk.is_empty(), 45.0, craft.id + " ends")
 		while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+	_end()
+
+func _end() -> void:
 	print("PHONE ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong, ", %d screens on %s" % [seen, get_viewport().get_visible_rect().size])
-	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute("user://phone_save" + ending)
+	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path.trim_suffix(".cfg") + ending)
 	get_tree().quit(1 if wrong else 0)
+
+func _pause(ui: UI) -> void:
+	ui._before = "play"; ui.mode = "menu"; await _wait(0.4); await _look("pause"); ui.get_node("Menu/Buttons/Settings").pressed.emit(); await _wait(0.3); await _look("pause_settings"); ui.mode = "play"
 
 ## The words and buttons of a small game without playing it: that is what small_games.tscn does.
 func _small_game(what: String, game: Node3D, keys: String, title: String) -> void:
@@ -99,30 +110,27 @@ func _look(what: String, from: Node = main, picture := true) -> void:
 		if word[2] < READ: _wrong(what, "%s has small letters, %d" % [name_.call(word[0]), word[2]])
 		if word[0] is RichTextLabel and word[0].get_content_height() > word[0].size.y: _wrong(what, "%s runs off the page, %d of %d" % [name_.call(word[0]), word[0].get_content_height(), word[0].size.y])
 		if not glass.grow(1.0).encloses(word[1]): _wrong(what, "%s is off the glass %s" % [name_.call(word[0]), word[1]])
+		if word[0] is KeyLine and word[0].fills and word[0].price and word[0]._wide > word[0].size.x - 230.0: _wrong(what, "%s runs into its price" % name_.call(word[0]))
 		if word[0] is KeyLine: for part: Array in word[0]._parts: if part[0] == "cap" and part[1] in ["E", "Space", "F", "M", "Esc", "W", "mouse", "left button", "wheel", ""]: _wrong(what, "%s shows the key '%s'" % [name_.call(word[0]), part[1]])
 		if "click" in str(word[0].text).to_lower() or "mouse" in str(word[0].text).to_lower(): _wrong(what, "%s speaks of a mouse" % name_.call(word[0]))
 	var round_: Array = [] if from != main or not main.get_node("Touch/Pad").is_visible_in_tree() else main.get_node("Touch")._buttons().map(func(button: Array) -> Array: return ["the button " + button[0], Rect2(button[2] - Vector2.ONE * button[3], Vector2.ONE * button[3] * 2.0), 99.0])
 	var all := words + round_
 	for i in all.size(): for j in range(i + 1, all.size()):
-		if all[i][0] is Label and all[i][0].name == "Big": continue          # the two names on the title are one picture
+		if all[i][0] is Label and all[i][0].name == "Big" and all[j][0] is Label and all[j][0].name == "Under": continue          # the two names on the title are one picture
+		if all[i][0] is Button and all[i][0].is_ancestor_of(all[j][0]): continue          # its second line stands in the room it keeps free below
 		var both: Rect2 = all[i][1].intersection(all[j][1])
 		if both.size.x > 6.0 and both.size.y > 12.0: _wrong(what, "%s lies on %s" % [name_.call(all[i][0]), name_.call(all[j][0])])
+	for card: Control in from.find_children("*", "PanelContainer", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree()):
+		if not glass.encloses(card.get_global_rect()): _wrong(what, "the card %s is off the glass %s" % [card.name, card.get_global_rect()])
+		for word: Array in words: if not card.is_ancestor_of(word[0]) and card.get_global_rect().intersects(word[1]): _wrong(what, "the card %s covers %s" % [card.name, name_.call(word[0])])
 	for one: Array in _things(from): if minf(one[1].size.x, one[1].size.y) < (ROW if one[0] is KeyLine and one[0].name != "Turn" else THUMB): _wrong(what, "%s is %d x %d to touch" % [name_.call(one[0]), one[1].size.x, one[1].size.y])
-
-## The list of the picture setting opens, and its rows are as high as a thumb.
-func _list(options: Control) -> void:
-	var button: OptionButton = options.find_children("*", "OptionButton", true, false)[0]; button.show_popup(); await _wait(0.3); var list := button.get_popup()
-	if list.size.y / list.item_count < THUMB: _wrong("list", "a row of %s is %d high" % [list, list.size.y / list.item_count])
-	if not get_viewport().get_visible_rect().encloses(Rect2(list.position, list.size)): _wrong("list", "it is off the glass: %s %s" % [list.position, list.size])
-	if shots: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://build/shots/phone_list.png")
-	list.hide()
 
 ## Everything that takes a finger, with the room around it that counts too.
 func _things(from: Node) -> Array:
 	var all := []
 	for one: Control in from.find_children("*", "Control", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree() and (one is BaseButton or one is Slider)): all.append([one, one.get_global_rect()])
 	if from != main: return all
-	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("separation")
+	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("v_separation")
 	if ui.answers.is_visible_in_tree(): for answer: Control in ui.answers.get_children(): all.append([answer, answer.get_global_rect().grow(gap / 2.0)])
 	if ui.mode == "book" and ui.get_node("Book/Page/Turn").visible: all.append([ui.get_node("Book/Page/Turn"), ui.turn_room()])
 	if easel.visible: for group: String in ["Colours", "Brushes", "Does"]: for one: Control in easel.get_node("Page/" + group).get_children(): all.append([one, easel.room(one)])

@@ -334,6 +334,11 @@ func test_four_rooms_wake_with_what_the_farm_gives() -> void:
 		_do("wake_" + room[0]); check(not Game.has_flag("room_" + room[0]), "%s needs %s" % [room[0], room[1]])
 		Game.give(room[1], room[2]); _do("wake_" + room[0]); check(Game.has_flag("room_" + room[0]) and room[3] in Game.lamps and Game.count(room[1]) == 0, "%s wakes with lamp %d" % [room[0], room[3]])
 
+## The star shows the way: a goal, a wish or a hint is read in one look.
+func test_few_words() -> void:
+	for step: Dictionary in Story.steps + Story.asks: check(step.today.length() <= 45, "%s: %d letters: %s" % [step.id, step.today.length(), step.today])
+	for hint: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/hints.json")): for how: String in ["keys", "touch"]: check(hint[how].length() <= 60, "%s: %s" % [hint.id, hint[how]])
+
 func test_story_words_all_exist() -> void:
 	var rules := []
 	for id: String in Story.things: rules += Story.things[id]
@@ -403,10 +408,11 @@ func test_settings_are_kept() -> void:
 	var before := Settings.values.duplicate()
 	var options: Options = load("res://scenes/options.tscn").instantiate()
 	add_child(options)
-	check(options.get_child_count() == 8, "four settings, each with its name")
+	var rows := options.get_node("Rows"); check(rows.get_child_count() == 5, "a title and four settings, each with its name")
 	Settings.values.quality = 2; options.hide(); options.show()
-	check((options.get_child(7) as OptionButton).selected == 2, "it shows the picture the game chose for this computer")
-	(options.get_child(1) as HSlider).value = 0.5
+	check((rows.get_node("quality/Parts").get_child(2) as Button).button_pressed and rows.get_node("quality/Parts").get_children().filter(func(one: Button) -> bool: return one.button_pressed).size() == 1, "it shows the picture the game chose for this computer")
+	(rows.get_node("quality/Parts").get_child(1) as Button).pressed.emit(); check(Settings.values.quality == 1, "a tap on Normal is Normal")
+	(rows.get_node("Master/Slider") as HSlider).value = 0.5
 	Settings.values = before.duplicate()
 	Settings.read()
 	check(is_equal_approx(Settings.values.Master, 0.5), "the sound I chose is still there next time")
@@ -421,15 +427,15 @@ func test_music_and_vibration_can_be_switched_off() -> void:
 	Touch.on = true; Touch.motor = func(ms: int, strength: float) -> void: shaken.append([ms, strength])
 	Settings.values.Music = 0.6; Settings.values.vibration = true
 	var options: Options = load("res://scenes/options.tscn").instantiate(); add_child(options)
-	check(options.get_child_count() == 10, "a phone has one setting more")
-	var music: Button = options.get_child(3).get_child(1); var slider: HSlider = options.get_child(3).get_child(0); var vibration: Button = options.get_child(9)
-	check(music.text == "On" and vibration.text == "On", "both say that they are on")
+	var rows := options.get_node("Rows"); check(rows.get_child_count() == 6, "a phone has one setting more")
+	var music: Button = rows.get_node("Music/Switch"); var slider: HSlider = rows.get_node("Music/Slider"); var vibration: Button = rows.get_node("vibration/Switch")
+	check(music.button_pressed and vibration.button_pressed, "both show that they are on")
 	music.button_pressed = false
-	check(Settings.values.Music == 0.0 and slider.value == 0.0 and music.text == "Off", "one tap and the music is off")
+	check(Settings.values.Music == 0.0 and slider.value == 0.0 and not music.button_pressed, "one tap and the music is off")
 	music.button_pressed = true
-	check(is_equal_approx(Settings.values.Music, 0.6) and music.text == "On", "one more and it is as loud as before")
+	check(is_equal_approx(Settings.values.Music, 0.6) and music.button_pressed, "one more and it is as loud as before")
 	slider.value = 0.0
-	check(music.text == "Off", "pulled down to nothing is off too")
+	check(not music.button_pressed, "pulled down to nothing is off too")
 	Touch.buzz(30, 0.5); check(shaken == [[30, 0.5]], "it shakes")
 	vibration.button_pressed = false; shaken.clear()
 	Touch.buzz(30, 0.5); Sound.play("hammer"); check(shaken.is_empty(), "switched off it never shakes")

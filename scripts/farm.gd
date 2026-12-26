@@ -112,37 +112,34 @@ static func _hang_up() -> void:
 
 static func _fulfil(i: int) -> Dictionary:
 	var wish: Dictionary = data.orders[i]
-	if not Game.take(wish.item, wish.n): return talk("board")
+	if not Game.take(wish.item, wish.n): return {"lines": [[wish.who, wish.words]]}
 	earn(price_of(wish)); _sound("coins"); Game.set_flag("order_%d" % i, Game.day)
 	Game.flags.wishes = Game.flags.wishes.filter(func(w: Array) -> bool: return w[0] != i); Game.set_flag("wish_waits", Game.flags.wishes.size() > 0)
 	return {"lines": [[wish.who, wish.thanks]]}
 
 # ---- what you are asked
 
-static func _label(things: Dictionary) -> String: return ", ".join(things.keys().map(func(what: String) -> String: return "%d %s" % [things[what], nice(what, things[what])]))
-
 static func talk(about: String) -> Dictionary:
 	var words: Dictionary = data.words; var place := about.get_slice(":", 0); var from := int(about.get_slice(":", 1)) if ":" in about else 0
 	var ask := func(line: String, answers: Array, last := []) -> Dictionary: return {"lines": [["note", line]], "choose": page(answers, "farm_" + place, from) + [{"text": words.done}] + last}
 	if place == "crate":
-		var answers := mine().map(func(what: String) -> Dictionary: return {"text": words.put % [Game.count(what), nice(what, Game.count(what)), Game.count(what) * worth(what)], "do": ["farm:put:" + what], "go": "farm_crate"})
-		if answers.size() > 1: answers.push_front({"text": words.put_all % mine().reduce(func(sum: int, what: String) -> int: return sum + Game.count(what) * worth(what), 0), "do": ["farm:put:all"], "go": "farm_crate"})
-		return ask.call(words.crate % (_label(crate()) if crate() else words.crate_nothing), answers, [{"text": words.back, "do": ["farm:back"], "go": "farm_crate"}] if crate() else [])
+		var answers := mine().map(func(what: String) -> Dictionary: return {"text": "%d %s" % [Game.count(what), nice(what, Game.count(what))], "price": Game.count(what) * worth(what), "do": ["farm:put:" + what], "go": "farm_crate"})
+		if answers.size() > 1: answers.push_front({"text": words.put_all, "price": mine().reduce(func(sum: int, what: String) -> int: return sum + Game.count(what) * worth(what), 0), "do": ["farm:put:all"], "go": "farm_crate"})
+		return ask.call(words.crate % value(crate()), answers, [{"text": words.back, "do": ["farm:back"], "go": "farm_crate"}] if crate() else [])
 	if place == "board":
 		if Game.flags.get("wishes", []).is_empty(): return {"lines": [["note", words.no_wish]]}
-		var open: Array = Game.flags.wishes.map(func(w: Array) -> int: return w[0]); var lines := [["note", words.board]]; var answers := []
+		var open: Array = Game.flags.wishes.map(func(w: Array) -> int: return w[0]); var answers := []
 		for i: int in open:
-			var wish: Dictionary = data.orders[i]; var who: String = Story.names[wish.who]; lines.append([wish.who, wish.words])
-			if Game.count(wish.item) >= wish.n: answers.append({"text": words.wish % [who, wish.n, nice(wish.item, wish.n), price_of(wish)], "do": ["farm:wish:%d" % i]})
-			else: answers.append({"text": words.wish_short % [who, wish.n, nice(wish.item, wish.n), Game.count(wish.item)]})
-		return {"lines": lines, "choose": answers + [{"text": words.done}]}
-	var maker := place.trim_prefix("make_"); var all: Array = data.makes.keys().filter(func(what: String) -> bool: return data.makes[what].maker == maker); var able := all.filter(func(what: String) -> bool: return enough_for(what) > 0)
-	if able.is_empty(): return {"lines": [["note", words.make_none % "; ".join(all.map(func(what: String) -> String: return "%s (%s)" % [nice(what, 2), _label(data.makes[what].of) if "rice" not in data.makes[what].of else recipe(what)]))]]}
-	return ask.call(data.makers[maker].title, able.map(func(what: String) -> Dictionary: var n := mini(enough_for(what), 5); return {"text": words.make % [n, nice(what, n), recipe(what, n)], "do": ["farm:cook:" + what]}))
+			var wish: Dictionary = data.orders[i]; var who: String = Story.names[wish.who]; var have := Game.count(wish.item)
+			answers.append({"text": words.wish % [who, wish.n, nice(wish.item, wish.n)], "price": price_of(wish) if have >= wish.n else "%d / %d" % [have, wish.n], "do": ["farm:wish:%d" % i]})
+		return ask.call(words.board, answers)
+	var maker := place.trim_prefix("make_"); var able: Array = data.makes.keys().filter(func(what: String) -> bool: return data.makes[what].maker == maker and enough_for(what) > 0)
+	if able.is_empty(): return {"lines": [["note", words.make_none]]}
+	return ask.call(data.makers[maker].title, able.map(func(what: String) -> Dictionary: var n := mini(enough_for(what), 5); return {"text": "%d %s" % [n, nice(what, n)], "do": ["farm:cook:" + what]}))
 
-static func recipe(what: String, times := 1) -> String:
+static func recipe(what: String) -> String:
 	var of: Dictionary = data.makes[what].of
-	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]) * times; return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
+	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]); return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
 
 ## Long lists come in pages.
 static func page(answers: Array, go: String, from: int, most := many()) -> Array:

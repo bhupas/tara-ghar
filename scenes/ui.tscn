@@ -32,6 +32,13 @@
 [ext_resource type="Script" path="res://scripts/guide.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
+[ext_resource type="Texture2D" path="res://art/ui/icons/play.svg" id="i_play"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/gear_six.svg" id="i_gear_six"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/floppy_disk.svg" id="i_floppy_disk"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/sign_out.svg" id="i_sign_out"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/sun_horizon.svg" id="i_sun_horizon"]
+[ext_resource type="Texture2D" path="res://art/ui/title/lamp.png" id="i_lamp"]
+
 [sub_resource type="Gradient" id="gold"]
 offsets = PackedFloat32Array(0, 0.35, 1)
 colors = PackedColorArray(1, 0.8, 0.36, 0.62, 1, 0.68, 0.24, 0.2, 1, 0.6, 0.2, 0)
@@ -43,6 +50,16 @@ height = 96
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="up"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.07, 0.025, 0.08, 0, 0.07, 0.025, 0.08, 0.42, 0.07, 0.025, 0.08, 0.68)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("up")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
 
 [sub_resource type="LabelSettings" id="prompt"]
 font = ExtResource("7")
@@ -144,7 +161,7 @@ shader = ExtResource("23")
 
 [sub_resource type="LabelSettings" id="rest"]
 font = ExtResource("9")
-font_size = 84
+font_size = 62
 font_color = Color(1, 0.90, 0.72, 1)
 
 [node name="UI" type="CanvasLayer"]
@@ -342,6 +359,18 @@ offset_top = -130
 offset_right = 700
 offset_bottom = -80
 label_settings = SubResource("prompt")
+ribbon = SubResource("ribbon")
+
+[node name="Shade" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -620.0
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
 
 [node name="Talk" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -370,10 +399,12 @@ label_settings = SubResource("line")
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Answers" type="VBoxContainer" parent="Talk"]
+[node name="Answers" type="HFlowContainer" parent="Talk"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 0
+alignment = 1
 
 [node name="Book" type="Control" parent="."]
 layout_mode = 3
@@ -709,41 +740,49 @@ material = SubResource("wind")
 [node name="Rest" type="Label" parent="Menu"]
 layout_mode = 0
 offset_left = 130.0
-offset_top = 150.0
-offset_right = 1300.0
-offset_bottom = 260.0
+offset_top = 176.0
+offset_right = 780.0
+offset_bottom = 270.0
 text = "Sit down for a while"
 label_settings = SubResource("rest")
 
 [node name="Buttons" type="VBoxContainer" parent="Menu"]
 layout_mode = 0
-offset_left = 120.0
-offset_top = 330.0
-offset_right = 640.0
-offset_bottom = 640.0
-theme_override_constants/separation = -4
+offset_left = 130.0
+offset_top = 300.0
+offset_right = 700.0
+offset_bottom = 800.0
+theme_override_constants/separation = 16
 
 [node name="Resume" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
+theme_type_variation = &"Gold"
 text = "Continue"
+icon = ExtResource("i_play")
 alignment = 0
 script = ExtResource("21")
 
 [node name="Settings" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
+theme_type_variation = &"Card"
 text = "Settings"
+icon = ExtResource("i_gear_six")
 alignment = 0
 script = ExtResource("21")
 
 [node name="Save" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
+theme_type_variation = &"Card"
 text = "Save"
+icon = ExtResource("i_floppy_disk")
 alignment = 0
 script = ExtResource("21")
 
 [node name="Quit" type="Button" parent="Menu/Buttons"]
 layout_mode = 2
+theme_type_variation = &"Card"
 text = "Exit"
+icon = ExtResource("i_sign_out")
 alignment = 0
 script = ExtResource("21")
 
@@ -756,13 +795,93 @@ offset_top = -110
 offset_right = 1100
 offset_bottom = -60
 mouse_filter = 2
-text = "Your story is saved. It also saves itself while you play."
-label_settings = SubResource("prompt")
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 31
+text = "Saved"
+
+[node name="Today" type="PanelContainer" parent="Menu"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 300.0
+offset_right = 760.0
+offset_bottom = 700.0
+mouse_filter = 2
+theme_type_variation = &"Sheet"
+
+[node name="Rows" type="VBoxContainer" parent="Menu/Today"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Chapter" type="Label" parent="Menu/Today/Rows"]
+layout_mode = 2
+theme_type_variation = &"Head"
+theme_override_font_sizes/font_size = 40
+
+[node name="Goal" type="Label" parent="Menu/Today/Rows"]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 40
+autowrap_mode = 3
+
+[node name="Line" type="ColorRect" parent="Menu/Today/Rows"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 0.82, 0.55, 0.2)
+
+[node name="Lamps" type="HBoxContainer" parent="Menu/Today/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Lamp" type="TextureRect" parent="Menu/Today/Rows/Lamps"]
+custom_minimum_size = Vector2(56, 60)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("i_lamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bar" type="ProgressBar" parent="Menu/Today/Rows/Lamps"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+max_value = 108.0
+show_percentage = false
+
+[node name="Words" type="Label" parent="Menu/Today/Rows/Lamps"]
+layout_mode = 2
+theme_type_variation = &"Plain"
+
+[node name="When" type="HBoxContainer" parent="Menu/Today/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Sun" type="TextureRect" parent="Menu/Today/Rows/When"]
+modulate = Color(1, 0.8, 0.48, 1)
+custom_minimum_size = Vector2(56, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("i_sun_horizon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Menu/Today/Rows/When"]
+layout_mode = 2
+theme_type_variation = &"Plain"
 
 [node name="Options" parent="Menu" instance=ExtResource("25")]
 visible = false
-layout_mode = 0
-offset_left = 760.0
-offset_top = 350.0
-offset_right = 1500.0
-offset_bottom = 660.0
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 180.0
+offset_right = 760.0
+offset_bottom = 700.0

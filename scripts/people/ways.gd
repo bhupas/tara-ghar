@@ -44,7 +44,9 @@ static func _build() -> AStar3D:
 		for join: Array in best.values(): star.connect_points(tip, join[1])
 		if best.is_empty() and near[1] != tip: lonely[tip] = near[1]
 	for tip: int in lonely:                                                    # a way that leads nowhere: over the grass to whatever is nearest
-		if star.get_id_path(tip, 0).is_empty(): star.connect_points(tip, lonely[tip])
+		var round_ := star.get_point_path(tip, lonely[tip]); var long := 0.0
+		for i in range(1, round_.size()): long += round_[i].distance_to(round_[i - 1])
+		if star.get_id_path(tip, 0).is_empty() or long > 500.0 and star.get_point_position(tip).distance_to(star.get_point_position(lonely[tip])) < 25.0: star.connect_points(tip, lonely[tip])          # or to a way so near that nobody would go round: from your garden to the stone path
 	var of_home := {}                                                          # home id: the ends of paths there, each at the nearest home only
 	for tip: int in tips:
 		var there := star.get_point_position(tip)

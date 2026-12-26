@@ -1,5 +1,5 @@
 {
-"pottery": {"hand": "Up and down along the clay, in and out", "use": "{use:Water} Water", "jump": "{jump:Done} It is good like this"},
-"weaving": {"hand": "Left and right: choose a colour", "use": "{use:Throw} Throw the shuttle", "jump": "{jump:Finish} Let Dolma finish it"},
-"momo": {"hand": "", "use": "{use:Fill} Put the filling in", "fold": "When the ring closes      {use:Fold} Fold", "jump": "{jump:Finish} Let Pema fold the rest"}
+"pottery": {"hand": "Up and down, in and out", "use": "{use:Water} water", "jump": "{jump:Done} done"},
+"weaving": {"hand": "Left and right: the colour", "use": "{use:Throw} throw", "jump": "{jump:Finish} finish"},
+"momo": {"hand": "", "use": "{use:Fill} fill", "fold": "When the ring closes: {use:Fold}", "jump": "{jump:Finish} finish"}
 }

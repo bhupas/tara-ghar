@@ -52,7 +52,7 @@ func test_wishes_can_be_fulfilled() -> void:
 func test_the_work_bench() -> void:
 	check(Farm.rule("farm_jars").do == [] and "market" in Farm.rule("farm_jars").prompt, "first you buy jars"); Game.give("rupees", 200); check(Market.buy("has_jars") and Game.has_flag("has_jars") and Game.count("has_jars") == 0, "bought")
 	check(not Market.talk("farm").choose.any(func(a: Dictionary) -> bool: return a.get("do", [""])[0] == "buy:has_jars"), "only once")
-	does("farm_jars"); check("radish" in Story.talk.lines[0][1], "what one needs: " + Story.talk.lines[0][1]); Game.give("radish", 7); Game.give("chilli", 5); does("farm_jars"); check(Story.talk.choose.size() == 2, "pickle, or nothing: %s" % [Story.talk.choose])
+	does("farm_jars"); check(Story.talk.lines[0][1] == Farm.data.words.make_none, "not enough yet: " + Story.talk.lines[0][1]); Game.give("radish", 7); Game.give("chilli", 5); does("farm_jars"); check(Story.talk.choose.size() == 2, "pickle, or nothing: %s" % [Story.talk.choose])
 	Farm.act(["cook", "pickle"]); check(Game.count("radish") == 1 and Game.count("chilli") == 3 and Game.has_flag("full_jars"), "two jars are full"); Farm.act(["cook", "pickle"]); check(Game.flags.make_jars.n == 2, "and stay as they are")
 	check(Farm.rule("farm_jars").do == [], "not yet: " + Farm.rule("farm_jars").prompt); Game.day += 1; Game.hour = 8.5; check(Farm.rule("farm_jars").prompt == "Take 2 jars of radish pickle", Farm.rule("farm_jars").prompt)
 	does("farm_jars"); check(Game.count("pickle") == 2 and not Game.has_flag("full_jars") and Game.has_flag("made_pickle") and Game.flags.tally.pickle == 2, "taken"); Game.give("egg", 5); Game.give("tomato", 2); Farm.act(["cook", "omelette"]); check(Game.count("omelette") == 2 and Game.count("egg") == 1, "the hearth is quick")

@@ -72,14 +72,14 @@
   "buffalo": {"name": "a buffalo. She has already decided", "price": 1500, "most": 1}
 },
 "farm": {
-  "tool_wide_hoe": {"name": "a wide hoe from Bir: nine squares at once", "price": 450},
-  "tool_big_can": {"name": "a big watering can: nine squares at once", "price": 550},
-  "tool_big_doko": {"name": "a big basket: picks and feeds nine squares", "price": 500},
-  "has_jars": {"name": "pickle jars for the work bench", "price": 200},
-  "has_mat": {"name": "a drying mat for the work bench", "price": 180},
-  "has_churn": {"name": "a butter churn for the work bench", "price": 350},
-  "has_needles": {"name": "a basket with needles for the work bench", "price": 220},
-  "has_channel": {"name": "a bamboo channel: waters everything each morning", "price": 1800}
+  "tool_wide_hoe": {"name": "a wide hoe, 9 squares at once", "price": 450},
+  "tool_big_can": {"name": "a big can, waters 9 squares", "price": 550},
+  "tool_big_doko": {"name": "a big basket, picks 9 squares", "price": 500},
+  "has_jars": {"name": "pickle jars", "price": 200},
+  "has_mat": {"name": "a drying mat", "price": 180},
+  "has_churn": {"name": "a butter churn", "price": 350},
+  "has_needles": {"name": "knitting needles", "price": 220},
+  "has_channel": {"name": "a bamboo channel, waters all beds", "price": 1800}
 },
 "wishes": ["Hari is making pickle", "A guest is coming to Sarita's house", "The school cooks soup today", "Somebody dreamed about it", "Dolma says it is good for the knees"],
 "news": {

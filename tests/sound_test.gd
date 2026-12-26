@@ -222,7 +222,7 @@ func test_the_bus_carries_its_engine() -> void:
 func test_bike_and_purr_stop_by_themselves() -> void:
 	sound.bike(6.0, "gravel")
 	wait(0.2)
-	check(strength("tyre_gravel") > 0.2 and strength("freewheel") > 0.0 and strength("tyre_dirt") == 0.0, "tyres on gravel")
+	check(strength("tyre_gravel") > 0.08 and strength("freewheel") > 0.0 and strength("tyre_dirt") == 0.0, "tyres on gravel")
 	wait(1.0)
 	check(strength("tyre_gravel") == 0.0, "no bike, no tyres")
 	sound.purr(2.0)

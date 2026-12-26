@@ -59,8 +59,8 @@ func _first_day() -> void:
 	await _wait(1.0); await _listen(); _lamp(4)
 	Game.give("radish", 5); Game.hour = 15.0
 	await _wait(2.0)
-	await _use("market_sell"); await _pick("Sell "); await _listen(); _true(Game.count("rupees") > 0, "sold the radishes for %d rupees" % Game.count("rupees"))
-	await _use("market_seeds"); await _pick("rice"); await _pick("lentils"); await _listen()
+	await _use("market_sell"); await _pick("radish"); await _listen(); _true(Game.count("rupees") > 0, "sold the radishes for %d rupees" % Game.count("rupees"))
+	await _use("market_seeds"); await _pick("Bag of rice"); await _pick("Bag of lentils"); await _listen()
 	_true(Game.count("rice") > 0 and Game.count("lentils") > 0, "bought dinner")
 	await _wait(1.0); await _listen()
 	await _use("kitchen_hearth"); await _until(func() -> bool: return Game.has_flag("cooked"), 10.0, "dinner is ready")

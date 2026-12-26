@@ -32,6 +32,9 @@ static func buy(item: String) -> bool:
 	else: Game.give(item, stall[item].get("amount", 1))
 	return true
 
+## "a red dhaka rug" on a price list
+static func short(words: String) -> String: var bare := words.trim_prefix("a ").trim_prefix("an "); return bare[0].to_upper() + bare.substr(1)
+
 ## What Suntali has for the house: name and price are in data/home.json.
 static func home() -> Dictionary:
 	var shelf := {}
@@ -47,17 +50,17 @@ static func talk(about: String) -> Dictionary:
 				var have := Game.count(crop)
 				if have:
 					var it: Dictionary = goods.sell[crop]
-					answers.append({"text": "Sell %d %s for %d rupees" % [have, it.one if have == 1 else it.many, have * price(crop)], "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
+					answers.append({"text": "%d %s" % [have, it.one if have == 1 else it.many], "price": have * price(crop), "do": ["sell:%s:%d" % [crop, have]], "go": "market_sell"})
 		"buy", "animals", "timber", "farm", "home":
 			var shelf: Dictionary = home() if stall == "home" else goods[stall]
 			for item: String in shelf:
 				if Game.has_flag(item) or Game.count(item) >= shelf[item].get("most", 1e9): continue
-				answers.append({"text": "%s, %d rupees" % [shelf[item].name, shelf[item].price], "do": ["buy:" + item], "go": "market_" + stall})
-			if stall == "buy": more = [{"text": "Planks, glass, slates ...", "go": "market_timber"}, {"text": "Things for the house ...", "go": "market_home"}, {"text": "Tools and things for the farm ...", "go": "market_farm"}]
+				answers.append({"text": short(shelf[item].name), "price": int(shelf[item].price), "do": ["buy:" + item], "go": "market_" + stall})
+			if stall == "buy": more = [{"text": "To build", "go": "market_timber"}, {"text": "For the house", "go": "market_home"}, {"text": "For the farm", "go": "market_farm"}]
 		"board":
 			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],
 				["note", goods.news[goods.news.keys().filter(func(lamps: String) -> bool: return Game.lamps.size() >= int(lamps)).back()]]]}        # the last thing that changed, see scripts/village/shown.gd
-	var line := "You have %d rupees." % Game.count("rupees")
+	var line := "%d rupees" % Game.count("rupees")
 	if stall == "sell" and answers.is_empty():
 		return {"lines": [["market", "Nothing to sell? Then sit. Sitting is free."]]}
-	return {"lines": [["market", line]], "choose": Farm.page(answers, "market_" + stall, from, Farm.many() + (2 - more.size() if more else 0)) + more + [{"text": "That is all, thank you"}]}
+	return {"lines": [["market", line]], "choose": Farm.page(answers, "market_" + stall, from, Farm.many() + (2 - more.size() if more else 0)) + more + [{"text": "Done"}]}

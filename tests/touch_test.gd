@@ -161,7 +161,7 @@ func _board(ui: UI, player: Player) -> void:
 func _wing(ui: UI, player: Player) -> void:
 	var wing: Paraglider = main.get_node("World/Paraglider"); var step := Story.step; Story.step = Story.steps.filter(func(one: Dictionary) -> bool: return one.id == "kites")[0]; Game.set_flag("wing_read"); wing._open()
 	var at := wing.thing.global_position; player.put(at + Vector3(2.6, 0.5, 1.0), atan2(2.6, 1.0)); player.pitch = -0.4; await _wait(0.6)
-	await _tap(_button("use")); await _wait(2.6); _true(wing.state == Paraglider.RUNS and "thumb up" in wing.get_node("Words/Keys")._parts.map(func(part: Array) -> String: return part[1]), "a tap takes the wing and says how")
+	await _tap(_button("use")); await _wait(2.6); _true(wing.state == Paraglider.RUNS and "*up" in wing.get_node("Words/Keys")._parts.map(func(part: Array) -> String: return part[1]), "a tap takes the wing and says how")
 	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 680)); await _until(func() -> bool: return wing.state == Paraglider.FLIES, 9.0, "the thumb runs down the hill"); await _shot("wing")
 	_move(0, Vector2(300, 680), Vector2(190, 800)); await _wait(0.5); var yaw := wing.air.yaw; await _wait(1.5); _true(angle_difference(yaw, wing.air.yaw) > 0.2, "and turns it left (%.2f)" % angle_difference(yaw, wing.air.yaw))
 	_finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 700)); await _wait(0.2); _true(absf(angle_difference(player.yaw, wing.air.yaw)) > 0.2, "while the other looks round"); _finger(2, false, Vector2(1100, 700)); _finger(0, false, Vector2(190, 800))
