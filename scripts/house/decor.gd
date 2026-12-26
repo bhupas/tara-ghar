@@ -15,6 +15,8 @@ var yaw := 0.0
 var _at := Vector3.ZERO
 var _side: Room              ## whose wall that is
 var _ghost: Node3D
+var _size: AABB
+var _taken: Array[AABB] = []      ## where something hangs already
 @onready var player: Player = $"../Player"
 @onready var house: Node3D = $"../House"
 
@@ -79,7 +81,8 @@ func _burn(flame: Node3D, room: Room) -> void:
 
 func hold(what: String, turned := NAN) -> void:
 	drop(); held = what; fits = false; yaw = turned if not is_nan(turned) else snappedf(player.yaw + PI, PI / 2.0)
-	if Home.thing(what).on != "paint": _ghost = _model(what); add_child(_ghost)
+	if Home.thing(what).on != "paint": _ghost = _model(what); _size = _box(_ghost); add_child(_ghost)
+	_taken.assign((house.find_children("*Picture*", "Node3D", true, false) + house.find_children("Painting*", "Node3D", true, false) + get_children().filter(func(one: Node) -> bool: return one is Piece and Home.thing(one.entry.what).on == "wall")).map(func(one: Node3D) -> AABB: return one.global_transform * _box(one)))
 	set_process(true); player.aim_changed.emit(null, "")
 
 func drop() -> void:
@@ -115,7 +118,7 @@ func _process(_delta: float) -> void:
 	var was := fits; fits = false; var on: String = Home.thing(held).on; var camera := player.camera; var from := camera.global_position; var look := -camera.global_basis.z
 	var hit := _ray(from, from + look * FAR); var wall: bool = not hit.is_empty() and absf(hit.normal.y) < 0.3
 	if on in ["wall", "paint"]:
-		if wall: _at = hit.position; yaw = atan2(hit.normal.x, hit.normal.z); _side = _room(_at + hit.normal * 0.2); fits = on == "wall" or _side != null
+		if wall: _at = hit.position; yaw = atan2(hit.normal.x, hit.normal.z); _side = _room(_at + hit.normal * 0.2); fits = _side != null if on == "paint" else _hangs(hit.normal)
 	else:
 		var over: Vector3 = hit.position + hit.normal * 0.3 if wall else hit.position + Vector3.UP * 0.02 if hit else from + look * 2.0
 		var under := _ray(over, over + Vector3.DOWN * 3.0) if wall or not hit else hit
@@ -125,5 +128,21 @@ func _process(_delta: float) -> void:
 		if not fits: _at = from + look * 1.4 + Vector3.DOWN * 0.3
 		_ghost.global_transform = _ghost.global_transform.interpolate_with(Transform3D(Basis(Vector3.UP, yaw), _at), 0.35) if _ghost.position else Transform3D(Basis(Vector3.UP, yaw), _at)
 	if was != fits: player.aim_changed.emit(null, "")
+
+## A picture needs wall behind all four corners: no window, no door, no other picture. The lime on the walls is uneven, so it hangs as far out as the lime comes.
+func _hangs(out: Vector3) -> bool:
+	var place := Transform3D(Basis(Vector3.UP, yaw), _at); var room := _room(player.camera.global_position); var here := place * _size; var far := 0.0
+	if _taken.any(func(other: AABB) -> bool: return other.intersects(here)): return false
+	for i in 4:
+		var corner := place * (_size.position + _size.size * Vector3(i % 2, i / 2, 0)); corner -= out * (corner - _at).dot(out)
+		var hit := _ray(corner + out * 0.2, corner - out * 0.05)
+		if not hit or hit.collider.get_parent() is Interactable: return false
+		if not room: continue
+		if room.windows.any(func(hole: AABB) -> bool: return hole.grow(0.06).has_point(house.to_local(corner))): return false
+		for wall: MeshInstance3D in room.get_node("Walls").find_children("*", "MeshInstance3D", true, false):
+			var lime := wall.mesh.generate_triangle_mesh().intersect_segment(wall.to_local(corner + out * 0.4), wall.to_local(corner))          # the mesh keeps it, so it is only built once
+			if lime: far = maxf(far, (wall.to_global(lime.position) - corner).dot(out))
+	_at += out * far
+	return far < 0.15
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary: return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1 | 2, [player.get_rid()]))

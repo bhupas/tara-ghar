@@ -8,7 +8,7 @@ uniform float repeats = 0.5;
 uniform float grain : hint_range(0, 1) = 0.8;
 global uniform float night;
 instance uniform float indoors = 1.0;        // room.gd: the moonlight below is only for rooms
-instance uniform vec4 wall_colour = vec4(0.0);        // paint (linear) for the upper wall and for the band below it; alpha 0: as it was. house_shell.py marks them in UV.
+instance uniform vec4 wall_colour = vec4(0.0);        // paint for the upper wall and for the band below it; alpha 0: as it was. house_shell.py marks them in UV.
 instance uniform vec4 band_colour = vec4(0.0);
 void vertex() {
 	vec4 paint = UV.x > 1.5 ? band_colour : UV.x > 0.5 ? wall_colour : vec4(0.0);
