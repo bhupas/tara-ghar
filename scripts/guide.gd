@@ -18,10 +18,7 @@ var at := Vector3.INF                ## where the star is just now
 var _to := Vector3.INF               ## where it leads you: to your own mark, if you set one, or to the goal
 var _there := Vector3.INF            ## where it is flying
 var _left := 0.0                     ## metres you still have to go
-var _way := PackedVector3Array()     ## along the roads. Empty: straight there
-var _from := Vector3.INF             ## where you were when it looked for that way
-var _piece := 0
-var _off := 0.0                      ## metres you are beside it
+var _lead := Lead.new()
 var _edge := 0.0                     ## 1 while it waits at the edge of the glass
 var _turn := 0.0                     ## where its arrow points then
 var _news := false                   ## a step of the story is done: the star is glad
@@ -83,14 +80,26 @@ func _learnt() -> void:
 func _fly() -> void:
 	if _to == Vector3.INF: _there = Vector3.INF; return
 	var here := ui.player.global_position; var flat := Vector2(_to.x - here.x, _to.z - here.z).length()
-	if flat < CLOSE * (1.0 if _way else 1.2) and _dry(here, _to):
-		_way.clear(); _left = flat
+	if flat < CLOSE * (1.0 if _lead.way else 1.2) and _dry(here, _to):
+		_lead.way.clear(); _left = flat
 		_there = thing.centre() + Vector3.UP * (1.15 if thing.id.begins_with("talk_") else 0.4) if is_instance_valid(thing) and _to == goal else _to + Vector3.UP * HIGH
 		return
-	if _way.is_empty() or _way[-1].distance_to(_to) > HERE or _off > 25.0 and here.distance_to(_from) > 10.0: _way = Ways.route(here, _to); _from = here; _piece = 0
-	var next := ahead(_way, here, LEAD * (1.5 if ui.player.bike else 1.0), _piece)
-	_piece = next[1]; _off = next[2]; _left = next[2] + next[3]
-	_there = Vector3(next[0].x, Ways.height(next[0].x, next[0].z) + HIGH, next[0].z)
+	var next := _lead.to(here, _to, LEAD * (1.5 if ui.player.bike else 1.0)); _left = _lead.left
+	_there = Vector3(next.x, Ways.height(next.x, next.z) + HIGH, next.z)
+
+## Along the roads to a place, a few metres ahead of you.
+class Lead:
+	var way := PackedVector3Array()      ## empty: straight there
+	var left := 0.0                      ## metres to the end of it
+	var _from := Vector3.INF             ## where you were when it looked for that way
+	var _piece := 0
+	var _off := 0.0                      ## metres you are beside it
+
+	func to(here: Vector3, goal_: Vector3, metres_: float) -> Vector3:
+		if way.is_empty() or way[-1].distance_to(goal_) > HERE or _off > 25.0 and here.distance_to(_from) > 10.0: way = Ways.route(here, goal_); _from = here; _piece = 0
+		var next := Guide.ahead(way, here, metres_, _piece); var first := Ways.first(here, way, next[1], metres_, next[0])
+		_piece = next[1]; _off = 99.0 if first != Vector3.INF and first.distance_to(here) > 3.0 and next[2] > 3.0 else next[2]; left = next[2] + next[3]
+		return next[0] if first == Vector3.INF else first
 
 ## [the point so many metres further along the way than you are, the piece of it you are on, how far beside it you are, metres from there to its end].
 ## Only the pieces around the one you were on are looked at, so a way that comes back past itself does not confuse it.
@@ -112,7 +121,7 @@ func _dry(from: Vector3, to: Vector3) -> bool:
 	return true
 
 func _show_star(delta: float) -> void:
-	var clear := 0.0; var words := ""; var camera := ui.player.camera; var straight := _way.is_empty(); var its := is_instance_valid(thing) and straight and _to == goal
+	var clear := 0.0; var words := ""; var camera := ui.player.camera; var straight := _lead.way.is_empty(); var its := is_instance_valid(thing) and straight and _to == goal
 	if _there != Vector3.INF and ui.mode == "play" and not (its and ui.player.aim == thing) and (its or _left > 6.0):
 		at = _there if at == Vector3.INF or at.distance_to(_there) > 60.0 else at.lerp(_there, 1.0 - exp(-3.0 * delta))
 		clear = 1.0; var side := camera.global_transform.affine_inverse() * at; var spot := Vector2.ZERO; var out := true

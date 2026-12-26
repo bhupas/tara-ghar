@@ -10,6 +10,8 @@ class Saddle extends Interactable:
 const DRAG := {"dirt": 0.22, "stone": 0.35, "wood": 0.25, "gravel": 0.7, "grass": 0.9, "leaves": 0.8, "mud": 1.3, "snow": 1.2, "water": 2.6}
 const ROUGH := {"dirt": 0.35, "stone": 1.0, "wood": 0.5, "gravel": 0.8, "grass": 0.55, "leaves": 0.45, "mud": 0.5, "snow": 0.2, "water": 0.4}
 
+const WHEELS := 1.08          ## metres between the wheels
+
 @onready var body: Node3D = $Body
 @onready var handle: Node3D = $Body/Handle
 @onready var front: Node3D = $Body/Handle/FrontWheel
@@ -27,6 +29,8 @@ var _slope := 0.0             ## what tilt and lean are moving to. The ground is
 var _bend := 0.0              ## what is seen glides over both, in _process
 var _tilting := 0.0
 var _high := 0.0
+var _fore := 0.0              ## how much higher than its middle the ground under each wheel lies: at the edge of a ramp the wheels are elsewhere than the middle
+var _aft := 0.0
 var _airborne := 0.0
 var _shake := 0.0
 var _pedalling := false
@@ -53,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	if rider and not rider.frozen:
 		pedal = Input.get_action_strength("forward")
 		brake = Input.get_action_strength("back")
-		turn = Input.get_axis("right", "left")
+		turn = clampf(Input.get_axis("right", "left") + (Ways.helps(here, -global_basis.z) if speed > 0.3 else 0.0), -1.0, 1.0)
 	elif absf(speed) < 0.05 and is_on_floor():
 		speed = 0.0
 		_bend = 0.16          # leans on its stand
@@ -73,6 +77,7 @@ func _physics_process(delta: float) -> void:
 		if speed > 0.1: speed = maxf(0.0, speed - brake * 6.0 * delta)
 		elif brake > 0.0 and rider: speed = maxf(speed - brake * 2.0 * delta, -1.2)
 		elif absf(slope) < 0.3 and pedal == 0.0: speed = move_toward(speed, 0.0, 4.0 * delta)
+		if pedal > 0.0 and (slope > 0.25 or under == "water") and slope < 0.69: speed = maxf(speed, pedal * 0.9)          # up a steep bank and out of the water one pushes: nobody stays down at the river
 		if Input.is_action_just_pressed("jump") and rider and not rider.frozen:
 			velocity.y = 3.4 + minf(speed, 8.0) * 0.08
 			grounded = false
@@ -97,21 +102,33 @@ func _physics_process(delta: float) -> void:
 		_airborne += delta
 	for i in get_slide_collision_count():          # riding into something: slow down along its side
 		var normal := get_slide_collision(i).get_normal()
-		if normal.y < 0.5: speed *= 1.0 - 0.9 * absf(normal.dot(ahead)) * minf(1.0, 12.0 * delta)
-	if is_on_floor(): _slope = asin(clampf(ahead.slide(get_floor_normal()).normalized().y, -0.7, 0.7))
+		if normal.y < 0.5:
+			speed *= 1.0 - 0.9 * absf(normal.dot(ahead)) * minf(1.0, 12.0 * delta)
+			if pedal > 0.0: rotation.y += signf(ahead.cross(normal).y) * (2.5 if absf(normal.dot(ahead)) > 0.1 else 0.0) * delta          # and the wheel turns along it, or you would hang on every post
+	if is_on_floor():
+		var fore := _floor(front); var aft := _floor(back)
+		if fore == INF or aft == INF: _fore = 0.0; _aft = 0.0; _slope = asin(clampf(ahead.slide(get_floor_normal()).normalized().y, -0.7, 0.7))
+		else: _slope = clampf(atan2(fore - aft, WHEELS), -0.7, 0.7); _fore = fore - global_position.y; _aft = aft - global_position.y
 	_bend = clampf(steer * speed * 0.05, -0.35, 0.35)
 	_pedalling = pedal > 0.0
 	Sound.bike(absf(speed) if is_on_floor() else 0.0, under, pedal > 0.0)
 
+## How high the ground, the planks or a step lie under a wheel.
+func _floor(wheel: Node3D) -> float:
+	var at := global_transform * Vector3(0.0, 0.0, -WHEELS / 2.0 if wheel == front else WHEELS / 2.0); var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.6, at + Vector3.DOWN * 0.6, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position.y if hit else INF
+
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
-	_tilting += (36.0 * (_slope - tilt) - 12.0 * _tilting) * dt          # a spring that does not swing
+	_tilting += (144.0 * (_slope - tilt) - 24.0 * _tilting) * dt          # a spring that does not swing. Softer than this, and the front wheel goes into a ramp before the bicycle lifts it
 	tilt += _tilting * dt
 	lean = lerpf(lean, _bend, 1.0 - exp(-4.0 * delta))
-	var real := get_global_transform_interpolated().origin.y
+	var stands := clampf((_fore + _aft) / 2.0, -0.2, 0.2); var real := get_global_transform_interpolated().origin.y + stands
 	_high += (sin(tilt) * speed if _airborne == 0.0 else velocity.y) * delta
-	_high = clampf(lerpf(_high, real, 1.0 - exp(-6.0 * delta)), real - 0.12, real + 0.12)
-	body.position.y = _high - real
+	_high = clampf(lerpf(_high, real, 1.0 - exp(-6.0 * delta)), real - 0.03, real + 0.12)
+	body.position.y = _high - real + stands; var up := sin(tilt) * WHEELS / 2.0
+	if _airborne == 0.0: body.position.y += clampf(maxf(_fore - up, _aft + up) - body.position.y - 0.02, 0.0, 0.3)          # no wheel is ever drawn in the ground
 	body.rotation = Vector3(tilt, 0.0, lean)
 	handle.rotation.y = steer * lerpf(0.55, 0.12, clampf(speed / 7.0, 0.0, 1.0))
 	var roll := speed * delta / 0.33

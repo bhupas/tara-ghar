@@ -39,6 +39,22 @@ def block(m, lo, hi, c=STONE, size=.6, moss=True):
     for x, z, yaw, L in ((lo[0], hi[2], 0, w), (hi[0], hi[2], math.pi / 2, d), (hi[0], lo[2], math.pi, w), (lo[0], lo[2], -math.pi / 2, d)):
         with m.pen(x, lo[1], z, yaw): m.stones(L, h, c, size=size)
 
+def mouths(m, f, g, L, line_, stone=True):
+    """at both ends something low that opens towards the road, so whoever comes along it is led onto the deck and not past it down the bank. line_: metres before the deck, metres beside its middle. Gives what stops you."""
+    stops = []
+    for x0, s in ((0, -1), (L, 1)):
+        for z in (-1, 1):
+            P = [np.array([x0 + s * a, z * b]) for a, b in line_]
+            for n, (a, b) in enumerate(zip(P[:-1], P[1:])):
+                ga, gb = g(*a), g(*b); d = b - a; l = math.hypot(*d); u = np.array([-d[1], d[0]]) / l * .19; lo = min(ga, gb) - .5; hi = (ga + gb) / 2 + (.72 if stone else .95)
+                if stone:
+                    with m.pen(a[0], lo, a[1], math.atan2(-d[1], d[0])): block(m, (0, 0, -.19), (l, hi - lo, .19), size=.42)
+                else:
+                    for h, t in ((.5, .15), (.98, .2)): m.beam('wood', (a[0], ga + h, a[1]), (b[0], gb + h, b[1]), t, W * 2.2)
+                    for p, q in ([(a, ga)] if n else []) + [(b, gb)]: m.beam('wood', (p[0], q - .5, p[1]), (p[0], q + 1.2, p[1]), .24, W * 2.2, w2=.9)
+                f.quads('paint', [[[a[0], lo + .5, a[1]], [b[0], lo + .5, b[1]], [b[0], hi, b[1]], [a[0], hi, a[1]]]], STONE if stone else W * 2., both=True)
+                c = [a - u, b - u, b + u, a + u]; stops += [[[p[0], lo, p[1]], [q[0], lo, q[1]], [q[0], hi + .3, q[1]], [p[0], hi + .3, p[1]]] for p, q in zip(c, c[1:] + c[:1])]
+    return stops
 def hanging():
     """the long footbridge below the chautari: planks on two sagging cables, prayer flags all the way"""
     start(201); L, dy, g = line('bridge'); W_ = 1.7; sag = -RISE['bridge']; y0 = way(L, dy, g, 0., 3.); y = lambda x: y0(x) - (sag * 4 * (x / L) * (1 - x / L) if 0 < x < L else 0); m, n, f = M('Bridge_to160'), M('Detail_to60_noshadow'), M('Far_from160_noshadow'); T = 4.1
@@ -60,14 +76,7 @@ def hanging():
         for k in (1, -1): A, B, C, D = [x - .95 * k, h - .12, k * 1.95], [x + .95 * k, h - .12, k * 1.95], [x - .95 * k, h + .75, 0], [x + .95 * k, h + .75, 0]; m.tiles('slate', A, B, C, D, SLATE, moss=.25, sag=.03); f.quads('paint', [[A, B, D, C]], SLATE)
         for q in (-.7, .7): m.beam('wood', (x + q * .5, h - .16, -1.7), (x + q * .5, h - .16, 1.7), .16, W * 1.8)
         m.foot((x - .9, g(x), 1.62), (x + .9, g(x), 1.62), 4); m.foot((x + .9, g(x), -1.62), (x - .9, g(x), -1.62), 4)
-    guide = []                                                                 # low walls that open towards the path, so a bicycle is led onto the deck and not past it down the bank
-    for x, s in ((-.9, -1), (L + .9, 1)):
-        for z in (-1, 1):
-            P = [np.array([x + s * k * 1.2, z * (1.2 + k * .2)]) for k in range(4)]
-            for a, b in zip(P[:-1], P[1:]):
-                lo = min(g(*a), g(*b)) - .5; hi = (g(*a) + g(*b)) / 2 + .72; d = b - a; l = math.hypot(*d); u = np.array([-d[1], d[0]]) / l * .19
-                with m.pen(a[0], lo, a[1], math.atan2(-d[1], d[0])): block(m, (0, 0, -.19), (l, hi - lo, .19), size=.42)
-                c = [a - u, b - u, b + u, a + u]; guide += [[[p[0], lo, p[1]], [q[0], lo, q[1]], [q[0], hi + .3, q[1]], [p[0], hi + .3, p[1]]] for p, q in zip(c, c[1:] + c[:1])]
+    guide = mouths(m, f, g, L, [(.9, 1.2), (2.1, 1.35), (3.4, 1.45), (4.8, 1.5), (6.2, 1.55), (7.5, 2.3), (8.7, 3.3), (9.8, 4.5)])          # inside the posts of the cables: a bicycle hung on them
     with m.pen(0, 0, 0): [m.slab('stone', (x, y(x) + .03, G.normal(0, .1)), .5, .62, .5, vary(STONE, 1, .1)[0]) for x in (-2.6, -1.8, -1., L + 1., L + 1.8, L + 2.6)]
     write('bridge_hanging', [m, n, f, walk(y, -3., L + 3., W_, 1.05, wall0=0, wall1=L), solid('Towers', [((x - .45, -3, q * (W_ / 2 + .34) - .34), (x + .45, dy + T, q * (W_ / 2 + .34) + .34)) for x in (-.55, L + .55) for q in (-1, 1)], guide)], ground=None, reach=2., cell=.2, crooked=0)
 def _flags(top, a, b, z, size=.34, gap=.44):
@@ -98,7 +107,8 @@ def timber(name, seed, piers, cantilever=False):
                 for z in (-1.75, -.9, 0, .9, 1.75): m.beam('wood', (x0, b - .1, z), (x0 + s * r, b + .02 * r, z), .30, vary(log, 1, .12)[0], sides=7, smooth=True)
                 m.beam('wood', (x0 + s * (r - .35), b + .2, -2.2), (x0 + s * (r - .35), b + .2, 2.2), .2, log * .8, sides=6)
         for z in (-1, 1): m.foot((x0 - 1.4, g(x0, z * 2.7), z * 2.7), (x0 + 1.4, g(x0, z * 2.7), z * 2.7), 4)
-    write('bridge_' + name.split('_')[0], [m, n, f, walk(y, -3.5, L + 3.5, w - .3, 1.2, wall0=0, wall1=L)] + ([solid('Piers', [((x * L - .75, low, -2.3), (x * L + .75, y(x * L) - .6, 2.3)) for x in piers])] if piers else []), ground=None, reach=2., cell=.2)
+    guide = mouths(m, f, g, L, [(.1, 2.1), (2.6, 2.75), (5.2, 3.7), (7.6, 5.), (9.6, 6.6)], stone=False)
+    write('bridge_' + name.split('_')[0], [m, n, f, walk(y, -3.5, L + 3.5, w - .3, 1.2, wall0=0, wall1=L), solid('Mouths', (), guide)] + ([solid('Piers', [((x * L - .75, low, -2.3), (x * L + .75, y(x * L) - .6, 2.3)) for x in piers])] if piers else []), ground=None, reach=2., cell=.2)
 
 def arches(name, seed, n_):
     """a high stone bridge on round arches"""
@@ -135,5 +145,6 @@ def arches(name, seed, n_):
         for x in (-2.6, L + 2.6): z = s * (w / 2 - .2); block(m, (x - .36, y(x) - 1.2, z - .36), (x + .36, y(x) + 1.25, z + .36), c0, .5); m.quads('stone', [[[x - .44, y(x) + 1.25, z + .44], [x + .44, y(x) + 1.25, z + .44], [x, y(x) + 1.7, z], [x, y(x) + 1.7, z]], [[x + .44, y(x) + 1.25, z - .44], [x - .44, y(x) + 1.25, z - .44], [x, y(x) + 1.7, z], [x, y(x) + 1.7, z]], [[x + .44, y(x) + 1.25, z + .44], [x + .44, y(x) + 1.25, z - .44], [x, y(x) + 1.7, z], [x, y(x) + 1.7, z]], [[x - .44, y(x) + 1.25, z - .44], [x - .44, y(x) + 1.25, z + .44], [x, y(x) + 1.7, z], [x, y(x) + 1.7, z]]], c0 * 1.2); m.foot((x - .6, g(x, z), z + s * .5), (x + .6, g(x, z), z + s * .5), 3)
         f.box('paint', (-2.4, 0, s * (w / 2 - .2) - .25), (L + 2.4, .95, s * (w / 2 - .2) + .25), c0 * 1.1, skip='D') if hump < .3 else None
     for _ in range(26): x = G.uniform(.5, L - .5); s = G.choice((-1, 1)); m.clump((x, y(x) - G.uniform(.1, .9), s * (w / 2 + .05)), (G.uniform(.25, .6), G.uniform(.2, .5), .16), (.085, .15, .035), 7, 4, 6, .14)     # ferns and moss hang from the joints
-    write('bridge_' + name.split('_')[0], [m, f, walk(y, -3.5, L + 3.5, w - .8, .9, wall0=-2.5, wall1=L + 2.5), solid('Piers', [((a, low, -w / 2), (b, y(a) - 1, w / 2)) for a, b in zip([c + S / 2 for c in C[:-1]], [c - S / 2 for c in C[1:]])])], ground=None, reach=2.5, cell=.22)
+    guide = mouths(m, f, g, L, [(2.8, 2.35), (4.6, 2.9), (6.4, 3.8), (8.1, 5.), (9.6, 6.6)])
+    write('bridge_' + name.split('_')[0], [m, f, walk(y, -3.5, L + 3.5, w - .8, .9, wall0=-2.5, wall1=L + 2.5), solid('Mouths', (), guide), solid('Piers', [((a, low, -w / 2), (b, y(a) - 1, w / 2)) for a, b in zip([c + S / 2 for c in C[:-1]], [c - S / 2 for c in C[1:]])])], ground=None, reach=2.5, cell=.22)
 BRIDGES = dict(bridge_hanging=hanging, bridge_small=lambda: timber('small_bridge', 203, (), True), bridge_south=lambda: timber('south_bridge', 204, (.33, .67)), bridge_north=lambda: arches('north_bridge', 205, 3))

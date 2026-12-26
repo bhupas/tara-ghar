@@ -56,6 +56,11 @@ Need a change in someone else's file? Do not make it. Put it in your report.
 - **Few words.** A goal has at most 45 letters, a hint one or two keys and a word each: the star shows the way and the picture says the rest. `test_few_words` watches the goals. Stories and letters may take their time.
 - **Lists:** an answer with a `price` in a talk makes the whole list a shop: a number stands at the right with a coin, words ("3 / 8") without one. The market, the crate and the wishes use it (`UI._show_line`).
 - **The star** (`scripts/guide.gd`) flies ahead along `Ways.route` to your own mark on the map, or else to the goal of the story. At the edge of the picture it waits with an arrow. Tapping it turns you to it, tapping a thing walks there and uses it (`Player.go_to`).
+- **Bridges.** Nobody may end up below a deck by following the star. `Ways.first` says where the star has to lead before the deck: to the mouth, or in a
+  bow around the wall when you come from the side or from the bank; `Ways.helps` turns the handlebar a little onto the middle. Stone walls or rails (`mouths()` in
+  `tools/village_bridges.py`) open like a funnel for ten metres before every deck: their shape must stay the same as `Ways._between`. The bicycle feels the ground under each
+  wheel (`_floor` in `scripts/bike.gd`), so none sinks into the planks. After building a bridge model run `res://tools/village_scene.tscn` too: the game shows the
+  baked copy in `scenes/village/places/`. Test: `tests/bridges.gd` (2 and 3 ride and walk by the star alone, from beside, from the bank and from below).
 - **Saving:** `Main` saves 3 s after a step, a lamp or anything finished (`_keep_soon`), when you pause, and every minute. A small "Saved" shows it. The button Save is only for peace of mind.
 - **Menus:** looks are type variations in `art/theme.tres` (`Card`, `Gold`, `GoldBig`, `Part`, `Sheet`, `Plain`, `Head`); buttons with `scripts/lamp_button.gd` slide forward with a flame. Title and pause share `scenes/options.tscn`.
 - **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).

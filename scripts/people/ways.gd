@@ -78,6 +78,54 @@ static func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	way.append(to)
 	return way
 
+const LANE := 0.8           ## so near to the middle line of a deck you ride onto it
+const RUN_UP := 13.0        ## metres before a deck from which you see it straight ahead
+
+## A deck is narrow and the bank beside it steep: whoever takes the short cut to a point beyond it goes down to the river. Where to go first, when the way leads over one
+## within so many metres: to its mouth, or from beside it to a place in front of it. INF: nowhere, you are in line with it.
+static func first(here: Vector3, way: PackedVector3Array, piece: int, metres: float, star: Vector3) -> Vector3:
+	if way.size() < 2: return Vector3.INF
+	var on := Geometry3D.get_closest_point_to_segment(here, way[piece], way[mini(piece + 1, way.size() - 1)]); var far := 0.0
+	if here.distance_to(on) > 1.6 or on.y - here.y > 0.8:          # beside a deck, or below it: back up the bank
+		for end in decks.size():
+			var out := on - decks[end]; var along := out.dot(_axis(end))
+			if along > 0.0 and along * 2.0 <= decks[end].distance_to(decks[end ^ 1]) and absf(_aside(out, _axis(end))) < 2.0 and not ((decks[end] - here).dot(_axis(end)) > 0.0 and _between(end, (decks[end] - here).dot(_axis(end)), _aside(decks[end] - here, _axis(end)))): return _round(here, end)
+	for end in decks.size():          # and off it again: straight out between the walls, not through them round the next bend
+		var axis := _axis(end); var gap := here - decks[end]; var along := gap.dot(axis)
+		if along > -9.0 and along * 2.0 < decks[end].distance_to(decks[end ^ 1]) and _between(end, -along, _aside(gap, axis)) and (star - decks[end]).dot(axis) < -11.0: return decks[end] - axis * 11.0
+	for i in range(piece + 1, way.size()):
+		for end in decks.size():
+			var axis := _axis(end); var out := way[i] - decks[end]
+			if (on - decks[end]).dot(axis) > 0.0 or out.dot(axis) <= 0.0 or absf(_aside(out, axis)) > 2.0: continue
+			var gap := decks[end] - here; var aside := absf(_aside(gap, axis))
+			return Vector3.INF if aside < LANE else decks[end] + axis if gap.dot(axis) > aside * (4.5 if end < 2 else 2.6) else _round(here, end)
+		far += on.distance_to(way[i]); on = way[i]
+		if far > metres + RUN_UP: break
+	return Vector3.INF
+
+## Between the walls or rails at its mouth (mouths() in tools/village_bridges.py). The hanging bridge, the first of them, has a narrow one.
+static func _between(end: int, before: float, aside: float) -> bool:
+	return absf(aside) < (1.5 + maxf(before - 6.0, 0.0) * 0.8 if end < 2 else 2.0 + maxf(before, 0.0) * 0.3 + maxf(before - 5.0, 0.0) * 0.35)
+
+## From beside or below a deck to a place in front of it, round the walls or rails that open at its mouth for ten metres: out to the side, along them, and in.
+static func _round(here: Vector3, end: int) -> Vector3:
+	var axis := _axis(end); var gap := decks[end] - here; var before := gap.dot(axis); var aside := _aside(gap, axis); var side := Vector3(-axis.z, 0.0, axis.x) * (1.0 if aside > 0.0 else -1.0)
+	if before > 10.0 or before > 0.0 and _between(end, before, aside): return decks[end] - axis * RUN_UP
+	return decks[end] + side * 5.0 - axis * before if absf(aside) < 3.4 else decks[end] + side * 8.0 - axis * 11.0
+
+## How a bicycle that is nearly in line with a deck turns onto its middle by itself, -0.6 to 0.6: a thumb on glass is not so exact. A rider who turns away is stronger.
+static func helps(here: Vector3, ahead: Vector3) -> float:
+	for end in decks.size():
+		var axis := _axis(end); var gap := here - decks[end]; var along := gap.dot(axis); var aside := _aside(gap, axis)
+		if along < -14.0 or along * 2.0 > decks[end].distance_to(decks[end ^ 1]) + 4.0 or ahead.dot(axis) < 0.75 or absf(aside) > 1.2 + maxf(-along - 5.0, 0.0) * 0.4 or absf(here.y - height(here.x, here.z)) > 0.8: continue
+		var aim := decks[end] + axis * (along + 4.0) - here
+		return clampf(_aside(Vector3(aim.x, 0.0, aim.z).normalized(), ahead) * 2.0, -0.6, 0.6)
+	return 0.0
+
+## From this end of a deck to the other, flat.
+static func _axis(end: int) -> Vector3: var way := decks[end ^ 1] - decks[end]; way.y = 0.0; return way.normalized()
+static func _aside(gap: Vector3, axis: Vector3) -> float: return gap.x * axis.z - gap.z * axis.x
+
 ## The ground a foot stands on here: the deck on a bridge, the earth everywhere else.
 static func height(x: float, z: float) -> float:
 	var ground := Ground.height(x, z)
