@@ -95,12 +95,12 @@ BARK = lin(112, 84, 74), lin(138, 104, 84)
 def pine(name, seed, tall, wide, layers, dark, light):
     """slim, a tall stack of drooping skirts with a jagged hem"""
     out = []
-    for lod, (n, k, hem) in enumerate([(layers, 9, 2), (layers, 6, 1), (layers, 6, 1), (3, 5, 1), (1, 4, 1)]):
-        rng = np.random.default_rng(seed); S = Shape(); S.round = lod > 2; first = tall * .16
+    for lod, (n, k, hem) in enumerate([(layers, 9, 2), (layers, 6, 1), (layers, 6, 1), (layers, 4, 1), (1, 4, 1), (1, 4, 1)]):
+        rng = np.random.default_rng(seed); S = Shape(); S.round = lod > 3; first = tall * .16
         if lod < 3: tube(S, [(0, -.5, 0), (.05, tall * .35, .03), (0, tall * .8, 0)], [tall * .021, tall * .015, .03], [6, 4, 3][lod], *BARK, a=.75)
         lean = rng.normal(0, .10, (layers, 2))
         for i in range(n):
-            rng = np.random.default_rng((seed, i)); S.what = LEAF, i if lod < 3 else lod * 100 + i; f = i / max(n - 1, 1) if n > 1 else 0; j = min(int(f * (layers - 1)), layers - 1); y0 = first + (tall - first) * (f * .86) ** 1.02; r = wide * (1 - f) ** .82 * (1 + .10 * np.sin(j * 2.4 + seed)) + wide * .10; up = (tall - first) / n * [1.75, 1.75, 1.75, 1.6, 2.0][lod]; up = min(up, tall - y0) if i < n - 1 else tall - y0; base = np.array([lean[j, 0], y0, lean[j, 1]]); tip = base + (0, up, 0)
+            rng = np.random.default_rng((seed, i)); S.what = LEAF, i if lod < 4 else lod * 100 + i; f = i / max(n - 1, 1) if n > 1 else 0; j = min(int(f * (layers - 1)), layers - 1); y0 = first + (tall - first) * (f * .86) ** 1.02; r = wide * (1 - f) ** .82 * (1 + .10 * np.sin(j * 2.4 + seed)) + wide * .10; up = (tall - first) / n * [1.75, 1.75, 1.75, 1.75, 2.0, 2.0][lod]; up = min(up, tall - y0) if i < n - 1 else tall - y0; base = np.array([lean[j, 0], y0, lean[j, 1]]); tip = base + (0, up, 0)
             m = k * hem; an = (np.arange(m) + rng.random()) / m * 2 * np.pi; rr = r * (np.where(np.arange(m) % 2 == 0, 1., .74) if hem == 2 else 1.) * (1 + rng.uniform(-.09, .09, m)); dr = np.where(np.arange(m) % 2 == 0, -.10, .06) * r if hem == 2 else -.04 * r
             rim = base + np.column_stack([np.cos(an) * rr, dr + 0 * an, np.sin(an) * rr]); nx = np.roll(rim, -1, 0); out_n = unit(np.column_stack([np.cos(an), .55 + 0 * an, np.sin(an)])); nn = np.roll(out_n, -1, 0); top_n = unit((out_n + nn) * .5 + (0, .5, 0)); g = lambda y: (y - first) / (tall - first)
             lo, hi = dark + (light - dark) * np.clip(g(y0) * .75, 0, 1) ** 1.2, dark + (light - dark) * np.clip(g(y0) * .75 + .32, 0, 1); one = np.ones((m, 1))
@@ -112,12 +112,13 @@ def pine(name, seed, tall, wide, layers, dark, light):
         out.append(S)
     return nodes(name, out)
 
+FULL = ConvexHull(ball(1).reshape(-1, 3)).volume                                        # fewer corners cut off more: a simpler clump is made bigger, or the crown would shrink as you ride away
 def crown(S, clumps, sub, dark, light, seed, lump=.10, tufts=0, ao=.5, leaf=.5, every=1):
     """clumps of leaves that share one light: the whole crown has a lit top and a cool underside, and so has every clump. every: only one leaf of so many, for a simpler level of the same tree"""
     C = np.array([c[:3] for c in clumps]); R = np.array([c[3] for c in clumps]); lo, hi = (C[:, 1] - R * .8).min(), (C[:, 1] + R * .8).max(); mid = np.array([C[:, 0].mean(), lo + (hi - lo) * .35, C[:, 2].mean()]); form = np.array([1, .80, 1])
     paint = lambda f, tone: (dark + (light - dark) * np.clip(f, 0, 1)[..., None] ** 1.1) * tone
     for i, (x, y, z, r) in enumerate(clumps):
-        rng = np.random.default_rng((seed, i)); tone = rng.uniform(.92, 1.10); S.what = LEAF, i; T = tent() if sub < 0 else ball(sub if r > R.max() * .62 else 0); ph = rng.uniform(0, 6, 3); o = np.array([x, y, z]); d = 1 + lump * (np.sin(T[..., 0] * 4.6 + ph[0]) + np.sin(T[..., 1] * 5.3 + ph[1]) + np.sin(T[..., 2] * 4.9 + ph[2])) / 1.7; d = d * np.where(T[..., 1] < -.35, .80, 1); v = o + T * d[..., None] * r * form
+        rng = np.random.default_rng((seed, i)); tone = rng.uniform(.92, 1.10); S.what = LEAF, i; T = tent() if sub < 0 else ball(sub if r > R.max() * .62 else 0); T = T * (FULL / ConvexHull(T.reshape(-1, 3)).volume) ** (1 / 3) if len(clumps) > 1 and len(T) < 80 else T; ph = rng.uniform(0, 6, 3); o = np.array([x, y, z]); d = 1 + lump * (np.sin(T[..., 0] * 4.6 + ph[0]) + np.sin(T[..., 1] * 5.3 + ph[1]) + np.sin(T[..., 2] * 4.9 + ph[2])) / 1.7; d = d * np.where(T[..., 1] < -.35, .80, 1); v = o + T * d[..., None] * r * form
         flat = np.repeat(unit(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]))[:, None], 3, 1); n = unit(flat * .45 + unit(T) * .35 + unit(v - mid) * .45 + (0, .08, 0)); f = np.clip((v[..., 1] - lo) / (hi - lo), 0, 1) * .50 + .50 * np.clip(T[..., 1] * .62 + .42, 0, 1); S.add(v, paint(f, tone), n, ao + (1 - ao) * np.clip(f * 1.6, 0, 1))
         n = int(tufts * r * r)                                                         # leaves lie on the clump like shingles and make its outline ragged
         if n:
@@ -133,38 +134,39 @@ def broad(name, seed, tall, wide, count, dark, light, trunk=.022, start=.36, fla
     cl[-1] = (0, tall - wide * .42, 0, wide * .42); bark = BARK
     small = []                                                                         # smaller clumps between the big ones break the round shape
     for i, (x, y, z, r) in enumerate(cl[:-1]): a = np.arctan2(z, x) + rng.uniform(.5, .9); d = np.hypot(x, z) + r * rng.uniform(.45, .7); small.append((np.cos(a) * d, y + r * rng.uniform(-.15, .35), np.sin(a) * d, r * rng.uniform(.46, .62)))
-    for lod in range(5):
-        S = Shape(); S.round = lod > 2; use = cl + small if lod == 0 else cl if lod < 3 else [(0, base + (tall - base) * .52, 0, wide * .92)]
+    for lod in range(6):                                                               # the last one is for the forest on the mountains: a dozen pixels high
+        S = Shape(); S.round = lod > 3; use = cl + small if lod < 2 else cl if lod < 4 else [(0, base + (tall - base) * .52, 0, wide * .92)]
         if lod < 3:
             bend = [(0, -.5, 0), (wide * .05, base * .5, -wide * .03), (0, base * 1.15, wide * .02), (0, tall * .7, 0)]; tube(S, bend, [tall * trunk * 1.5, tall * trunk, tall * trunk * .8, .05], [7, 5, 3][lod], *bark, a=.7)
-            if lod == 0:
-                for x, y, z, r in cl[:4]: tube(S, [(0, base * .72, 0), (x * .45, base + (y - base) * .35, z * .45), (x * .85, y - r * .3, z * .85)], [tall * trunk * .55, tall * trunk * .4, .04], 4, *bark, a=.6, what=(TWIG, 0))
-        k = lod if lod < 3 else 3; crown(S, use, [1, 0, 0, 0 if wide > 4 or lod == 3 else -1][k], dark, light, seed + 1, .11 if k < 3 else 0, [60 / wide, 60 / wide, 0, 0][k], [.55, .6, .65, .75][k], np.sqrt(wide) * [.27, .57, 0, 0][k], [1, 6, 1, 1][k])
-        if lod > 2: S.v[-1] = S.v[-1] * np.array([1, 1.12, 1]) - np.array([0, tall * .06, 0])
-        if lod > 2: r = tall * trunk * 1.6; foot = np.array([(np.cos(q) * r, -.5, np.sin(q) * r) for q in (0, 2.0944, 4.18879)]); S.add([(foot[(i + 1) % 3], foot[i], (0, use[0][1], 0)) for i in range(3)], bark[0], None, .7, what=(WOOD, 0))          # a tree alone in a field stands on the ground
-        if flowers is not None and lod < 3:                                            # red blossom sits on the outside, mostly high
+            for i, (x, y, z, r) in enumerate(cl[:4]): P = [(0, base * .72, 0), (x * .45, base + (y - base) * .35, z * .45), (x * .85, y - r * .3, z * .85)]; R = [tall * trunk * .55, tall * trunk * .4, .04]; tube(S, *((P, R, 4) if lod == 0 else (P[::2], R[::2], 3)), *bark, a=.6, what=(TWIG, i))
+        # as long as you can tell them apart every clump stays, only simpler: a crown that melts into one ball is what you would see happen
+        crown(S, use, [1, 0, 0, -1, 0 if wide > 4 else -1, -1][lod], dark, light, seed + 1, .11 if lod < 4 else 0, [60 / wide, 60 / wide, 0, 0, 0, 0][lod], [.55, .6, .65, .66, .75, .75][lod], np.sqrt(wide) * [.27, .42, 0, 0, 0, 0][lod], [1, 3, 1, 1, 1, 1][lod])
+        if lod > 3: S.v[-1] = S.v[-1] * np.array([1, 1.12, 1]) - np.array([0, tall * .06, 0])
+        if lod == 5: S.v[-1][..., 1] -= tall * .08 * (S.v[-1][..., 1] < use[0][1])           # no trunk any more: the crown reaches further down
+        if lod in (3, 4): S.what = WOOD, 0; r = tall * trunk * 1.6; foot = np.array([(np.cos(q) * r, -.5, np.sin(q) * r) for q in (0, 2.0944, 4.18879)]); S.add([(foot[(i + 1) % 3], foot[i], (0, use[0][1], 0)) for i in range(3)], bark[0], None, .7, what=(WOOD, 0))          # a tree alone in a field stands on the ground
+        if flowers is not None and lod < 4:                                            # red blossom sits on the outside, mostly high
             rng = np.random.default_rng(seed + 2)
-            for i in range([85, 32, 9][lod]):
-                x, y, z, r = cl[rng.integers(1, len(cl))]; q = unit(rng.normal(size=3) + (0, .7, 0)); p = np.array([x, y, z]) + q * r * np.array([1, .82, 1]); s = wide * [.042, .07, .15][lod] * rng.uniform(.8, 1.25); T = octa(); S.add(p + T * s, np.array(flowers) * (.8 + .35 * (T[..., 1:2] * .5 + .5)), unit(T * .4 + q), what=(PETAL, i), key=np.arange(len(T)))
+            for i in range([85, 44, 24, 10][lod]):
+                x, y, z, r = cl[rng.integers(1, len(cl))]; q = unit(rng.normal(size=3) + (0, .7, 0)); p = np.array([x, y, z]) + q * r * np.array([1, .82, 1]); s = wide * [.042, .06, .085, .12][lod] * rng.uniform(.8, 1.25); T = octa()[:8 if lod == 0 else 4]; S.add(p + T * s, np.array(flowers) * (.8 + .35 * (T[..., 1:2] * .5 + .5)), unit(T * .4 + q), what=(PETAL, i), key=np.arange(len(T)))
         out.append(S)
     return nodes(name, out)
 def bamboo(name):
     out = []
-    for lod, (culms, seg, leaves) in enumerate([(13, 5, 13), (8, 3, 7), (5, 2, 3), (0, 0, 0), (0, 0, 0)]):
-        S = Shape(); S.round = lod > 2; dark, light = lin(86, 122, 70), lin(178, 196, 98)
-        if lod > 2: crown(S, [(0, 5.4, 0, 2.7)], 3 - lod, dark, light, 5, 0, 0, .7); S.v[-1] = (S.v[-1] - (0, 5.4, 0)) * (.8, 1.9, .8) + (0, 5.0, 0)
+    for lod, (culms, seg, leaves) in enumerate([(13, 5, 13), (13, 3, 9), (9, 2, 6), (6, 1, 4), (0, 0, 0), (0, 0, 0)]):
+        S = Shape(); S.round = lod > 3; dark, light = lin(86, 122, 70), lin(178, 196, 98)
+        if lod > 3: crown(S, [(0, 5.4, 0, 2.7)], max(3 - lod, -1), dark, light, 5, 0, 0, .7); S.v[-1] = (S.v[-1] - (0, 5.4, 0)) * (.8, 1.9, .8) + (0, 5.0, 0)
         for i in range(culms):
-            rng = np.random.default_rng((5, i)); a = i * 2.4; lean = rng.uniform(.9, 2.6); h = rng.uniform(7.2, 10.2); r0 = rng.uniform(.1, .85); t = np.linspace(0, 1, seg + 1); P = np.column_stack([np.cos(a) * (r0 + lean * t ** 2.6), h * (t - .10 * t ** 4) - .3 * (t == 0), np.sin(a) * (r0 + lean * t ** 2.6)]); tube(S, P, .055 * (1 - .75 * t) * [1, 1.3, 2.][lod], 3 if lod else 4, lin(116, 140, 76), lin(184, 192, 100), .7, (WOOD, i))
+            rng = np.random.default_rng((5, i)); a = i * 2.4; lean = rng.uniform(.9, 2.6); h = rng.uniform(7.2, 10.2); r0 = rng.uniform(.1, .85); t = np.linspace(0, 1, seg + 1); P = np.column_stack([np.cos(a) * (r0 + lean * t ** 2.6), h * (t - .10 * t ** 4) - .3 * (t == 0), np.sin(a) * (r0 + lean * t ** 2.6)]); tube(S, P, .055 * (1 - .75 * t) * [1, 1.1, 1.5, 2.2][lod], 3 if lod else 4, lin(116, 140, 76), lin(184, 192, 100), .7, (WOOD, i))
             for j in range(leaves):
-                f = rng.uniform(.38, 1.); p = np.array([np.interp(f, t, P[:, q]) for q in range(3)]); d = unit(np.array([rng.normal(), -.42, rng.normal()]) + np.array([np.cos(a), 0, np.sin(a)]) * .5); l = rng.uniform(.9, 1.5) * [1, 1.35, 2.3][lod]; w = l * .15 * [1, 1.35, 1.7][lod]; e = unit(np.cross(d, (0, 1, 0))); c = dark + (light - dark) * np.clip(f * 1.1 - .15 + rng.uniform(-.1, .15), 0, 1)
+                f = rng.uniform(.38, 1.); p = np.array([np.interp(f, t, P[:, q]) for q in range(3)]); d = unit(np.array([rng.normal(), -.42, rng.normal()]) + np.array([np.cos(a), 0, np.sin(a)]) * .5); l = rng.uniform(.9, 1.5) * [1, 1.15, 1.5, 2.1][lod]; w = l * .15 * [1, 1.15, 1.35, 1.6][lod]; e = unit(np.cross(d, (0, 1, 0))); c = dark + (light - dark) * np.clip(f * 1.1 - .15 + rng.uniform(-.1, .15), 0, 1)
                 S.add([(p, p + d * l * .4 - e * w, p + d * l * .4 + e * w), (p + d * l * .4 - e * w, p + d * l + (0, -l * .18, 0), p + d * l * .4 + e * w)], c, np.broadcast_to(unit(np.array([np.cos(a), .9, np.sin(a)])), (2, 3, 3)), .6 + .4 * f, what=(LEAF, i * 100 + j), key=(0, 1))
         out.append(S)
     return nodes(name, out)
 def dead(name):
     out = []
-    for lod in range(5):
-        rng = np.random.default_rng(9); S = Shape(); g = lin(150, 132, 126), lin(196, 176, 160); tube(S, [(0, -.5, 0), (.2, 2.6, .1), (-.1, 5.4, .3), (.3, 8.2, .1)], [.36, .24, .16, .03], [6, 4, 3, 3, 3][lod], *g, a=.85)
-        for i in range([7, 5, 3, 0, 0][lod]): a = i * 2.4; y = 2.6 + i * .75; l = 2.3 - i * .18; d = np.array([np.cos(a), .55, np.sin(a)]); tube(S, [(0, y, .1), d * l * .55 + (0, y, 0), d * l + (0, y + .5, 0)], [.11, .07, .015], 3, *g, a=.9, what=(WOOD, i + 1))
+    for lod in range(6):
+        rng = np.random.default_rng(9); S = Shape(); g = lin(150, 132, 126), lin(196, 176, 160); tube(S, *([(0, -.5, 0), (.3, 8.2, .1)], [.36, .03]) if lod == 5 else ([(0, -.5, 0), (.2, 2.6, .1), (-.1, 5.4, .3), (.3, 8.2, .1)], [.36, .24, .16, .03]), [6, 4, 3, 3, 3, 3][lod], *g, a=.85)
+        for i in range([7, 5, 3, 0, 0, 0][lod]): a = i * 2.4; y = 2.6 + i * .75; l = 2.3 - i * .18; d = np.array([np.cos(a), .55, np.sin(a)]); tube(S, [(0, y, .1), d * l * .55 + (0, y, 0), d * l + (0, y + .5, 0)], [.11, .07, .015], 3, *g, a=.9, what=(WOOD, i + 1))
         out.append(S)
     return nodes(name, out)
 
@@ -205,7 +207,7 @@ def small():
         rng = np.random.default_rng(2); S = Shape()
         for i in range(n):
             a = i * 2 * np.pi / n + rng.normal(0, .12); d = np.array([np.cos(a), 0, np.sin(a)]); e = np.array([-d[2], 0, d[0]]); L = rng.uniform(.55, .8); t = np.linspace(0, 1, k + 2); S.what = LEAF, i; P = np.outer(t * L, d) + np.outer(.50 * np.sin(t * 2.3), (0, 1, 0)); c0, c1 = lin(52, 104, 78), lin(148, 186, 88)
-            for j in range(k + 1) if lod == 0 or i % 3 else ():                          # further away two of three are enough
+            for j in range(k + 1):
                 w = .15 * np.sin(np.pi * (.25 + .75 * t[j])) * (1.5 if k == 1 else 1.); q = c0 + (c1 - c0) * t[j]; q2 = c0 + (c1 - c0) * t[j + 1]; tip = P[j + 1] if j == k else P[j + 1] - d * .02
                 S.add([(P[j] - e * w * .25, tip, P[j] + d * .05 - e * w * 1.2 - (0, .03, 0)), (P[j] + e * w * .25, P[j] + d * .05 + e * w * 1.2 - (0, .03, 0), tip)], np.array([[q, q2, q2], [q, q2, q2]]), np.broadcast_to(unit(np.array([d[0] * .4, 1, d[2] * .4])), (2, 3, 3)), .6 + .4 * t[j])
         levels.append(S)
@@ -217,8 +219,8 @@ def small():
             for j in range(m): b = j * 2 * np.pi / m + a; u, v = b - .52 * 5 / m, b + .52 * 5 / m; S.add([(top, top + np.array([np.cos(v) * R * .8, .022, np.sin(v) * R * .8]), top + np.array([np.cos(b) * R * 1.25, .03, np.sin(b) * R * 1.25])), (top, top + np.array([np.cos(b) * R * 1.25, .03, np.sin(b) * R * 1.25]), top + np.array([np.cos(u) * R * .8, .022, np.sin(u) * R * .8]))], (1., 1., 1.), np.broadcast_to((0, 1, 0), (2, 3, 3)), 1., 1.)
         levels.append(S)
     done('flower')
-    for lod in range(2):                                                                # bush
-        S = Shape(); cl = [(0, .42, 0, .52), (.42, .30, .15, .38), (-.36, .28, .24, .40), (.05, .26, -.42, .36), (.1, .66, .08, .32)]; crown(S, cl, 0 if lod else 1, lin(58, 104, 84), lin(140, 178, 92), 4, .12, 90, .5, .34 if lod else .19, 12 if lod else 1); levels.append(S)
+    for lod in range(3):                                                                # bush
+        S = Shape(); cl = [(0, .42, 0, .62), (.40, .30, .04, .44), (-.36, .28, .08, .46)] if lod == 2 else [(0, .42, 0, .52), (.42, .30, .15, .38), (-.36, .28, .24, .40), (.05, .26, -.42, .36), (.1, .66, .08, .32)]; crown(S, cl, 1 - lod, lin(58, 104, 84), lin(140, 178, 92), 4, .12, [90, 90, 0][lod], .5, .34 if lod else .19, 12 if lod else 1); levels.append(S)
     done('bush')
     for lod, k in enumerate([7, 4]):                                                    # mushrooms
         rng = np.random.default_rng(5); S = Shape()

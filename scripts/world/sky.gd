@@ -30,6 +30,7 @@ var season: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://
 var gust := 1.0                         ## the wind on Kite hill while you fly a kite (scripts/village/kite.gd)
 var _now: Array = []            ## the weather as it is now, somewhere between two rows of WEATHER
 var _wet := 0.0
+var _shade := 75.0             ## metres the shadows of the sun reach
 var _rain := 0.0
 var _here := -1.0
 var _since := 1.0               ## seconds since the sky was painted; ten times a second is more often than anybody can see
@@ -39,13 +40,14 @@ var _since := 1.0               ## seconds since the sky was painted; ten times 
 func _ready() -> void:
 	for m in materials: m.set_shader_parameter("horizon_map", preload("res://art/nature/horizon.png"))
 	add_to_group("quality")
-	set_quality(1)
+	set_quality(1 if Engine.is_editor_hint() else Settings.level())
 	if not Engine.is_editor_hint(): Game.loaded.connect(jump)
 	jump()
 
 ## Shadows with a clean edge suit the painted look and are the cheapest kind.
 func set_quality(quality: int) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if quality == 2 else RenderingServer.SHADOW_QUALITY_HARD)
+	_shade = 45.0 if quality < 0 else 75.0
 
 ## Show the present weather at once: at the start and after loading a saved game.
 func jump() -> void:
@@ -105,7 +107,7 @@ func _process(passed: float) -> void:
 	var here := _sun_here(way)
 	_here = here if _here < 0.0 or Engine.is_editor_hint() else lerpf(_here, here, 1.0 - exp(-delta * 1.2))
 	sun.light_energy = maxf(light * _here, 0.0001)
-	sun.directional_shadow_max_distance = 75.0 if sun.light_energy > 0.02 else 1.0      # a shadow nobody can see is not drawn; it stays on, so no shader has to be built anew
+	sun.directional_shadow_max_distance = _shade if sun.light_energy > 0.02 else 1.0      # a shadow nobody can see is not drawn; it stays on, so no shader has to be built anew
 	sun.light_color = (row[5] as Color).linear_to_srgb()
 	sun.look_at_from_position(Vector3.ZERO, -way, Vector3.UP)
 	env.ambient_light_color = (row[7] as Color).linear_to_srgb()

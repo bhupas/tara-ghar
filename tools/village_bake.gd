@@ -8,6 +8,7 @@ extends RefCounted
 const DIR := "res://scenes/village/places/"
 const SAME := {"plaster": "paint", "cloth": "paint", "earth": "paint", "slate": "paint", "tile": "paint", "floor": "wood", "paving": "stone", "brass": "metal"}        ## so alike that one material will do; the colour is in the mesh
 const SMALL := 40.0
+const SLOW := 12.0           ## metres before and after it in which the small things fade: over less you would see the leaves come on a tree
 const FAR := {"Stupa": 150.0, "Temple": 120.0, "Star_telescope": 150.0, "Great_boulder": 150.0, "Old_fort": 120.0}        ## landmarks keep their real shape longer
 const WIDE := 14.0           ## things further apart than this become pieces of their own
 
@@ -91,10 +92,10 @@ static func _heap(things: Array, frame: Transform3D, far: float) -> StaticBody3D
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if node.name == "Shade" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if node.name != "Day": node.custom_aabb = box        # the same middle for all, or there would be a gap where one takes over from the other
 		if node.name != "Far":
-			node.visibility_range_end = {"Small": maxf(SMALL, far / 2.0), "Day": 60.0}.get(str(node.name), far) + more; node.visibility_range_end_margin = 5.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			node.visibility_range_end = {"Small": maxf(SMALL, far / 2.0), "Day": 60.0}.get(str(node.name), far) + more; node.visibility_range_end_margin = SLOW if node.name == "Small" else 5.0; node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if node.name in ["Small", "Body"]: node.lod_bias = 0.4        # a piece is as near as its nearest corner, so it may become simpler sooner
 		if node.name in ["Rough", "Far"]:        # there just before the other begins to fade
-			node.visibility_range_begin = (SMALL if node.name == "Rough" else far) + more - 6.0; node.visibility_range_begin_margin = 0.5
+			node.visibility_range_begin = (SMALL - SLOW + 5.0 if node.name == "Rough" else far) + more - 6.0; node.visibility_range_begin_margin = 0.5
 	return root
 
 static func _smaller(mesh: Mesh, at: Transform3D) -> Transform3D:

@@ -71,6 +71,7 @@ func _set_mode(value: String) -> void:
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
 	if player: player.frozen = value != "play"
+	Settings.rest(value in ["book", "letter", "menu"])
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
 		$Menu/Options.visible = false; $Menu/Buttons/Save.text = "Save"

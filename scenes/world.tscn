@@ -129,12 +129,14 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.45
 shader_parameter/likes = Vector4(0.05, 0.75, 0, 0.35)
 shader_parameter/patches = Vector2(0.46, 1)
 shader_parameter/patch_size = 0.031
 shader_parameter/ground_colour = 0.0
 shader_parameter/size = 1.15
 shader_parameter/room = 1.45
+shader_parameter/bends = Vector4(0.15, 0.33, 1, 2)
 
 [sub_resource type="ShaderMaterial" id="flowers"]
 shader = ExtResource("17")
@@ -144,10 +146,12 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.4
 shader_parameter/likes = Vector4(0.8, 0.12, 0, 0.9)
 shader_parameter/patches = Vector2(0.52, 1)
 shader_parameter/patch_size = 0.043
 shader_parameter/ground_colour = 0.0
+shader_parameter/bends = Vector4(0.15, 0.33, 1, 2)
 shader_parameter/petal_a = Color(1, 0.72, 0.2, 1)
 shader_parameter/petal_b = Color(0.98, 0.93, 0.86, 1)
 
@@ -159,10 +163,12 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.4
 shader_parameter/likes = Vector4(0.3, 0.6, 0, 0.6)
 shader_parameter/patches = Vector2(0.55, 1)
 shader_parameter/patch_size = 0.057
 shader_parameter/ground_colour = 0.0
+shader_parameter/bends = Vector4(0.15, 0.33, 1, 2)
 shader_parameter/size = 0.8
 shader_parameter/petal_a = Color(0.72, 0.5, 0.86, 1)
 shader_parameter/petal_b = Color(0.95, 0.55, 0.62, 1)
@@ -175,6 +181,9 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.8
+shader_parameter/spread = 0.006
+shader_parameter/bends = Vector4(0.03, 0.075, 0.08, 0.24)
 shader_parameter/likes = Vector4(0.35, 0.8, 0, 0.45)
 shader_parameter/patches = Vector2(0.40, 1)
 shader_parameter/patch_size = 0.017
@@ -190,6 +199,7 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.35
 shader_parameter/likes = Vector4(0, 0.7, 0, 0)
 shader_parameter/patches = Vector2(0.55, 1)
 shader_parameter/patch_size = 0.09
@@ -203,6 +213,7 @@ shader_parameter/kinds_map = ExtResource("4")
 shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
+shader_parameter/thinnest = 0.35
 shader_parameter/likes = Vector4(0.25, 0.3, 0, 1)
 shader_parameter/patches = Vector2(0.48, 1)
 shader_parameter/patch_size = 0.07
@@ -284,7 +295,7 @@ script = ExtResource("24")
 file = "trees"
 kinds = PackedStringArray("broad1", "broad2", "broad3", "oak", "pine1", "pine2", "rhododendron", "bamboo", "dead")
 levels = Array[ShaderMaterial]([SubResource("trees_0"), SubResource("trees_1"), SubResource("trees_2"), SubResource("trees_3"), SubResource("trees_4")])
-reach = PackedFloat32Array(30, 60, 120, 280, 0)
+reach = PackedFloat32Array(42, 70, 110, 200, 0)
 squares = PackedInt32Array(1, 1, 2, 4, 8)
 shadow = SubResource("tree_shadow")
 thickness = PackedFloat32Array(0.3, 0.32, 0.26, 0.62, 0.4, 0.34, 0.3, 0.9, 0.36)
@@ -330,6 +341,7 @@ material = SubResource("ferns")
 per_metre = 0.55
 reach = 48.0
 tile = 12.0
+swaps = PackedFloat32Array(0.35)
 
 [node name="Flowers" type="Node3D" parent="Plants"]
 script = ExtResource("29")
@@ -338,6 +350,7 @@ material = SubResource("flowers")
 per_metre = 0.8
 reach = 38.0
 tile = 12.0
+swaps = PackedFloat32Array(0.35)
 
 [node name="Violets" type="Node3D" parent="Plants"]
 script = ExtResource("29")
@@ -346,14 +359,17 @@ material = SubResource("violets")
 per_metre = 0.5
 reach = 30.0
 tile = 16.0
+swaps = PackedFloat32Array(0.35)
 
 [node name="Bushes" type="Node3D" parent="Plants"]
 script = ExtResource("29")
 plant = "bush"
 material = SubResource("bushes")
 per_metre = 0.045
-reach = 95.0
+reach = 180.0
 tile = 32.0
+steps = PackedFloat32Array(0.0, 0.08, 0.25)
+swaps = PackedFloat32Array(0.08, 0.25)
 
 [node name="Mushrooms" type="Node3D" parent="Plants"]
 script = ExtResource("29")

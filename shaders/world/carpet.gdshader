@@ -22,6 +22,9 @@ uniform float patch_size = 0.02;
 uniform float top = 9999.0;                        // metres above the sea: higher up none grow
 uniform float ground_colour = 1.0;                 // 1: painted like the ground it stands on
 uniform float size = 1.0;
+uniform float thinnest = 0.16;                     // the last of the plants ends at this share of the reach: high for what is big enough to be seen coming
+uniform float spread = 0.022;                      // how much wider it gets with every metre
+uniform vec4 bends = vec4(0.07, 0.17, 1.0, 2.0);   // shares of the reach between which the finest shape bends into the second, and the second into the third (carpet.gd swaps them just after)
 uniform float room = 0.95;                         // metres its root keeps from a path; walls and floors count as .6 m nearer (tools/nature.py)
 uniform vec3 petal_a : source_color = vec3(1.0, 0.85, 0.35);
 uniform vec3 petal_b : source_color = vec3(1.0, 0.95, 0.88);
@@ -60,14 +63,14 @@ void vertex() {
 	grows *= 1.0 - snow; tall *= 1.0 - 0.3 * snow;
 	float ground = textureLod(height_map, uv, 0.0).r; grows *= smoothstep(top, top - 25.0, ground);
 	float d = distance(vec3(root.x, ground, root.y), MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
-	float end = reach * mix(1.0, 0.16, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
-	float show = smoothstep(end, end * 0.65, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
+	float end = reach * mix(1.0, thinnest, pow(INSTANCE_CUSTOM.r, 0.35));                    // the tile thins out evenly
+	float show = smoothstep(end, end * 0.35, d) * step(r1 + 0.004, grows);                           // never where nothing grows, even if r1 is 0
 	if (show <= 0.0) VERTEX = MODEL_MATRIX[3].xyz;                                       // most places grow nothing: nothing more to work out
 	else {
-	float bent = smoothstep(0.07, 0.17, d / reach);                                      // carpet.gd swaps the shapes at 0.18
+	vec2 span = INSTANCE_CUSTOM.g < 0.5 ? bends.xy : bends.zw; float bent = smoothstep(span.x, span.y, d / reach);
 	float own = smoothstep(end * 0.95, end * 0.4, d);                                    // 0: looks like the ground, 1: like itself
 	mat3 turned = mat3(MODEL_MATRIX);
-	vec3 v = mix(VERTEX - MODEL_MATRIX[3].xyz, turned * CUSTOM0.xyz, bent) * vec3(1.0 + d * 0.022, 1.0, 1.0 + d * 0.022) * size * mix(1.0, tall, 0.85) * show;
+	vec3 v = mix(VERTEX - MODEL_MATRIX[3].xyz, turned * CUSTOM0.xyz, bent) * vec3(1.0 + d * spread, 1.0, 1.0 + d * spread) * size * mix(1.0, tall, 0.85) * show;
 	vec3 world = vec3(root.x + v.x, 0.0, root.y + v.z);
 	world.y = textureLod(height_map, map_uv(world.xz), 0.0).r + v.y;
 	float t = TIME * 1.7 + root.x * 0.35 + root.y * 0.22;

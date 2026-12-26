@@ -477,3 +477,20 @@ func test_the_picture_keeps_pace() -> void:
 	check(Settings.sharper(0.7, 0.85, 60.0, 5.0) > 0.7, "time to spare: sharper again")
 	check(Settings.sharper(0.85, 0.85, 60.0, 2.0) == 0.85, "never sharper than the setting")
 	check(Settings.sharper(0.7, 0.85, 60.0, 12.0) == 0.7, "smooth and busy: leave it alone")
+
+func test_a_phone_draws_less_and_stays_steady() -> void:
+	var was := Settings.phone; var before := Settings.values.duplicate()
+	Settings.values.quality = 0; Settings.phone = false; check(Settings.level() == 0, "Fast on a computer"); Settings.phone = true; check(Settings.level() == -1, "Fast on a phone is lighter still")
+	Settings.values.quality = 2; check(Settings.level() == 1, "Beautiful on a phone is what a computer calls Normal")
+	check(is_equal_approx(Settings.most(1080), Settings.SHARP[1]) and Settings.most(1440) < Settings.SHARP[1], "a phone with a finer screen draws no more than others")
+	Settings.phone = false; check(is_equal_approx(Settings.most(2160), Settings.SHARP[2]), "a computer draws what it was asked for")
+	# [pictures a second, how sharp] once a second: it takes the calm 30 only when 60 is really out of reach
+	var limit := func(seconds: Array) -> int:
+		Settings._weak = 0; var now := 60
+		for one: Array in seconds: now = Settings.steady(now, one[0], one[1])
+		return now
+	check(limit.call([[60, 0.67], [58, 0.5], [59, 0.5], [60, 0.5], [57, 0.5], [60, 0.5], [60, 0.5]]) == 60, "a good phone keeps 60")
+	check(limit.call([[41, 0.67], [40, 0.6], [42, 0.55], [44, 0.55], [40, 0.55], [41, 0.55], [40, 0.55]]) == 60, "first the picture gets less sharp")
+	check(limit.call([[41, 0.5], [40, 0.5], [42, 0.5], [44, 0.5], [40, 0.5], [41, 0.5]]) == 30, "then a steady 30 is better than a jumpy 41")
+	check(limit.call([[41, 0.5], [40, 0.5], [60, 0.5], [44, 0.5], [40, 0.5], [60, 0.5]]) == 60, "two slow moments are not enough")
+	Settings.phone = was; Settings.values = before

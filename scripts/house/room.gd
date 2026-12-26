@@ -29,7 +29,7 @@ var _lights: Array[Light3D] = []        ## the ones that throw shadows
 func _ready() -> void:
 	_lights.assign(find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool: return light.shadow_enabled))
 	add_to_group("quality")
-	set_quality(Settings.values.quality)
+	set_quality(Settings.level())
 	for seen: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		(_walls if seen.get_parent().name == "Walls" else _things).append(seen)
 		if seen.get_parent().name == "Walls" or String(get_path_to(seen)).contains("_wall/Whole"): _painted.append(seen)

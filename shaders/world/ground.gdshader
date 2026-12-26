@@ -15,7 +15,7 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float rain = 0.0;
 uniform float grain = 0.24;
 uniform vec3 verge = vec3(0.42, 0.37, 0.11);     // the strip of grass between the ruts
-uniform float reach = 40.0;     // a patch with cells of s metres is used up to reach * s
+uniform float reach = 64.0;     // a patch with cells of s metres is used up to reach * s
 varying vec2 xz;
 varying float sun;
 
@@ -23,7 +23,7 @@ void vertex() {
 	float cell = MODEL_MATRIX[0].x;
 	vec2 w = MODEL_MATRIX[3].xz + VERTEX.xz * cell;
 	float d = distance(w, CAMERA_POSITION_WORLD.xz) / (reach * cell);
-	w -= mod(VERTEX.xz, 2.0) * cell * clamp((d - 0.86) / 0.11, 0.0, 1.0);          // odd corners slide onto even ones before the patch is swapped
+	w -= mod(VERTEX.xz, 2.0) * cell * clamp((d - 0.86) / 0.11, 0.0, 1.0) * step(cell, 9.0);          // odd corners slide onto even ones before the patch is swapped
 	xz = w;
 	VERTEX = vec3((w.x - MODEL_MATRIX[3].x) / cell, textureLod(height_map, map_uv(w), 0.0).r, (w.y - MODEL_MATRIX[3].z) / cell);
 	sun = sun_over_hills(w);

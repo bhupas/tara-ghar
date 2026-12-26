@@ -1,10 +1,11 @@
 extends Node
 ## Frame times of the whole game from the places you spend time in, for each Picture setting.
 ## Run: bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080 [quality=0,1,2] [views=yard,living] [season=winter]
+## phone=1 quality=0 draws what a phone draws on Fast.
 ## With asleep=1 the house is as you find it: dusty and broken. With strip=1 it stays in the first view and takes the parts of the game away one by one, to show what each costs.
 
 const HOUSE := Vector3(324.5, 80.91, 116.5)
-const LIMIT := [7.0, 11.0, 16.0]          ## ms of graphics work on the laptop's built-in chip. Fast leaves room for a chip half as strong.
+const LIMIT := [7.0, 11.0, 16.0, 5.5]          ## ms of graphics work on the laptop's built-in chip. Fast leaves room for a chip half as strong.
 const VIEWS := {                          # eye, what it looks at (height as metres above the ground there when it is under 20), hour
 	"arrival": [Vector3(819.5, 1.7, 374.2), Vector3(792.3, 1.2, 387.6), 17.4],
 	"yard": [Vector3(304, 1.7, 122), Vector3(330, 5, 109), 17.4],
@@ -28,10 +29,10 @@ var main: Main
 var camera := Camera3D.new()
 
 func _ready() -> void:
-	var o := {"quality": "0,1,2", "views": ",".join(VIEWS.keys()), "strip": "0", "lamps": "108", "season": "autumn", "asleep": "0"}
+	var o := {"quality": "0,1,2", "views": ",".join(VIEWS.keys()), "strip": "0", "lamps": "108", "season": "autumn", "asleep": "0", "phone": "0"}
 	for pair in OS.get_cmdline_user_args(): o[pair.get_slice("=", 0)] = pair.get_slice("=", 1)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
-	Game.save_path = "user://shot_save"
+	Game.save_path = "user://shot_save"; Settings.phone = o.phone == "1"
 	Settings.path = "user://shot_settings.cfg"
 	Settings.put("quality", 1, get_tree())
 	main = load("res://scenes/main.tscn").instantiate()
@@ -47,12 +48,12 @@ func _ready() -> void:
 	print("%s, %s, %d lamps lit, %s" % [RenderingServer.get_video_adapter_name(), get_viewport().size, Game.lamps.size(), o.season])
 	var slow := 0
 	for q: String in o.quality.split(","):
-		Settings.values.quality = int(q); Settings.apply(get_tree())
-		print("Picture: ", ["Fast", "Normal", "Beautiful"][int(q)], ", limit %.0f ms" % LIMIT[int(q)])
+		Settings.values.quality = int(q); Settings.apply(get_tree()); Engine.max_fps = 0          # a chip with time to spare slows itself down and looks weak
+		print("Picture: ", ["Fast", "Normal", "Beautiful"][int(q)], " on a phone" if Settings.phone else "", ", limit %.1f ms" % LIMIT[Settings.level()])
 		for view: String in o.views.split(","):
 			_go(VIEWS[view])
 			var ms := await _measure(view)
-			if ms.x > LIMIT[int(q)]: slow += 1
+			if ms.x > LIMIT[Settings.level()]: slow += 1
 			if o.strip == "1":
 				await _strip(ms)
 				return
@@ -81,7 +82,7 @@ func _measure(what: String) -> Vector3:
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu())
 	for list: Array in [gpu, cpu, whole]: list.sort()
-	assert(is_equal_approx(get_viewport().scaling_3d_scale, Settings.SHARP[Settings.values.quality]))
+	assert(is_equal_approx(get_viewport().scaling_3d_scale, Settings.most(get_window().size.y)))
 	print("  %-22s graphics %5.1f ms   processor %4.1f ms   frame %5.1f ms   %7d triangles %5d draws" % [what, gpu[30], cpu[30], whole[30],
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	return Vector3(gpu[30], cpu[30], whole[30])

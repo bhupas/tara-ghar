@@ -47,7 +47,7 @@ func _ready() -> void:
 		one.set_process(false)
 	for one in all: one.record()
 	add_to_group("quality")
-	set_quality(Settings.values.quality)
+	set_quality(Settings.level())
 	_find_spots()
 	var places := {}
 	for marker: Node3D in $Places.get_children(): places[str(marker.name)] = marker.global_position
