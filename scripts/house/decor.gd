@@ -129,20 +129,21 @@ func _process(_delta: float) -> void:
 		_ghost.global_transform = _ghost.global_transform.interpolate_with(Transform3D(Basis(Vector3.UP, yaw), _at), 0.35) if _ghost.position else Transform3D(Basis(Vector3.UP, yaw), _at)
 	if was != fits: player.aim_changed.emit(null, "")
 
-## A picture needs wall behind all four corners: no window, no door, no other picture. The lime on the walls is uneven, so it hangs as far out as the lime comes.
+## A picture needs wall behind all four corners: no window, no door, no other picture. Lime and stones are uneven, so it hangs as far out as they come.
 func _hangs(out: Vector3) -> bool:
-	var place := Transform3D(Basis(Vector3.UP, yaw), _at); var room := _room(player.camera.global_position); var here := place * _size; var far := 0.0
+	var place := Transform3D(Basis(Vector3.UP, yaw), _at); var here := place * _size; var far := 0.0; var room := _room(player.camera.global_position)
+	var shell: Array[Node] = (room.get_node("Walls") if room else house.get_node("Outside")).find_children("*", "MeshInstance3D", true, false); var holes: Array[AABB] = []
+	for one in house.get_children(): if one is Room: holes.append_array(one.windows)
 	if _taken.any(func(other: AABB) -> bool: return other.intersects(here)): return false
 	for i in 4:
 		var corner := place * (_size.position + _size.size * Vector3(i % 2, i / 2, 0)); corner -= out * (corner - _at).dot(out)
 		var hit := _ray(corner + out * 0.2, corner - out * 0.05)
 		if not hit or hit.collider.get_parent() is Interactable: return false
-		if not room: continue
-		if room.windows.any(func(hole: AABB) -> bool: return hole.grow(0.06).has_point(house.to_local(corner))): return false
-		for wall: MeshInstance3D in room.get_node("Walls").find_children("*", "MeshInstance3D", true, false):
-			var lime := wall.mesh.generate_triangle_mesh().intersect_segment(wall.to_local(corner + out * 0.4), wall.to_local(corner))          # the mesh keeps it, so it is only built once
+		if holes.any(func(hole: AABB) -> bool: return hole.grow(0.06).has_point(house.to_local(corner))): return false
+		for wall: MeshInstance3D in shell:
+			var lime := wall.mesh.generate_triangle_mesh().intersect_segment(wall.to_local(corner + out * 0.4), wall.to_local(corner))          # ponytail: built once per mesh, 73 ms for the outside of the house; bake it if that is ever felt
 			if lime: far = maxf(far, (wall.to_global(lime.position) - corner).dot(out))
 	_at += out * far
-	return far < 0.15
+	return far < 0.2
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary: return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1 | 2, [player.get_rid()]))

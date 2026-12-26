@@ -57,7 +57,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 	if Decor.held: said = [("{use} " if Decor.fits else "{-use} ") + put_word(), "{jump} " + words.away]
 	elif prompt: said = [("{use} " if Story.acts(thing) and not Touch.on else "") + prompt]
 	if second and not Touch.on: said.insert(mini(1, said.size()), "{bell} " + (second if not chooses_seed() else Bed.FARM.prompts.other))
-	$Hud/Hold.visible = Decor.held != ""; $Hud/Hold/Keys.visible = not Touch.on          # there the round buttons say it
+	$Hud/Hold.visible = Decor.held != ""; $Talk.offset_bottom = -190.0 if Decor.held else -70.0; $Hud/Hold/Keys.visible = not Touch.on          # there the round buttons say it. Who speaks meanwhile speaks above the bar
 	if Decor.held: $Hud/Hold/Name.text = Home.title(Decor.held); $Hud/Hold/Keys.text = "      ".join(said); $Hud/Guide/Hint.text = ""
 	$Hud/Prompt.text = "" if Decor.held else "      ".join(said)
 

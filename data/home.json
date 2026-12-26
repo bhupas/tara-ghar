@@ -27,7 +27,7 @@
 "words": {
   "page": "The house", "head": ["", "clear", "sweep", "mend", ""], "is_whole": "as good as new", "needs": "To mend it", "none": "none", "yours": "And then",
   "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make"},
-  "stock": {"plank": ["Planks", "saw a log beside the wall of logs, or take old boards down"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
+  "stock": {"plank": ["Planks", "a log on the saw-horse, or old boards"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
   "chest_page": "A room without dust wakes when you bring it something. A room with nothing broken leaves you a present in the chest beside the stove. The market sells more: rugs, lamps, lime wash for the walls. Put them where you like. At the easel you can paint your own pictures.",
   "broom": "Take the broom", "no_broom": "Years of dust. There is a broom in the hall", "sweep": "Sweep",
   "first": "First clear and sweep the room (%d left)", "whole": "%s: as good as new. Something for the house lies in the chest.",
