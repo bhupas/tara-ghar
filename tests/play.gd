@@ -17,7 +17,7 @@ func _ready() -> void:
 	add_child(main)
 	player = main.player
 	await _until(func() -> bool: return main.ui.mode == "letter", 10.0, "the letter")
-	await _wait(1.5); await _press()
+	for i in 2: await _wait(1.5); await _press()          # his letter, then the one from the cat
 	await _until(func() -> bool: return main.ui.mode == "play", 6.0, "the letter goes away")
 	player.get_off()
 	if "2" in OS.get_cmdline_user_args(): await _sixteen_dinners()

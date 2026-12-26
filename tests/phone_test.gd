@@ -20,7 +20,7 @@ func _ready() -> void:
 	title.get_node("Buttons/Settings").pressed.emit(); await _wait(0.5); await _look("title_settings", title); title.free(); DirAccess.remove_absolute(Game.save_path)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
-	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("ride")
+	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("letter_cat"); ui.closed.emit(); await _wait(1.6); await _look("ride")
 	player.get_off(); await _wait(1.0); ui.toast("You found a piece of a star map"); await _wait(0.4); await _look("walk")
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "room_living", "room_kitchen", "met_hari", "met_dolma", "met_pema", "has_seeds", "told_kanchha", "has_broom", "met_hajurba"]: Game.flags[flag] = true
 	for item: String in Market.goods.sell.keys().slice(0, 12): Game.give(item, 3)

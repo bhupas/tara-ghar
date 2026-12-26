@@ -86,6 +86,8 @@ every lamp and together they draw a paw with a heart in the sky. One light has n
 in a lantern. B. built the machines, the lamps and Kanchha, and is always late. He has brought a topi. Kitler is
 already wearing it. He sits down beside you, and from then on he lives here too.
 
+The first thing a new story shows is a letter from the one who gives it (`letter_first`); it says that something is hidden, not what. Then comes the letter from the cat.
+
 Whose gift it is, and every word of it, is in `data/gift.json`. The scene is `_new_year` in `scripts/moments.gd`.
 
 ## What stays a mystery

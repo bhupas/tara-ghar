@@ -7,7 +7,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
-	main.ui.closed.emit(); await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
+	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
+	await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
 	for flag: String in ["door_fell", "stove_lit", "met_maya", "has_seeds", "cooked", "saw_cat", "heard_story", "knows_walk", "knows_use", "knows_book", "knows_farm", "door_hung", "forge_lit", "room_living", "room_kitchen", "room_bedroom"]: Game.flags[flag] = true
 	Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "nook")[0]; Game.flags.step = "nook"; Game.lamps = range(1, 7) + [30, 34, 57]; Game.day = 5; Game.hour = 10.0; Game.clock_runs = false; Game.loaded.emit(); Game.give("cushion")
 	if "late" in OS.get_cmdline_user_args(): Game.set_flag("room_nook"); await _wait(5.0); await _close()  # only the second half: a window is closed after 90 seconds

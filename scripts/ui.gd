@@ -392,10 +392,11 @@ func toast(text: String) -> void:
 func fade(dark: float, seconds: float) -> void:
 	await create_tween().tween_property($Fade, "color:a", dark, seconds).finished
 
+@onready var _free_house: String = $Letter/Sheet/Words.text
 ## The letter of the beginning, or another one with words of its own.
 func show_letter(words := "", then := "Go and see") -> void:
 	mode = "letter"
-	if words: $Letter/Sheet/Words.text = words; $Letter/Sheet/Words.label_settings.font_size = 36
+	$Letter/Sheet/Words.text = words if words else _free_house; $Letter/Sheet/Words.label_settings.font_size = 36 if words else 44
 	_since = 0.0
 	$Letter.modulate.a = 0.0
 	$Letter/Hint.text = ("Tap   " if Touch.on else "{use} ") + then

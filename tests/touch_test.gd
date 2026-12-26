@@ -16,7 +16,8 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	await _wait(1.3)
 	_true(not Touch.on, "no thumbs on a computer until somebody touches the screen")
-	await _slow(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them")
+	await _slow(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them"); await _wait(1.3)
+	_true(ui.mode == "letter", "under his letter lies the one from the cat"); await _slow(Vector2(900, 500))
 	_true(ui.mode == "play", "a slow tap that slips a little puts the letter away (%s)" % ui.mode)
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
 	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))

@@ -11,7 +11,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
-	main.ui.closed.emit(); await _wait(1.0); main.player.get_off(); Game.weather = "clear"
+	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
+	await _wait(1.0); main.player.get_off(); Game.weather = "clear"
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "room_living", "room_kitchen", "met_hari", "met_dolma", "met_pema"]: Game.flags[flag] = true
 	Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "live")[0]; Game.flags.step = "live"; Game.lamps = [1, 2, 3, 4, 5]; Game.hour = 18.4 if "evening" in OS.get_cmdline_user_args() else 15.0; Game.loaded.emit()
 	await _wait(0.5)

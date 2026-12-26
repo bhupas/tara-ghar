@@ -1,8 +1,9 @@
 {
-"about": "A New Year present. Everything here is about two real people: change any word you like, but keep each line shorter than 130 letters. letter: what is written in letter forty-four, about twelve short lines. page_1 to page_6: the notes she finds in the first six old star machines, in this order. b_comes and b_topi: what is said when he comes. b_1 to b_4: what he says afterwards, one after the other; the last one stays.",
+"about": "A New Year present. Everything here is about two real people: change any word you like, but keep each line shorter than 130 letters. letter_first: what she reads before anything else, when a new story begins; it must not give the ending away. letter: what is written in letter forty-four. Every letter has at most 12 lines of about 36 letters. page_1 to page_6: the notes she finds in the first six old star machines, in this order. b_comes and b_topi: what is said when he comes. b_1 to b_4: what he says afterwards, one after the other; the last one stays.",
 "to": "Num-num",
 "made_for": "Made for Namrata, by Bhupas.",
 "names": {"bhupas": "Buda"},
+"letter_first": ["Happy New Year, {to}.", "", "Other people send a card.", "I made you a valley.", "", "There is a dark house in it, a cat", "with a moustache, and 108 lamps.", "", "Take your time. I have hidden", "something in there for you.", "", "Bhupas"],
 "letter": ["Dear {to},", "", "our first year was only 216 days long,", "from 29 May to New Year's Eve.", "", "108 of them are yours.", "You have lit every single one.", "", "The other 108 are mine.", "Now look up.", "", "B."],
 "letter_true": ["Dear {to},", "", "you know this letter.", "You have read it once, asleep.", "", "108 of them are yours.", "You have lit every single one.", "The other 108 are mine.", "", "This time it is real. Look up.", "", "B."],
 "letter_dreamt": ["Happy New Year, {to}.", "", "That was only a dream.", "It comes true when all lamps burn.", "Then I walk up the road, and I stay.", "", "I had the same dream.", "", "B."],

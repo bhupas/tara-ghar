@@ -20,7 +20,11 @@ func _ready() -> void:
 		if main.ui.mode == "letter": break
 		await _wait(0.5)
 	if main.ui.mode != "letter": return _end(false, "no letter")
-	await _wait(2.0); await _picture("start1")
+	var words: Label = main.ui.get_node("Letter/Sheet/Words"); var paw: Control = main.ui.get_node("Letter/Sheet/Paw")
+	await _wait(2.0); await _picture("start0")
+	if "New Year" not in words.text or paw.visible: return _end(false, "his letter does not come first")
+	await _press("use"); await _wait(2.0); await _picture("start1")
+	if "Bring fish" not in words.text or not paw.visible or main.ui.mode != "letter": return _end(false, "the letter from the cat does not follow")
 	await _press("use")
 	await _wait(4.0)
 	if main.ui.mode != "play": return _end(false, "the letter does not go away")

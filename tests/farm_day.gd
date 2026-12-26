@@ -10,7 +10,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
-	main.ui.closed.emit(); await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
+	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
+	await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
 	Story.step = Story.steps[-1]; Game.flags.step = "live"; Game.flags.season = "spring"
 	for flag: String in ["door_fell", "stove_lit", "met_maya", "has_seeds", "cooked", "saw_cat", "heard_story", "knows_walk", "knows_use", "knows_book", "has_jars", "has_mat", "has_churn", "has_needles"]: Game.flags[flag] = true
 	Game.lamps = range(1, 109); Game.day = 40; Game.hour = 9.0; Game.clock_runs = false

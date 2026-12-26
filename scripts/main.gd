@@ -98,8 +98,9 @@ func _new_story() -> void:
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
 	if not player.bike: player.get_on(bike)
 	await Settings.choose(get_tree())
-	ui.show_letter()
-	await ui.closed
+	var paw: Control = ui.get_node("Letter/Sheet/Paw"); paw.hide()
+	ui.show_letter(Moments.letter(Story.gift, "letter_first"), "There is another letter"); await ui.closed          # the present first, then the story
+	paw.show(); ui.show_letter(); await ui.closed
 	_play()
 	Sound.mood("arrival")
 

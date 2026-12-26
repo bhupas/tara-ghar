@@ -12,7 +12,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true); Settings.put("quality", 1, get_tree())
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
-	main.ui.closed.emit(); await _wait(1.0); main.player.get_off(); main.ui.get_node("Fade").color.a = 0.0
+	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
+	await _wait(1.0); main.player.get_off(); main.ui.get_node("Fade").color.a = 0.0
 	var words := Array(OS.get_cmdline_user_args()); shots = "shots" in words; var hour := 16.0
 	for word: String in words:
 		if word.begins_with("hour="): hour = float(word.get_slice("=", 1))
