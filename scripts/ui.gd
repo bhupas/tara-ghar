@@ -55,7 +55,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 		if Decor.fits: said.append([_key("use"), words.get({"wall": "hang", "paint": "paint"}.get(on, "put"))])
 		said.append([_key("jump"), words.away])
 	elif prompt: said.append(["" if not Story.acts(thing) else _key("use"), prompt])
-	if second: said.insert(1, [_key("bell"), second if not chooses_seed() else Bed.FARM.prompts.other])
+	if second: said.insert(mini(1, said.size()), [_key("bell"), second if not chooses_seed() else Bed.FARM.prompts.other])
 	if Touch.on: said = said.slice(0, 1 if prompt else 0)          # there the buttons say it
 	$Hud/Prompt.text = "        ".join(said.map(func(one: Array) -> String: return one[1] if Touch.on or one[0] == "" else "   ".join(one)))
 

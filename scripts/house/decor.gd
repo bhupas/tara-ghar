@@ -29,6 +29,7 @@ func _ready() -> void:
 
 func _all() -> void:
 	drop()
+	if player.aim is Piece: player.aim = null
 	for child in get_children(): child.free()
 	for entry: Dictionary in Game.flags.get("decor", []): _stand(entry)
 
@@ -55,7 +56,7 @@ func _room(at: Vector3) -> Room:
 
 func _stand(entry: Dictionary) -> Piece:
 	var thing := Home.thing(entry.what); var piece := Piece.new(); var model := _model(entry.what); var box := _box(model); var room := _room(entry.at + Vector3.UP * 0.1)
-	piece.entry = entry; piece.prompt = thing.name.capitalize() if not thing.has("sit") else "Sit"; piece.add_to_group("quiet"); piece.add_child(model); add_child(piece)
+	piece.entry = entry; piece.prompt = Home.title(entry.what) if not thing.has("sit") else "Sit"; piece.add_to_group("quiet"); piece.add_child(model); add_child(piece)
 	piece.global_transform = Transform3D(Basis(Vector3.UP, entry.yaw), entry.at)
 	var shape := CollisionShape3D.new(); shape.shape = BoxShape3D.new(); shape.shape.size = box.size.max(Vector3.ONE * 0.05); shape.position = box.get_center(); piece.add_child(shape)
 	if thing.get("solid", false): var body := StaticBody3D.new(); body.add_child(shape.duplicate()); piece.add_child(body)
@@ -88,7 +89,7 @@ func drop() -> void:
 
 ## Up into your hands again.
 func move(piece: Piece) -> void:
-	var entry := piece.entry; Game.flags.decor.erase(entry); piece.free(); Sound.play("basket", entry.at, -6.0); hold(entry.what, entry.yaw); Game.give("decor_" + held)
+	var entry := piece.entry; Game.flags.decor.erase(entry); player.aim = null; piece.free(); Sound.play("basket", entry.at, -6.0); hold(entry.what, entry.yaw); Game.give("decor_" + held)
 
 func turn() -> void: yaw = wrapf(yaw + TURN, -PI, PI); Sound.play("tap", null, -14.0)
 
@@ -118,7 +119,7 @@ func _process(_delta: float) -> void:
 	else:
 		var over: Vector3 = hit.position + hit.normal * 0.3 if wall else hit.position + Vector3.UP * 0.02 if hit else from + look * 2.0
 		var under := _ray(over, over + Vector3.DOWN * 3.0) if wall or not hit else hit
-		if under and under.normal.y > 0.8: _at = under.position; fits = true
+		if under and under.normal.y > 0.8: _at = under.position + Vector3.UP * (0.015 if held.begins_with("rug_") else 0.0); fits = true          # over the rug that was there
 		if fits and Home.thing(held).get("solid", false): fits = Vector2(_at.x - from.x, _at.z - from.z).length() > 0.75          # not on your own feet
 	if _ghost:
 		if not fits: _at = from + look * 1.4 + Vector3.DOWN * 0.3

@@ -43,7 +43,7 @@ static func rule(id: String) -> Dictionary:
 		"broom": return {} if Game.has_flag("has_broom") else {"prompt": words.broom, "do": do}
 		"mud": return {} if not begun else {"prompt": words.mud, "do": do} if Game.count("mud") < 6 else {"prompt": words.mud_full, "do": []}
 		"slates": return {} if not begun else {"prompt": words.slates, "do": do} if Game.count("slate") < 4 else {"prompt": words.slates_full, "do": []}
-		"chest": return {"prompt": words.chest, "do": do} if owned() else {"prompt": words.chest_empty, "do": []}
+		"chest": return {"prompt": words.chest, "do": do} if owned() or _made() else {"prompt": words.chest_empty, "do": []}
 		"easel": return {"prompt": words.easel, "do": do} if awake("art") else {}
 		"saw": return {} if not begun else {"prompt": words.saw, "do": do} if Game.count("log") else {"prompt": words.saw_none, "do": []}
 	return {}
@@ -68,11 +68,15 @@ static func act(what: String) -> Dictionary:
 		"chest": Story.run(["sound:drawer"]); return talk("chest")
 		"easel": Story.moment.emit("easel")
 		"hold": Decor.me.hold(name)
+		"own": Game.take(name); Game.items["decor_" + data.words.own[name][0]] = Game.count("decor_" + data.words.own[name][0]) + 1; Decor.me.hold(data.words.own[name][0])
 	return {}
 
 # ---- things for the house (decor.gd)
 
 static func owned() -> Array: return Game.items.keys().filter(func(item: String) -> bool: return item.begins_with("decor_") and Game.items[item] > 0).map(func(item: String) -> String: return item.trim_prefix("decor_"))
+
+## What you made on the farm and could hang up.
+static func _made() -> Array: return data.words.own.keys().filter(func(what: String) -> bool: return Game.count(what) > 0)
 
 ## Name, price and place of a thing: from the shelf, a pot of lime wash, or a picture of your own.
 static func thing(what: String) -> Dictionary:
@@ -80,10 +84,12 @@ static func thing(what: String) -> Dictionary:
 	if what.begins_with("lime_"): return {"name": data.words.lime % data.limes[what.trim_prefix("lime_")].name, "on": "paint", "price": data.limes[what.trim_prefix("lime_")].price}
 	return data.things.get(what, {"name": what, "on": "floor"})
 
+static func title(what: String) -> String: var name: String = thing(what).name; return name[0].to_upper() + name.substr(1)
+
 static func for_sale() -> Array: return data.things.keys().filter(func(what: String) -> bool: return data.things[what].price > 0) + data.limes.keys().map(func(colour: String) -> String: return "lime_" + colour)
 
 static func talk(about: String) -> Dictionary:
-	var answers := owned().map(func(what: String) -> Dictionary: var n := Game.count("decor_" + what); return {"text": thing(what).name.capitalize() + (" (%d)" % n if n > 1 else ""), "do": ["home:hold_" + what]})
+	var answers := _made().map(func(what: String) -> Dictionary: return {"text": data.words.own[what][1], "do": ["home:own_" + what]}) + owned().map(func(what: String) -> Dictionary: var n := Game.count("decor_" + what); return {"text": title(what) + (" (%d)" % n if n > 1 else ""), "do": ["home:hold_" + what]})
 	return {"lines": [["note", data.words.chest_line]], "choose": Farm.page(answers, "home_chest", int(about.get_slice(":", 1)) if ":" in about else 0) + [{"text": data.words.chest_done}]}
 
 static func _do(sound: String, hands: String) -> void: Story.run(["sound:" + sound]); Story.get_tree().call_group("hands", "act", hands)
