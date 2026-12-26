@@ -77,13 +77,13 @@
   "frame":           {"name": "a picture frame", "price": 20, "on": "wall"}
 },
 "cleared": {
-  "living":   ["DivanSheet", "OldTableSheet", "PorchLeaves", "Web0", "Web1", "Web2", "Web12", "Web13"],
-  "kitchen":  ["FallenPots", "KitchenSheet", "Web3", "Web4"],
-  "bedroom":  ["BedSheet", "Web5", "Web6"],
+  "living":   ["DivanSheet", "OldTableSheet", "PorchLeaves", "Web0", "Web1", "Web2", "Web12", "Web13", "LivingHeap", "HallHeap"],
+  "kitchen":  ["FallenPots", "KitchenSheet", "Web3", "Web4", "KitchenHeap"],
+  "bedroom":  ["BedSheet", "Web5", "Web6", "BedroomHeap", "Web17"],
   "library":  ["GlobeSheet", "LibraryTableSheet", "Web7"],
-  "bathroom": ["TubSheet", "BoardsBath", "Web8"],
-  "art":      ["EaselSheet", "LoomSheet", "BoardsArt", "Web9"],
-  "nook":     ["NookSheet", "Web11"],
+  "bathroom": ["TubSheet", "BoardsBath", "Web8", "WashSheet", "BathHeap", "Web16"],
+  "art":      ["EaselSheet", "LoomSheet", "BoardsArt", "Web9", "WheelSheet", "ArtHeap", "Web15"],
+  "nook":     ["NookSheet", "Web11", "RadioSheet", "NookHeap", "Web14"],
   "guest":    ["GuestSheet", "BoardsGuest", "Web10"],
   "terrace":  ["Leaves", "WallWeeds", "LeafHeap"],
   "balcony":  ["BalconyLeaves"]

@@ -118,7 +118,7 @@ def scene():
     for name, T in THINGS.items():
         later = T["when"] if isinstance(T["when"], dict) else {}; n = room[T["room"]] + ("" if later else {"asleep": "/Asleep", "awake": "/Awake"}.get(T["when"], "")); later = dict(script="scripts/village/shown.gd", **{k: v if k == "lamps" else q(v) for k, v in later.items()}) if later else {}
         if name in ("LetterStone", "LetterPaper", "LetterStoneMoved"): n = s.node(name + "There", n, "Node3D", script="scripts/village/shown.gd", flag=q("tomorrow:letter_back" if name != "LetterStoneMoved" else "letter_back"))
-        if name not in moving: s.node(name, n, **later, scene=MODEL + "things/%s.glb" % name, pos=T["at"], groups=("no_dust",) if name in ("DustedChair",) or T["room"] == "prayer" else ())
+        if name not in moving: s.node(name, n, **later, scene=MODEL + "things/%s.glb" % name, pos=T["at"], groups=("no_dust",) if name == "DustedChair" or name.startswith("Wear") or T["room"] == "prayer" else ())
     # the three crafts, and what you made (scripts/house/kept.gd)
     s.node("Pottery", scene="scenes/house/pottery.tscn"); s.node("Weaving", scene="scenes/house/weaving.tscn"); s.node("Momo", room["kitchen"], scene="scenes/house/momo.tscn", pos=(2.3, 9.1, F[2] + .424))
     for nm, r, p in (("YourPot", "kitchen", (.66, 9.8, 8.546)), ("YourCloth", "living", (2.05, .54, 1.94)), ("YourMomos", "kitchen", (2.3, 9.76, F[2] + .401))): s.node(nm, room[r], scene="scenes/house/%s.tscn" % nm.lower(), pos=p)

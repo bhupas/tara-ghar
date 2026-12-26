@@ -158,7 +158,7 @@ def face(n, mat, o, u, w, look, a, b, holes=(), c=(1, 1, 1), step=.45, top=None,
     if top is not None: b = np.minimum(b, top(a)); k = (b[:, 3] - b[:, 0] + b[:, 2] - b[:, 1]) > 1e-4; a, b = a[k], b[k]
     q = o + a[..., None] * u + b[..., None] * w
     if np.cross(u, w) @ V(*look) < 0: q = q[:, ::-1]
-    n.quads(mat, q, c(q.reshape(-1, 3)).reshape(-1, 4, 3) if callable(c) else c)
+    n.quads(mat, q, c(q.reshape(-1, 3)).reshape(-1, 4, 3) if callable(c) else c); return A, B          # where it is cut
 
 def leaves(n, p, look, size, c=LEAF, var=.25, droop=.3, mat="leaf"):
     """Small pointed leaves lying on whatever looks along `look`."""
@@ -184,9 +184,20 @@ def sheet(n, tops, floor, c=SHEET, cell=.09, seed=3, mat="cloth"):
     for _ in range(60):
         q = np.pad(z, 1, mode="edge"); z = np.maximum(H, (q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2]) / 4 - .012)
     far = np.min([np.hypot(np.clip(np.maximum(a - x, x - d), 0, None), np.clip(np.maximum(b - y, y - e), 0, None)) for a, b, d, e, h in T], 0); z = np.maximum(H, floor + .012 + (z - floor - .012) * (1 - step(far, .04, .21 + .06 * np.sin((x + y) * 13 + 5 * noise(P * 2, seed)))))        # beyond the edge it falls in folds
-    z = np.maximum(H, z + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
-    P = np.stack([x, y, z], -1); live = np.maximum.reduce([z[:-1, :-1], z[1:, :-1], z[1:, 1:], z[:-1, 1:]]) > floor + .035; q = lambda A: np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2)[live]
-    n.quads(mat, q(P), tint(c, .25, 3., seed)(q(P).reshape(-1, 3)).reshape(-1, 4, 3), q(m))
+    low = z - floor - .022; z = np.maximum(H, z + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    P = np.stack([x, y, z], -1); q = lambda A: (lambda a: np.concatenate([a[:, [0, 1, 2]], a[:, [0, 2, 3]]]))(np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:])); T_, M_ = q(P), q(m); T_, M_ = above(T_, M_, q(low))
+    n.tris(mat, T_, tint(c, .25, 3., seed)(T_.reshape(-1, 3)).reshape(-1, 3, 3), n=M_)
+def above(T, M, g):
+    """Triangles (and what belongs to their corners) cut off along the line where g is 0."""
+    out = [(T[(g > 0).all(1)], M[(g > 0).all(1)])]
+    for t, m, k in zip(*[a[(g > 0).any(1) & ~(g > 0).all(1)] for a in (T, M, g)]):
+        q = []
+        for i in range(3):
+            j = (i + 1) % 3
+            if k[i] > 0: q.append((t[i], m[i]))
+            if (k[i] > 0) != (k[j] > 0): s = k[i] / (k[i] - k[j]); q.append((t[i] + (t[j] - t[i]) * s, m[i] + (m[j] - m[i]) * s))
+        for i in range(1, len(q) - 1): a, b = zip(q[0], q[i], q[i + 1]); out.append((np.array(a)[None], np.array(b)[None]))
+    return [np.concatenate(a) for a in zip(*out)]
 
 @njit(parallel=True, fastmath=True, cache=True)
 def _gather(p, n, occ, val, lo, cell, D):
