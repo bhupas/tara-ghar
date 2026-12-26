@@ -1,0 +1,771 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hands.gd" id="code"]
+[ext_resource type="PackedScene" path="res://art/models/hands/hammer.glb" id="hammer"]
+[ext_resource type="PackedScene" path="res://art/models/hands/fist.glb" id="fist"]
+[ext_resource type="PackedScene" path="res://art/models/hands/flat.glb" id="flat"]
+[ext_resource type="PackedScene" path="res://art/models/hands/mud.glb" id="mud"]
+[ext_resource type="PackedScene" path="res://art/models/hands/hold.glb" id="hold"]
+[ext_resource type="PackedScene" path="res://art/models/hands/broom.glb" id="broom"]
+[ext_resource type="PackedScene" path="res://art/models/hands/hoe.glb" id="hoe"]
+[ext_resource type="PackedScene" path="res://art/models/hands/can.glb" id="can"]
+[ext_resource type="PackedScene" path="res://art/models/hands/pinch.glb" id="pinch"]
+[ext_resource type="PackedScene" path="res://art/models/hands/seed.glb" id="seed"]
+[ext_resource type="PackedScene" path="res://art/models/hands/sprig.glb" id="sprig"]
+[ext_resource type="PackedScene" path="res://art/models/hands/open.glb" id="open"]
+[ext_resource type="PackedScene" path="res://art/models/hands/grain.glb" id="grain"]
+[ext_resource type="PackedScene" path="res://art/models/hands/brush.glb" id="brush"]
+
+[sub_resource type="StandardMaterial3D" id="drop_paint"]
+vertex_color_use_as_albedo = true
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="drop"]
+material = SubResource("drop_paint")
+size = Vector3(1, 1.6, 1)
+
+[sub_resource type="Animation" id="hammer"]
+resource_name = "hammer"
+length = 0.5
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hammer/Tool")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 2.2, 0.165, -0.095, -0.4, 0.13, 0.35, 0.12, -0.15, -0.44, 0.24, -1.6, 0.13, -0.13, -0.43, 0.5, 1, 0.165, -0.095, -0.4)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Hammer/Tool")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 2.2, -0.1833, 0.3971, -0.0141, 0.8992, 0.13, 0.35, -0.5827, 0.3575, 0.1732, 0.709, 0.24, -1.6, -0.4738, 0.3796, 0.122, 0.7852, 0.5, 1, -0.1833, 0.3971, -0.0141, 0.8992)
+tracks/2/type = "position_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Hammer/Right")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 2.2, 0.165, -0.095, -0.4, 0.13, 0.35, 0.12, -0.15, -0.44, 0.24, -1.6, 0.13, -0.13, -0.43, 0.5, 1, 0.165, -0.095, -0.4)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Hammer/Right")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 2.2, 0.3421, -0.5024, -0.4144, 0.6773, 0.13, 0.35, 0.8548, -0.2823, 0.3385, 0.2739, 0.24, -1.6, 0.7755, -0.4511, 0.223, 0.3813, 0.5, 1, 0.3421, -0.5024, -0.4144, 0.6773)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Hammer/Right/Hand/Skeleton3D:arm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 2.2, 0.0469, 0, -0.5129, 0.8572, 0.13, 0.35, 0.047, 0, -0.5129, 0.8572, 0.24, -1.6, 0.0444, 0, -0.5131, 0.8572, 0.5, 1, 0.0469, 0, -0.5129, 0.8572)
+
+[sub_resource type="Animation" id="smear"]
+resource_name = "smear"
+length = 0.6
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Smear/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.6, 0.17, -0.05, -0.4, 0.3, -1.6, -0.06, -0.03, -0.42, 0.6, 1, 0.17, -0.05, -0.4)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Smear/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.6, -0.9791, -0.022, -0.0041, 0.202, 0.3, -1.6, -0.8295, -0.5224, 0.0889, 0.1765, 0.6, 1, -0.9791, -0.022, -0.0041, 0.202)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Smear/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.6, -0.5042, 0, -0.1049, 0.8572, 0.3, -1.6, -0.4737, 0, 0.2022, 0.8572, 0.6, 1, -0.5042, 0, -0.1049, 0.8572)
+
+[sub_resource type="Animation" id="put"]
+resource_name = "put"
+length = 0.6
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Put/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.6, 0.105, -0.11, -0.38, 0.24, 0.7, 0.092, -0.165, -0.47, 0.4, -1.6, 0.15, -0.14, -0.46, 0.6, 1, 0.105, -0.11, -0.38)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Put/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.6, 0.5358, -0.5255, -0.644, 0.1486, 0.24, 0.7, 0.5725, -0.5598, -0.5719, 0.1781, 0.4, -1.6, 0.6564, -0.4763, -0.5598, 0.1701, 0.6, 1, 0.5358, -0.5255, -0.644, 0.1486)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Put/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.6, -0.3941, 0, 0, 0.9191, 0.24, 0.7, -0.4176, 0, 0, 0.9086, 0.4, -1.6, -0.3537, 0, 0, 0.9354, 0.6, 1, -0.3941, 0, 0, 0.9191)
+tracks/3/type = "position_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Put/Left")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.6, -0.105, -0.11, -0.38, 0.24, 0.7, -0.092, -0.165, -0.47, 0.4, -1.6, -0.15, -0.14, -0.46, 0.6, 1, -0.105, -0.11, -0.38)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Put/Left")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.6, 0.5358, 0.5255, 0.644, 0.1486, 0.24, 0.7, 0.5725, 0.5598, 0.5719, 0.1781, 0.4, -1.6, 0.6564, 0.4763, 0.5598, 0.1701, 0.6, 1, 0.5358, 0.5255, 0.644, 0.1486)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Put/Left/Hand/Skeleton3D:arm")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, -1.6, -0.3941, 0, 0, 0.9191, 0.24, 0.7, -0.4176, 0, 0, 0.9086, 0.4, -1.6, -0.3537, 0, 0, 0.9354, 0.6, 1, -0.3941, 0, 0, 0.9191)
+
+[sub_resource type="Animation" id="pull"]
+resource_name = "pull"
+length = 0.7
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pull/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.4, 0.085, -0.09, -0.47, 0.16, -2, 0.08, -0.085, -0.49, 0.42, -1.5, 0.118, -0.175, -0.3, 0.7, 1, 0.085, -0.09, -0.47)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Pull/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.4, 0.8573, -0.2176, 0.0128, 0.4663, 0.16, -2, 0.854, -0.2174, 0.0116, 0.4725, 0.42, -1.5, 0.8894, -0.2433, 0.1433, 0.3596, 0.7, 1, 0.8573, -0.2176, 0.0128, 0.4663)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Pull/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.4, 0.0404, 0, -0.363, 0.9309, 0.16, -2, 0.0394, 0, -0.3608, 0.9318, 0.42, -1.5, 0.0576, 0, -0.4697, 0.8809, 0.7, 1, 0.0404, 0, -0.363, 0.9309)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Pull/Right/Hand/Skeleton3D:fingers")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.6, 0.1793, -0.0633, 0.0158, 0.9816, 0.13, -1.6, 0.1793, -0.0633, 0.0158, 0.9816, 0.22, -1.6, 0, 0, 0, 1, 0.44, -1.6, 0, 0, 0, 1, 0.7, -1.6, 0.1793, -0.0633, 0.0158, 0.9816)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Pull/Right/Hand/Skeleton3D:thumb")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.6, -0.1438, 0.0508, -0.0127, 0.9882, 0.13, -1.6, -0.1438, 0.0508, -0.0127, 0.9882, 0.22, -1.6, 0, 0, 0, 1, 0.44, -1.6, 0, 0, 0, 1, 0.7, -1.6, -0.1438, 0.0508, -0.0127, 0.9882)
+tracks/5/type = "position_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Pull/Left")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, -1.4, -0.085, -0.09, -0.47, 0.16, -2, -0.08, -0.085, -0.49, 0.42, -1.5, -0.118, -0.175, -0.3, 0.7, 1, -0.085, -0.09, -0.47)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Pull/Left")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, -1.4, 0.8573, 0.2176, -0.0128, 0.4663, 0.16, -2, 0.854, 0.2174, -0.0116, 0.4725, 0.42, -1.5, 0.8894, 0.2433, -0.1433, 0.3596, 0.7, 1, 0.8573, 0.2176, -0.0128, 0.4663)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Pull/Left/Hand/Skeleton3D:arm")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, -1.4, 0.0404, 0, -0.363, 0.9309, 0.16, -2, 0.0394, 0, -0.3608, 0.9318, 0.42, -1.5, 0.0576, 0, -0.4697, 0.8809, 0.7, 1, 0.0404, 0, -0.363, 0.9309)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Pull/Left/Hand/Skeleton3D:fingers")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, -1.6, 0.1793, -0.0633, 0.0158, 0.9816, 0.13, -1.6, 0.1793, -0.0633, 0.0158, 0.9816, 0.22, -1.6, 0, 0, 0, 1, 0.44, -1.6, 0, 0, 0, 1, 0.7, -1.6, 0.1793, -0.0633, 0.0158, 0.9816)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Pull/Left/Hand/Skeleton3D:thumb")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, -1.6, -0.1438, 0.0508, -0.0127, 0.9882, 0.13, -1.6, -0.1438, 0.0508, -0.0127, 0.9882, 0.22, -1.6, 0, 0, 0, 1, 0.44, -1.6, 0, 0, 0, 1, 0.7, -1.6, -0.1438, 0.0508, -0.0127, 0.9882)
+
+[sub_resource type="Animation" id="sweep"]
+resource_name = "sweep"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sweep/Tool")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.7, 0.235, -0.06, -0.42, 0.38, -1.7, 0.11, -0.075, -0.44, 0.58, -1.5, 0.17, -0.045, -0.42, 0.8, 1, 0.235, -0.06, -0.42)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sweep/Tool")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.7, -0.0611, -0.4478, 0.892, -0.0029, 0.38, -1.7, -0.282, -0.2032, 0.806, 0.4791, 0.58, -1.5, -0.3605, -0.3572, 0.7608, 0.4045, 0.8, 1, -0.0611, -0.4478, 0.892, -0.0029)
+tracks/2/type = "position_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sweep/Right")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.7, 0.235, -0.06, -0.42, 0.38, -1.7, 0.11, -0.075, -0.44, 0.58, -1.5, 0.17, -0.045, -0.42, 0.8, 1, 0.235, -0.06, -0.42)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sweep/Right")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.7, 0.6641, 0.246, 0.6885, 0.1562, 0.38, -1.7, 0.8758, 0.123, 0.4011, 0.2386, 0.58, -1.5, 0.8078, 0.1227, 0.5587, 0.1422, 0.8, 1, 0.6641, 0.246, 0.6885, 0.1562)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Sweep/Right/Hand/Skeleton3D:arm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.7, 0.0365, 0, -0.1028, 0.994, 0.38, -1.7, 0.037, 0, -0.1927, 0.9806, 0.58, -1.5, 0.0381, 0, -0.219, 0.975, 0.8, 1, 0.0365, 0, -0.1028, 0.994)
+
+[sub_resource type="Animation" id="hoe"]
+resource_name = "hoe"
+length = 0.65
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Hoe/Tool")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 2, 0.02, -0.07, -0.47, 0.17, 0.5, -0.02, -0.12, -0.52, 0.36, -1.6, 0.03, -0.135, -0.44, 0.65, 1, 0.02, -0.07, -0.47)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Hoe/Tool")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 2, -0.3038, 0.1386, 0.1367, 0.9327, 0.17, 0.5, -0.6559, 0.1028, 0.2827, 0.6923, 0.36, -1.6, -0.6681, 0.099, 0.2898, 0.6781, 0.65, 1, -0.3038, 0.1386, 0.1367, 0.9327)
+tracks/2/type = "position_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Hoe/Right")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 2, 0.0794, -0.2062, -0.3775, 0.17, 0.5, 0.0721, -0.1165, -0.3712, 0.36, -1.6, 0.1219, -0.1244, -0.2915, 0.65, 1, 0.0794, -0.2062, -0.3775)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Hoe/Right")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 2, 0.2977, -0.4836, -0.2882, 0.771, 0.17, 0.5, 0.8676, -0.04, 0.495, 0.0238, 0.36, -1.6, 0.8675, -0.0223, 0.4958, 0.0334, 0.65, 1, 0.2977, -0.4836, -0.2882, 0.771)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Hoe/Right/Hand/Skeleton3D:arm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 2, 0.0487, 0, -0.5127, 0.8572, 0.17, 0.5, 0.0488, 0, -0.4685, 0.8821, 0.36, -1.6, 0.0525, 0, -0.4037, 0.9134, 0.65, 1, 0.0487, 0, -0.5127, 0.8572)
+tracks/5/type = "position_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Hoe/Left")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 2, 0.02, -0.07, -0.47, 0.17, 0.5, -0.02, -0.12, -0.52, 0.36, -1.6, 0.03, -0.135, -0.44, 0.65, 1, 0.02, -0.07, -0.47)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Hoe/Left")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 2, -0.0807, 0.3608, 0.7116, 0.5975, 0.17, 0.5, -0.4457, 0.3782, 0.7752, 0.2393, 0.36, -1.6, -0.453, 0.3903, 0.7692, 0.2254, 0.65, 1, -0.0807, 0.3608, 0.7116, 0.5975)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Hoe/Left/Hand/Skeleton3D:arm")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 2, 0.0395, 0, -0.4132, 0.9098, 0.17, 0.5, 0.0358, 0, -0.2668, 0.9631, 0.36, -1.6, 0.0362, 0, -0.1948, 0.9802, 0.65, 1, 0.0395, 0, -0.4132, 0.9098)
+
+[sub_resource type="Animation" id="water"]
+resource_name = "water"
+length = 0.9
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Water/Tool")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.8, 0.15, 0, -0.45, 0.22, 1, 0.135, 0.035, -0.46, 0.62, -1.8, 0.095, 0.035, -0.46, 0.9, 1, 0.15, 0, -0.45)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Water/Tool")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.8, -0.6196, 0.2839, 0.2566, 0.6853, 0.22, 1, -0.7643, 0.223, 0.3411, 0.4997, 0.62, -1.8, -0.7587, 0.2368, 0.3794, 0.4736, 0.9, 1, -0.6196, 0.2839, 0.2566, 0.6853)
+tracks/2/type = "position_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Water/Right")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.8, 0.15, 0, -0.45, 0.22, 1, 0.135, 0.035, -0.46, 0.62, -1.8, 0.095, 0.035, -0.46, 0.9, 1, 0.15, 0, -0.45)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Water/Right")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.8, 0.8909, -0.1676, 0.3735, 0.197, 0.22, 1, 0.8844, 0.0941, 0.3952, 0.23, 0.62, -1.8, 0.8942, 0.1214, 0.3597, 0.2374, 0.9, 1, 0.8909, -0.1676, 0.3735, 0.197)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Water/Right/Hand/Skeleton3D:arm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.8, 0.0517, 0, -0.5124, 0.8572, 0.22, 1, 0.1437, 0, -0.4946, 0.8572, 0.62, -1.8, 0.1289, 0, -0.4838, 0.8657, 0.9, 1, 0.0517, 0, -0.5124, 0.8572)
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Water/Tool/Drops:emitting")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.16, 0.72),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+
+[sub_resource type="Animation" id="plant"]
+resource_name = "plant"
+length = 0.65
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Plant/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1.8, 0.02, -0.085, -0.4, 0.2, 0.6, -0.01, -0.14, -0.47, 0.38, -1.6, -0.008, -0.13, -0.46, 0.65, 1, 0.02, -0.085, -0.4)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Plant/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1.8, 0.7351, -0.0607, -0.2888, 0.6103, 0.2, 0.6, 0.6595, -0.006, -0.2514, 0.7084, 0.38, -1.6, 0.6595, -0.006, -0.2514, 0.7084, 0.65, 1, 0.7351, -0.0607, -0.2888, 0.6103)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Plant/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1.8, 0.094, 0, -0.3095, 0.9462, 0.2, 0.6, 0.1919, 0, -0.2746, 0.9422, 0.38, -1.6, 0.2006, 0, -0.2808, 0.9386, 0.65, 1, 0.094, 0, -0.3095, 0.9462)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Plant/Right/Hand/Skeleton3D:fingers")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.6, 0, 0, 0, 1, 0.2, -1.6, 0, 0, 0, 1, 0.34, -1.6, 0.1045, 0, 0, 0.9945, 0.65, -1.6, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Plant/Right/Hand/Skeleton3D:thumb")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.6, 0, 0, 0, 1, 0.2, -1.6, 0, 0, 0, 1, 0.34, -1.6, -0.0837, 0, 0, 0.9965, 0.65, -1.6, 0, 0, 0, 1)
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Plant/Right/Seed:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="pick"]
+resource_name = "pick"
+length = 0.75
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pick/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.6, 0.03, -0.11, -0.4, 0.2, -1.5, -0.015, -0.1, -0.49, 0.32, -1.8, -0.015, -0.1, -0.49, 0.55, -1.4, 0.06, -0.07, -0.36, 0.75, 1, 0.03, -0.11, -0.4)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Pick/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.6, 0.7773, -0.0939, -0.2933, 0.5487, 0.2, -1.5, 0.7411, -0.0515, -0.2427, 0.6238, 0.32, -1.8, 0.7411, -0.0515, -0.2427, 0.6238, 0.55, -1.4, 0.7778, -0.1612, -0.3953, 0.4612, 0.75, 1, 0.7773, -0.0939, -0.2933, 0.5487)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Pick/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.6, -0.0137, 0, -0.3088, 0.951, 0.2, -1.5, 0.0838, 0, -0.2927, 0.9525, 0.32, -1.8, 0.0838, 0, -0.2927, 0.9525, 0.55, -1.4, -0.1254, 0, -0.2757, 0.953, 0.75, 1, -0.0137, 0, -0.3088, 0.951)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Pick/Right/Hand/Skeleton3D:fingers")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.6, 0.1478, 0, 0, 0.989, 0.18, -1.6, 0.1736, 0, 0, 0.9848, 0.3, -1.6, 0, 0, 0, 1, 0.55, -1.6, 0, 0, 0, 1, 0.75, -1.6, 0.1478, 0, 0, 0.989)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Pick/Right/Hand/Skeleton3D:thumb")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.6, -0.1184, 0, 0, 0.993, 0.18, -1.6, -0.1392, 0, 0, 0.9903, 0.3, -1.6, 0, 0, 0, 1, 0.55, -1.6, 0, 0, 0, 1, 0.75, -1.6, -0.1184, 0, 0, 0.993)
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Pick/Right/Sprig:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.28, 0.74),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+
+[sub_resource type="Animation" id="feed"]
+resource_name = "feed"
+length = 1.0
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Feed/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.5, 0.12, -0.15, -0.35, 0.24, -1.3, 0.065, -0.115, -0.45, 0.55, -1.6, 0.06, -0.11, -0.46, 0.72, -1.5, 0.05, -0.11, -0.47, 1, 1, 0.12, -0.15, -0.35)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Feed/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.5, -0.0419, -0.6487, -0.7444, 0.1528, 0.24, -1.3, -0.003, -0.5813, -0.7942, 0.1773, 0.55, -1.6, -0.0076, -0.6101, -0.7726, 0.1757, 0.72, -1.5, -0.0915, -0.8796, -0.4234, 0.1965, 1, 1, -0.0419, -0.6487, -0.7444, 0.1528)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Feed/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.5, -0.3136, 0, 0, 0.9496, 0.24, -1.3, -0.1928, 0, 0, 0.9812, 0.55, -1.6, -0.2297, 0, 0, 0.9733, 0.72, -1.5, -0.515, 0, 0, 0.8572, 1, 1, -0.3136, 0, 0, 0.9496)
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Feed/Right/Drops:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.66, 0.84),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+
+[sub_resource type="Animation" id="stroke"]
+resource_name = "stroke"
+length = 0.85
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Stroke/Right")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.4, 0.095, -0.11, -0.35, 0.18, -1.6, 0.085, -0.14, -0.37, 0.56, -1.4, 0.035, -0.15, -0.49, 0.85, 1, 0.095, -0.11, -0.35)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Stroke/Right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.4, 0.9022, 0.1519, -0.0757, 0.3964, 0.18, -1.6, 0.8545, 0.1451, -0.1225, 0.4836, 0.56, -1.4, 0.8791, 0.141, -0.133, 0.4354, 0.85, 1, 0.9022, 0.1519, -0.0757, 0.3964)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Stroke/Right/Hand/Skeleton3D:arm")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.4, 0.0585, 0, 0, 0.9983, 0.18, -1.6, 0.1263, 0, 0, 0.992, 0.56, -1.4, -0.0109, 0, 0, 0.9999, 0.85, 1, 0.0585, 0, 0, 0.9983)
+
+[sub_resource type="Animation" id="paint"]
+resource_name = "paint"
+length = 0.7
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Paint/Tool")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, -1.7, 0.125, -0.17, -0.36, 0.34, -1.7, 0.11, -0.02, -0.4, 0.7, 1, 0.125, -0.17, -0.36)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Paint/Tool")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, -1.7, -0.3959, -0.1275, 0.1803, 0.8913, 0.34, -1.7, -0.2373, -0.0552, 0.1174, 0.9627, 0.7, 1, -0.3959, -0.1275, 0.1803, 0.8913)
+tracks/2/type = "position_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Paint/Right")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, -1.7, 0.125, -0.17, -0.36, 0.34, -1.7, 0.11, -0.02, -0.4, 0.7, 1, 0.125, -0.17, -0.36)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Paint/Right")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, -1.7, -0.3516, -0.2357, -0.5494, 0.7204, 0.34, -1.7, 0.2705, -0.4887, -0.3783, 0.7381, 0.7, 1, -0.3516, -0.2357, -0.5494, 0.7204)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Paint/Right/Hand/Skeleton3D:arm")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, -1.7, 0.0479, 0, -0.5128, 0.8572, 0.34, -1.7, 0.0409, 0, -0.5134, 0.8572, 0.7, 1, 0.0479, 0, -0.5128, 0.8572)
+
+[sub_resource type="AnimationLibrary" id="all"]
+_data = {
+&"hammer": SubResource("hammer"),
+&"smear": SubResource("smear"),
+&"put": SubResource("put"),
+&"pull": SubResource("pull"),
+&"sweep": SubResource("sweep"),
+&"hoe": SubResource("hoe"),
+&"water": SubResource("water"),
+&"plant": SubResource("plant"),
+&"pick": SubResource("pick"),
+&"feed": SubResource("feed"),
+&"stroke": SubResource("stroke"),
+&"paint": SubResource("paint")
+}
+
+[node name="Hands" type="Node3D" groups=["hands"]]
+script = ExtResource("code")
+
+[node name="Strokes" type="AnimationPlayer" parent="."]
+active = false
+libraries = {
+&"": SubResource("all")
+}
+
+[node name="Hammer" type="Node3D" parent="."]
+visible = false
+
+[node name="Tool" type="Node3D" parent="Hammer"]
+transform = Transform3D(0.6842, -0.1203, 0.7193, -0.1709, 0.9324, 0.3185, -0.709, -0.3409, 0.6174, 0.165, -0.095, -0.4)
+
+[node name="Hammer" parent="Hammer/Tool" instance=ExtResource("hammer")]
+
+[node name="Right" type="Node3D" parent="Hammer"]
+transform = Transform3D(0.1517, 0.2177, -0.9642, -0.9052, 0.4224, -0.047, 0.397, 0.8799, 0.2611, 0.165, -0.095, -0.4)
+
+[node name="Hand" parent="Hammer/Right" instance=ExtResource("fist")]
+
+[node name="Smear" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Smear"]
+transform = Transform3D(0.999, 0.0448, -0.0009, 0.0414, -0.9174, 0.3958, 0.0169, -0.3954, -0.9184, 0.17, -0.05, -0.4)
+
+[node name="Hand" parent="Smear/Right" instance=ExtResource("flat")]
+
+[node name="Mud" parent="Smear/Right" instance=ExtResource("mud")]
+transform = Transform3D(1, 0, 0, 0, 0.9397, 0.342, 0, -0.342, 0.9397, 0, 0, 0)
+
+[node name="Put" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Put"]
+transform = Transform3D(-0.3818, -0.3716, -0.8463, -0.7545, -0.4036, 0.5176, -0.5339, 0.8361, -0.1263, 0.105, -0.11, -0.38)
+
+[node name="Hand" parent="Put/Right" instance=ExtResource("hold")]
+
+[node name="Left" type="Node3D" parent="Put"]
+transform = Transform3D(-0.3818, 0.3716, 0.8463, 0.7545, -0.4036, 0.5176, 0.5339, 0.8361, -0.1263, -0.105, -0.11, -0.38)
+
+[node name="Hand" parent="Put/Left" instance=ExtResource("hold")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Pull" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Pull"]
+transform = Transform3D(0.905, -0.385, -0.1811, -0.3613, -0.4704, -0.8051, 0.2248, 0.794, -0.5648, 0.085, -0.09, -0.47)
+
+[node name="Hand" parent="Pull/Right" instance=ExtResource("fist")]
+
+[node name="Left" type="Node3D" parent="Pull"]
+transform = Transform3D(0.905, 0.385, 0.1811, 0.3613, -0.4704, -0.8051, -0.2248, 0.794, -0.5648, -0.085, -0.09, -0.47)
+
+[node name="Hand" parent="Pull/Left" instance=ExtResource("fist")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Sweep" type="Node3D" parent="."]
+visible = false
+
+[node name="Tool" type="Node3D" parent="Sweep"]
+transform = Transform3D(-0.9925, 0.0599, -0.1065, 0.0496, -0.5989, -0.7993, -0.1117, -0.7986, 0.5915, 0.235, -0.06, -0.42)
+
+[node name="Broom" parent="Sweep/Tool" instance=ExtResource("broom")]
+
+[node name="Right" type="Node3D" parent="Sweep"]
+transform = Transform3D(-0.0692, 0.1117, 0.9913, 0.5418, -0.8301, 0.1314, 0.8376, 0.5462, -0.0031, 0.235, -0.06, -0.42)
+
+[node name="Hand" parent="Sweep/Right" instance=ExtResource("fist")]
+
+[node name="Hoe" type="Node3D" parent="."]
+visible = false
+
+[node name="Tool" type="Node3D" parent="Hoe"]
+transform = Transform3D(0.9242, -0.3392, 0.1755, 0.1708, 0.7781, 0.6045, -0.3416, -0.5287, 0.7771, 0.02, -0.07, -0.47)
+
+[node name="Hoe" parent="Hoe/Tool" instance=ExtResource("hoe")]
+
+[node name="Right" type="Node3D" parent="Hoe"]
+transform = Transform3D(0.3661, 0.1565, -0.9173, -0.7324, 0.6566, -0.1803, 0.5741, 0.7378, 0.355, 0.0794, -0.2062, -0.3775)
+
+[node name="Hand" parent="Hoe/Right" instance=ExtResource("fist")]
+
+[node name="Left" type="Node3D" parent="Hoe"]
+transform = Transform3D(-0.273, -0.9085, 0.3163, 0.7921, -0.0257, 0.6099, -0.546, 0.417, 0.7266, 0.02, -0.07, -0.47)
+
+[node name="Hand" parent="Hoe/Left" instance=ExtResource("fist")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Water" type="Node3D" parent="."]
+visible = false
+
+[node name="Tool" type="Node3D" parent="Water"]
+transform = Transform3D(0.7071, -0.7035, 0.0711, 0, 0.1005, 0.9949, -0.7071, -0.7035, 0.0711, 0.15, 0, -0.45)
+
+[node name="Can" parent="Water/Tool" instance=ExtResource("can")]
+
+[node name="Right" type="Node3D" parent="Water"]
+transform = Transform3D(0.6649, -0.4457, 0.5994, -0.1515, -0.8662, -0.4761, 0.7314, 0.2258, -0.6434, 0.15, 0, -0.45)
+
+[node name="Hand" parent="Water/Right" instance=ExtResource("fist")]
+
+[node name="Drops" type="CPUParticles3D" parent="Water/Tool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, -0.06)
+cast_shadow = 0
+emitting = false
+amount = 48
+lifetime = 0.4
+mesh = SubResource("drop")
+emission_shape = 1
+emission_sphere_radius = 0.026
+direction = Vector3(0, 0, 0)
+spread = 0.0
+gravity = Vector3(0, -6, 0)
+scale_amount_min = 0.0065
+scale_amount_max = 0.009
+color = Color(0.62, 0.82, 0.95, 1)
+
+[node name="Plant" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Plant"]
+transform = Transform3D(0.8258, 0.2633, -0.4988, -0.4419, -0.2476, -0.8622, -0.3505, 0.9324, -0.0881, 0.02, -0.085, -0.4)
+
+[node name="Hand" parent="Plant/Right" instance=ExtResource("pinch")]
+
+[node name="Seed" parent="Plant/Right" instance=ExtResource("seed")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, 0, 0, 0)
+
+[node name="Pick" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Pick"]
+transform = Transform3D(0.8103, 0.1759, -0.5589, -0.4678, -0.3803, -0.7978, -0.3529, 0.908, -0.2259, 0.03, -0.11, -0.4)
+
+[node name="Hand" parent="Pick/Right" instance=ExtResource("pinch")]
+
+[node name="Sprig" parent="Pick/Right" instance=ExtResource("sprig")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, 0, 0, 0)
+
+[node name="Feed" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Feed"]
+transform = Transform3D(-0.9498, 0.2819, -0.1359, -0.1732, -0.1117, 0.9785, 0.2607, 0.9529, 0.1549, 0.12, -0.15, -0.35)
+
+[node name="Hand" parent="Feed/Right" instance=ExtResource("open")]
+
+[node name="Grain" parent="Feed/Right" instance=ExtResource("grain")]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 0, 0, 0)
+
+[node name="Drops" type="CPUParticles3D" parent="Feed/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0715, 0.0302)
+cast_shadow = 0
+emitting = false
+amount = 48
+lifetime = 0.4
+mesh = SubResource("drop")
+emission_shape = 1
+emission_sphere_radius = 0.026
+direction = Vector3(0, 0, 0)
+spread = 0.0
+gravity = Vector3(0, -6, 0)
+scale_amount_min = 0.006
+scale_amount_max = 0.009
+color = Color(0.94, 0.68, 0.22, 1)
+
+[node name="Stroke" type="Node3D" parent="."]
+visible = false
+
+[node name="Right" type="Node3D" parent="Stroke"]
+transform = Transform3D(0.9424, 0.3342, -0.0161, 0.2142, -0.6395, -0.7384, -0.257, 0.6924, -0.6742, 0.095, -0.11, -0.35)
+
+[node name="Hand" parent="Stroke/Right" instance=ExtResource("flat")]
+
+[node name="Paint" type="Node3D" parent="."]
+visible = false
+
+[node name="Tool" type="Node3D" parent="Paint"]
+transform = Transform3D(0.9025, -0.2205, -0.3701, 0.4224, 0.6215, 0.6598, 0.0845, -0.7518, 0.654, 0.125, -0.17, -0.36)
+
+[node name="Brush" parent="Paint/Tool" instance=ExtResource("brush")]
+
+[node name="Right" type="Node3D" parent="Paint"]
+transform = Transform3D(0.2852, 0.9573, 0.0468, -0.6258, 0.149, 0.7656, 0.7259, -0.2476, 0.6416, 0.125, -0.17, -0.36)
+
+[node name="Hand" parent="Paint/Right" instance=ExtResource("fist")]
