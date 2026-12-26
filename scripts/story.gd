@@ -36,7 +36,7 @@ static func _read(file: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % file))
 
 func _ready() -> void:
-	Game.flag_set.connect(func(_f, _v) -> void: advance())
+	Game.flag_set.connect(func(flag: String, _v: Variant) -> void: advance(); if flag.begins_with("room_"): Home.look(flag.trim_prefix("room_")))
 	Game.item_changed.connect(func(_i, _n) -> void: advance())
 	Game.loaded.connect(start)
 
@@ -91,15 +91,16 @@ func _job(id: String) -> Dictionary:
 	if job.take and Game.count(job.take) < 1: return {"prompt": job.needs, "do": []}
 	return {"prompt": job.prompt, "do": (["take:" + job.take] if job.take else []) + ["sound:" + job.sound, "flag:" + id, "job:" + number]}
 
-func _knows(id: String) -> bool: return id in things or id.begins_with("job_") or id.begins_with("farm_")
+func _knows(id: String) -> bool: return id in things or id.begins_with("job_") or id.begins_with("farm_") or id.begins_with("home_")
 
 ## The rule that applies to this thing now, or {} if the story has nothing to say about it.
 func rule(id: String) -> Dictionary:
 	if id.begins_with("job_"): return _job(id)
 	if id.begins_with("farm_"): return Farm.rule(id)
+	if id.begins_with("home_"): return Home.rule(id)
 	for r: Dictionary in things.get(id, []):
 		if r.when.all(holds):
-			return r
+			var room := id.trim_prefix("wake_"); return {"prompt": Home.first(room), "do": []} if "flag:room_" + room in r.do and Home.dirty(room) else r
 	return {}
 
 func prompt(thing: Interactable) -> String:
@@ -155,6 +156,7 @@ func run(actions: Array) -> void:
 			"farm":
 				var asked := Farm.act(words.slice(1))
 				if asked: _open_talk(asked)
+			"home": Home.act(words[1])
 			"gone": Game.set_flag("gone:" + _used.id)
 			"save": Game.save()
 			"life": _open_talk(_life(_used.id.trim_prefix("talk_"), words[1]))

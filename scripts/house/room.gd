@@ -75,6 +75,12 @@ func _cover(on: bool) -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if not (mesh.layers != layer or $Awake.is_ancestor_of(mesh) or mesh.name in ["Glass", "Daylight"] or mesh.get_parent().is_in_group("no_dust")): mesh.material_overlay = _dust if on else null
 
+## What the broom has done so far (floor.gd): white where it is clean, laid over the floor by `place`.
+func show_swept(clean: Texture2D, place: Transform3D, all: bool) -> void:
+	_dust.set_shader_parameter("swept", clean); _dust.set_shader_parameter("to_floor", Projection(place.affine_inverse())); _dust.set_shader_parameter("blown", 1.0 if all else 0.0)
+
+func blow_away() -> void: create_tween().tween_method(func(k: float) -> void: _dust.set_shader_parameter("blown", k), 0.0, 1.0, 1.6)
+
 func wake() -> void:
 	$Awake.visible = true
 	_waking = create_tween().set_parallel()

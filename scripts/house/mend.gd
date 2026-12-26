@@ -6,7 +6,7 @@ class_name Mend extends Interactable
 var _places: Array[Transform3D] = []
 
 func _ready() -> void:
-	add_to_group("mends")
+	add_to_group("mends"); Home.pieces[id.trim_prefix("home_mend_")] = parts.size()
 	for part: Node3D in parts: _places.append(part.transform)
 	Game.flag_set.connect(func(flag: String, _n: Variant) -> void: if flag == id.trim_prefix("home_"): _next())
 	Game.loaded.connect(_at_once)
