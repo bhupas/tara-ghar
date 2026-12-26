@@ -1,6 +1,6 @@
 extends "res://tests/farm_day.gd"
 ## One day of work in the old house, with the keys: broom, sheets, webs, floor, a room wakes, every kind of repair, then rugs, lamps, colours and a picture of one's own.
-## Run: bash tools/test.sh home_day          (bash tools/shot.sh run=res://tests/home_day.tscn size=1920x1080 makes pictures: build/shots/home_*.png)
+## Run: bash tools/test.sh home_day          (bash tools/shot.sh run=res://tests/home_day.tscn size=1920x1080 makes pictures: build/shots/home_*.png; with the word late it begins after the repairs)
 
 func _ready() -> void:
 	Game.save_path = "user://home_day_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
@@ -10,8 +10,11 @@ func _ready() -> void:
 	main.ui.closed.emit(); await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
 	for flag: String in ["door_fell", "stove_lit", "met_maya", "has_seeds", "cooked", "saw_cat", "heard_story", "knows_walk", "knows_use", "knows_book", "knows_farm", "door_hung", "forge_lit", "room_living", "room_kitchen", "room_bedroom"]: Game.flags[flag] = true
 	Story.step = Story.steps.filter(func(step: Dictionary) -> bool: return step.id == "nook")[0]; Game.flags.step = "nook"; Game.lamps = range(1, 7) + [30, 34, 57]; Game.day = 5; Game.hour = 10.0; Game.clock_runs = false; Game.loaded.emit(); Game.give("cushion")
-	await _clean("nook"); await _at("wake_nook"); await _tap("use"); _true(Game.has_flag("room_nook"), "the cushion wakes the nook"); await _wait(5.0); await _close(); await _shot("nook_awake")
-	await _mend(); await _chest(); await _furnish(); await _paint()
+	if "late" in OS.get_cmdline_user_args(): Game.set_flag("room_nook"); await _wait(5.0); await _close()  # only the second half: a window is closed after 90 seconds
+	else:
+		await _clean("nook"); await _at("wake_nook"); await _tap("use"); _true(Game.has_flag("room_nook"), "the cushion wakes the nook"); await _wait(5.0); await _close(); await _shot("nook_awake")
+		await _mend()
+	await _chest(); await _furnish(); await _paint()
 	await _tap("notebook"); await _tap("bell"); await _wait(0.4); _true(main.ui._page == 3, "the notebook has a page about the house"); await _shot("page"); await _tap("notebook")
 	var state := Game.now(); var stands := main.get_node("Decor").get_child_count(); Game.save(); Game.reset(); Game.loaded.emit(); await _wait(0.3); _true(main.get_node("Decor").get_child_count() == 0, "another story has other things"); Game.load_save(); await _wait(0.3)
 	_true(main.get_node("Decor").get_child_count() == stands and Game.flags.decor == state.flags.decor and Game.flags.pictures == state.flags.pictures and Game.flags.walls == state.flags.walls, "everything is where it was: %d things" % stands)
@@ -72,7 +75,7 @@ func _paint() -> void:
 	line.call(1, 1, [Vector2(0.33, 0.26), Vector2(0.38, 0.18), Vector2(0.44, 0.27)]); line.call(2, 2, [Vector2(0.6, 0.72), Vector2(0.75, 0.72)]); line.call(4, 1, [Vector2(0.67, 0.73), Vector2(0.69, 0.73)]); await _shot("painting")
 	page.at = page.get_node("Page/Does/Frame").get_global_rect().get_center(); await _hold("use", true); await _hold("use", false); _true(Decor.held == "picture_1" and main.ui.mode == "play" and Game.flags.pictures.size() == 1, "a framed picture in your hands")
 	for turn in 24: main.player.yaw = turn * TAU / 24.0; main.player.pitch = 0.05; await _wait(0.1); if Decor.fits: break
-	await _wait(0.4); await _shot("hang_picture"); await _tap("use"); _true(Game.flags.decor[-1].what == "picture_1", "it hangs"); await _shot("my_picture")
+	await _wait(0.4); await _shot("hang_picture"); await _tap("use"); _true(Game.flags.decor[-1].what == "picture_1", "it hangs"); await _wait(1.0); await _shot("my_picture")
 
 func _shot(what: String) -> void:
 	if DisplayServer.get_name() == "headless": return

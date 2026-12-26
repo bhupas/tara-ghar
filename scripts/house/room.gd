@@ -77,7 +77,7 @@ var _washed := {"wall": Color(0, 0, 0, 0), "band": Color(0, 0, 0, 0)}
 func _paint(seconds: float) -> void:
 	var mine: Dictionary = Game.flags.get("walls", {}).get(String(name), {})
 	for part: String in _washed:
-		var was: Color = _washed[part]; var now := Color(Home.data.limes[mine[part]].colour).srgb_to_linear() if part in mine else Color(0, 0, 0, 0)
+		var was: Color = _washed[part]; var now := Color(Home.data.limes[mine[part]].colour) if part in mine else Color(0, 0, 0, 0)
 		if was == now: continue
 		if was.a == 0.0: was = Color(now, 0.0)
 		_washed[part] = now; var show := func(k: float) -> void: for wall in _painted: wall.set_instance_shader_parameter(part + "_colour", was.lerp(now, k))

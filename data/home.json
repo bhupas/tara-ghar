@@ -41,7 +41,7 @@
 "band": 0.95,
 "limes": {
   "white": {"name": "white", "price": 15, "colour": "#e6ddcc"}, "red": {"name": "red earth", "price": 15, "colour": "#9c4632"}, "ochre": {"name": "ochre", "price": 20, "colour": "#d39a45"},
-  "rose": {"name": "rose", "price": 20, "colour": "#c98a86"}, "sky": {"name": "sky blue", "price": 25, "colour": "#7fa6bd"}, "leaf": {"name": "leaf green", "price": 25, "colour": "#87a06d"}
+  "rose": {"name": "rose", "price": 20, "colour": "#d6977f"}, "sky": {"name": "sky blue", "price": 25, "colour": "#7fa6bd"}, "leaf": {"name": "leaf green", "price": 25, "colour": "#8bb065"}
 },
 "things": {
   "rug_red":         {"name": "a red dhaka rug", "price": 160, "on": "floor"},
