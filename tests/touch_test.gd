@@ -35,6 +35,9 @@ func _ready() -> void:
 	_true(from.distance_to(player.global_position) > 1.0 and Input.is_action_pressed("run"), "both thumbs at once: walking and looking, a hard push runs (%.1f m)" % from.distance_to(player.global_position)); await _shot("walk")
 	_finger(0, false, Vector2(300, 640)); _finger(2, false, Vector2(1100, 500)); await _wait(0.2); _true(not Input.is_action_pressed("run") and not Touch.looking, "and stopping stops")
 
+	Decor.me.hold("scarf_hanging"); await _wait(0.3); ui.call_out("kanchha", "Oh. Is that for the wall? My grandmother has one like it, but hers has a goat on it, and the goat looks at you wherever you go."); await _wait(0.2)
+	_true(not ui.get_node("Talk").get_global_rect().intersects(ui.get_node("Hud/Hold").get_global_rect()), "who speaks while you hold something speaks above its name"); await _shot("hold"); Decor.me.drop(); ui.get_node("Talk").visible = false
+
 	var who: String = Story.talks.keys().filter(func(id: String) -> bool: return Story.talks[id].get("choose", []).size() > 1)[0]
 	Story.say(who); await _wait(0.5); _true(ui.mode == "talk", "somebody talks")
 	for i in 40:

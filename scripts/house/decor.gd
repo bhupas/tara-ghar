@@ -126,6 +126,7 @@ func _process(_delta: float) -> void:
 		if fits and Home.thing(held).get("solid", false): fits = Vector2(_at.x - from.x, _at.z - from.z).length() > 0.75          # not on your own feet
 	if _ghost:
 		if not fits: _at = from + look * 1.4 + Vector3.DOWN * 0.3
+		if not fits and on == "wall": yaw = player.yaw          # its face towards you, there is nothing on its back
 		_ghost.global_transform = _ghost.global_transform.interpolate_with(Transform3D(Basis(Vector3.UP, yaw), _at), 0.35) if _ghost.position else Transform3D(Basis(Vector3.UP, yaw), _at)
 	if was != fits: player.aim_changed.emit(null, "")
 
