@@ -53,7 +53,7 @@ static func act(what: String) -> Dictionary:
 	var name := what.substr(what.find("_") + 1)
 	match what.get_slice("_", 0):
 		"clear":
-			var kind: Dictionary = data.clear[sort(name)]; _do(kind.sound, "put" if sort(name) == "Pots" else "pull")
+			var kind: Dictionary = data.clear[sort(name)]; _do(kind.sound, kind.hands)
 			if "give" in kind: Game.give(kind.give.get_slice(":", 0), int(kind.give.get_slice(":", 1)))
 			Game.set_flag("off_" + name)
 		"mend":
@@ -61,7 +61,7 @@ static func act(what: String) -> Dictionary:
 			if n == 0 and kind.take: Game.take(kind.take)
 			Game.set_flag("mend_" + name, n + 1)
 			if n + 1 >= pieces.get(name, 3): Game.set_flag("mended_" + name); look(data.mends[name].room)
-		"broom": _do("log_pick", "pull"); Game.set_flag("has_broom")
+		"broom": _do("log_pick", "sweep"); Game.set_flag("has_broom")
 		"mud": _do("dig", "pull"); Game.give("mud", 3)
 		"slates": _do("stone_set", "pull"); Game.give("slate", 2)
 		"saw": _do("chop", "hammer"); Game.take("log"); Game.give("plank", 2)

@@ -6,7 +6,7 @@ const STAY := 0.7             ## seconds they wait for the next stroke
 const RISE := 0.16
 const SOFT := 0.10            ## seconds from where the hand is to the beginning of the next stroke
 ## What the story does with a sound is done by hand: logs, stones, repairs, hay, the crate.
-const BY_SOUND := {"hammer": "hammer", "stone_set": "put", "log_drop": "put", "basket": "put", "cup": "put", "book": "put", "plop": "plant", "plant": "plant", "log_pick": "pull", "sweep": "pull", "rod_creak": "pull", "door_creak": "pull", "pick_crop": "pick", "paper": "pick", "hoe": "hoe", "water_plants": "pull", "dog_pant": "stroke"}
+const BY_SOUND := {"hammer": "hammer", "stone_set": "put", "log_drop": "stack", "fire_whoosh": "stack", "basket": "put", "cup": "put", "book": "put", "plop": "plant", "plant": "plant", "log_pick": "log", "sweep": "pull", "rod_creak": "pull", "door_creak": "pull", "pick_crop": "pick", "paper": "pick", "hoe": "hoe", "water_plants": "vine", "dog_pant": "stroke"}
 
 var kind := ""
 var _t := 0.0                 ## seconds into the stroke

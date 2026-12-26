@@ -19,7 +19,8 @@ POSES = dict(fist=(((66, 80, 46), (72, 82, 46), (76, 84, 46), (80, 82, 44)), ((-
              flat=(((8, 12, 7), (6, 10, 6), (8, 12, 7), (12, 14, 8)), ((-.041, -.047, .010), (-.058, -.074, .013), (-.064, -.099, .012)), (-20, 0, 0), (0, -.085, .012), 1.1),
              open=(((20, 26, 14), (22, 28, 14), (24, 30, 14), (28, 32, 14)), ((-.040, -.045, .018), (-.052, -.070, .029), (-.053, -.095, .034)), (-8, 0, 0), (0, -.088, .016), .5),
              hold=(((22, 30, 16), (24, 32, 16), (27, 34, 18), (32, 36, 18)), ((-.040, -.043, .026), (-.052, -.063, .045), (-.055, -.085, .058)), (-12, 0, 0), (0, -.092, .020), 1.2),
-             pinch=(((38, 34, 14), (46, 38, 16), (58, 54, 24), (66, 60, 30)), ((-.036, -.047, .025), (-.036, -.080, .043), (-.027, -.108, .057)), (-12, 0, 0), (-.026, -.128, .060), .6))
+             grasp=(((28, 46, 34), (30, 46, 34), (32, 47, 34), (34, 48, 34)), ((-.036, -.044, .022), (-.040, -.040, .050), (-.030, -.051, .076)), (0, 0, 0), (0, -.085, .047), .7),
+             pinch=(((30, 58, 34), (16, 26, 14), (9, 22, 12), (3, 18, 10)), ((-.038, -.044, .029), (-.041, -.070, .052), (-.029, -.094, .069)), (-12, 0, 0), (-.029, -.106, .070), 1.3))
 GRIP = 16                                                        # degrees the handle lies askew in the fist
 
 def bent(base, long, joints, side):
@@ -73,8 +74,8 @@ def facts(name): *_, wrist, grip, _ = POSES[name]; return turn(*wrist)
 HANDLE = facts('fist') @ turn(z=GRIP) @ A(-1, 0, 0)              # where the far end of a tool points, seen from the fist
 
 # ---- tools
-def tool(name, *parts, reach=.03):
-    b = Body(name, ((-.32, -.32, -.32), (.32, .72, .32))); b.bone('tool', None, (0, 0, 0))
+def tool(name, *parts, reach=.03, low=-.32):
+    b = Body(name, ((-.32, low, -.32), (.32, .72, .32))); b.bone('tool', None, (0, 0, 0))
     for f, color, tris, kind, o in parts: b.add(f, color, tris, kind, 'tool', **o)
     b.save(reach=reach)
 WOOD = '#a5703c'; STEEL = '#6f7884'
@@ -109,8 +110,8 @@ def brush():
          (hair, '#7a5a3c', 320, HAIR, dict(cell=.0034, folds=lambda p: .0010 * np.sin(p[:, 0] * 900) * np.clip((p[:, 1] - .10) * 40, 0, 1), edge=lambda p: p[:, 1] - .132 + .004 * np.sin(p[:, 0] * 130), color2='#f2ead8')))
 def mud():
     """What sticks to the flat hand. Its middle is the middle of the palm."""
-    f = blend(.02, ball((.002, -.012, .007), (.055, .056, .0090)), ball((.040, .020, .007), (.024, .034, .008)), ball((-.036, -.046, .008), (.026, .026, .008)), ball((.022, -.070, .009), (.024, .024, .007)))
-    tool('mud', (f, '#94643f', 260, SKIN, dict(cell=.005, folds=lambda p: .0018 * np.sin(p[:, 0] * 150 + 2 * np.sin(p[:, 1] * 90)))), reach=.012)
+    f = blend(.018, ball((.002, -.012, .007), (.052, .054, .0090)), ball((.044, .024, .008), (.022, .030, .009)), ball((-.044, -.040, .009), (.026, .022, .009)), ball((.026, -.076, .010), (.022, .026, .008)), ball((-.030, .040, .009), (.024, .018, .008)), ball((.054, -.036, .008), (.014, .018, .007)))
+    tool('mud', (f, lambda v: lin('#6f4430') * (1 + .35 * np.sin(v[:, :1] * 210 + 3 * np.sin(v[:, 1:2] * 80))), 420, LEATHER, dict(cell=.0042, folds=lambda p: .0018 * np.sin(p[:, 0] * 170 + 2.4 * np.sin(p[:, 1] * 90)))), reach=.012)
 def grain():
     """A handful of maize in the open hand."""
     rng = np.random.default_rng(3); heap = lambda x, y: .0135 * np.maximum(1 - (x / .031) ** 2 - (y / .036) ** 2, 0)
@@ -118,23 +119,57 @@ def grain():
     tool('grain', (ball((0, 0, -.004), (.031, .036, .0155)), '#c8862c', 90, CLOTH, dict(cell=.004)), *[(ball(c, (.0042, .0052, .0032), tuple(rng.uniform(-60, 60, 3))), ('#f0b63c', '#e8a02c', '#f5cb62')[i % 3], 14, SKIN, dict(cell=.0022, shadow=False)) for i, c in enumerate(corns)], reach=.01)
 def seed():
     """Three seeds between thumb and first finger."""
-    tool('seed', *[(ball(c, (.0052, .0062, .0046), (0, 0, 30 * i)), '#e6c27a', 24, SKIN, dict(cell=.002)) for i, c in enumerate(((0, -.006, .004), (.006, -.002, .008), (-.004, .001, .010)))])
+    tool('seed', *[(ball(c, (.0064, .0078, .0056), (0, 0, 30 * i)), '#e6c27a', 24, SKIN, dict(cell=.002)) for i, c in enumerate(((0, -.006, .004), (.006, -.002, .008), (-.004, .001, .010)))])
 def sprig():
     """What you picked: a few fresh leaves on their stem."""
     leaf = lambda x, y, z, turn_: (ball((x, y, z), (.021, .042, .0044), turn_), lambda v: lin('#4f9a3c') + (lin('#9ccc5a') - lin('#4f9a3c')) * np.clip((v[:, 1:2] + .02) * 12, 0, 1), 60, CLOTH, dict(cell=.0042))
     tool('sprig', leaf(-.028, -.052, .004, (10, 20, -38)), leaf(.024, -.058, .010, (-15, -10, 30)), leaf(-.002, -.078, .000, (20, 0, -4)), (path([(0, .022, .002), (0, -.012, .004), (0, -.050, .002)], [.0032, .0034, .0024]), '#6fae48', 60, CLOTH, dict(cell=.003)))
-TOOLS = dict(seed=seed, sprig=sprig, hammer=hammer, broom=broom, hoe=hoe, can=can, brush=brush, mud=mud, grain=grain)
+def log():
+    """Firewood, a log as it lies beside the porch. It lies along x, a hand under each half."""
+    end = lambda p: np.abs(p[:, 0]) - .205; ring = lambda v: .80 + .20 * np.sin(np.hypot(v[:, 1:2], v[:, 2:3]) * 900)
+    bark = lambda v: np.where(end(v)[:, None] > -.0025, lin('#d2a76c') * ring(v), lin('#7a5636') * (.82 + .30 * np.sin(v[:, :1] * 31 + 5 * np.arctan2(v[:, 1:2], v[:, 2:3]))))
+    wood = blend(.012, path([(-.23, .003, 0), (-.07, -.002, .002), (.08, .003, -.002), (.23, -.002, 0)], [.0370, .0350, .0365, .0340], k=.02), cone((.045, .012, -.008), (.062, .052, -.022), .0130, .0095))
+    tool('log', (both(wood, end, k=.003), bark, 760, LEATHER, dict(cell=.005, folds=lambda p: .0016 * np.sin(np.arctan2(p[:, 1], p[:, 2]) * 11 + 1.5 * np.sin(p[:, 0] * 34)) * (end(p) < -.004))))
+HOLD = .098                                                      # half the way between two fists that hold one thing
+def cloth():
+    """A dust sheet, gathered in two fists at (+-HOLD, 0, 0); it hangs down from them."""
+    def way(p):
+        """Folds run out from the nearer fist."""
+        x = np.abs(p[:, 0]) - HOLD; y = np.maximum(.045 - p[:, 1], .012); far = np.clip(-p[:, 1] / .30, 0, 1); mid = np.clip(1 - np.abs(p[:, 0]) / .025, 0, 1)
+        return (.0045 + .014 * far) * (np.sin(np.arctan2(x, y) * 11 + np.sign(p[:, 0]) * .8 + 4 * p[:, 1]) * (1 - mid) + mid * .4)
+    def sheet(p):
+        x = np.abs(p[:, 0]); top = np.where(x < HOLD, .017 - .046 * (1 - (x / HOLD) ** 2), .017 - (x - HOLD) * 1.3)
+        return np.maximum(np.abs(p[:, 2] - way(p)) * .7 - .0034, np.maximum(p[:, 1] - top, np.maximum(-.52 - p[:, 1], x - .135 + .10 * p[:, 1])) * .7)
+    def bunch(s):
+        f = cone((s * (HOLD + .05), -.034, .004), (s * (HOLD - .052), .010, -.002), .0100, .0135); return lambda p: f(p) - .0032 * np.sin(np.arctan2(p[:, 2], p[:, 1] - .01) * 5 + p[:, 0] * 30)
+    tool('cloth', (blend(.02, sheet, bunch(-1), bunch(1)), '#efe8da', 1360, CLOTH, dict(cell=.0055)), low=-.56)
+def vine():
+    """A bunch of creeper, torn off: stems through both fists, their ends hang down between and beside them."""
+    b = Body('vine', ((-.32, -.42, -.32), (.32, .32, .32))); b.bone('tool', None, (0, 0, 0)); rng = np.random.default_rng(8); o = lambda k: A(*(rng.normal(size=3) * k)); ways = []
+    for i in range(3): ways.append([A(-.20, -.10, .01) + o(.02), A(-HOLD, 0, 0) + o(.003), A(0, .030, -.012) + o(.010), A(HOLD, 0, 0) + o(.003), A(.20, -.10, .01) + o(.02)])
+    for i in range(6): g = (-1) ** i * HOLD; ways.append([A(g, 0, 0) + o(.003), A(g * .55, .012, -.012) + o(.008), A(g * .28, -.07, -.03) + o(.016), A(g * .30, -.15 - .022 * i, -.03) + o(.022)])
+    for i, w in enumerate(ways): b.add(path(w, np.linspace(.0046, .0036, len(w)) if i > 2 else [.0036, .0044, .0042, .0044, .0036]), ('#6b7a3a', '#84602f')[i % 2], 56, LEATHER, 'tool', cell=.0042, shadow=False)
+    for i in range(34):
+        w = ways[i % 9]; j = 1 + i // 9 % (len(w) - 2) if i % 9 > 2 else (0, 1, 2, 3)[i // 9]; t = rng.uniform(.15, .95); big = rng.uniform(.85, 1.3)
+        c = w[j] * (1 - t) + w[j + 1] * t + o(.012); c = c * A(.45, 1, 1) if abs(abs(c[0]) - HOLD) < .035 else c
+        b.add(ball(c, (.018 * big, .027 * big, .0052), tuple(rng.uniform(-55, 55, 3))), lambda v, k=lin(('#3f7d35', '#5b9a3e', '#76a848', '#a58a3a')[i % 7 % 4]), y=c[1]: k * (.85 + np.clip((v[:, 1:2] - y) * 14, -.25, .35)), 28, CLOTH, 'tool', cell=.0052, shadow=False)
+    b.fields.append(ball((0, 0, 0), (.01, .01, .01))); b.save(reach=.01)
+TOOLS = dict(log=log, cloth=cloth, vine=vine, seed=seed, sprig=sprig, hammer=hammer, broom=broom, hoe=hoe, can=can, brush=brush, mud=mud, grain=grain)
 
 # ---- the scene: where each hand is during its stroke, seen from the camera
-MIRROR = np.diag([-1., 1, 1]); ELBOW = A(.30, -.52, .06); OUT, SIDE = A(.46, -.40, .0), A(.56, -.10, -.02)          # held out, it hides less
+MIRROR = np.diag([-1., 1, 1]); ELBOW = A(.30, -.52, .06); UNDER = A(0, .93, .36); OUT, SIDE = A(.46, -.40, .0), A(.56, -.10, -.02)          # held out, it hides less
 def frame(a, b): a = unit(A(*a)); b = A(*b); b = unit(b - a * (a @ b)); return np.stack([a, b, np.cross(a, b)], 1)
 def align(a, to_a, b, to_b): return frame(to_a, to_b) @ frame(a, b).T          # turns a exactly to to_a, and b as near to to_b as it can
 def holds(g, far): return align(HANDLE, far, (0, 1, 0), ELBOW - g)          # a fist round a handle whose far end points there, the arm coming from your elbow
 def lies(pose, g, palm): return align(facts(pose) @ A(0, 0, 1), palm, (0, 1, 0), ELBOW - g)          # a hand whose palm looks there
-def points(g, to): return align(unit(facts('pinch') @ A(-.018, -.115, .062)), to, facts('pinch') @ A(0, 0, 1), (.05, -.60, .60))          # thumb and first finger towards you
+def points(g, to): return align(unit(facts('pinch') @ A(-.018, -.100, .062)), to, facts('pinch') @ A(-1, 0, 0), (-.10, .55, .80))          # you look at it from the side of the thumb: thumb and finger make a ring
 def over(R, **deg): return turn(**deg) @ R
 TOOL = lambda far, hits: align((0, 1, 0), far, (0, 0, -1), hits)
 flip = lambda v: A(-v[0], v[1], v[2])
+def carried(tool_, pose, k, far, R):
+    """One thing in both hands: k says where it is, the right hand stays at far on it, turned by R; the left one is opposite."""
+    k = [(t, e, c, turn(*deg)) for t, e, c, deg in k]
+    return k[-1][0], dict(Tool=[tool_], Right=[pose], Left=[pose]), dict(Tool=k, Right=[(t, e, c + M @ far, M @ R) for t, e, c, M in k], Left=[(t, e, flip(c + M @ flip(far)), MIRROR @ M @ MIRROR @ R) for t, e, c, M in k])
 
 def stroke(kind):
     """-> length, what hangs in which node, and for each node its places: (time, how it eases into the next one, place, turn). A left hand is written as if it were a right one."""
@@ -158,6 +193,13 @@ def stroke(kind):
         k = [(0, -1.4, A(.085, -.090, -.47), A(-.92, .34, -.16)), (.16, -2., A(.080, -.085, -.49), A(-.92, .34, -.16)), (.42, -1.5, A(.118, -.175, -.30), A(-.88, .30, -.38)), (.70, 1, A(.085, -.090, -.47), A(-.92, .34, -.16))]
         R = [(t, e, g, holds(g, h)) for t, e, g, h in k]
         return .7, dict(Right=['fist'], Left=['fist']), dict(Right=R, Left=R)
+    if kind in ('log', 'stack'):          # up from the ground into your arms; forward and down out of them
+        k = [(0, -1.4, A(0, -.52, -.50), (0, 10, -9)), (.34, -1.6, A(0, -.125, -.42), (0, 13, 5)), (.55, 1, A(0, -.150, -.40), (0, 13, 3))] if kind == 'log' else \
+            [(0, -1.6, A(0, -.150, -.40), (0, 13, 3)), (.12, -1.6, A(0, -.130, -.38), (0, 12, 2)), (.40, 1.6, A(0, -.250, -.60), (0, 6, -3)), (.62, 1, A(0, -.70, -.64), (0, -2, -6))]
+        return carried('log', 'grasp', k, A(.105, 0, 0), align((1, 0, 0), (-1, 0, 0), (0, 0, 1), UNDER))
+    if kind in ('cloth', 'vine'):
+        k = [(0, -1.4, A(0, -.080, -.46), (12, 0, 0)), (.14, -2., A(0, -.070, -.48), (18, 0, 0)), (.42, -1.5, A(0, -.150, -.34), (0, 0, 0)), (.60, 1, A(0, -.165, -.33), (5, 0, 0))]
+        return carried(kind, 'fist', k, A(HOLD, 0, 0), holds(A(HOLD, -.080, -.46), A(-.92, .34, -.16)))
     if kind == 'put':
         k = [(0, -1.6, A(.105, -.110, -.38), A(-.90, .42, .05)), (.24, .7, A(.092, -.165, -.47), A(-.92, .36, -.10)), (.40, -1.6, A(.150, -.140, -.46), A(-.96, .20, -.15)), (.60, 1, A(.105, -.110, -.38), A(-.90, .42, .05))]
         R = [(t, e, g, lies('hold', g, n)) for t, e, g, n in k]
@@ -172,15 +214,15 @@ def stroke(kind):
         k = [(0, -1.5, A(.120, -.150, -.35), A(-.10, 1, .30)), (.24, -1.3, A(.065, -.115, -.45), A(-.16, .88, .45)), (.55, -1.6, A(.060, -.110, -.46), A(-.16, .90, .38)), (.72, -1.5, A(.050, -.110, -.47), A(-.22, .86, -.46)), (1.0, 1, A(.120, -.150, -.35), A(-.10, 1, .30))]
         return 1.0, dict(Right=['open', 'grain']), dict(Right=[(t, e, g, lies('open', g, n)) for t, e, g, n in k])
     if kind == 'plant':
-        k = [(0, 1.8, A(.020, -.085, -.40), A(-.62, -.30, -.70)), (.20, .6, A(-.010, -.140, -.47), A(-.60, -.55, -.58)), (.38, -1.6, A(-.008, -.130, -.46), A(-.60, -.55, -.58)), (.65, 1, A(.020, -.085, -.40), A(-.62, -.30, -.70))]
+        k = [(0, 1.8, A(.030, -.070, -.36), A(-.66, -.66, -.36)), (.20, .6, A(.000, -.125, -.42), A(-.58, -.76, -.30)), (.38, -1.6, A(.002, -.115, -.41), A(-.58, -.76, -.30)), (.65, 1, A(.030, -.070, -.36), A(-.66, -.66, -.36))]
         return .65, dict(Right=['pinch', 'seed']), dict(Right=[(t, e, g, points(g, h)) for t, e, g, h in k])
     if kind == 'pick':
-        k = [(0, -1.6, A(.030, -.110, -.40), A(-.60, -.16, -.78)), (.20, -1.5, A(-.015, -.100, -.49), A(-.56, -.36, -.74)), (.32, -1.8, A(-.015, -.100, -.49), A(-.56, -.36, -.74)), (.55, -1.4, A(.060, -.070, -.36), A(-.66, .10, -.74)), (.75, 1, A(.030, -.110, -.40), A(-.60, -.16, -.78))]
+        k = [(0, -1.6, A(.040, -.095, -.37), A(-.70, -.56, -.44)), (.20, -1.5, A(-.005, -.090, -.44), A(-.66, -.62, -.42)), (.32, -1.8, A(-.005, -.090, -.44), A(-.66, -.62, -.42)), (.55, -1.4, A(.050, -.060, -.34), A(-.78, -.44, -.44)), (.75, 1, A(.040, -.095, -.37), A(-.70, -.56, -.44))]
         return .75, dict(Right=['pinch', 'sprig']), dict(Right=[(t, e, g, points(g, h)) for t, e, g, h in k])
 def wrist(pose, g, R, elbow):
     """How the arm turns in the wrist, so that it comes from the elbow; as far as a wrist can."""
     to = unit(R.T @ (elbow - (g - R @ facts(pose) @ A(*POSES[pose][3])))); a = min(np.arccos(np.clip(to[1], -1, 1)), np.radians(62)); x = np.cross(A(0, 1, 0), to); return (*(unit(x) * np.sin(a / 2) if np.linalg.norm(x) > 1e-6 else A(0, 0, 0)), np.cos(a / 2))
-KINDS = 'hammer smear put pull sweep hoe water plant pick feed stroke paint'.split()
+KINDS = 'hammer smear put pull sweep hoe water plant pick feed stroke paint log stack cloth vine'.split()
 OPENS = dict(pick=((0, 17), (.18, 20), (.30, 0), (.55, 0), (.75, 17)), plant=((0, 0), (.20, 0), (.34, 12), (.65, 0)), pull=((0, 22), (.13, 22), (.22, 0), (.44, 0), (.70, 22)))          # when the fingers open, and how far
 
 def quat(R):
@@ -196,7 +238,7 @@ def scene():
         for part, models in holds_.items():
             way = ways[part]; mine = way; way = [(t, e, flip(g), MIRROR @ R @ MIRROR) for t, e, g, R in way] if part == 'Left' else way; g, R = way[0][2:]; nodes.append(f'[node name="{part}" type="Node3D" parent="{K}"]\ntransform = Transform3D({num(*R.ravel(), *g)})')
             for m in models:
-                M = facts(models[0]) if m in ('mud', 'grain', 'seed', 'sprig') else MIRROR if part == 'Left' else None
+                M = facts(models[0]) @ (turn(x=-40) @ turn(y=80) if m == 'sprig' else np.eye(3)) if m in ('mud', 'grain', 'seed', 'sprig') else MIRROR if part == 'Left' else None
                 nodes.append(f'[node name="{"Hand" if m in POSES else m.capitalize()}" parent="{K}/{part}" instance={model(m)}]' + (f'\ntransform = Transform3D({num(*M.ravel(), 0, 0, 0)})' if M is not None else ''))
             track('position_3d', f'{K}/{part}', 'PackedFloat32Array(%s)' % num(*[x for t, e, g, R in way for x in (t, e, *g)])); q = [quat(R) for *_, R in way]
             for i in range(1, len(q)): q[i] = q[i] * np.sign(q[i] @ q[i - 1] or 1)
@@ -205,6 +247,7 @@ def scene():
             if kind in OPENS and part != 'Tool':
                 W = facts(models[0])
                 for bone, way_ in (('fingers', 1), ('thumb', -.8)): track('rotation_3d', f'{K}/{part}/Hand/Skeleton3D:{bone}', 'PackedFloat32Array(%s)' % num(*[x for t, deg in OPENS[kind] for x in (t, -1.6, *quat(W @ turn(x=deg * way_) @ W.T))]))
+        if kind == 'smear': track('scale_3d', f'{K}/Right/Mud', 'PackedFloat32Array(%s)' % num(*[x for t, *s in MUD for x in (t, 1, *s)]))
         if kind in SHOWS: what, times, seen = SHOWS[kind]; track('value', f'{K}/Right/{what}:visible', '{\n"times": PackedFloat32Array(%s),\n"transitions": PackedFloat32Array(%s),\n"update": 1,\n"values": [%s]\n}' % (num(*times), num(*[1] * len(times)), ', '.join(seen)))
         if kind in DROPS: at, color, size, on, off = DROPS[kind]; path = f'{K}/{"Tool" if "Tool" in holds_ else "Right"}'; nodes.append(f'[node name="Drops" type="CPUParticles3D" parent="{path}"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {num(*at)})\n' + FALLS % (size, color)); track('value', f'{path}/Drops:emitting', '{\n"times": PackedFloat32Array(0, %s, %s),\n"transitions": PackedFloat32Array(1, 1, 1),\n"update": 1,\n"values": [false, true, false]\n}' % (on, off))
         subs.append(f'[sub_resource type="Animation" id="{kind}"]\nresource_name = "{kind}"\nlength = {long}\n' + ('loop_mode = 1\n' if kind == 'sweep' else '') + '\n'.join(tracks)); lib.append(f'&"{kind}": SubResource("{kind}")')
@@ -212,6 +255,7 @@ def scene():
     paint = '[sub_resource type="StandardMaterial3D" id="drop_paint"]\nvertex_color_use_as_albedo = true\nroughness = 0.6\n\n[sub_resource type="BoxMesh" id="drop"]\nmaterial = SubResource("drop_paint")\nsize = Vector3(1, 1.6, 1)'
     open('scenes/hands.tscn', 'w', newline='\n').write('\n\n'.join([head, paint, *subs, '[sub_resource type="AnimationLibrary" id="all"]\n_data = {\n' + ',\n'.join(lib) + '\n}', '[node name="Hands" type="Node3D" groups=["hands"]]\nscript = ExtResource("code")', '[node name="Strokes" type="AnimationPlayer" parent="."]\nactive = false\nlibraries = {\n&"": SubResource("all")\n}', *nodes]) + '\n')
     print('scenes/hands.tscn:', len(KINDS), 'kinds')
+MUD = ((0, .75, .75, .25), (.10, 1, 1, 1.5), (.32, 1.25, 1.05, .8), (.60, .75, .75, .25))          # a lump that goes onto the wall; it begins as it ended, so nothing jumps
 SHOWS = dict(plant=('Seed', (0, .30), ('true', 'false')), pick=('Sprig', (0, .28, .74), ('false', 'true', 'false')))          # in your fingers from then to then
 DROPS = dict(water=((0, .205, -.060), '0.62, 0.82, 0.95', .0065, .16, .72), feed=(facts('open') @ A(0, -.075, .02), '0.94, 0.68, 0.22', .0060, .66, .84))          # from the rose of the can; from the fingertips
 FALLS = 'cast_shadow = 0\nemitting = false\namount = 48\nlifetime = 0.4\nmesh = SubResource("drop")\nemission_shape = 1\nemission_sphere_radius = 0.026\ndirection = Vector3(0, 0, 0)\nspread = 0.0\ngravity = Vector3(0, -6, 0)\nscale_amount_min = %s\nscale_amount_max = 0.009\ncolor = Color(%s, 1)'
