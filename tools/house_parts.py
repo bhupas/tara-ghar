@@ -175,8 +175,8 @@ def grass(n, p, h, c=(.12, .17, .04), w=.02):
 def blob(k, r, flat=.7):
     d = G.normal(size=(k, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); return d * (G.uniform(.4, 1, k) ** .5)[:, None] * V(r, r, r * flat)
 
-def sheet(n, tops, floor, c=SHEET, cell=.09, seed=3, mat="cloth"):
-    """A dust sheet over boxes (x0,y0,x1,y1,height): it hangs from the tops, sags between them and pools on the floor."""
+def sheet(n, tops, floor, c=SHEET, cell=.09, seed=3, mat="cloth", north=99.):
+    """A dust sheet over boxes (x0,y0,x1,y1,height): it hangs from the tops, sags between them and pools on the floor, up to a wall in the north."""
     T = np.asarray(tops, float); pad = .3; X = np.arange(T[:, 0].min() - pad, T[:, 2].max() + pad + cell, cell); Y = np.arange(T[:, 1].min() - pad, T[:, 3].max() + pad + cell, cell); x, y = np.meshgrid(X, Y, indexing="ij"); P = np.stack([x, y, 0 * x], -1)
     H = np.full(x.shape, floor + .012)
     for a, b, d, e, h in T: H = np.maximum(H, np.where((x > a - .05) & (x < d + .05) & (y > b - .05) & (y < e + .05), h + .012, 0))
@@ -184,7 +184,7 @@ def sheet(n, tops, floor, c=SHEET, cell=.09, seed=3, mat="cloth"):
     for _ in range(60):
         q = np.pad(z, 1, mode="edge"); z = np.maximum(H, (q[2:, 1:-1] + q[:-2, 1:-1] + q[1:-1, 2:] + q[1:-1, :-2]) / 4 - .012)
     far = np.min([np.hypot(np.clip(np.maximum(a - x, x - d), 0, None), np.clip(np.maximum(b - y, y - e), 0, None)) for a, b, d, e, h in T], 0); z = np.maximum(H, floor + .012 + (z - floor - .012) * (1 - step(far, .04, .21 + .06 * np.sin((x + y) * 13 + 5 * noise(P * 2, seed)))))        # beyond the edge it falls in folds
-    low = z - floor - .022; z = np.maximum(H, z + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
+    low = np.minimum(z - floor - .022, north - y); z = np.maximum(H, z + .02 * noise(P * 6, seed + 1)); g = np.gradient(z, cell); m = np.stack([-g[0], -g[1], np.ones_like(z)], -1); m /= np.linalg.norm(m, axis=-1, keepdims=True)
     P = np.stack([x, y, z], -1); q = lambda A: (lambda a: np.concatenate([a[:, [0, 1, 2]], a[:, [0, 2, 3]]]))(np.stack([A[:-1, :-1], A[1:, :-1], A[1:, 1:], A[:-1, 1:]], 2).reshape((-1, 4) + A.shape[2:])); T_, M_ = q(P), q(m); T_, M_ = above(T_, M_, q(low))
     n.tris(mat, T_, tint(c, .25, 3., seed)(T_.reshape(-1, 3)).reshape(-1, 3, 3), n=M_)
 def above(T, M, g):
