@@ -125,14 +125,18 @@ func _input(event: InputEvent) -> void:
 			"early": Sound.play("plop", float_.global_position); _dip = -0.05; _say("early")
 			"in": _away()
 
+func _shake(weak: float, strong: float, long: float) -> void:
+	if Settings.values.vibration: Input.start_joy_vibration(0, weak, strong, long)
+	Touch.buzz(int(long * 1000.0), maxf(weak, strong))
+
 func _fish(delta: float) -> void:
 	var at := float_.global_position
 	if line.state != Angling.PULL and (player.bike or player.global_position.distance_to(_body) > 2.5): return _away()
 	match line.step(delta, Input.is_action_pressed("use")):
 		"nibble": _dip = 0.055; Sound.play("nibble", at, 6.0); _ring(at, 0.5); _say("nibble")
-		"bite": Sound.play("bite", at, 3.0); _ring(at, 1.4); _hint(Story.fish.bite); Input.start_joy_vibration(0, 0.5, 0.2, 0.25)
+		"bite": Sound.play("bite", at, 3.0); _ring(at, 1.4); _hint(Story.fish.bite); _shake(0.5, 0.2, 0.25)
 		"away": _say("away"); _hint(Story.fish.wait)
-		"runs": Sound.play("fish_splash", at); Sound.play("rod_creak"); _ring(at, 1.8); Input.start_joy_vibration(0, 0.3, 0.6, 0.5)
+		"runs": Sound.play("fish_splash", at); Sound.play("rod_creak"); _ring(at, 1.8); _shake(0.3, 0.6, 0.5)
 		"off": Sound.play("fish_splash", at); _ring(at, 2.0); _say("off"); ui.mode = "play"; _away()
 		"landed": _land()
 	if line == null or landed: return

@@ -51,6 +51,7 @@ var _rest := 60.0
 @onready var _singer: AudioStreamPlayer = get_node_or_null("Music/MusicA")
 
 func _ready() -> void:
+	Game.lamp_lit.connect(func(_id: int) -> void: Touch.buzz(90, 0.5))
 	_find_water(Ground.world.river, "river")
 	for stream: Array in Ground.world.streams: _find_water(stream, "stream")
 	for home: Dictionary in Ground.world.homes:
@@ -110,6 +111,8 @@ func play(id: String, at: Variant = null, db := 0.0) -> void:
 	_here()
 	if _shots.has(id): _once(_shots[id], at, db, REACH.get(id, 4.0))
 	else: _miss("sound", id)
+	var eye := get_viewport().get_camera_3d()
+	if id in Touch.FELT and (at == null or eye and eye.global_position.distance_to(at) < 5.0): Touch.buzz.callv(Touch.FELT[id])          # what happens farther off is only heard
 
 ## One footstep. speed 1 is walking.
 func step(surface: String, speed := 1.0) -> void:
@@ -175,6 +178,7 @@ func _process(delta: float) -> void:
 		_tick = TICK
 		_levels = {}
 		if camera: _listen(camera.global_position)
+		if _purr_left > 0.0 and _purr > 0.85 and fmod(_purr_left, 1.4) > 0.3: Touch.buzz(25, 0.15)          # within three metres you feel him purr, breath by breath
 		_aims()
 	var inside := move_toward(_inside, float(_under_roof), delta / 0.4)
 	if inside != _inside:

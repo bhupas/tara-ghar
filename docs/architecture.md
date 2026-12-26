@@ -107,6 +107,7 @@ routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(s
   With fingers you look down from the seat `Above`: the points are at least 150 units (9 mm on a phone) apart, a finger slides the pieces, and `ui.speak_aside()` puts the words beside the board.
 - Touch: `scripts/touch.gd` (in main.tscn) presses the same actions as keys and pads do, and turns the right thumb into `InputEventMouseMotion`. A mini-game that uses only `use`, `jump`,
   the four directions and mouse motion works on a phone by itself; skip motion from `InputEvent.DEVICE_ID_EMULATION`. `Touch.on` says whether somebody plays with fingers; `ui._key()` then gives words instead of keys.
+  **Vibration:** `Sound.play()` also shakes a phone when the sound is in `Touch.FELT` (sounds of your own hands) and nearer than 5 m; `Touch.buzz(ms, strength)` for anything else (a lit lamp, a biting fish, his purr). The player can switch it off (`Settings.values.vibration`).
   A phone is about 68 mm high and 1080 units: letters at least 30 units, things to touch at least 100. `tests/phone_test.tscn` opens every screen and measures both, and that no words lie over others: add a new screen there.
 - **The village changes** with the number of lamps lit: numbers only in `scripts/village/shown.gd` (7 fruit, 9 cloth, 12 pots
   and the evening fire, 16 lights over the lane, 20, 40 and 60 a family comes home). The notice board tells each as news

@@ -415,6 +415,35 @@ func test_settings_are_kept() -> void:
 	Settings.apply(get_tree())
 	DirAccess.remove_absolute(Settings.path)
 
+func test_music_and_vibration_can_be_switched_off() -> void:
+	Settings.path = "user://test_settings.cfg"
+	var before := Settings.values.duplicate(); var shaken := []; var motor := Touch.motor; var was := Touch.on
+	Touch.on = true; Touch.motor = func(ms: int, strength: float) -> void: shaken.append([ms, strength])
+	Settings.values.Music = 0.6; Settings.values.vibration = true
+	var options: Options = load("res://scenes/options.tscn").instantiate(); add_child(options)
+	check(options.get_child_count() == 10, "a phone has one setting more")
+	var music: Button = options.get_child(3).get_child(1); var slider: HSlider = options.get_child(3).get_child(0); var vibration: Button = options.get_child(9)
+	check(music.text == "On" and vibration.text == "On", "both say that they are on")
+	music.button_pressed = false
+	check(Settings.values.Music == 0.0 and slider.value == 0.0 and music.text == "Off", "one tap and the music is off")
+	music.button_pressed = true
+	check(is_equal_approx(Settings.values.Music, 0.6) and music.text == "On", "one more and it is as loud as before")
+	slider.value = 0.0
+	check(music.text == "Off", "pulled down to nothing is off too")
+	Touch.buzz(30, 0.5); check(shaken == [[30, 0.5]], "it shakes")
+	vibration.button_pressed = false; shaken.clear()
+	Touch.buzz(30, 0.5); Sound.play("hammer"); check(shaken.is_empty(), "switched off it never shakes")
+	Settings.values = before.duplicate(); Settings.values.vibration = true; Settings.read()
+	check(Settings.values.vibration == false, "and stays off next time")
+	vibration.button_pressed = true; check(shaken.size() == 1, "switched on you feel at once what you get")
+	shaken.clear(); var eye := Camera3D.new(); add_child(eye); eye.make_current()
+	Sound.play("hammer"); Sound.play("hammer", Vector3(1, 0, 1)); check(shaken.size() == 2, "you feel your own hammer")
+	Sound.play("hammer", Vector3(30, 0, 0)); Sound.play("rooster"); check(shaken.size() == 2, "but nobody else's, and no rooster")
+	Game.lamp_lit.emit(-1); check(shaken.size() == 3, "you feel every lamp you light")
+	for id: String in Touch.FELT: check(ResourceLoader.exists("res://audio/fx/%s_1.ogg" % id) or ResourceLoader.exists("res://audio/fx/%s_1.wav" % id), "there is a sound called " + id)
+	Touch.on = false; shaken.clear(); Touch.buzz(30, 0.5); check(shaken.is_empty(), "a computer does not shake")
+	Touch.on = was; Touch.motor = motor; options.free(); eye.free(); Settings.values = before; Settings.apply(get_tree()); DirAccess.remove_absolute(Settings.path)
+
 ## Files that Godot does not know are left out of the finished game unless the export asks for them. Once that was every tree.
 func test_nothing_is_left_out_of_the_finished_game() -> void:
 	var plan := ConfigFile.new(); plan.load("res://export_presets.cfg"); var todo := ["res://art", "res://data", "res://audio"]

@@ -9,7 +9,14 @@ const TAP := 22.0                    ## a finger that moved less than this only 
 const INK := Color(1.0, 0.95, 0.85)
 const BIGGER := 1.3                  ## words and menus are this much larger on a phone
 
+## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
+const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6], "log_pick": [20, 0.3], "hoe": [25, 0.6], "plant": [20, 0.4], "rice_plant": [20, 0.4],
+	"pick_crop": [20, 0.4], "sweep": [20, 0.2], "glass_wipe": [20, 0.2], "knock": [20, 0.5], "basket": [20, 0.4], "cup": [20, 0.3], "plop": [20, 0.3], "switch": [20, 0.5], "tap": [20, 0.3],
+	"page": [20, 0.3], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
+	"lamp_on": [30, 0.4], "lamp_off": [20, 0.3], "job_done": [60, 0.4], "star_chime": [60, 0.3]}
+
 static var on := OS.has_feature("mobile")
+static var motor: Callable = Input.vibrate_handheld          ## the tests put their own here
 static var looking := false          ## a finger is turning your head just now
 
 @export var ui: UI
@@ -49,6 +56,8 @@ func _dress() -> void:
 	var screen := Vector2(DisplayServer.screen_get_size()); var safe := DisplayServer.get_display_safe_area()
 	if safe.size.x > 0 and OS.has_feature("mobile"): ui.get_node("Hud").offset_left = safe.position.x / screen.x * get_viewport().get_visible_rect().size.x
 
+static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vibration: motor.call(ms, strength)
+
 ## [action, word on it, middle, radius]
 func _buttons() -> Array:
 	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0]]
@@ -83,7 +92,7 @@ func _input(event: InputEvent) -> void:
 func _down(finger: int, at: Vector2) -> void:
 	_began[finger] = [at, Time.get_ticks_msec()]
 	for button: Array in _buttons():
-		if at.distance_to(button[2]) < button[3] * 1.2: _does[finger] = button[0]; return _press(button[0], true)
+		if at.distance_to(button[2]) < button[3] * 1.2: _does[finger] = button[0]; buzz(20, 0.2); return _press(button[0], true)
 	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
 	elif _at_craft(): _does[finger] = "look"; get_tree().call_group("tapped", "touch", at)
 	elif ui.mode == "play" and _on_map(at): _does[finger] = "look"          # not the stick: a tap here opens the big map

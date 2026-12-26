@@ -236,6 +236,9 @@ func test_bike_and_purr_stop_by_themselves() -> void:
 	check(strength("purr") > 0.05, "on a quiet night you hear him from 60 m")
 	wait(8.0)
 	check(strength("purr") == 0.0, "and it fades")
+	var felt := []; Touch.on = true; Touch.motor = func(ms: int, _strength: float) -> void: felt.append(ms)
+	sound.purr(2.0); wait(3.0); check(felt.size() > 10 and felt.size() < 30, "close to him a phone purrs too, breath by breath (%d)" % felt.size())
+	felt.clear(); sound.purr(8.0); wait(3.0); check(felt.is_empty(), "from further away it only sounds"); Touch.on = false; Touch.motor = Input.vibrate_handheld
 
 func test_music() -> void:
 	var a: AudioStreamPlayer = sound.find_child("MusicA")
