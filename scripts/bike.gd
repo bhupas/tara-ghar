@@ -145,5 +145,6 @@ func carry(p: Player, delta: float) -> void:
 	_calm = Player.glide(_calm, tilt, 2.5, delta)
 	var seat := here.origin + way * Basis.from_euler(Vector3(_calm.x, 0.0, lean)) * eyes.position
 	var high := seat.y + (_fore + _aft) / 2.0
+	_sight.x += sin(_calm.x) * speed * delta          # up and down a long hill they keep their height
 	_sight = Player.glide(_sight if absf(_sight.x - high) < 0.6 else Vector2(high, 0.0), high, 7.0 if _airborne == 0.0 else 30.0, delta)
 	p.rig.global_transform = Transform3D(way * Basis.from_euler(Vector3(p.pitch + _calm.x * 0.45, p.yaw, lean * 0.35)), Vector3(seat.x, _sight.x, seat.z))
