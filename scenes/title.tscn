@@ -32,6 +32,8 @@
 [ext_resource type="Texture2D" path="res://art/ui/icons/book_open.svg" id="i_book_open"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/gear_six.svg" id="i_gear_six"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/sign_out.svg" id="i_sign_out"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/arrows_clockwise.svg" id="i_arrows"]
+[ext_resource type="Script" path="res://scripts/update.gd" id="22"]
 
 [sub_resource type="Gradient" id="left"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -274,6 +276,18 @@ text = "Exit"
 icon = ExtResource("i_sign_out")
 alignment = 0
 script = ExtResource("2")
+
+[node name="Update" type="Button" parent="Buttons"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Card"
+text = "Update to 0.21"
+icon = ExtResource("i_arrows")
+alignment = 0
+script = ExtResource("22")
+
+[node name="Net" type="HTTPRequest" parent="Buttons/Update"]
+download_chunk_size = 1048576
 
 [node name="Options" parent="." instance=ExtResource("21")]
 visible = false

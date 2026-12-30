@@ -19,3 +19,4 @@
 | 2026-12-26 | Keys are drawn as key caps, and what one holds is named in a bar at the bottom; on a phone the round buttons say what they do | asked for: the line of keys was hard to read, and it has to work on a phone |
 | 2026-12-26 | Small boards with a paw print along the first ride | the first minute had nothing to read or to laugh about |
 | 2026-12-26 | The farm has pages of its own in the notebook instead of more signs on the screen | asked for: not too much to set or to read |
+| 2026-12-30 | The repository is public, and the game asks the release page at its start for a newer version. Nothing is fetched without a tap; Windows puts it in place by itself, a phone asks once more | asked for: public, and updates from inside the game; 120 MB on a mobile network should be her choice |

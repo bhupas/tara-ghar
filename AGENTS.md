@@ -27,7 +27,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
 | `bash tools/export.sh windows` or `android` | the finished game: `build/TaraGhar/TaraGhar.exe` or `build/TaraGhar.apk` |
-| `bash tools/release.sh 1.1 "What is new"` | publishes an update: tests, builds both, puts them on the private release page |
+| `bash tools/release.sh 1.1 "What is new"` | publishes an update: tests, builds both, puts them on the release page. Every installed game offers it at its next start (`scripts/update.gd`): keep the names of the two files. The repository is public: nothing private in files, commit messages or release words |
 | `"$PY" tools/valley.py` | rebuild height map, ground types and `data/world.json` |
 
 ## How we work

@@ -508,3 +508,13 @@ func test_a_phone_draws_less_and_stays_steady() -> void:
 	check(limit.call([[41, 0.5], [40, 0.5], [42, 0.5], [44, 0.5], [40, 0.5], [41, 0.5]]) == 30, "then a steady 30 is better than a jumpy 41")
 	check(limit.call([[41, 0.5], [40, 0.5], [60, 0.5], [44, 0.5], [40, 0.5], [60, 0.5]]) == 60, "two slow moments are not enough")
 	Settings.phone = was; Settings.values = before
+
+func test_the_title_offers_only_a_newer_version() -> void:
+	var title: Node = load("res://scenes/title.tscn").instantiate(); var button: Update = title.get_node("Buttons/Update")
+	var release := func(tag: String, page: String = Update.PAGE, sum := "sha256:ab") -> Dictionary: return {"tag_name": tag, "assets": [{"name": "else", "browser_download_url": page + "else", "digest": sum}, {"name": "TaraGhar-Windows.zip", "browser_download_url": page + tag + "/TaraGhar-Windows.zip", "digest": sum, "size": 5.0}]}
+	check(Update.newer("v0.10", "0.9") and Update.newer("v1.0", "0.99") and not Update.newer("v0.9", "0.10") and not Update.newer("v0.19", "0.19"), "0.10 comes after 0.9")
+	for wrong: Variant in [null, [], {}, {"message": "rate limit"}, {"tag_name": "v999.0"}, release.call("v0.1"), release.call("v" + ProjectSettings.get_setting("application/config/version")), release.call("v999.0", "https://example.org/"), release.call("v999.0", Update.PAGE, "")]:
+		button.offer(wrong); check(not button.visible, "nothing to offer in %s" % [wrong])
+	button.offer(release.call("v999.0")); check(button.visible and "999.0" in button.text, "a newer one shows: " + button.text)
+	button._file = "res://project.godot"; check(not button._there(), "a wrong or half file is never put in place"); button._sum = FileAccess.get_sha256(button._file); check(button._there(), "the published one is")
+	title.free()
