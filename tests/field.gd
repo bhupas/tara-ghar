@@ -37,7 +37,7 @@ func _row(row: int) -> void:
 	var player := main.player; var z := Field.CORNER.y + row + 0.5; var x := Field.CORNER.x - 1.6
 	player.put(Vector3(x, Ground.height(x, z) + 0.2, z), 0.0); player.yaw = -PI / 2.0; player.pitch = -0.85; await _wait(0.3)
 	Input.action_press("use"); _event("use", true); Input.action_press("forward", 0.8)
-	await _wait(6.4)
+	await _wait(11.3 / (0.8 * Player.WALK))          # to the end of the row
 	Input.action_release("forward"); _event("use", false); Input.action_release("use"); await _wait(0.2)
 
 func _event(action: String, down: bool) -> void: var e := InputEventAction.new(); e.action = action; e.pressed = down; Input.parse_input_event(e)
