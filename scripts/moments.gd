@@ -132,7 +132,7 @@ func _race() -> void:
 		while at < line.size() - 2 and line[at + 1].distance_to(here) < line[at].distance_to(here): at += 1
 		var mine := far[at] + clampf((here - line[at]).dot((line[at + 1] - line[at]).normalized()), 0.0, 8.0)
 		var gap: float = mine - him.ridden
-		him.wish = clampf(5.2 + gap * 0.14, 3.6, 6.6) if him.ridden < long else 0.0
+		him.wish = clampf(4.4 + gap * 0.14, 3.1, 5.7) if him.ridden < long else 0.0
 		off = off + get_physics_process_delta_time() if player.bike == null or here.distance_to(line[at]) > 30.0 else 0.0
 		if first == "" and (mine >= long - 1.0 or him.ridden >= long - 1.0): first = "you" if mine >= long - 1.0 else "rajan"; Sound.play("bell_bike")
 		if off > 12.0 or first and (mine >= long - 14.0 and bike.speed < 1.0 or first == "you" and him.ridden >= long - 3.0 and bike.speed < 3.0): break
@@ -232,10 +232,10 @@ func _star() -> void:
 	var here := player._seat_eyes.origin; var valley := Vector3(0, 60, 0)
 	Story.say("star_warm"); create_tween().tween_method(_shine, 0.6, 2.6, 30.0)
 	while Story.talk and ui._lines.size() > 5: await get_tree().process_frame
-	_glide($Edge.global_position, valley, 70.0, 7.0)          # "down there is the whole valley": your eyes go to the edge
+	_glide($Edge.global_position, valley, player.view, 7.0)          # "down there is the whole valley": your eyes go to the edge
 	while Story.talk and ui._lines.size() > 1: await get_tree().process_frame
 	await _glide(here, lonely.global_position + Vector3.UP * 0.15, 40.0, 5.0)          # and back to him
-	await _said(); await _wait(2.0); star.scale = Vector3.ONE; _put_star(false); create_tween().tween_property(player.camera, "fov", 70.0, 1.5); _over()
+	await _said(); await _wait(2.0); star.scale = Vector3.ONE; _put_star(false); create_tween().tween_property(player.camera, "fov", player.view, 1.5); _over()
 
 func _shine(level: float) -> void: $Star/Glow.set_instance_shader_parameter("level", level); $Star/Light.light_energy = level * 0.06
 
@@ -285,7 +285,7 @@ func _home() -> void:
 		eased = eased.lerp(kitler.global_position + Vector3.UP * 0.15, 1.0 - exp(-2.0 * delta))
 		var to := player.camera.global_position.direction_to(eased)
 		player.yaw = lerp_angle(player.yaw, atan2(-to.x, -to.z), 1.0 - exp(-1.5 * delta)); player.pitch = lerpf(player.pitch, asin(clampf(to.y, -1.0, 1.0)), 1.0 - exp(-1.5 * delta))
-		if kitler._path.size() == 2 and player.camera.fov < 45.0: create_tween().tween_property(player.camera, "fov", 70.0, 5.0).set_trans(Tween.TRANS_SINE)
+		if kitler._path.size() == 2 and player.camera.fov < 45.0: create_tween().tween_property(player.camera, "fov", player.view, 5.0).set_trans(Tween.TRANS_SINE)
 		Sound.purr(kitler.global_position.distance_to(player.global_position))
 	await _said(); await _wait(1.5)
 	kitler.walk([$Inside.global_position, $Bowl.global_position], 0.55, "sit"); create_tween().tween_property(star, "global_position", $Star_home.global_position, 14.0).set_trans(Tween.TRANS_SINE)
@@ -332,7 +332,7 @@ func _dream() -> void:
 	Game.be(FileAccess.open("res://data/last_night.bin", FileAccess.READ).get_var())
 	await _new_year(true)
 	await ui.fade(1.0, 3.0)
-	awake.flags.dreamt = true; Game.be(awake); main.put_back(); player.camera.fov = 70.0; Game.dreaming = false; main.keep()
+	awake.flags.dreamt = true; Game.be(awake); main.put_back(); player.camera.fov = player.view; Game.dreaming = false; main.keep()
 	await _wait(1.0); Sound.play("wake"); Sound.mood("home"); await ui.fade(0.0, 3.0)
 	Story.say("dream_over"); await _said()
 	ui.show_letter(letter(Story.gift, "letter_dreamt"), "Keep it"); await ui.closed
@@ -355,7 +355,7 @@ func _b_comes() -> void:
 	him.look_at_player(false); him.borrowed = false; him._be_there()
 	kitler.appear($In_the_middle.global_position, _paw(0), "sit"); kitler.look_at_point = _paw(0)
 	player._seat_eyes.origin = $Beside.global_position; player.rig.global_position = $Beside.global_position          # and forward again, or the roof hides the paw
-	var to := $Beside.global_position.direction_to(_paw(0) - Vector3.UP * 85.0) as Vector3; player.camera.fov = 70.0; player.yaw = atan2(-to.x, -to.z) + 0.38; player.pitch = asin(to.y)
+	var to := $Beside.global_position.direction_to(_paw(0) - Vector3.UP * 85.0) as Vector3; player.camera.fov = player.view; player.yaw = atan2(-to.x, -to.z) + 0.38; player.pitch = asin(to.y)
 	await ui.fade(0.0, 2.0); await _wait(3.5)
 
 ## Turns your eyes after somebody, softly. Call it every frame.

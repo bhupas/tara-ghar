@@ -3,8 +3,8 @@ class_name Player extends CharacterBody3D
 
 signal aim_changed(thing: Interactable, prompt: String)
 
-const WALK := 2.2
-const RUN := 5.0
+const WALK := 1.7
+const RUN := 3.2
 const REACH := 2.6
 const EYES := 1.6
 const STEP := 0.32
@@ -13,6 +13,7 @@ const FAR := 12.0             ## metres: a finger chooses things as far off as t
 
 @onready var rig: Node3D = $Rig
 @onready var camera: Camera3D = $Rig/Camera
+@onready var view := camera.fov          ## degrees from top to bottom. Wider, and everything at the edge rushes past
 
 var yaw := 0.0
 var pitch := 0.0
@@ -22,8 +23,10 @@ var seat: Interactable
 var bike: Bike
 var frozen := false           ## while someone talks, a page is open or the screen is dark
 var _eye := EYES
-var _walked := 0.0
-var _swing := 0.0
+var _rise := 0.0              ## how fast your eyes go up
+var _swing := 0.0             ## steps you have made: a foot comes down at every whole one
+var _swung := 0.0             ## and at the tick before
+var _owed := Vector2.ZERO     ## what a finger has turned and your head has not yet
 var _seat_eyes := Transform3D()
 var _climbing: Tween
 var _to: Interactable         ## what a finger chose: you turn to it, walk there and use it
@@ -51,8 +54,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _turn(by: Vector2) -> void:
 	by *= Settings.values.look
+	if Touch.on: _owed += by          # a finger moves in coarse little jumps: the head follows a moment later, evenly
+	else: _face(by)
+
+func _face(by: Vector2) -> void:
 	yaw -= by.x
 	pitch = clampf(pitch - by.y, -1.45, 1.45)
+
+## Something heavy on a soft spring that does not swing: where it is and how fast it goes, a moment later.
+static func glide(now: Vector2, to: float, quick: float, delta: float) -> Vector2:
+	var off := now.x - to; var pull := (now.y + quick * off) * delta; var left := exp(-quick * delta)
+	return Vector2(to + (off + pull) * left, (now.y - quick * pull) * left)
 
 func _use() -> void:
 	if bike:
@@ -70,14 +82,17 @@ func _use() -> void:
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick and not frozen: _turn(stick * stick.length() * delta * 2.6)
+	if _owed: var some := _owed * (1.0 - exp(-22.0 * delta)); _owed -= some; _face(some)
 	if bike:
 		bike.carry(self, delta)
 	elif seat:
 		rig.global_transform = rig.global_transform.interpolate_with(Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), _seat_eyes.origin), 1.0 - exp(-7.0 * delta))
 	else:
 		var here := get_global_transform_interpolated().origin
-		_eye = lerpf(_eye, here.y + EYES, 1.0 - exp(-18.0 * delta)) if absf(_eye - here.y - EYES) < 0.6 else here.y + EYES
-		var bob := sin(_swing * TAU) * 0.018
+		var way := Vector2(_eye, _rise) if absf(_eye - here.y - EYES) < 0.6 else Vector2(here.y + EYES, 0.0)
+		way = glide(way, here.y + EYES, 13.0 if is_on_floor() else 40.0, delta); _eye = way.x; _rise = way.y          # the ground is made of flat pieces, stairs of steps: the eyes glide over both
+		var fast := Vector2(velocity.x, velocity.z).length() / RUN
+		var bob := -cos(lerpf(_swung, _swing, Engine.get_physics_interpolation_fraction()) * TAU) * 0.01 * fast
 		rig.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), Vector3(here.x, _eye + bob, here.z))
 	RenderingServer.global_shader_parameter_set("player_pos", rig.global_position)
 	_look_for_things()
@@ -101,7 +116,7 @@ func _physics_process(delta: float) -> void:
 		if there.length() > 1.0: go = there.normalized() * (RUN if there.length() > 5.0 else WALK)
 	if on_ground and go and Ground.water_depth(here.x + go.x * 0.2, here.z + go.z * 0.2) > maxf(DEEP, depth):
 		go = Vector3.ZERO          # nobody drowns here; you simply stop at the edge of the deep part
-	var ease := 1.0 - exp(-(11.0 if is_on_floor() else 2.0) * delta)
+	var ease := 1.0 - exp(-(2.0 if not is_on_floor() else 5.0 if go else 8.0) * delta)          # you set off gently and stop a little sooner
 	velocity.x = lerpf(velocity.x, go.x, ease)
 	velocity.z = lerpf(velocity.z, go.z, ease)
 	if is_on_floor():
@@ -112,18 +127,23 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 11.0 * delta
 	var falling := velocity.y
 	_climb(delta)
+	var longer := steep(self, velocity); velocity.x *= longer; velocity.z *= longer
 	move_and_slide()
+	velocity.x /= longer; velocity.z /= longer
 	if is_on_floor() and falling < -5.0: Sound.play("land", null, -10.0)
 	if here.y < Ground.height(here.x, here.z) - 3.0:       # should never happen; puts you back on your feet if it does
 		global_position = Ground.on(here.x, here.z) + Vector3.UP
 		velocity = Vector3.ZERO
-	var moved := Vector2(velocity.x, velocity.z).length() * delta
-	if is_on_floor() and moved > 0.005:
-		_walked += moved
-		_swing += moved / 1.5
-		if _walked > (1.05 if pace > 4.0 else 0.75):
-			_walked = 0.0
-			Sound.step(surface(), 1.7 if pace > 4.0 else 1.0)
+	var speed := Vector2(velocity.x, velocity.z).length()
+	_swung = _swing
+	if is_on_floor() and speed > 0.3:
+		_swing += speed * delta / lerpf(0.65, 1.2, speed / RUN)          # who runs takes longer steps
+		if floorf(_swing) > floorf(_swung): Sound.step(surface(), 1.7 if speed > 2.4 else 1.0)
+
+## On a slope the way is this much longer than on the map. The ground is made of flat pieces: with the same speed on each of them you would get on in little pushes.
+static func steep(body: CharacterBody3D, way: Vector3) -> float:
+	var flat := Vector3(way.x, 0, way.z)
+	return clampf(flat.length() / maxf(flat.slide(body.get_floor_normal()).length(), 0.001), 1.0, 1.4) if body.is_on_floor() and flat.length() > 0.1 else 1.0
 
 ## Lifts you over a low step: free above it, free in front of it, floor below it.
 func _climb(delta: float) -> void:
@@ -262,5 +282,5 @@ func put(at: Vector3, facing: float) -> void:
 	velocity = Vector3.ZERO
 	yaw = facing
 	pitch = 0.0
-	_eye = at.y + EYES
+	_eye = at.y + EYES; _rise = 0.0; _owed = Vector2.ZERO
 	reset_physics_interpolation()

@@ -9,7 +9,7 @@ func _ready() -> void:
 	for part in [$World, $House, $Village]: part.propagate_call("set_process", [false])  # only the ground and the walls matter here
 	var ring: int = Ground.world.roads.ring.size(); var half := OS.get_cmdline_user_args(); var ok := true
 	if not "2" in half:
-		ok = await _ride("arrival", 8, Ground.world.roads.arrival.size(), 130.0)
+		ok = await _ride("arrival", 8, Ground.world.roads.arrival.size(), 170.0)
 		ok = await _ride("ring", 0, ring / 2 + 10, 900.0) and ok
 	if not "1" in half: ok = await _ride("ring", ring / 2, ring, 900.0) and ok
 	print("RIDE ", "PASS" if ok else "FAIL")
