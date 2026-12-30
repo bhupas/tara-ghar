@@ -18,6 +18,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1280 if "short" in OS.get_cmdline_user_args() else 1600, 720)
 	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); title.get_node("Buttons/Update").show(); await _wait(2.0); await _look("title", title)
 	title.get_node("Buttons/New").pressed.emit(); await _wait(0.2); if title._going or title.get_node("Buttons/New").text == "New story": _wrong("title", "one tap on New story throws the old one away")
+	var load_: Update = title.get_node("Buttons/Update"); load_.grab_focus(); await _wait(0.5); var stood := load_.get_global_transform().origin.x
+	for i in 8: load_.text = "Loading  %d %%" % (i + 5); await get_tree().process_frame; if absf(load_.get_global_transform().origin.x - stood) > 0.1: _wrong("title", "the button jumps %.0f units whenever its words change" % (load_.get_global_transform().origin.x - stood)); break
 	await _look("title_sure", title); title.get_node("Buttons/Settings").pressed.emit(); await _wait(0.5); await _look("title_settings", title); title.free(); DirAccess.remove_absolute(Game.save_path)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
