@@ -20,3 +20,4 @@
 | 2026-12-26 | Small boards with a paw print along the first ride | the first minute had nothing to read or to laugh about |
 | 2026-12-26 | The farm has pages of its own in the notebook instead of more signs on the screen | asked for: not too much to set or to read |
 | 2026-12-30 | The repository is public, and the game asks the release page at its start for a newer version. Nothing is fetched without a tap; Windows puts it in place by itself, a phone asks once more | asked for: public, and updates from inside the game; 120 MB on a mobile network should be her choice |
+| 2026-12-30 | Walking 1.7 and 3.2 m/s, riding 3.4 and 4.7 on the flat, 65 degrees of view instead of 75; the rider's eyes hang on soft springs instead of on the saddle | asked for twice: too fast and not smooth. Measured: the pictures came evenly, but every bump swung the eyes 3 cm forwards and back (`tests/feel.gd`) |
