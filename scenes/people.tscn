@@ -79,6 +79,12 @@ size = Vector2(0.55, 0.55)
 [node name="People" type="Node3D"]
 script = ExtResource("s")
 [node name="Places" type="Node3D" parent="."]
+[node name="behind_front_door" type="Marker3D" parent="Places"]
+transform = Transform3D(-0.02563, 0, 0.99967, 0, 1, 0, -0.99967, 0, -0.02563, 327.400, 81.410, 109.700)
+[node name="Door1" type="Marker3D" parent="Places/behind_front_door"]
+position = Vector3(-0.197, -0.080, -4.006)
+[node name="Door2" type="Marker3D" parent="Places/behind_front_door"]
+position = Vector3(-0.251, 0.000, -1.907)
 [node name="beside_front_door" type="Marker3D" parent="Places"]
 transform = Transform3D(0.38462, 0, 0.92308, 0, 1, 0, -0.92308, 0, 0.38462, 325.900, 81.410, 111.300)
 [node name="Door1" type="Marker3D" parent="Places/beside_front_door"]

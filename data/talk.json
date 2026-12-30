@@ -1,5 +1,5 @@
 {
-"names": {"hajurba": "Hajurba", "kanchha": "Kanchha", "maya": "Maya", "bir": "Bir", "asha": "Asha", "market": "Suntali", "hari": "Hari", "dolma": "Dolma", "sarita": "Sarita", "nima": "Nima", "gopal": "Gopal", "pema": "Pema", "homecomer": "Suresh", "aunt": "Phulmaya", "basketwoman": "Bimala", "boy": "Kiran", "terracer": "Tek", "girl": "Rita", "ram": "Ram", "rajan": "Rajan", "kamala": "Kamala", "anju": "Anju", "lal": "Lal", "tashi": "Tashi", "you": "", "note": ""},
+"names": {"hajurba": "Hajurba", "kanchha": "Kanchha", "voice": "A voice behind the door", "maya": "Maya", "bir": "Bir", "asha": "Asha", "market": "Suntali", "hari": "Hari", "dolma": "Dolma", "sarita": "Sarita", "nima": "Nima", "gopal": "Gopal", "pema": "Pema", "homecomer": "Suresh", "aunt": "Phulmaya", "basketwoman": "Bimala", "boy": "Kiran", "terracer": "Tek", "girl": "Rita", "ram": "Ram", "rajan": "Rajan", "kamala": "Kamala", "anju": "Anju", "lal": "Lal", "tashi": "Tashi", "you": "", "note": ""},
 "called": {"hajurba": "You! Yes, you with the wheels. Be a witness.", "homecomer": "Is that the one with the lamps?", "basketwoman": "Way! Make way for the grass!", "terracer": "You there! Come and see an empty house that is not.", "ram": "Is that the new one from Tara Ghar? Come up, slowly. The steps are older than I am."},
 "kitler": {"maya": "Chiya", "hari": "Kalo", "dolma": "Dhago", "bir": "Phalam", "sarita": "Sir", "asha": "Professor", "nima": "Goalkeeper", "gopal": "Passenger", "pema": "Momo", "hajurba": "Bagh", "ram": "Maharaj", "rajan": "Turbo", "kamala": "Pitho", "anju": "Comet", "lal": "Mauri", "tashi": "Bhedo"},
 "life": {
@@ -101,8 +101,8 @@
 "hajurba_path": {"lines": [["hajurba", "I am the engineer. Bir is the muscles. You are the back."], ["hajurba", "Six stones. My knees counted them on the way down."]]},
 "hajurba_later": {"lines": [["hajurba", "I beat him this morning. Fair and square."], ["hajurba", "He is taking it badly. I did not sleep at all."]]},
 
-"kanchha_door": {"lines": [["kanchha", "One moment! The door is a little shy."]], "do": ["moment:door_falls"]},
-"kanchha_welcome": {"lines": [["kanchha", "Welcome to Tara Ghar. Please wipe your feet."], ["kanchha", "I am Kanchha. I run this house. It is in excellent condition."], ["kanchha", "That was the door. We have others."], ["kanchha", "You will be cold. There is dry wood by the wall outside. Three logs. The stove is very easy. I am told."]], "do": []},
+"kanchha_door": {"lines": [["voice", "One moment! The door is a little shy."]], "do": ["moment:door_falls"]},
+"kanchha_welcome": {"lines": [["kanchha", "Welcome to Tara Ghar. Please wipe your feet."], ["kanchha", "I am Kanchha, the robot of this house. It is in excellent condition."], ["kanchha", "That was the door. We have others."], ["kanchha", "You will be cold. There is dry wood by the wall outside. Three logs. The stove is very easy. I am told."]], "do": []},
 "kanchha_logs": {"lines": [["kanchha", "Three logs, by the wall. I would carry them, but my arms are for dusting."]]},
 "stove_empty": {"lines": [["note", "Ash, a spider, and one very old fish bone. It needs three logs."]]},
 "kanchha_chair": {"lines": [["kanchha", "Ah. Yes. That one is clean."], ["kanchha", "I dust it every morning. For no reason. Somebody might come."]]},

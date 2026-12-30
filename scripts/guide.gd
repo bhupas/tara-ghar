@@ -164,10 +164,7 @@ func _show_star(delta: float) -> void:
 func touches(glass: Vector2) -> bool: return $Star.modulate.a > 0.5 and glass.distance_to($Star.global_position) < 90.0
 
 ## Turns your head to the star.
-func face() -> void:
-	var me := ui.player; var to := me.camera.global_position.direction_to(at); var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	turn.tween_property(me, "yaw", me.yaw + angle_difference(me.rig.global_rotation.y, atan2(-to.x, -to.z)), 0.5)
-	turn.tween_property(me, "pitch", asin(to.y) - 0.05, 0.5)
+func face() -> void: ui.player.face(at)
 
 ## On the small map, and at its edge if it is further away.
 func _put(pin: Control, at: Vector3) -> void:

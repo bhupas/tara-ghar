@@ -148,7 +148,7 @@ func speak_aside(column: float) -> void:
 	$Talk.offset_left = minf(column, edge) if column else -760.0; $Talk.offset_right = maxf(column, -edge) if column else 760.0
 
 func _show_line() -> void:
-	_write(_lines.pop_front())
+	var said: Array = _lines.pop_front(); _write(said); get_tree().call_group("villagers", "speaks", said[0])
 	if _lines.is_empty() and "choose" in Story.talk:
 		var shop: bool = Story.talk.choose.any(func(one: Dictionary) -> bool: return "price" in one); var row := 860.0 if Touch.on else 680.0
 		answers.custom_minimum_size.x = row if shop else 0.0; answers.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if shop else Control.SIZE_FILL

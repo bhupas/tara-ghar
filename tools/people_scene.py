@@ -15,7 +15,7 @@ hx, hy, hz = W['house']; floor = hy + .5; door = [(hx - 1.1, hy + .42, hz - 6.5)
 S = {}                                                                          # name: (x, y or None, z, turn, doors)
 def put(n, x, z, look, y=None, doors=()): S[n] = (x, ground(x, z) if y is None else y, z, to(x, z, *look) if isinstance(look, tuple) else look, doors)
 def room(n, x, z, look): put(n, hx + x, hz + z, (hx + look[0], hz + look[1]), floor, door)
-room('beside_front_door', 1.4, -5.2, (-1, -6.2)); room('by_the_stove', 3.1, -7.6, (2.6, -4.7)); room('dust_chair', 2.9, -5.6, (3., -4.7)); room('kanchha_guests', 1.5, -5.1, (3.6, -6.6))
+room('behind_front_door', 2.9, -6.8, (-1, -6.7)); room('beside_front_door', 1.4, -5.2, (-1, -6.2)); room('by_the_stove', 3.1, -7.6, (2.6, -4.7)); room('dust_chair', 2.9, -5.6, (3., -4.7)); room('kanchha_guests', 1.5, -5.1, (3.6, -6.6))
 room('fire_maya', 2.5, -7.4, (4.2, -6.4)); room('fire_hajurba', 1.9, -6.2, (4.2, -6.4)); room('fire_bir', 1.7, -7.7, (4.2, -6.4)); room('fire_asha', 3.1, -8.2, (4.2, -6.4))
 put('b_step', hx - 2.1, hz - 6.35, 90, 80.885); put('b_field', 313.2, 128.4, 60)      # beside you on the front step; between the beds
 px, py, pz, pr, ps = W['pond']; put('pond_side', px - 3.2, pz - ps - .9, (px, pz)); put('yard', px + 3, pz - 14, (px, pz))

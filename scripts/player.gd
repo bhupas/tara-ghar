@@ -257,6 +257,12 @@ func _climb_to(to: Vector3) -> Tween:
 	for i in 5: get_tree().create_timer(0.3 + 0.5 * i).timeout.connect(func() -> void: Sound.step("wood"))
 	return _climbing
 
+## Turns your head to something.
+func face(at: Vector3) -> void:
+	var to := camera.global_position.direction_to(at); var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(self, "yaw", yaw + angle_difference(rig.global_rotation.y, atan2(-to.x, -to.z)), 0.5)
+	turn.tween_property(self, "pitch", asin(to.y) - 0.05, 0.5)
+
 ## Whoever is near looks up.
 func ring() -> void: Sound.play("bell_bike", null); get_tree().call_group("villagers", "hear", global_position)
 

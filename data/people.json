@@ -4,9 +4,9 @@
 		{"when": ["hour>=17.5"], "be": ["b_step", "read_sit"]}, {"when": ["hour>=13"], "be": ["b_field", "hoe"]}, {"when": ["hour>=10"], "be": ["fire_bir", "read"]}, {"when": ["hour>=8"], "be": ["b_field", "look_up"]}, {"when": [], "be": ["b_step", "sip"]}]},
 	"kanchha": {"story": [
 		{"when": ["eve_ready", "hour>=17"], "be": ["eve_kanchha", "stand"]}, {"when": ["tihar_night", "hour>=17.5"], "be": ["open_kanchha", "stand"]}, {"when": ["sixth_ready", "hour>=7", "!hour>=19"], "be": ["sixth_kanchha", "proud"]},
-		{"when": ["!stove_lit"], "be": ["beside_front_door", "stand"]}, {"when": ["guests"], "be": ["kanchha_guests", "proud"]},
-		{"when": ["hour>=16"], "be": ["by_the_stove", "stand"]}, {"when": ["hour>=14"], "be": ["dust_chair", "dust"]}, {"when": ["hour>=11"], "be": ["beside_front_door", "stand"]},
-		{"when": ["hour>=9"], "be": ["by_the_stove", "proud"]}, {"when": ["hour>=7"], "be": ["dust_chair", "dust"]}, {"when": [], "be": ["by_the_stove", "stand"]}]},
+		{"when": ["!door_fell"], "be": ["behind_front_door", "stand"]}, {"when": ["!stove_lit"], "be": ["beside_front_door", "stand"]}, {"when": ["guests"], "be": ["kanchha_guests", "proud"]},
+		{"when": ["hour>=22"], "be": ["by_the_stove", "nap"]}, {"when": ["hour>=16"], "be": ["by_the_stove", "stand"]}, {"when": ["hour>=14"], "be": ["dust_chair", "dust"]}, {"when": ["hour>=11"], "be": ["beside_front_door", "stand"]},
+		{"when": ["hour>=9"], "be": ["by_the_stove", "proud"]}, {"when": ["hour>=7"], "be": ["dust_chair", "dust"]}, {"when": ["hour>=5.5"], "be": ["by_the_stove", "stand"]}, {"when": [], "be": ["by_the_stove", "nap"]}]},
 	"hajurba": {"home": "hajurba", "up": 5.2, "bed": 20.4, "friends": ["bir", "grandmother", "asha"], "likes": ["chautari", "tea"],
 		"story": [
 			{"when": ["eve_ready", "hour>=17"], "be": ["eve_hajurba", "stand"], "doing": "feast"}, {"when": ["tihar_night", "hour>=17.5"], "be": ["open_hajurba", "stand"], "doing": "light"},

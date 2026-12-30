@@ -79,6 +79,7 @@ var place := ""                     ## where they are, or are going
 var carrying := ""                  ## "doko" or "pot" while walking
 var borrowed := false               ## core has them: the timetable waits until free()
 var talking := false
+var comes := false                  ## while they speak they still walk up to you
 var watching := false
 var _then := "stand"
 var _face: Variant = null           ## a heading to turn to on arrival
@@ -363,7 +364,7 @@ func _think(delta: float) -> void:
 var _flung := 1.0
 
 func _walk(delta: float, player: Node3D, away: float) -> void:
-	if talking: speed = move_toward(speed, 0.0, delta * 5.0); return
+	if talking and not comes: speed = move_toward(speed, 0.0, delta * 5.0); return
 	if player and away > FAR:                                  # nobody sees it: be there, or as near as 120 m from you
 		while not steps.is_empty() and player.global_position.distance_to(global_position) > FAR - 25.0:
 			global_position = steps[0]; steps.remove_at(0)
@@ -381,7 +382,7 @@ func _walk(delta: float, player: Node3D, away: float) -> void:
 		if steps.is_empty(): _arrive()
 		return
 	var pace := _pace()
-	if player and away < 1.3 and way.dot(player.global_position - global_position) > 0.0: pace = 0.0      # after you
+	if player and away < 1.3 and not comes and way.dot(player.global_position - global_position) > 0.0: pace = 0.0      # after you
 	speed = move_toward(speed, minf(pace, flat * 2.5 + 0.3), delta * 3.0)
 	var heading := atan2(-way.x, -way.z)
 	rotation.y = rotate_toward(rotation.y, heading, delta * 4.0)
@@ -398,6 +399,9 @@ func _arrive() -> void:
 	if _face != null: _seat = _face
 	if _face != null: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _face), 0.6)
 	arrived.emit(place)
+
+## Somebody's line is shown.
+func speaks(_whose: String) -> void: pass
 
 ## A bicycle bell: they look up, and wave unless they are on their way or busy with somebody.
 func hear(from: Vector3) -> void:
