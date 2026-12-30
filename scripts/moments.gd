@@ -23,12 +23,12 @@ const START := 226               ## and where that road leaves the market
 @onready var kitler: Kitler = $"../People/Kitler"
 @onready var star: Node3D = $Star
 var _cat_at := ""
-var _busy := false
+static var _busy := false
 var _calm := 0                   ## how long nothing has been going on, in halves of a second
 var _carried_by: Person = null
 
 func _ready() -> void:
-	$Look.timeout.connect(_look)
+	_busy = false; $Look.timeout.connect(_look)
 	Game.loaded.connect(func() -> void: _cat_at = ""; kitler.visible = false; _put_star(); _put_wishes())          # _cat() puts him where he belongs
 	_put_star(); _put_wishes(); set_process(false)
 

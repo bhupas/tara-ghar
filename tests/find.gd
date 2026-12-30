@@ -1,0 +1,93 @@
+extends Node
+## Nothing gets lost: the bicycle and the house are always on both maps and come to you, whoever falls out of the world stands on a road again, places tell their names,
+## the bicycle has a lamp at night, and people look up when you ring.
+## Run: bash tools/test.sh find          (tools/shot.sh run=res://tests/find.tscn size=1600x720 shots phone  makes pictures; without phone as a computer shows it)
+
+const FAR := [Vector2(-84, 134), Vector2(430, -300), Vector2(-420, -420), Vector2(-300, 380), Vector2(30, 420), Vector2(-160, 30), Vector2(330, 110), Vector2(120, -120), Vector2(-20, 700), Vector2(260, 330)]
+
+var main: Main
+var ui: UI
+var player: Player
+var bike: Bike
+var shots := false
+var wrong := 0
+
+func _ready() -> void:
+	Game.save_path = "user://find_save_%d" % OS.get_process_id(); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; shots = "shots" in OS.get_cmdline_user_args()
+	if "phone" in OS.get_cmdline_user_args(): Touch.on = true
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	main = load("res://scenes/main.tscn").instantiate(); add_child(main); ui = main.ui; player = main.player; bike = main.bike
+	while ui.mode != "letter": await get_tree().process_frame
+	for i in 2: ui.closed.emit()
+	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
+	await _pins(); await _again(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
+	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
+	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
+	get_tree().quit(1 if wrong else 0)
+
+func _true(ok: bool, what: String) -> void: if not ok: wrong += 1; print("WRONG: ", what)
+func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout
+func _flat(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+func _put(at: Vector2) -> void: player.put(Vector3(at.x, Ways.height(at.x, at.y) + 0.2, at.y), 0.0)
+func _shot(what: String) -> void: if shots: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://build/shots/find_%s.png" % what)
+func _tap(what: String) -> void: ui.tap_book(ui.get_node("Book/Page/Map").get_global_transform() * ui.pins()[what][1]); await _wait(0.1)
+func _note() -> String: return ui.get_node("Book/Page/Note").text
+
+func _pins() -> void:
+	var pin: Control = ui.get_node("Hud/Minimap/Bike"); var home: Control = ui.get_node("Hud/Minimap/Home"); await _wait(0.2)
+	_true(not pin.visible and "bike" not in ui.pins(), "no pin for the bicycle you sit on"); _true(not home.visible, "the red cross is on the house: one pin, not two"); var guide: Guide = ui.get_node("Hud/Guide"); guide._wait = 1.0; guide.goal = Vector3.INF; await _wait(0.1); _true(home.visible, "the house is on the small map")
+	player.get_off(); await _wait(0.2); _true(pin.visible and "bike" in ui.pins(), "it is there as soon as you get off")
+	_put(Vector2(-84, 134)); await _wait(0.3); var middle: Vector2 = ui.get_node("Hud/Minimap").size / 2.0; var off := (pin.position + pin.size / 2.0 - middle).length()
+	_true(pin.visible and off > middle.x * 0.8 and off < middle.x, "far away it waits at the edge of the small map (%.0f of %.0f)" % [off, middle.x]); await _shot("small")
+
+func _again() -> void:
+	Game.flags.erase("stove_lit"); ui.mode = "book"; await _wait(0.2); _true(ui.pins().bike[1].distance_to(ui.pins().home[1]) > 30.0, "two pins, not one on the other")
+	await _tap("bike"); var there := bike.global_position; _true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(Vector2(there.x, there.z)) < 1.0, "a tap on it sends the star there"); _true("icycle" in _note(), "and says so: " + _note()); await _shot("map")
+	ui.get_node("Hud/Guide").look(); _true(_flat(ui.get_node("Hud/Guide")._to, there) < 1.0, "the star knows")
+	await _tap("bike"); _true(_flat(bike.global_position, player.global_position) < 60.0, "a second tap brings it, %.0f m away" % _flat(bike.global_position, player.global_position)); _true("eighbour" in _note(), "and says so: " + _note()); await _shot("brought")
+	_true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(Vector2(bike.global_position.x, bike.global_position.z)) < 1.0, "the mark went with it")
+	await _tap("bike") if _flat(bike.global_position, player.global_position) < 25.0 else await _wait(0.0)
+	Game.flags.erase("mark"); await _tap("home"); _true("mark" in Game.flags and "home" not in _note(), "before the stove burns the star only leads home: " + _note()); await _tap("home"); _true("mark" not in Game.flags and ui.mode == "book", "and a second tap takes the mark away")
+	Game.set_flag("stove_lit"); await _wait(0.3); while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
+	ui.mode = "book"; main.get_node("Moments")._busy = true; await _tap("home"); await _tap("home"); _true(ui.mode == "book" and "mark" not in Game.flags, "nobody leaves in the middle of a scene"); main.get_node("Moments")._busy = false
+	var hour := Game.hour; await _tap("home"); await _shot("home_note"); await _tap("home"); await _wait(2.1); await _shot("home_dark"); await _wait(1.9)
+	_true(_flat(player.global_position, UI.place("tara_ghar")) < 20.0 and _flat(bike.global_position, player.global_position) < 6.0, "you are at home, %s, and so is the bicycle, %s" % [player.global_position, bike.global_position])
+	_true(ui.mode == "play" and not player.frozen and ui.get_node("Fade").color.a < 0.05 and "mark" not in Game.flags, "awake, free and without the mark (%s)" % ui.mode); _true(Game.hour > hour + 0.4, "it took a while"); await _shot("home")
+	player.get_on(bike); player.get_off(); _true(player.global_position.y > 80.0, "and one can get on and off there")
+
+## From all over the valley, on the roads and far from them: it stands free, on dry ground, where one can walk to.
+func _everywhere() -> void:
+	var space := main.get_world_3d().direct_space_state; var longest := 0.0
+	for at: Vector2 in FAR:
+		_put(at); await _wait(0.25); var from := player.global_position; var took := Time.get_ticks_usec(); main.fetch_bike(); var ms := (Time.get_ticks_usec() - took) / 1000.0; await _wait(0.6)
+		var b := bike.global_position; longest = maxf(longest, _flat(b, from)); _true(absf(b.y - Ways.height(b.x, b.z)) < 0.6 and Ground.water_depth(b.x, b.z) < 0.1, "from %s it stands on dry ground, not at %s" % [at, b])
+		var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = CapsuleShape3D.new(); ask.shape.radius = 0.28; ask.shape.height = 1.4; ask.transform.origin = b + Vector3.UP * 0.95; ask.collision_mask = 1; _true(space.intersect_shape(ask, 1).is_empty(), "from %s it stands in nothing" % at)
+		_true(Guide.dry(from, b), "from %s no river between, %s" % [at, b]); _true(ms < 60.0, "and that took %.0f ms" % ms)
+	print("furthest away: %.0f m" % longest)
+
+func _falls() -> void:
+	_put(Vector2(-84, 134)); await _wait(0.3); bike.global_position.y -= 40.0; await _wait(1.5); _true(absf(bike.global_position.y - Ways.height(bike.global_position.x, bike.global_position.z)) < 0.6 and _flat(bike.global_position, player.global_position) < 60.0, "a bicycle under the ground comes back, %s" % bike.global_position)
+	player.global_position.y -= 40.0; await _wait(1.5); _true(player.global_position.y > Ways.height(player.global_position.x, player.global_position.z) - 0.6 and _flat(player.global_position, Vector3(-84, 0, 134)) < 60.0, "and so do you, %s" % player.global_position)
+	player.get_on(bike); bike.global_position.y -= 40.0; await _wait(1.5); _true(player.bike == bike and bike.global_position.y > Ways.height(bike.global_position.x, bike.global_position.z) - 0.6, "and both together, %s" % bike.global_position); player.get_off()
+
+func _morning() -> void:
+	_put(Vector2(-300, 380)); await _wait(0.2); main.fetch_bike(); player.put(UI.place("tara_ghar") + Vector3(-8, 0.3, 6), 0.0); await _wait(0.2); Story.moment.emit("sleep"); await _wait(6.0)
+	while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
+	_true(_flat(bike.global_position, UI.place("tara_ghar")) < 20.0, "in the morning it stands beside your door, %s" % bike.global_position)
+	var spot := UI.place("tara_ghar") + Vector3(-12, 0, 14); main.place_bike(Vector3(spot.x, Ways.height(spot.x, spot.z) + 0.1, spot.z), 0.0); await _wait(0.3); Story.moment.emit("sleep"); await _wait(6.0)
+	while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
+	_true(_flat(bike.global_position, spot) < 2.0, "but left in the yard it stays where you left it, %s" % bike.global_position)
+
+func _names() -> void:
+	var words: Label = ui.get_node("Hud/Place"); Game.flags.erase("been_telescope"); var at := UI.place("telescope"); _put(Vector2(at.x + 12.0, at.z)); await _wait(2.0)
+	_true("telescope" in words.text and words.text[0] == "T" and words.modulate.a > 0.5, "the first time a place says its name: '%s'" % words.text); await _shot("name"); await _wait(5.0); _true(words.modulate.a < 0.05, "and is quiet again")
+	_put(Vector2(-20, 700)); await _wait(1.0); words.text = ""; _put(Vector2(at.x + 12.0, at.z)); await _wait(1.5); _true(words.text == "", "only the first time")
+
+func _night() -> void:
+	var lamp: SpotLight3D = bike.get_node("Body/Lamp"); Game.hour = 12.0; await _wait(1.5); _true(not lamp.visible, "no lamp by day")
+	Game.hour = 21.0; _put(Vector2(-84, 134)); await _wait(0.2); main.fetch_bike(); await _wait(1.5); var parked := lamp.light_energy; _true(lamp.visible and parked > 0.1, "it burns at night, on its stand too"); player.get_on(bike); await _wait(1.5); _true(lamp.light_energy > parked, "brighter when you ride"); await _shot("night"); player.get_off(); var back := bike.global_basis.z; player.put(bike.global_position + back * 7.0 + bike.global_basis.x * 5.0 + Vector3.UP * 0.4, bike.rotation.y + 0.6); await _wait(1.5); await _shot("night_parked")
+
+func _bell() -> void:
+	Game.hour = 12.0; await _wait(0.5); var who: Person = main.get_node("People").villagers.filter(func(one: Person) -> bool: return one.visible and one.steps.is_empty() and one.pose.get_slice(" ", 0) not in ["nap", "lie"])[0]
+	var at := who.global_position + who.global_basis.x * 9.0; _put(Vector2(at.x, at.z)); var way := who.global_position - player.global_position; main.place_bike(player.global_position, atan2(-way.x, -way.z)); player.get_on(bike); who._greeted = Game.day; await _wait(0.5); player.ring(); await _wait(0.2)
+	_true(who.pose.begins_with("wave") and who.look_at_point != null, "%s looks up and waves when you ring (%s)" % [who.who, who.pose]); await _shot("bell"); await _wait(4.0); _true(not who.pose.begins_with("wave"), "and goes on")

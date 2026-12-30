@@ -50,7 +50,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_use()
 	elif event.is_action_pressed("jump") and Decor.held: Decor.me.drop()
 	elif event.is_action_pressed("jump") and seat: stand_up()
-	elif event.is_action_pressed("bell") and bike: Sound.play("bell_bike", null)
+	elif event.is_action_pressed("bell") and bike: ring()
 
 func _turn(by: Vector2) -> void:
 	by *= Settings.values.look
@@ -256,6 +256,9 @@ func _climb_to(to: Vector3) -> Tween:
 	_climbing.tween_method(func(k: float) -> void: _seat_eyes.origin = from.lerp(over, k).lerp(over.lerp(to, k), k), 0.0, 1.0, 2.8)
 	for i in 5: get_tree().create_timer(0.3 + 0.5 * i).timeout.connect(func() -> void: Sound.step("wood"))
 	return _climbing
+
+## Whoever is near looks up.
+func ring() -> void: Sound.play("bell_bike", null); get_tree().call_group("villagers", "hear", global_position)
 
 func get_on(b: Bike) -> void:
 	bike = b

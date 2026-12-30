@@ -29,6 +29,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 324.5, 80.91, 116.5)
 script = ExtResource("14")
 [node name="Player" parent="." instance=ExtResource("2")]
 [node name="Bike" parent="." instance=ExtResource("3")]
+[node name="Bike_home" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 320.6, 80.95, 114.8)
 [node name="UI" parent="." node_paths=PackedStringArray("player") instance=ExtResource("4")]
 player = NodePath("../Player")
 [node name="Fishing" parent="." instance=ExtResource("11")]

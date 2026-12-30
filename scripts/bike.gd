@@ -17,6 +17,9 @@ const WHEELS := 1.08          ## metres between the wheels
 @onready var back: Node3D = $Body/BackWheel
 @onready var pedals: Node3D = $Body/Pedals
 @onready var eyes: Node3D = $Body/Eyes
+@onready var lamp: SpotLight3D = $Body/Lamp
+
+static var me: Bike
 
 var rider: Player
 var speed := 0.0
@@ -37,7 +40,7 @@ var _sight := Vector2.ZERO    ## how high the rider's eyes are, and how fast the
 var _calm := Vector2.ZERO     ## the tilt as the rider feels it: arms and knees take the bumps
 
 func _ready() -> void:
-	add_to_group("bike")
+	add_to_group("bike"); me = self
 	var saddle := Saddle.new()
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -134,6 +137,7 @@ func _process(delta: float) -> void:
 	var roll := speed * delta / 0.33
 	front.rotate_x(-roll); back.rotate_x(-roll)
 	if _pedalling: pedals.rotate_x(-roll * 0.4)
+	lamp.light_energy = lerpf(lamp.light_energy, maxf(smoothstep(17.9, 18.9, Game.hour), smoothstep(6.4, 5.6, Game.hour)) * (6.0 if rider else 1.6), 1.0 - exp(-3.0 * delta)); lamp.visible = lamp.light_energy > 0.02          # on its stand it burns low: so you find it in the dark
 
 ## Moves the rider's eyes with the bicycle: a little lean, and the head turns freely. They are not fixed to it: tied to the saddle, a metre and a half up, every bump threw them forwards and back.
 func carry(p: Player, delta: float) -> void:

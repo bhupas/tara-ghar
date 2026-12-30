@@ -16,3 +16,12 @@ shape = SubResource("c")
 [node name="Body" parent="." instance=ExtResource("2")]
 [node name="Eyes" type="Marker3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.2)
+[node name="Lamp" type="SpotLight3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.988, 0.156, 0, -0.156, 0.988, 0, 0.9, -0.95)
+visible = false
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 0.0
+light_specular = 0.1
+spot_range = 24.0
+spot_angle = 34.0
+spot_angle_attenuation = 1.2

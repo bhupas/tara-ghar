@@ -2,6 +2,7 @@ class_name UI extends CanvasLayer
 ## Everything written on the screen. It stays small and quiet, and never puts a box over the valley.
 
 signal closed                       ## the letter was put away
+signal asked(pin: String)           ## tapped twice on the map: the bicycle is to come, or you want to go home
 
 const NICE := {"log": "log|logs", "hinge": "hinge|hinges", "slate": "slate|slates", "page": "page of sums", "books": "box of books", "paints": "box of paints", "slipper": "slipper, left", "ball": "football", "map_piece": "piece of a star map|pieces of a star map", "comb": "honeycomb|honeycombs", "coal": "piece of coal|pieces of coal",
 	"honey": "jar of honey", "flour": "bag of flour", "school_book": "school book|school books", "letter_cat": "letter to somebody with paws", "answer": "answer with a paw print", "old_blanket": "old blanket", "colour": "handful of colour|handfuls of colour", "rope": "coil of rope|coils of rope", "plank": "plank|planks", "sapling": "orange sapling|orange saplings", "straw": "bale of straw|bales of straw"}
@@ -220,7 +221,9 @@ func _fill_book() -> void:
 	$Hud/Guide.look()
 	var goal: Vector3 = $Hud/Guide.goal
 	$Book/Page/Map/Goal.visible = goal != Vector3.INF
-	if goal != Vector3.INF: _pin($Book/Page/Map/Goal, Vector2(goal.x, goal.z))
+	if goal != Vector3.INF:
+		var cross: Control = $Book/Page/Map/Goal; _pin(cross, Vector2(goal.x, goal.z))
+		for pin: Array in pins().values(): cross.position = Guide.apart(cross.position + cross.size / 2.0, pin[1], 36.0) - cross.size / 2.0
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
 	_show_page(_page)
 
@@ -295,7 +298,28 @@ func _mark() -> void:
 	var marks: Control = $Book/Page/Map/Marks; var ink := Color(0.45, 0.16, 0.09)
 	for ask: Dictionary in _wishes(): var at := place(ask.at); marks.draw_circle(_on_map(Vector2(at.x, at.z)), 5.0, ink, true, -1.0, true)
 	for at: Vector3 in _dark_lamps(): marks.draw_circle(_on_map(Vector2(at.x, at.z)), 7.0, ink, false, 2.5, true)
-	if Game.flags.get("mark"): Guide.draw_mark(marks, _on_map(Vector2(Game.flags.mark[0], Game.flags.mark[1])))
+	var all := pins(); for pin: String in all: Guide.draw_pin(marks, all[pin][1], pin, 22.0, _marked(all[pin][0]))
+	if Game.flags.get("mark") and not all.values().any(func(pin: Array) -> bool: return _marked(pin[0])): Guide.draw_mark(marks, _on_map(Vector2(Game.flags.mark[0], Game.flags.mark[1])))
+
+## What you always find on the map: [where it is, where it is drawn]. A bicycle at home stands beside the house, and one near you beside you.
+func pins() -> Dictionary:
+	var home := place("tara_ghar"); var all := {"home": [Vector2(home.x, home.z)]}
+	if is_instance_valid(Bike.me) and player.bike == null: all.bike = [Vector2(Bike.me.global_position.x, Bike.me.global_position.z)]
+	for pin: Array in all.values(): pin.append(_on_map(pin[0]))
+	if "bike" in all: all.bike[1] = Guide.apart(Guide.apart(all.bike[1], _on_map(Vector2(player.global_position.x, player.global_position.z)), 40.0), all.home[1], 50.0)
+	return all
+
+func _marked(at: Vector2) -> bool: return Game.flags.get("mark", []) != [] and Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(at) < 3.0
+
+## The first tap sends the star there. The second brings you together, unless you are near already or in the middle of something.
+func _tap_pin(pin: String, at: Vector2) -> void:
+	var far := func(to: Vector2) -> String: return Guide.metres(maxf(to.distance_to(Vector2(player.global_position.x, player.global_position.z)), 10.0))
+	var comes := at.distance_to(Vector2(player.global_position.x, player.global_position.z)) > 25.0 and not Moments._busy and player.seat == null and (pin == "bike" or Game.has_flag("stove_lit"))
+	if not _marked(at): Game.flags.mark = [at.x, at.y]; $Book/Page/Note.text = _map[pin] % far.call(at) + (" " + _map[pin + ("_touch" if Touch.on else "_click")] if comes else "")
+	elif not comes: Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
+	else:
+		asked.emit(pin)
+		if pin == "bike": $Book/Page/Note.text = _map.brought % far.call(pins().bike[0])
 
 ## Every spot on the map that has something to say, and its words.
 func _spots() -> Dictionary:
@@ -327,8 +351,10 @@ func tap_book(at: Vector2) -> void:
 	if $Book/Page/Farm.visible or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return
-	var here := map.get_global_transform().affine_inverse() * at; var reach := 45.0 if Touch.on else 16.0; var old: Array = Game.flags.get("mark", [])
-	if old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < reach:
+	var here := map.get_global_transform().affine_inverse() * at; var reach := 45.0 if Touch.on else 16.0; var old: Array = Game.flags.get("mark", []); var all := pins()
+	var pin: String = all.keys().reduce(func(a: String, b: String) -> String: return a if here.distance_to(all[a][1]) < here.distance_to(all[b][1]) else b)
+	if here.distance_to(all[pin][1]) < (34.0 if Touch.on else 24.0): _tap_pin(pin, all[pin][0])
+	elif old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < reach:
 		Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
 		var spot := (here / map.size - Vector2(0.5, 0.5)) * Ground.SIZE * 0.86

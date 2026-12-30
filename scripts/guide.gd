@@ -6,6 +6,7 @@ const CLOSE := 45.0                  ## metres: from here the star flies straigh
 const LEAD := 14.0                   ## metres it keeps ahead of you, half as many again by bicycle
 const HIGH := 2.3                    ## and above the road
 const HERE := 9.0                    ## so near, your own mark has done its work
+const PINS := {"bike": preload("res://art/ui/icons/bicycle.svg"), "home": preload("res://art/ui/icons/house.svg")}
 
 @export var ui: UI
 @export var glow: Texture2D
@@ -29,10 +30,12 @@ var _done := 0.0
 var _wait := 0.0
 var _soon := 0.0
 var _time := 0.0
+var _home := UI.place("tara_ghar")
 
 func _ready() -> void:
 	$Star.draw.connect(_draw_star); $Dust.draw.connect(_draw_dust)
 	small.get_node("Mark").draw.connect(func() -> void: draw_mark(small.get_node("Mark"), Vector2.ZERO))
+	for pin: String in PINS: var on: Control = small.get_node(pin.capitalize()); on.draw.connect(func() -> void: draw_pin(on, Vector2.ZERO, pin, 17.0))
 	Story.step_changed.connect(func(_step: Dictionary) -> void: _wait = 0.0; _news = true)
 
 func _process(delta: float) -> void:
@@ -45,6 +48,10 @@ func _process(delta: float) -> void:
 	_put(small.get_node("Goal"), goal)
 	var mark: Array = Game.flags.get("mark", [])
 	_put(small.get_node("Mark"), Vector3(mark[0], 0.0, mark[1]) if mark else Vector3.INF)
+	var bike := Bike.me.global_position if is_instance_valid(Bike.me) and ui.player.bike == null else Vector3.INF
+	_put(small.get_node("Bike"), bike); var pin: Control = small.get_node("Bike"); var cross: Control = small.get_node("Goal"); pin.position = apart(pin.position, small.size / 2.0, 30.0)
+	if cross.visible: pin.position = apart(pin.position, cross.position + cross.size / 2.0, 34.0)
+	_put(small.get_node("Home"), Vector3.INF if [bike, goal, ui.player.global_position].any(func(there: Vector3) -> bool: return there.distance_to(_home) < 40.0) else _home); small.get_node("Home").position = apart(small.get_node("Home").position, pin.position, 38.0)
 	if _hint and _hint.get("for", 0.0) > 0.0 and _hint.do.any(func(action: String) -> bool: return Input.is_action_pressed(action)):
 		_done += delta
 		if _done > _hint["for"]: _learnt()
@@ -55,7 +62,7 @@ func _input(event: InputEvent) -> void:
 ## Twice a second: what is next, how far it is, and which key you may not know yet.
 func look() -> void:
 	var here := ui.player.global_position
-	thing = Story.find(here)
+	_arrive(here); thing = Story.find(here)
 	if thing: goal = thing.global_position
 	elif Story.step.at: goal = UI.place(Story.step.at)
 	else: goal = ui.nearest_open()
@@ -70,6 +77,16 @@ func look() -> void:
 		_hint = hint; break
 	$Hint.text = "" if Decor.held else _hint.get("touch" if Touch.on else "keys", "")
 
+## The first time you come to a place it tells you its name.
+func _arrive(here: Vector3) -> void:
+	var name_: Label = $"../Place"
+	if ui.mode != "play" or ui.player.frozen or name_.modulate.a > 0.0: return
+	for id: String in Ground.world.places:
+		var p: Array = Ground.world.places[id]
+		if Game.flags.get("been_" + id) or Vector2(p[0] - here.x, p[2] - here.z).length() > 30.0: continue
+		Game.flags["been_" + id] = true; var words: String = ui._map.names[id].get_slice(",", 0); name_.text = words[0].to_upper() + words.substr(1); Sound.play("star_chime", null, -14.0)
+		var show := create_tween(); show.tween_property(name_, "modulate:a", 1.0, 0.8); show.tween_interval(2.6); show.tween_property(name_, "modulate:a", 0.0, 1.2); return
+
 static func metres(far: float) -> String: return "%d m" % snappedi(far, 10)
 
 func _learnt() -> void:
@@ -80,7 +97,7 @@ func _learnt() -> void:
 func _fly() -> void:
 	if _to == Vector3.INF: _there = Vector3.INF; return
 	var here := ui.player.global_position; var flat := Vector2(_to.x - here.x, _to.z - here.z).length()
-	if flat < CLOSE * (1.0 if _lead.way else 1.2) and _dry(here, _to):
+	if flat < CLOSE * (1.0 if _lead.way else 1.2) and dry(here, _to):
 		_lead.way.clear(); _left = flat
 		_there = thing.centre() + Vector3.UP * (1.15 if thing.id.begins_with("talk_") else 0.4) if is_instance_valid(thing) and _to == goal else _to + Vector3.UP * HIGH
 		return
@@ -116,7 +133,7 @@ static func ahead(way: PackedVector3Array, from: Vector3, metres_: float, near :
 		rest += step; on = way[i]
 	return [point, piece, off, rest]
 
-func _dry(from: Vector3, to: Vector3) -> bool:
+static func dry(from: Vector3, to: Vector3) -> bool:
 	for i in range(1, 15): var p := from.lerp(to, i / 15.0); if Ground.water_depth(p.x, p.z) > Player.DEEP: return false
 	return true
 
@@ -179,3 +196,14 @@ func _draw_dust() -> void:
 ## The mark you set yourself, on both maps.
 static func draw_mark(on: Control, at: Vector2) -> void:
 	on.draw_circle(at, 9.0, Color(0.98, 0.95, 0.86), true, -1.0, true); on.draw_circle(at, 6.0, Color(0.13, 0.36, 0.55), true, -1.0, true)
+
+## Never one pin on another: this one moves aside.
+static func apart(at: Vector2, other: Vector2, room: float) -> Vector2:
+	var off := at - other
+	return at if off.length() > room else other + (off.normalized() if off.length() > 1.0 else Vector2.RIGHT) * room
+
+## The bicycle or the house, on both maps; blue round it when it is your mark.
+static func draw_pin(on: Control, at: Vector2, what: String, wide: float, marked := false) -> void:
+	var ink := Color(0.24, 0.14, 0.09)
+	on.draw_circle(at, wide + (5.0 if marked else 2.5), Color(0.13, 0.36, 0.55) if marked else ink, true, -1.0, true); on.draw_circle(at, wide, Color(0.98, 0.95, 0.86), true, -1.0, true)
+	on.draw_texture_rect(PINS[what], Rect2(at - Vector2.ONE * wide * 0.75, Vector2.ONE * wide * 1.5), false, ink)

@@ -24,7 +24,9 @@ func _ready() -> void:
 		if flag.get_slice("_", 0) in ["done", "whole", "room", "swept", "met"]: _keep_soon()
 		if flag == "stove_lit": Sound.mood("home"))
 	Story.step_changed.connect(func(_step: Dictionary) -> void: _keep_soon()); Game.lamp_lit.connect(func(_lamp: int) -> void: _keep_soon())
-	Game.loaded.connect(_fires)
+	Game.loaded.connect(_fires); ui.asked.connect(func(pin: String) -> void:
+		if pin == "bike": fetch_bike()
+		else: _go_home())
 	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep() else "Could not save. Is the disk full?")
 	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep() else "")
 	await _warm()
@@ -69,7 +71,7 @@ func _process(delta: float) -> void:
 	if Game.hour >= 23.8 and ui.mode == "play" and not Game.has_flag("late"):
 		Game.set_flag("late")
 		ui.toast("It is very late. Your bed is warm.")
-
+	for one: Node3D in [bike, player]: if one.global_position.y < Ground.height(one.global_position.x, one.global_position.z) - 3.0: _catch(one)
 	_call_out()
 
 ## People who want something from you say so when you come near.
@@ -100,7 +102,7 @@ func keep() -> bool:
 
 func _new_story() -> void:
 	Game.reset()
-	Story.start()
+	Story.start(); Game.flags["been_landslide"] = true          # you begin beside it: no name before the first hint
 	var road: Array = Ground.world.roads.arrival
 	var from: Array = road[START]
 	var to: Array = road[START + 6]
@@ -137,7 +139,35 @@ func _fires() -> void:
 	Sound.loop("stove", Game.has_flag("stove_lit"), $House/LivingRoom/Stove_.global_position)
 	Sound.loop("kitchen", Game.has_flag("cooking"), $House/Kitchen/Hearth_.global_position)
 
+## Nobody stays under the ground.
+func _catch(who: Node3D) -> void:
+	if who == bike: fetch_bike()
+	elif player.bike == null: player.put(Ways.net.get_point_position(Ways.net.get_closest_point(player.global_position)) + Vector3.UP * 0.3, player.yaw)
+
+## A neighbour pushes the bicycle to the road or path nearest to you: where it stands free, no river lies between, and if there is such a place behind your back.
+func fetch_bike() -> void:
+	var here := player.global_position; var near := []
+	for id in Ways.net.get_point_ids(): var at := Ways.net.get_point_position(id); near.append([at.distance_to(here) + 3.0 * absf(at.y - here.y), id])
+	near.sort()
+	var room := PhysicsShapeQueryParameters3D.new(); room.shape = BoxShape3D.new(); room.shape.size = Vector3(0.7, 0.9, 1.9); room.collision_mask = 1
+	for one: Array in near.slice(0, 40).filter(func(p: Array) -> bool: return not player.camera.is_position_in_frustum(Ways.net.get_point_position(p[1]))) + near:
+		var at := Ways.net.get_point_position(one[1]); var way := (Ways.net.get_point_position(Ways.net.get_point_connections(one[1])[0]) - at) * Vector3(1, 0, 1); var facing := atan2(-way.x, -way.z)
+		for side: float in [1.2, -1.2, 0.0]:          # beside the way rather than on it
+			var spot := at + Vector3(side, 0, 0).rotated(Vector3.UP, facing); spot.y = Ground.height(spot.x, spot.z)
+			room.transform = Transform3D(Basis(Vector3.UP, facing), spot + Vector3.UP * 0.85)
+			if absf(spot.y - at.y) < 0.4 and spot.distance_to(here) > 2.0 and Guide.dry(here, spot) and get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty(): return place_bike(spot + Vector3.UP * 0.1, facing)
+
+func _go_home() -> void:
+	ui.mode = "play"; player.frozen = true
+	await ui.fade(1.0, 1.0)
+	if player.bike: player.get_off()
+	var by: Transform3D = $Bike_home.global_transform; place_bike(by.origin, $Bike_home.rotation.y); player.put(by * Vector3(4.6, 0.1, -3.0), $Bike_home.rotation.y + 2.35)
+	Game.flags.erase("mark"); Game.pass_time(0.5)
+	await get_tree().create_timer(0.8).timeout
+	player.frozen = ui.mode != "play"; ui.fade(0.0, 1.5)
+
 func place_bike(at: Vector3, facing: float) -> void:
+	var mark: Array = Game.flags.get("mark", []); if mark and Vector2(mark[0] - bike.global_position.x, mark[1] - bike.global_position.z).length() < 3.0: Game.flags.mark = [at.x, at.z]          # your mark goes with it
 	bike.global_position = at
 	bike.rotation = Vector3(0, facing, 0)
 	bike.velocity = Vector3.ZERO
@@ -214,8 +244,7 @@ func _sleep() -> void:
 	Game.hour = 6.4
 	Game.set_flag("late", false)
 	Game.set_flag("cooking", false)
-	var gate: Array = Ground.world.roads.arrival[-4]
-	place_bike(Vector3(gate[0], gate[1] + 0.1, gate[2]), 0.8)
+	if bike.global_position.distance_to($Bike_home.global_position) > 35.0: place_bike($Bike_home.global_position, $Bike_home.rotation.y)          # beside the door every morning; in the yard it stays where you left it
 	await get_tree().create_timer(1.2).timeout
 	Sound.play("wake")
 	Sound.mood("home")

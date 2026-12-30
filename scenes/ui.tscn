@@ -114,6 +114,16 @@ shadow_size = 6
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
 
+[sub_resource type="LabelSettings" id="place"]
+font = ExtResource("8")
+font_size = 60
+font_color = Color(1, 0.96, 0.86, 1)
+outline_size = 12
+outline_color = Color(0.05, 0.03, 0.04, 0.7)
+shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 2)
+
 [sub_resource type="LabelSettings" id="cross"]
 font = ExtResource("8")
 font_size = 38
@@ -275,6 +285,18 @@ texture = ExtResource("2")
 expand_mode = 1
 material = SubResource("mm")
 
+[node name="Home" type="Control" parent="Hud/Minimap"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Mark" type="Control" parent="Hud/Minimap"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Bike" type="Control" parent="Hud/Minimap"]
+layout_mode = 0
+mouse_filter = 2
+
 [node name="You" type="TextureRect" parent="Hud/Minimap"]
 layout_mode = 1
 anchor_left = 0.5
@@ -300,9 +322,18 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = "✕"
 
-[node name="Mark" type="Control" parent="Hud/Minimap"]
-layout_mode = 0
+[node name="Place" type="Label" parent="Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500
+offset_top = 180
+offset_right = 500
+offset_bottom = 260
 mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+label_settings = SubResource("place")
+horizontal_alignment = 1
 
 [node name="Saved" type="Label" parent="Hud"]
 layout_mode = 1

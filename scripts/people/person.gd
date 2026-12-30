@@ -92,6 +92,7 @@ var _size := 1.0
 var _has_day := false
 var friend: Person = null          ## whom they talk with
 var _greeted := 0                  ## the day they last greeted you
+var _rung := 0.0                   ## seconds they still look at whoever rang
 var _called := 0.0                 ## seconds they still look at a new lamp
 var _lamp := Vector3.ZERO
 var _waits := -1.0                 ## seconds until they get up and go: not everybody at the stroke of the hour
@@ -398,6 +399,12 @@ func _arrive() -> void:
 	if _face != null: create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, _face), 0.6)
 	arrived.emit(place)
 
+## A bicycle bell: they look up, and wave unless they are on their way or busy with somebody.
+func hear(from: Vector3) -> void:
+	if not visible or pose in ["nap", "lie"] or global_position.distance_to(from) > 16.0: return
+	_rung = 2.6
+	if steps.is_empty() and not talking and not borrowed and _gesture <= 0.0: act("wave", 2.6)
+
 ## People look up when you come near, greet you if they know you, and then go on with what they do: a talk with a friend, a new lamp.
 func _notice(delta: float, player: Node3D, away: float) -> void:
 	if _reaches: look_at_point = _reach_at; return
@@ -405,9 +412,9 @@ func _notice(delta: float, player: Node3D, away: float) -> void:
 	if _has_day and away < 5.0 and _greeted != Game.day and steps.is_empty() and not talking and not borrowed and _gesture <= 0.0 and Game.has_flag("met_" + who):
 		_greeted = Game.day
 		act("wave" if Day.people[who].get("child", false) else "namaste", 2.6)
-	_seek -= delta
+	_seek -= delta; _rung -= delta
 	if _seek < 0.0: _seek = 2.0; _find_friend()
-	if watching or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
+	if watching or _rung > 0.0 or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
 		look_at_point = player.global_position + Vector3(0, 1.55, 0)
 		if (talking or _gesture > 0.0) and steps.is_empty() and pose.get_slice(" ", 0) in ["stand", "chat", "bargain", "namaste", "give", "wave"] and not _before in ["sit", "floor", "eat", "eat_sit", "sip", "sip_squat", "stall", "beads", "warm"]:
 			var way := player.global_position - global_position
