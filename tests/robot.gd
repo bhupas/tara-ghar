@@ -67,14 +67,14 @@ func _along() -> void:
 	for goal: Array in HOUSE.PATH.slice(names.find("arch"), names.find("arch") + 2) + HOUSE.PATH.slice(names.find("foot of the stairs"), names.find("through the thick wall") + 1):
 		var to := Vector3(324.5 + goal[1], 80.91 + goal[2], 116.5 + goal[3]); var tries := 0
 		while Vector2(to.x - player.global_position.x, to.z - player.global_position.z).length() > 0.25 and tries < 900:
-			var way := to - player.global_position; player.yaw = atan2(-way.x, -way.z); Input.action_press("forward"); await get_tree().physics_frame; tries += 1; most = maxf(most, he.global_position.distance_to(player.global_position)); into += int(_in_wall(goal[0]))
+			var way := to - player.global_position; player.yaw = atan2(-way.x, -way.z); Input.action_press("forward"); await get_tree().physics_frame; tries += 1; most = maxf(most, he.global_position.distance_to(player.global_position)); into += int(_in_wall())
 		_true(tries < 900, "you get past him to the " + goal[0])
 	Input.action_release("forward"); await _wait(2.0); var far := he.global_position.distance_to(player.global_position)
 	_true(most < 5.5 and far < 2.6 and absf(he.global_position.y - player.global_position.y) < 0.3, "he goes with you up the stairs into the art room (now %.1f m, never more than %.1f)" % [far, most]); _true(into < 6, "and not through the walls (%d)" % into)
 	player.yaw += PI; await _wait(0.5); await _shot("along")
 	player.yaw = 0.0; await _wait(Kanchha.STAYS); player.put(Vector3(328.4, 80.8, 131.6), PI); await _wait(6.0); _true(he.global_position.y < 81.6 and not he.borrowed, "later he is back at his work downstairs, %s" % he.global_position)
 
-func _in_wall(where: String) -> bool:
+func _in_wall() -> bool:
 	var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = SphereShape3D.new(); ask.shape.radius = 0.1; ask.collision_mask = 1; ask.transform.origin = he.global_position + Vector3.UP * 0.7
 	var hit := main.get_world_3d().direct_space_state.intersect_shape(ask, 1)
 	return not hit.is_empty()

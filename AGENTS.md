@@ -25,6 +25,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 | `bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080` | rides along the roads and names every stutter and its cause |
 | `bash tools/shot.sh run=res://tests/appear.tscn size=1920x1080 quality=0` | how much of the picture changes only because you come one metre nearer: fails when you would see things appear |
 | `bash tools/test.sh feel` | how fast you walk and ride, how gently you set off, and how much the picture trembles meanwhile, in millimetres and points. Run it after any change to `player.gd` or `bike.gd` |
+| `bash tools/test.sh find robot` | nothing gets lost: bicycle, house, you; and the house robot is there when he speaks. `tools/shot.sh run=res://tests/find.tscn shots phone` (or `robot.tscn shots cat_bed`) makes the pictures |
 | `"$GODOT" --path . res://tests/start.tscn` | plays the real start: title, loading, letter, riding off |
 | `bash tools/shot.sh scene=res://scenes/x.tscn cam=x,y,z look=x,y,z hour=18 weather=rain out=name.png` | one screenshot to `build/shots/` (add `gpu=amd` for the integrated chip, `fps=1` to print frame times) |
 | `bash tools/export.sh windows` or `android` | the finished game: `build/TaraGhar/TaraGhar.exe` or `build/TaraGhar.apk` |
