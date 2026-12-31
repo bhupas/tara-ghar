@@ -25,19 +25,64 @@ def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None
         if fruit: d = G.normal(size=(int(q * 5), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .085, fruit, 3, 2) for v in d]        # on the skin of the crown
     shade = M(f'Shade_to{to}_shadowonly'); shade.parts = f.parts; write(name, [t, l, f, shade, solid('Trunk', [((x - w * .5, -.5, z - w * .5), (x + w * .5, h * .4, z + w * .5)) for x, z, w, _, _ in trunks])], reach=3., cell=.16)
 
-def heap(m, p, r, n, one, layers=3):
-    """a pile of n round things on a basket; one(m, place) draws a single one"""
+def leafy(m, p, r, n, size, c, flat=1.):
+    """a plant you can count the leaves of: they grow outwards round a dark middle, folded along the rib, and hang over at the tip"""
+    p, c, up = np.array(p, float), np.array(c), np.array([0, 1., 0]); m.clump(p, r * .66, c * .62, 5, 3, 0, 0, flat)
+    i = np.arange(n) + .5; y = 1 - 1.8 * i / n; a = i * 2.4 + G.random() * 6.28; q = np.sqrt(1 - y * y); o = np.stack([np.cos(a) * q, y, np.sin(a) * q], 1); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1); L = (size * G.uniform(.8, 1.25, n))[:, None]
+    root = p + o * r * [.55, .55 * flat, .55]; out = o * [1, .6, 1] + up * .2; mid = root + out * L * .62 + up * L * .12; tip = root + out * L * 1.05 - up * L * .34
+    t = (y * .5 + .5)[:, None]; k = vary((1, 1, 1), n, .10) * c * (np.array((.66, .78, .88)) * (1 - t) + np.array((1.30, 1.18, .85)) * t); m.quads('leaf', np.stack([root, mid + s * L * .38, tip, mid - s * L * .38], 1), np.clip(np.stack([k * .72, k * 1.05, k * 1.25, k * .95], 1), 0, 1).astype(np.float32), np.repeat((o * .8 + up * .45)[:, None], 4, 1))
+def tops(m, p, d, n, L, w, c, spread=.45):
+    """n long leaves that grow from one point towards d"""
+    p, d = np.array(p, float), np.array(d, float); e = d + G.normal(0, spread, (n, 3)); e /= np.linalg.norm(e, axis=1, keepdims=True); s = np.cross(e, [0, 1., 0]); s /= np.linalg.norm(s, axis=1, keepdims=True) + 1e-6; q = (L * G.uniform(.75, 1.2, n))[:, None]; c = vary(c, n, .14); up = np.array([0, 1., 0])
+    m.quads('leaf', np.stack([p + 0 * e, p + e * q * .6 + s * w + up * q * .12, p + e * q, p + e * q * .6 - s * w + up * q * .12], 1), np.stack([c * 1.5, c, c * 1.1, c * .85], 1), np.broadcast_to(up, (n, 4, 3)))
+def sun(c, low=.62, high=1.14):
+    """light on top, darker below: how a ball of radius one gets its colour"""
+    return lambda v: np.clip(np.array(c) * (low + (high - low) * (v[:, 1:2] * .5 + .5)), 0, 1).astype(np.float32)
+def star(m, p, r, c=(.10, .22, .04)):
+    """the green star where a fruit hung"""
+    a = np.arange(5) * 1.2566 + G.random(); d = np.stack([np.cos(a), 0 * a, np.sin(a)], 1); s = np.stack([-np.sin(a), 0 * a, np.cos(a)], 1) * r * .3; p = np.array(p, float); m.tris('leaf', np.stack([p - s * .8 + [0, r * .22, 0], p + s * .8 + [0, r * .22, 0], p + d * r - [0, r * .12, 0]], 1), c, n=np.broadcast_to([0., 1, 0], (5, 3, 3)))
+def gourd(m, p, r, c):
+    """a pumpkin: eight ribs and a stalk"""
+    c = np.array(c); rib = lambda v: np.abs(np.sin(4 * np.arctan2(v[:, 0], v[:, 2])))[:, None]
+    with m.pen(p[0], p[1], p[2], G.random() * 6, G.normal(0, .08), 0, r):
+        m.lathe('paint', [(.10, 0), (.72, .06), (1, .48), (.90, .92), (.52, 1.16), (.12, 1.10)], lambda v: np.clip(c * (.58 + .44 * rib(v)) * (.78 + .3 * v[:, 1:2]), 0, 1).astype(np.float32), 16, shape=lambda a: .91 + .09 * np.abs(np.sin(4 * a)))
+        m.beam('wood', (0, 1.06, 0), (.07, 1.42, .03), .22, (.20, .22, .07), sides=5, w2=.62, smooth=True)
+def heap(m, p, r, n, one):
+    """a pile of n things on a basket, round a mound of the same in the shade; one(m, place) draws a single one"""
+    c = getattr(one, 'c', None)
+    if c is not None:
+        with m.pen(*p): m.lathe('paint', [(r * 1.02, .0), (r * .82, r * .20), (r * .45, r * .42), (0, r * .48)], np.array(c) * .42, 10)
     for i in range(n): k = i / n; a = i * 2.4; q = r * (1 - k) ** .5; one(m, np.array(p) + [math.cos(a) * q, .02 + r * .5 * k ** .8, math.sin(a) * q])
 def basket(m, p, r=.26, h=.2, c=BAMBOO):
-    """a woven bamboo tray"""
-    with m.pen(*p): m.lathe('cloth', [(0, .02), (r * .7, .02), (r * .74, 0), (r, h), (r * 1.05, h + .02), (r * .95, h), (r * .72, .05), (0, .05)], np.array(c) * 1.1, 12, False); [m.lathe('cloth', [(r * (.74 + .26 * k) + .006, h * k), (r * (.76 + .26 * k) + .012, h * k + .02), (r * (.77 + .26 * k) + .002, h * k + .035)], np.array(c) * .6, 12, False) for k in (.2, .55)]
+    """a round tray of woven bamboo: strips over and under each other, and a bound rim"""
+    c = np.array(c); n, rows = 20, 4; a = np.arange(n + 1) * 2 * math.pi / n; ring = lambda q, y: np.stack([np.sin(a) * q, 0 * a + y, np.cos(a) * q], 1); wall = lambda R: np.concatenate([np.stack([A[:-1], A[1:], B[1:], B[:-1]], 1) for A, B in zip(R[:-1], R[1:])]); k = np.linspace(0, 1, rows + 1)
+    over = np.array([1.22 if (i + j) % 2 else .70 for j in range(rows) for i in range(n)])[:, None]
+    with m.pen(*p):
+        m.quads('cloth', wall([ring(r * (.70 + .30 * q ** .7), h * q) for q in k]), c * over * vary((1, 1, 1), n * rows, .05)); m.quads('cloth', wall([ring(r * (.96 - .28 * q ** 1.4), h * (1 - q) + .02 * q) for q in (0, .5, 1)]), c * np.repeat([[1.05], [.80]], n, 0)); m.lathe('cloth', [(r * .69, .02), (0, .02)], c * .7, 10)
+        m.lathe('cloth', [(r * .99, h - .012), (r * 1.05, h + .004), (r * 1.02, h + .022), (r * .94, h + .010), (r * .95, h - .012)], c * 1.3, n)
 def crop_one(kind):
-    ball = lambda c, r, v=.16: (lambda m, p: m.ball('paint', p + [0, r[1] * .6, 0], np.array(r) * G.uniform(.8, 1.15), vary(c, 1, v)[0], 5, 3))
-    def radish(m, p): a = G.random() * 6.28; d = np.array([math.cos(a), .05, math.sin(a)]); m.beam('paint', p + [0, .03, 0] - d * .02, p + [0, .03, 0] + d * .2, .055, (.72, .66, .60), sides=6, w2=.2); m.leaves(p + [0, .05, 0] - d * G.uniform(.03, .16, (5, 1)), .07, (.10, .22, .04))
-    def chilli(m, p): a = G.random() * 6.28; m.beam('paint', p + [0, .015, 0], p + [math.cos(a) * .085, .02, math.sin(a) * .085], .02, vary((.55, .025, .015), 1, .2)[0], sides=4, w2=.2)
-    def corn(m, p): a = G.random() * 6.28; d = np.array([math.cos(a), 0, math.sin(a)]); m.beam('paint', p + [0, .035, 0] - d * .1, p + [0, .035, 0] + d * .1, .065, vary((.68, .40, .05), 1)[0], sides=6, w2=.6); m.beam('cloth', p + [0, .035, 0] - d * .19, p + [0, .035, 0] - d * .02, .05, (.42, .42, .14), sides=5, w2=1.6, caps=False)
-    def green(m, p): m.leaves(p + G.normal(0, .035, (14, 3)) + [0, .06, 0], .085, (.10, .24, .035)); m.beam('paint', p, p + [0, .05, 0], .045, (.45, .5, .25), sides=5)
-    return dict(potato=(ball((.40, .25, .12), (.05, .036, .042)), .24, 30), mustard=(green, .24, 11), radish=(radish, .20, 13), chilli=(chilli, .22, 80), maize=(corn, .22, 16), pumpkin=(ball((.62, .25, .035), (.15, .11, .15), .1), .24, 4), orange=(ball((.70, .24, .02), (.04, .038, .04), .1), .23, 34), onion=(ball((.42, .12, .13), (.042, .04, .042)), .23, 30), cauliflower=(ball((.72, .68, .52), (.085, .07, .085), .06), .23, 8), tomato=(ball((.55, .04, .02), (.038, .034, .038)), .23, 32), ginger=(ball((.45, .33, .17), (.05, .025, .035)), .22, 26), lemon=(ball((.65, .52, .05), (.032, .03, .04)), .22, 32))[kind]
+    """one of its kind, how wide the heap is, how many lie on it"""
+    def round_(c, r, v=.10, top=False, sides=7, rings=4):
+        def f(m, p):
+            q = np.array(r) * G.uniform(.88, 1.12); k = vary(c, 1, v)[0]
+            with m.pen(p[0], p[1] + q[1] * .7, p[2], G.random() * 6, 0 if top else G.normal(0, .4), G.normal(0, .25)): m.ball('paint', (0, 0, 0), q, sun(k), sides, rings); top and star(m, (0, q[1] * .93, 0), q[0] * .62)
+        f.c = c; return f
+    def onion(m, p):
+        with m.pen(p[0], p[1], p[2], G.random() * 6, G.normal(0, .35), G.normal(0, .35), .042 * G.uniform(.85, 1.15)): k = vary((.46, .13, .14), 1, .12)[0]; m.lathe('paint', [(.12, .05), (.78, .25), (1, .80), (.70, 1.40), (.20, 1.78), (.10, 2.35)], lambda v: np.clip(k * (.66 + .28 * v[:, 1:2]) + np.array((.20, .14, .08)) * np.clip(v[:, 1:2] - 1.5, 0, 1), 0, 1).astype(np.float32), 7)
+    def ginger(m, p):
+        with m.pen(p[0], p[1] + .02, p[2], G.random() * 6): k = vary((.50, .36, .18), 1, .10)[0]; [m.ball('paint', q, w, sun(k), 6, 3) for q, w in (((0, 0, 0), (.055, .026, .030)), ((.045, .008, .025), (.026, .022, .036)), ((-.035, .010, -.024), (.024, .022, .034)))]
+    def flower(m, p):
+        white = (.80, .76, .60); m.ball('paint', p + [0, .062, 0], (.066, .050, .066), sun(white, .6), 7, 3); [m.ball('paint', p + [math.cos(a) * .044, .082, math.sin(a) * .044], .034, sun(white, .72, 1.1), 5, 3) for a in np.arange(5) * 1.2566 + G.random()]
+        for a in np.arange(6) * 1.047: tops(m, p + [math.cos(a) * .035, .005, math.sin(a) * .035], (math.cos(a), .75, math.sin(a)), 1, .115, .034, (.13, .26, .09), .10)
+    def radish(m, p): a = G.random() * 6.28; d = np.array([math.cos(a), .10, math.sin(a)]); e = p + [0, .035, 0]; m.beam('paint', e - d * .05, e + d * .05, .056, (.78, .72, .66), sides=7, smooth=True, caps=False); m.beam('paint', e + d * .05, e + d * .19, .056, (.76, .68, .62), sides=7, w2=.12, smooth=True, caps=False); tops(m, e - d * .045, -d + [0, .5, 0], 5, .17, .030, (.10, .23, .045), .30)
+    def chilli(m, p):
+        a = G.random() * 6.28; d = np.array([math.cos(a), 0, math.sin(a)]); s = np.array([-d[2], 0, d[0]]) * G.choice([-1, 1]); k = vary((.60, .025, .015), 1, .16)[0]; e = p + [0, .016, 0]; f = e + d * .055 + [0, .006, 0]; m.beam('paint', e, f, .026, k * 1.1, sides=5, smooth=True, caps=False); m.beam('paint', f, f + d * .045 + s * .022, .026, k, sides=5, w2=.1, smooth=True, caps=False); m.beam('leaf', e + d * .004, e - d * .026, .028, (.12, .24, .05), sides=4, w2=.3, caps=False)
+    def corn(m, p):
+        a = G.random() * 6.28; d = np.array([math.cos(a), .04, math.sin(a)]); e = p + [0, .036, 0]; k = vary((.74, .45, .05), 1)[0]; m.beam('paint', e - d * .09, e + d * .03, .066, k, sides=8, smooth=True, caps=False); m.beam('paint', e + d * .03, e + d * .115, .066, k * 1.08, sides=8, w2=.35, smooth=True, caps='end'); tops(m, e - d * .17, d + [0, .06, 0], 5, .16, .034, (.36, .40, .13), .20)
+    def green(m, p): a = G.random() * 6.28; d = np.array([math.cos(a), .55, math.sin(a)]); tops(m, p + [0, .02, 0], d, 7, .19, .042, (.10, .25, .04), .38); m.beam('paint', p + [0, .03, 0] - d * .03, p + [0, .03, 0] + d * .06, .034, (.50, .56, .28), sides=6, smooth=True)
+    def pumpkin(m, p): gourd(m, p, .135 * G.uniform(.85, 1.12), vary((.70, .27, .03), 1, .08)[0])
+    chilli.c, onion.c, ginger.c, radish.c, green.c = (.55, .03, .02), (.42, .12, .13), (.45, .33, .17), (.10, .20, .05), (.10, .22, .05)
+    return dict(potato=(round_((.46, .29, .14), (.052, .036, .041)), .24, 24), mustard=(green, .20, 11), radish=(radish, .15, 12), chilli=(chilli, .22, 46), maize=(corn, .20, 14), pumpkin=(pumpkin, .17, 4), orange=(round_((.80, .30, .02), (.044, .041, .044), .08, True), .23, 25), onion=(onion, .23, 21), cauliflower=(flower, .19, 6), tomato=(round_((.66, .05, .02), (.043, .036, .043), .08, True), .23, 25), ginger=(ginger, .21, 16), lemon=(round_((.72, .58, .05), (.034, .032, .045)), .22, 26))[kind]
 def pile(name, kind, tray=True):
     m = M('Pile_to45_noshadow'); one, r, n = crop_one(kind); tray and basket(m, (0, 0, 0), .29, .13); heap(m, (0, .05 if tray else 0, 0), r, n, one); write(name, [m], reach=.8, cell=.04)
 
@@ -48,7 +93,7 @@ def woodpile(): m = M('Wood_to60'); f = M('Far_from60_noshadow'); f.box('paint',
 def tulsi():
     m = M('Tulsi_to70'); m.box('stone', (-.45, -.3, -.45), (.45, .15, .45), (.38, .34, .29), skip='D'); m.box('plaster', (-.3, .15, -.3), (.3, .85, .3), stain(WHITE, .1, .3), .4); m.box('plaster', (-.36, .85, -.36), (.36, .95, .36), CLAY); m.box('paint', (-.09, .4, .29), (.09, .66, .305), DARK); m.beam('paint', (0, .41, .3), (0, .47, .3), .03, (.7, .35, .05), sides=5); m.lathe('earth', [(.24, .95), (0, .97)], (.10, .06, .035), 8)
     for _ in range(7): a, k = G.random(2); m.beam('wood', (0, .95, 0), (math.cos(a * 6.28) * .2 * k, 1.35, math.sin(a * 6.28) * .2 * k), .02, (.12, .09, .05), sides=3, caps=False)
-    bushy(m, (0, 1.38, 0), .3, 50, .075, (.075, .14, .045), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .045, (.8, .35, .02), 4, 2) for a in np.arange(0, 6.28, .6)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
+    leafy(m, (0, 1.38, 0), .27, 80, .12, (.095, .185, .055), .95); [m.ball('paint', (math.cos(a) * .3, .93, math.sin(a) * .3), .045, (.8, .35, .02), 4, 2) for a in np.arange(0, 6.28, .6)]; write('tulsi', [m, solid('Tulsi', [((-.45, -.3, -.45), (.45, 1, .45))])], reach=1.5, cell=.05)
 def laundry():
     m = M('Posts_to70'); c = M('Clothes_to70')
     for x in (-2, 2): m.beam('wood', (x, -.3, 0), (x * 1.02, 1.95, .02), .07, BAMBOO, sides=5)
@@ -110,7 +155,10 @@ def lanterns():
     m = M('Lantern_to90'); hang(m, 0, 0, 0); write('lantern_hanging', [m], ground=None, reach=.6, cell=.04)
 def hang(m, x, y, z):
     """a brass lantern hanging from (x, y, z); its light is 0.3 below"""
-    with m.pen(x, y, z): m.beam('metal', (0, 0, 0), (0, -.1, 0), .012, IRON, sides=3, caps=False); m.lathe('brass', [(.115, -.19), (.13, -.18), (.03, -.1), (0, -.1)], BRASS, 7, False); m.lathe('brass', [(0, -.42), (.1, -.42), (.115, -.4), (.1, -.385), (0, -.385)], BRASS, 7, False); [m.beam('brass', (math.cos(a) * .1, -.4, math.sin(a) * .1), (math.cos(a) * .1, -.18, math.sin(a) * .1), .014, BRASS, sides=3, caps=False) for a in np.arange(.4, 6.5, 1.571)]
+    with m.pen(x, y, z):
+        m.beam('metal', (0, 0, 0), (0, -.09, 0), .012, IRON, sides=3, caps=False); m.lathe('brass', [(.128, -.196), (.136, -.186), (.118, -.160), (.070, -.128), (.030, -.108), (.022, -.092), (0, -.082)], BRASS, 10)
+        m.lathe('brass', [(0, -.425), (.075, -.422), (.112, -.404), (.116, -.390), (.104, -.386), (0, -.390)], BRASS, 10); m.lathe('brass', [(.022, -.388), (.040, -.374), (.046, -.356), (0, -.362)], np.array(BRASS) * .8, 8)
+        [m.beam('brass', (math.cos(a) * .1, -.395, math.sin(a) * .1), (math.cos(a) * .1, -.18, math.sin(a) * .1), .014, BRASS, sides=3, caps=False) for a in np.arange(.4, 6.5, 1.571)]
 def signpost():
     """arms are separate so each junction can point its own way"""
     m = M('Post_to90'); m.beam('wood', (0, -.4, 0), (0, 2.1, 0), .12, W * 1.9, sides=6); m.rock('stone', (0, 0, 0), (.26, .16, .24), STONE, .4, 7, 4); m.beam('wood', (0, 2.1, 0), (0, 2.2, 0), .16, W * 1.4, sides=6, w2=.2); write('signpost', [m, solid('Post', [((-.08, 0, -.08), (.08, 2, .08))])], reach=1., cell=.05)

@@ -76,9 +76,9 @@ class M(Node):
         ends or s.quads(mat, np.stack([A[j], A, B, B[j]], 1), c, np.stack([m[j], m, m, m[j]], 1) if smooth else None)
         if caps: s.tris(mat, np.stack([np.broadcast_to(q, A.shape), B[j], B], 1), c)
         if caps is True: s.tris(mat, np.stack([np.broadcast_to(p, A.shape), A, A[j]], 1), c)
-    def lathe(s, mat, prof, c, sides=12, smooth=True, yaw=0.):
-        """turn a line of (radius, height), bottom to top"""
-        prof = np.array(prof, float); a = np.arange(sides + 1) * 2 * math.pi / sides + yaw; P = np.stack([np.outer(prof[:, 0], np.sin(a)), np.repeat(prof[:, 1:], sides + 1, 1), np.outer(prof[:, 0], np.cos(a))], -1)
+    def lathe(s, mat, prof, c, sides=12, smooth=True, yaw=0., shape=None):
+        """turn a line of (radius, height), bottom to top; shape(angle) pulls the round out of shape, for a spout or the ribs of a pumpkin"""
+        prof = np.array(prof, float); a = np.arange(sides + 1) * 2 * math.pi / sides + yaw; k = 1. if shape is None else shape(a); P = np.stack([np.outer(prof[:, 0], np.sin(a) * k), np.repeat(prof[:, 1:], sides + 1, 1), np.outer(prof[:, 0], np.cos(a) * k)], -1)
         g = np.gradient(prof, axis=0); n = np.stack([np.outer(g[:, 1], np.sin(a)), np.repeat(-g[:, :1], sides + 1, 1), np.outer(g[:, 1], np.cos(a))], -1); f = lambda X: np.stack([X[:-1, :-1], X[:-1, 1:], X[1:, 1:], X[1:, :-1]], 2).reshape(-1, 4, 3)
         s.quads(mat, f(P), c, f(n) if smooth else None)
     def ball(s, mat, p, r, c, sides=8, rings=5, smooth=True):

@@ -90,7 +90,7 @@ func seat(id: String, at: Vector3, yaw: float, parent: Node = null, size := Vect
 
 func lamp(number: int, at: Vector3, parent: Node = null, reach := 8.0, energy := 1.6) -> void:
 	var node: Lamp = add(load("res://scenes/lamp.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE), "Lamp_%d" % number, parent)
-	node.id = number; node.position = at; node.reach = reach; node.energy = energy
+	node.id = number; node.position = at; node.reach = reach; node.energy = energy; node.flame = number > 0 and number < 106          # the last three are machines and stars
 
 ## a lantern with its lamp inside. kind: stone, post
 func lantern(number: int, kind: String, at: Vector3, yaw := 0.0, parent: Node = null) -> void:

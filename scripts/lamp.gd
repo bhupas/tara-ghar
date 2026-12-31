@@ -6,6 +6,7 @@ class_name Lamp extends Node3D
 @export var energy := 1.6
 @export var reach := 8.0
 @export var color := Color(1.0, 0.62, 0.28)
+@export var flame := false        ## stands in an open lantern, where one sees the fire itself
 
 const NEAR := 65.0       ## further away a lamp is only its glow
 
@@ -53,6 +54,8 @@ func _show(amount: float) -> void:
 	light.light_energy = energy * amount
 	glow.visible = amount > 0.0
 	glow.set_instance_shader_parameter("level", amount)
+	$Flame.visible = flame and amount > 0.0
+	$Flame.set_instance_shader_parameter("level", amount)
 	look()
 
 func _over_the_hills() -> float:
