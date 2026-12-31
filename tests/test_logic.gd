@@ -172,14 +172,46 @@ func test_the_game_goes_along_to_another_device() -> void:
 	var strange := FileAccess.open("user://test_strange", FileAccess.WRITE); strange.store_string("a holiday picture, or anything else"); strange.close(); options._chose(true, ["user://test_strange"], 0); check(Game.written().day == 3 and "not a game" in say.text, "a strange file does nothing: " + say.text)
 	var odd := before.duplicate(true); odd.lamps = "all of them"; strange = FileAccess.open("user://test_strange", FileAccess.WRITE); strange.store_var(odd); strange.close(); options._chose(true, ["user://test_strange"], 0); check(Game.written().day == 3 and "not a game" in say.text, "nor one that only looks like ours")
 	options._chose(true, [copy], 0); check(Game.written().day == 3 and "Day 12" in say.text and "Day 3" in say.text, "it asks before a game takes the place of another: " + say.text)
-	options.hide(); options.show(); check(not say.visible and row.get_child(1).text == "Open a copy", "closing the settings is a no")
+	options.hide(); options.show(); check("Day" not in say.text and row.get_child(1).text == "Open a copy", "closing the settings is a no: " + say.text)
 	options._chose(true, [copy], 0); row.get_child(1).pressed.emit()
 	check(Game.written() == before, "one more tap and it is the same game, the painting too"); check(Game.read(Game.save_path + ".before").get("day") == 3, "the one that was here is kept beside it")
 	check(not options.visible and "Day 12" in title.get_node("Buttons/Resume/Under").text, "Continue goes on with it")
 	title.free(); for ending in ["", ".bak"]: DirAccess.remove_absolute(Game.save_path + ending)
 	title = load("res://scenes/title.tscn").instantiate(); add_child(title); options = title.get_node("Options"); title._settings(true); check(not options.get_node("Rows/devices/Parts").get_child(0).visible, "a new device has nothing to copy yet")
 	options._chose(true, [copy], 0); check(Game.written() == before and title.get_node("Buttons/Resume").visible and title.get_node("Buttons/New").theme_type_variation == &"Card", "there it opens at once, and Continue appears"); title.free()
-	for path in [copy, "user://test_strange", Game.save_path + ".before", Game.save_path + ".bak"]: DirAccess.remove_absolute(path)
+	for path in [copy, "user://test_strange", Game.save_path + ".before", Game.save_path + ".bak", Game.save_path + ".copy"]: DirAccess.remove_absolute(path)
+	Game.save_path = Game.save_path
+
+## Two devices and one copy between them, as Google Drive keeps it: whoever stops playing on one goes on where they were on the other.
+func test_the_copy_goes_along_by_itself() -> void:
+	var phone := "user://test_phone"; var laptop := "user://test_laptop"; var copy := "user://test_copy.taraghar"; var was := Game.save_path
+	var plays := func(on: String, day: int, lamps: int) -> void: Game.save_path = on; Game.load_save(); Game.day = day; Game.lamps = range(lamps); Game.save(true); await _aside()
+	var news := func(on: String) -> String: Game.save_path = on; var got := []; Game.looked.connect(func(other: Dictionary) -> void: got.append(Game.weigh(other)), CONNECT_ONE_SHOT); Game.look(); await _aside(); return got[0] if got else "nothing came"
+	Game.save_path = phone; Game.reset(); Game.day = 5; Game.save(true); await _aside(); check(not FileAccess.file_exists(copy), "nobody asked for a copy, there is none")
+	check(Game.copy_to(copy), "once by hand"); await plays.call(phone, 6, 10); check(Game.read(copy).day == 6, "then every time she stops")
+	Game.day = 7; Game.save(); await _aside(); check(Game.read(copy).day == 6, "not at every little save in between: a phone pays for what it sends"); Game.save(true); await _aside()
+	Game.save_path = laptop; Game.reset(); check(Game.twin.is_empty() and Game.bring(Game.read(copy), copy), "the laptop opens it once"); await plays.call(laptop, 9, 20)
+	check(await news.call(phone) == "take", "the phone sees that she went on elsewhere"); Game.bring(Game.read(copy), copy); check(Game.written().day == 9 and await news.call(phone) == "", "takes it, and then there is no more news")
+	await plays.call(phone, 10, 21); Game.save_path = laptop; Game.day = 9; Game.lamps = range(20); Game.give("log"); Game.save(); check(await news.call(laptop) == "ask", "played on both: it asks")
+	await plays.call(phone, 1, 0); Game.save_path = laptop; Game.bring(Game.read(copy), copy); await plays.call(laptop, 12, 30); await plays.call(phone, 1, 0); Game.save_path = phone; Game.bring(Game.read(copy), copy); await plays.call(phone, 1, 0); check(await news.call(laptop) == "ask", "a new story on one never takes the place of the old one by itself")
+	Game.save_path = phone; Game._note({"at": "user://no/such/place.taraghar"}); await plays.call(phone, 2, 1); check(Game.twin.get("lost", false) and Game.written().day == 2, "the copy is out of reach: the game itself is saved all the same"); check(await news.call(phone) == "", "and nothing new comes from there")
+	Game.save_path = laptop; check(Game.twin.at == copy, "each device remembers its place at its next start")
+	for path: String in [phone, laptop]: for ending in ["", ".bak", ".before", ".copy"]: DirAccess.remove_absolute(path + ending)
+	DirAccess.remove_absolute(copy); Game.save_path = was
+
+func _aside() -> void: while Game.busy(): await get_tree().process_frame
+
+## The title does it without a tap.
+func test_continue_goes_on_from_the_other_device() -> void:
+	var copy := "user://test_copy.taraghar"; Game.day = 4; Game.lamps = [1]; Game.save(); Game.copy_to(copy); var other := Game.now(); other.day = 8; other.lamps = range(9); FileAccess.open(copy, FileAccess.WRITE).store_var(other)
+	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); await _aside(); await get_tree().process_frame
+	check(Game.written().day == 8 and "Day 8" in title.get_node("Buttons/Resume/Under").text and not title.get_node("Options").visible, "Continue is the newer one: " + title.get_node("Buttons/Resume/Under").text); title.free()
+	Game.load_save(); Game.give("log"); Game.save(); other.day = 9; FileAccess.open(copy, FileAccess.WRITE).store_var(other)
+	title = load("res://scenes/title.tscn").instantiate(); add_child(title); await _aside(); await get_tree().process_frame; var say: Label = title.get_node("Options/Rows/Say")
+	check(Game.written().day == 8 and title.get_node("Options").visible and "Day 9" in say.text and "Day 8" in say.text, "played on both: it shows both and waits: " + say.text)
+	title.get_node("Options/Rows/devices/Parts").get_child(1).pressed.emit(); check(Game.written().day == 9, "one tap takes the other"); title.free()
+	for path in [copy, Game.save_path + ".before", Game.save_path + ".copy", Game.save_path + ".bak"]: DirAccess.remove_absolute(path)
+	Game.save_path = Game.save_path
 
 func test_ground_knows_the_valley() -> void:
 	var house: Array = Ground.world.house

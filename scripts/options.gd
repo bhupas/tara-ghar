@@ -51,9 +51,10 @@ func _part(parts: HBoxContainer, text: String, does: Callable) -> Button:
 	part.pressed.connect(func() -> void: Sound.play("press"); does.call()); parts.add_child(part)
 	return part
 
-# ---- the game goes along to another device: a file, wherever the player wants it (Google Drive, a stick). The game itself sends nothing
+# ---- the game goes along to another device (scripts/game.gd): the player says once where the copy lies
 
 var _other := {}          ## a story from another device, waiting for your yes because there is one here
+var _from := ""
 var _open: Button
 @onready var _say := Label.new()
 
@@ -61,27 +62,29 @@ func _devices() -> void:
 	var parts := _parts(_line("devices", "devices", "Other device"))
 	var copy := _part(parts, "Save a copy", func() -> void: DisplayServer.file_dialog_show("", "", "Tara Ghar day %d.taraghar" % Game.written().day, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, ["*.taraghar;Tara Ghar"], _took))
 	_open = _part(parts, "", func() -> void:
-		if _other: _bring(_other)
+		if _other: bring(_other, _from)
 		else: DisplayServer.file_dialog_show("", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, ["*.taraghar;Tara Ghar"], _chose))
 	_say.name = "Say"; _say.theme_type_variation = "Plain"; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; $Rows.add_child(_say)
 	_open.visible = not owner is UI          # on the title only: in the middle of a story the one you play would be written over it
-	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("")
+	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("" if Game.twin.is_empty() else "The copy is out of reach. Save it again." if Game.twin.get("lost") else "Every save goes into your copy too.")
 	fresh.call(); visibility_changed.connect(fresh)
 
-func _tell(words: String, other := {}) -> void: _other = other; _open.text = "Replace" if other else "Open a copy"; _say.text = words; _say.visible = words != ""
+func _tell(words: String, other := {}, from := "") -> void: _other = other; _from = from; _open.text = "Replace" if other else "Open a copy"; _say.text = words; _say.visible = words != ""
 
 func _took(ok: bool, files: PackedStringArray, _filter: int) -> void:
-	if ok: _tell("Saved. Start the game there: Settings, Open a copy." if Game.copy_to(files[0]) else "Could not save it there.")
+	if ok: _tell("Saved. From now on every save goes there too.\nStart it on the other device: Settings, Open a copy." if Game.copy_to(files[0]) else "Could not save it there.")
 
 func _chose(ok: bool, files: PackedStringArray, _filter: int) -> void:
 	if not ok: return
-	var other := Game.read(files[0]); var here := Game.written()
+	var other := Game.read(files[0])
 	if other.is_empty(): _tell("This is not a game of Tara Ghar.")
-	elif here: _tell("The copy:  %s\nHere now:  %s" % [Game.short(other), Game.short(here)], other)
-	else: _bring(other)
+	elif Game.written(): ask(other, files[0])
+	else: bring(other, files[0])
 
-func _bring(other: Dictionary) -> void:
-	if Game.bring(other): brought.emit()
+func ask(other: Dictionary, from: String) -> void: _tell("The copy:  %s\nHere now:  %s" % [Game.short(other), Game.short(Game.written())], other, from)
+
+func bring(other: Dictionary, from: String) -> void:
+	if Game.bring(other, from): brought.emit()
 	else: _tell("Could not save. Is the disk full?")
 
 func _switch(line: HBoxContainer, now: bool, does: Callable) -> Switch:

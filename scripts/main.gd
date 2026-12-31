@@ -27,8 +27,8 @@ func _ready() -> void:
 	Game.loaded.connect(_fires); ui.asked.connect(func(pin: String) -> void:
 		if pin == "bike": fetch_bike()
 		else: _go(pin == "home"))
-	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep() else "Could not save. Is the disk full?")
-	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep() else "")
+	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep(true) else "Could not save. Is the disk full?")
+	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep(true) else "")
 	await _warm()
 	if fresh: _new_story()
 	else: _go_on()
@@ -56,9 +56,9 @@ func _warm() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		keep()
+		keep(true)
 		get_tree().quit()
-	elif what == NOTIFICATION_APPLICATION_PAUSED: keep()          # a phone may end the game while something else is in front
+	elif what == NOTIFICATION_APPLICATION_PAUSED: keep(true)          # a phone may end the game while something else is in front
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		var back := InputEventAction.new(); back.action = "pause"; back.pressed = true
 		Input.parse_input_event(back)
@@ -91,12 +91,12 @@ func _is_near(who: String, metres: float) -> bool:
 func _keep_soon() -> void: _saving = maxf(_saving, OFTEN - 3.0)
 
 ## Remembers where you and the bicycle are, and writes everything down.
-func keep() -> bool:
+func keep(stops := false) -> bool:
 	_saving = 0.0
 	if not _playing: return false
 	if $Canvas.visible: Game.flags.draft = $Canvas.picture.save_png_to_buffer()          # what you have painted so far
 	Game.where = {"player": player.stood if player.stood != null else player.global_position, "yaw": player.yaw, "bike": bike.global_position, "bike_yaw": bike.rotation.y, "riding": player.bike != null}
-	if Game.save() == OK:
+	if Game.save(stops) == OK:
 		if not Game.dreaming: ui.saved()
 		return true
 	ui.toast("Could not save. Is the disk full?")

@@ -14,7 +14,7 @@ func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
 	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
-	_saved(); $Buttons/Resume.pressed.connect(_go.bind(false))
+	_saved(); Game.looked.connect(_news); Game.look(); $Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_new)
 	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
 	$Options.brought.connect(func() -> void: _settings(false); _saved(); $Buttons/Resume.grab_focus(); Sound.play("star_chime"))
@@ -61,6 +61,13 @@ func _saved() -> void:
 	var before := Game.written(); $Buttons/Resume.visible = not before.is_empty(); $Buttons/New.theme_type_variation = "Card" if before else "Gold"
 	if before: $Buttons/Resume/Under.text = Game.short(before)
 
+## She has played on another device since.
+func _news(other: Dictionary) -> void:
+	var what := Game.weigh(other)
+	if what == "" or _going and (Main.fresh or what == "ask"): return
+	if what == "take": $Options.bring(other, Game.twin.at)
+	else: _settings(true); $Options.ask(other, Game.twin.at)
+
 ## A new story writes over the old one, so that takes two taps.
 func _new() -> void:
 	var button: Button = $Buttons/New; var words := button.text
@@ -87,12 +94,14 @@ func _go(fresh: bool) -> void:
 
 ## Kitler walks towards the house while the valley gets ready. When he arrives, so do you.
 var _steps := 0.0
+var _waits := 0.0
 func _walk(delta: float) -> void:
 	var progress := []
 	var state := ResourceLoader.load_threaded_get_status(VALLEY, progress)
 	_steps = move_toward(_steps, progress[0] * PAWS if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS else float(PAWS), delta * 10.0)
 	for i in PAWS: $Paws.get_child(i).modulate.a = clampf(_steps - i, 0.0, 1.0) * 0.9
-	if state == ResourceLoader.THREAD_LOAD_LOADED and _steps >= PAWS:
+	_waits += delta
+	if state == ResourceLoader.THREAD_LOAD_LOADED and _steps >= PAWS and (not Game.busy() or _waits > 12.0):          # perhaps a newer game is on its way
 		_going = false
 		var tween := create_tween()
 		tween.tween_property($Fade, "color:a", 1.0, 0.8)
