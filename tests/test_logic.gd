@@ -185,10 +185,12 @@ func test_the_game_goes_along_to_another_device() -> void:
 func test_paintings_take_little_room() -> void:
 	var page := Canvas.new(); page.picture.fill(Canvas.PAPER); page.brush = 3
 	for i in 400: page.colour = i / 40; page._dab(Vector2(i * 37 % 320, i / 40 * 26))
-	var plain := page.picture.save_png_to_buffer(); var small := page.picture.save_webp_to_buffer(true, 0.9); Game.flags.pictures = [small, plain]
+	var plain := page.picture.save_png_to_buffer(); var small := Canvas.small(page.picture); Game.flags.pictures = [small, plain]
 	var again := Canvas.picture_from(small); again.convert(Image.FORMAT_RGBA8); var off: float = page.picture.compute_image_metrics(again, false).mean
 	check(small.size() * 4 < plain.size() and off < 3.0, "%d instead of %d bytes, and it looks the same (%.1f of 255 off)" % [small.size(), plain.size(), off])
-	check(Canvas.framed(1).get_size() == Vector2(Canvas.SIZE) and Canvas.picture_from(plain).get_data() == page.picture.get_data(), "both kinds hang on the wall, the older ones too"); page.free()
+	check(Canvas.framed(1).get_size() == Vector2(Canvas.SIZE) and Canvas.picture_from(plain).get_data() == page.picture.get_data(), "both kinds hang on the wall, the older ones too")
+	seed(1); page.brush = 0; for i in 40000: page.colour = randi() % 12; page._dab(Vector2(randf() * 320, randf() * 240))
+	small = Canvas.small(page.picture); check(small.size() <= Canvas.ROOM and Canvas.MOST * Canvas.ROOM < 1000000, "even a page full of coloured dots takes %d bytes, and all of them together less than a megabyte" % small.size()); page.free()
 
 ## Two devices and one copy between them, as Google Drive keeps it: whoever stops playing on one goes on where they were on the other.
 func test_the_copy_goes_along_by_itself() -> void:
