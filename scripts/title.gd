@@ -104,7 +104,8 @@ func _walk(delta: float) -> void:
 	if state == ResourceLoader.THREAD_LOAD_LOADED and _steps >= PAWS and (not Game.busy() or _waits > 12.0):          # perhaps a newer game is on its way
 		_going = false
 		var tween := create_tween()
-		tween.tween_property($Fade, "color:a", 1.0, 0.8)
+		tween.tween_property($Fade, "color:a", 1.0, 0.8); tween.parallel().tween_property($Fade/Waking, "modulate:a", 1.0, 0.8)
+		tween.tween_interval(0.05)          # one whole picture of it, before nothing moves
 		tween.tween_callback(func() -> void: get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(VALLEY)))
 	elif state == ResourceLoader.THREAD_LOAD_FAILED:
 		_going = false

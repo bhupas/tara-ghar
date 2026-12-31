@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://art/ui/icons/sign_out.svg" id="i_sign_out"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/arrows_clockwise.svg" id="i_arrows"]
 [ext_resource type="Script" path="res://scripts/update.gd" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/waking.tscn" id="waking"]
 
 [sub_resource type="Gradient" id="left"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -323,3 +324,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.06, 0.025, 0.08, 1)
+
+[node name="Waking" parent="Fade" instance=ExtResource("waking")]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1

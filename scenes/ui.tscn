@@ -38,6 +38,7 @@
 [ext_resource type="Texture2D" path="res://art/ui/icons/sign_out.svg" id="i_sign_out"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/sun_horizon.svg" id="i_sun_horizon"]
 [ext_resource type="Texture2D" path="res://art/ui/title/lamp.png" id="i_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/waking.tscn" id="waking"]
 
 [sub_resource type="Gradient" id="gold"]
 offsets = PackedFloat32Array(0, 0.35, 1)
@@ -752,6 +753,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.015, 0.03, 1)
+
+[node name="Waking" parent="Fade" instance=ExtResource("waking")]
+layout_mode = 1
 
 [node name="Menu" type="Control" parent="."]
 layout_mode = 3

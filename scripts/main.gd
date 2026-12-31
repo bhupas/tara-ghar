@@ -12,6 +12,7 @@ static var fresh := true   ## chosen on the title page: a new story, or go on
 
 var _saving := 0.0
 var _playing := false
+var _began := Time.get_ticks_msec()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -52,7 +53,7 @@ func _warm() -> void:
 	for part: Node in was: part.transparency = 0.0
 	for i in 2: await RenderingServer.frame_post_draw
 	for part: Node in was: for i in LIKE.size(): part.set(LIKE.keys()[i], was[part][i])
-	print("warmed up %d kinds" % was.size())
+	print("warmed up %d kinds, %.1f s after the title" % [was.size(), (Time.get_ticks_msec() - _began) / 1000.0])
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -110,16 +111,18 @@ func _new_story() -> void:
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
 	if not player.bike: player.get_on(bike)
-	await Settings.choose(get_tree())
+	await Settings.choose(get_tree()); _awake()
 	var paw: Control = ui.get_node("Letter/Sheet/Paw"); paw.hide()
 	ui.show_letter(Moments.letter(Story.gift, "letter_first"), "There is another letter"); await ui.closed          # the present first, then the story
 	paw.show(); ui.show_letter(); await ui.closed
 	_play()
 	Sound.mood("arrival")
 
+func _awake() -> void: create_tween().tween_property($UI/Fade/Waking, "modulate:a", 0.0, 0.5)
+
 func _go_on() -> void:
 	if not Game.load_save(): _new_story(); return
-	put_back()
+	put_back(); _awake()
 	_play()
 	Sound.mood("home")
 
