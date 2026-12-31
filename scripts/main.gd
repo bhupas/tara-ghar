@@ -131,7 +131,7 @@ func put_back() -> void:
 func _play() -> void:
 	_playing = true
 	Game.clock_runs = true
-	ui.mode = "play"
+	ui.mode = "play"; Story.go_on()
 	ui.fade(0.0, 2.5)
 
 ## The fires you hear are the fires that burn.
@@ -167,7 +167,7 @@ func _go(home: bool) -> void:
 		var by: Transform3D = $Bike_home.global_transform; place_bike(by.origin, $Bike_home.rotation.y); player.put(by * Vector3(4.6, 0.1, -3.0), $Bike_home.rotation.y + 2.35)
 	Game.flags.erase("mark"); Game.pass_time(0.5)
 	await get_tree().create_timer(0.8).timeout
-	player.frozen = ui.mode != "play"; ui.fade(0.0, 1.5)
+	player.frozen = ui.mode not in ["play", "menu"]; ui.fade(0.0, 1.5)
 
 func place_bike(at: Vector3, facing: float) -> void:
 	var mark: Array = Game.flags.get("mark", []); if mark and Vector2(mark[0] - bike.global_position.x, mark[1] - bike.global_position.z).length() < 3.0: Game.flags.mark = [at.x, at.z]          # your mark goes with it
@@ -199,14 +199,14 @@ func _moment(id: String) -> void:
 		"bagh_goats", "bagh_tigers": $Baghchal.play(id.trim_prefix("bagh_"), get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == "hajurba")[0], player, ui)
 		"passenger": $Fishing.passenger()
 		"cook":
-			Game.set_flag("cooking")
+			player.frozen = true; Game.set_flag("cooking")
 			Sound.play("sizzle")
 			await ui.fade(1.0, 1.0)
 			Game.pass_time(0.7)
 			Sound.play("stir")
 			await get_tree().create_timer(1.5).timeout
-			ui.fade(0.0, 1.5)
-			Game.set_flag("cooked")
+			player.frozen = false; ui.fade(0.0, 1.5)
+			Story.run(["take:rice", "take:lentils", "flag:cooked"])          # only now: whoever closes the game before the dinner is there still has the food
 		_: $Moments.play(id, Story._used)
 
 ## Dusk becomes night while you sit; then, for a moment, somebody sits on a stone at the edge of the wood.
@@ -243,7 +243,7 @@ func _sleep() -> void:
 	player.frozen = true
 	Sound.play("sleep")
 	await ui.fade(1.0, 1.6)
-	if Game.hour > 12.0: Game.day += 1
+	if Game.hour >= 6.4: Game.day += 1          # who goes to bed in the morning sleeps until the next one: time never runs back
 	Game.hour = 6.4
 	Game.set_flag("late", false)
 	Game.set_flag("cooking", false)

@@ -150,6 +150,11 @@ func test_broken_save_uses_the_backup() -> void:
 	Game.reset()
 	check(Game.load_save() and Game.count("log") == 1, "the save before the broken one is used")
 
+## The game was ended between putting the old save aside and putting the new one in its place.
+func test_the_title_knows_the_backup() -> void:
+	Game.lamps = [1, 2]; Game.save(); DirAccess.rename_absolute(Game.save_path, Game.save_path + ".bak")
+	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); check(title.get_node("Buttons/Resume").visible, "Go on is there"); title.queue_free(); DirAccess.remove_absolute(Game.save_path + ".bak")
+
 func test_ground_knows_the_valley() -> void:
 	var house: Array = Ground.world.house
 	check(absf(Ground.height(house[0], house[2]) - house[1]) < 0.3, "the house stands on its yard")
@@ -249,6 +254,55 @@ func test_sixteen_dinners() -> void:
 	check(Game.lamps.size() == 21, "21 lamps, not %d" % Game.lamps.size())
 	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
 	Story.moment.disconnect(hear)
+
+## Who closes the game in the middle of a talk hears it again, and what it gives is not lost: without the hinges there is no front door, and no story.
+func test_a_talk_outlives_the_game() -> void:
+	Game.set_flag("step", "forge"); Story.start(); Game.set_flag("forge_lit"); Story.say("kanchha_gift")
+	check(Story.step.id == "door" and Story.talk == Story.talks.forge_done, "Bir has made the hinges")
+	var left := Game.now(); Game.reset(); Story.start(); check(Story.talk.is_empty(), "a new story begins in silence"); Game.be(left); Story.go_on()
+	check(Story.talk == Story.talks.forge_done, "he says it again"); Story.finish_talk(); check(Game.count("hinge") == 2, "and gives you both, not %d" % Game.count("hinge"))
+	check(Story.talk == Story.talks.kanchha_gift, "whoever waited to speak still does"); _listen(); left = Game.now(); Game.be(left); Story.go_on(); check(Story.talk.is_empty() and Game.count("hinge") == 2, "once")
+	Game.set_flag("tomorrow:tihar_3"); Story.new_day(); left = Game.now(); Game.reset(); Game.be(left); Story.go_on(); _listen(); check(Game.has_flag("tihar_night"), "and to go to bed and stop playing does not lose the night of lights")
+	Story.say("kanchha_star"); Story.finish_talk(1); left = Game.now(); Game.be(left); Story.go_on(); check(Story.talk == Story.talks.village_helps, "an answer is remembered too"); _listen(); check(Game.has_flag("village_helps"), "the village helps")
+	Moments._busy = true; Story.say("star_warm"); left = Game.now(); Moments._busy = false; Game.be(left); Story.go_on(); check(Story.talk.is_empty(), "but a big scene begins again as a whole, and not with its last words")
+
+## What was reached but not yet counted when the game was closed counts when it goes on.
+func test_the_last_lamp_counts_after_closing() -> void:
+	Game.set_flag("step", "last_lamp"); Game.lamps = range(1, 108); Story.start(); Game.light(108); var left := Game.now(); Game.be(left); Story.go_on(); _listen()
+	check(Story.step.id != "last_lamp", "it burns, so the story goes on; it stands at " + Story.step.id)
+
+## The wall has three logs a day. Before the stove burns nobody can sleep, so nothing else may take them.
+func test_maya_does_not_take_the_first_logs() -> void:
+	Game.set_flag("door_fell"); Game.set_flag("met_maya"); Game.give("log", 3); check(Story.rule("maya_wood").is_empty(), "first your own stove")
+	Game.set_flag("stove_lit"); check(not Story.rule("maya_wood").is_empty(), "then hers")
+
+## A save in the middle of a list of things to do holds the whole list.
+func test_a_save_is_never_half() -> void:
+	Game.set_flag("step", "page"); Game.set_flag("paw_5"); Game.give("page"); Story.start(); Story.say("asha_happy"); _listen(); await get_tree().process_frame
+	check(Story.step.id == "nook" and Game.written().items.get("cushion", 0) == 1, "her cushion is in the save, or nobody could ever go on")
+
+## Midnight is not a morning: who stays up late still has to sleep.
+func test_midnight_is_no_morning() -> void:
+	for night: Array in [["roof", "saw_cat", "sleep", "maya"], ["evening", "heard_story", "sleep_again", "gift"]]:
+		Game.reset(); Game.set_flag("saw_cat", night[1] == "heard_story"); Game.set_flag("step", night[0]); Story.start(); Game.set_flag(night[1]); check(Story.step.id == night[2], "%s follows, not %s" % [night[2], Story.step.id])
+		Game.hour = 0.5; Game.day = 4; Game.set_flag("late"); Story.advance(); check(Story.step.id == night[2] and Story.talk.is_empty(), "nobody says good morning at midnight")
+		check("moment:sleep" in Story.rule("my_bed").get("do", []), "the bed is ready"); Game.hour = 6.4; Story.new_day(); _listen(); check(Story.step.id == night[3], "then it is morning: " + Story.step.id)
+
+## "Rest until evening" brings you to an evening on which one can sleep.
+func test_after_a_rest_comes_the_night() -> void:
+	Game.set_flag("saw_cat"); Game.set_flag("met_maya"); Game.hour = 12.0; check(Story.rule("my_bed").do == ["moment:rest"], "by day one rests")
+	Game.hour = 18.3; check(Story.rule("my_bed").do == ["moment:sleep"], "in the evening one sleeps")
+
+## Where the star leads to the bed while a big evening is waited for, the bed brings the evening. To sleep would bring the same morning again and again.
+func test_the_bed_brings_the_big_evenings() -> void:
+	for evening: Array in [["day_3", "tihar_night", "diya_1"], ["new_year", "year_ends", "star_seat"], ["last_lamp", "eve_ready", "last_lamp"]]:
+		Game.reset(); for flag: String in ["saw_cat", "met_maya", "heard_story", evening[1]]: Game.set_flag(flag)
+		Game.set_flag("step", evening[0]); Story.start(); Game.hour = 6.4; check(Story.rule("my_bed").do == ["moment:rest"], evening[0] + ": by day one rests")
+		Game.hour = 18.3; check(Story.rule(evening[2]).do.size() > 0 and not "say:last_lamp_wait" in Story.rule(evening[2]).do, "and in the evening it can begin: " + evening[2])
+
+## Kanchha has heard it, whatever you answer.
+func test_kanchha_is_told_once() -> void:
+	for answer in 2: Game.reset(); Game.set_flag("star_found"); Game.set_flag("step", "tell"); Game.lamps = range(1, 60); Story.start(); Story.say("kanchha_star"); Story.finish_talk(answer); _listen(); check(Story.step.id == "rest", "answer %d: he does not ask again; it stands at %s" % [answer, Story.step.id])
 
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")

@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
+	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -122,6 +122,8 @@ func _morning() -> void:
 	var spot := UI.place("tara_ghar") + Vector3(-12, 0, 14); main.place_bike(Vector3(spot.x, Ways.height(spot.x, spot.z) + 0.1, spot.z), 0.0); await _wait(0.3); Story.moment.emit("sleep"); await _wait(6.0)
 	while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
 	_true(_flat(bike.global_position, spot) < 2.0, "but left in the yard it stays where you left it, %s" % bike.global_position)
+	Game.hour = 10.0; var now := Bed.now(); var day := Game.day; Story.moment.emit("sleep"); await _wait(6.0); while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
+	_true(Game.day == day + 1 and Bed.now() > now, "who sleeps at ten in the morning wakes on the next one, and nothing in the field gets younger")
 
 func _names() -> void:
 	var words: Label = ui.get_node("Hud/Place"); Game.flags.erase("been_telescope"); var at := UI.place("telescope"); _put(Vector2(at.x + 12.0, at.z)); await _wait(2.0)
@@ -136,3 +138,36 @@ func _bell() -> void:
 	Game.hour = 12.0; await _wait(0.5); var who: Person = main.get_node("People").villagers.filter(func(one: Person) -> bool: return one.visible and one.steps.is_empty() and one.pose.get_slice(" ", 0) not in ["nap", "lie"])[0]
 	var at := who.global_position + who.global_basis.x * 9.0; _put(Vector2(at.x, at.z)); var way := who.global_position - player.global_position; main.place_bike(player.global_position, atan2(-way.x, -way.z)); player.get_on(bike); who._greeted = Game.day; await _wait(0.5); player.ring(); await _wait(0.2)
 	_true(who.pose.begins_with("wave") and who.look_at_point != null, "%s looks up and waves when you ring (%s)" % [who.who, who.pose]); await _shot("bell"); await _wait(4.0); _true(not who.pose.begins_with("wave"), "and goes on")
+
+func _press(action: String) -> void:
+	for down: bool in [true, false]: var e := InputEventAction.new(); e.action = action; e.pressed = down; Input.parse_input_event(e); await _wait(0.1)
+
+## Pausing or looking at the map in the wrong moment: nobody speaks to a wall, and a scene keeps you until it is over.
+func _interrupted() -> void:
+	if player.bike: player.get_off()
+	ui.mode = "play"; Story.start(); var free := func() -> bool: return ui.mode == "play" and not player.frozen and not ui.get_node("Talk").visible
+	for page: String in ["pause", "notebook"]:
+		await _press(page); _true(ui.mode in ["menu", "book"], "%s opens" % page); Story.say("kanchha_gift"); await _wait(0.2)
+		if ui.mode == "menu": await _press(page)
+		_true(ui.mode == "talk", "whoever began to speak during %s can be heard to the end (%s)" % [page, ui.mode])
+		for i in 8: await _press("use"); await _wait(0.1)
+		_true(free.call(), "and then you walk on (%s)" % ui.mode); if not free.call(): ui.mode = "talk"; Story.finish_talk()
+	player.frozen = true; await _press("notebook"); _true(ui.mode == "play", "no notebook in a scene"); ui.mode = "play"
+	player.frozen = true; await _press("pause"); await _press("pause"); _true(ui.mode == "play" and player.frozen, "after a pause the scene still holds you")
+	await _press("pause"); main.get_node("Moments")._over(); await _press("pause"); _true(free.call(), "and when it ended in between, you are free")
+	Game.set_flag("stove_lit"); ui.mode = "book"; ui.asked.emit("home"); await _wait(0.2); await _press("pause"); await _wait(2.5); await _press("pause"); await _wait(0.5); _true(free.call(), "home during a pause, and free")
+
+## Going on with a saved game: what is in the bag is not news, and a dinner that was not finished is still in the bag.
+func _kept() -> void:
+	var toasts := ui.get_node("Hud/Toasts"); var state := Game.now(); state.items = {"radish": 5, "rice": 1, "lentils": 1}; state.flags.cooked = false; state.flags.step = "live"; Game.be(state); main.put_back(); await _wait(0.2)
+	Game.take("radish"); var said: String = toasts.get_child(-1).text; _true(said == "-1 radish", "one radish less is one less, not '%s'" % said)
+	Story.run(Story.rule("kitchen_hearth").do); await _wait(1.2); var half := Game.now(); _true(half.items.rice == 1 or Game.has_flag("cooked"), "the rice is not gone before the dinner is there")
+	_true(player.frozen, "and you stay with the pot"); await _wait(3.0); _true(Game.has_flag("cooked") and Game.count("rice") == 0 and Game.count("lentils") == 0 and not player.frozen, "then it is eaten (%s, frozen %s)" % [Game.items, player.frozen])
+
+## A scene may put you on a seat. When it is over you stand up and walk away, also if the game was closed meanwhile.
+func _seats() -> void:
+	for id: String in ["star_seat", "front_step", "star_view"]:
+		main.get_node("Moments")._seat(id, Vector3.ZERO); await _wait(0.3); var there := player.global_position; player.stand_up(true); await _wait(0.5); var most := 0.0
+		for i in 8:
+			player.put(there, i * PI / 4.0); await _wait(0.3); var from := player.global_position; Input.action_press("forward"); await _wait(1.0); Input.action_release("forward"); most = maxf(most, _flat(from, player.global_position))
+		_true(most > 0.9 and absf(player.global_position.y - there.y) < 3.0, "from %s you can walk away (%.1f m in a second)" % [id, most])

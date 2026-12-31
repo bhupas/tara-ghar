@@ -46,7 +46,7 @@ func play(id: String, used: Interactable) -> void:
 
 ## Twice a second: does something begin by itself? And where should he be?
 func _look() -> void:
-	_calm = 0 if _busy or ui.mode != "play" else _calm + 1
+	_calm = 0 if _busy or ui.mode != "play" or player.frozen else _calm + 1          # frozen: you fall asleep, or somebody shows you something
 	if not _calm: return
 	_cat(); _put_wishes()
 	if _calm > 20 and Game.day > 1 and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
@@ -81,7 +81,7 @@ func _begin() -> void:
 	create_tween().tween_property($"../UI/Hud", "modulate:a", 0.0, 0.7)
 
 func _over() -> void:
-	_busy = false; player.frozen = ui.mode != "play"
+	_busy = false; player.frozen = ui.mode not in ["play", "menu"]
 	create_tween().tween_property($"../UI/Hud", "modulate:a", 1.0, 1.0)
 
 func _person(who: String) -> Person:
@@ -91,7 +91,7 @@ func _person(who: String) -> Person:
 func _seat(id: String, look: Vector3) -> void:
 	var thing: Interactable = get_tree().get_nodes_in_group("seats").filter(func(one: Node) -> bool: return one is Interactable and one.id == id)[0]
 	if player.bike: player.get_off()
-	player.put(thing.global_position, 0.0); player.sit(thing)
+	player.put(thing.to_global(Vector3(0, 0.1, 0.7)) if id == "star_seat" else thing.global_position, 0.0); player.sit(thing)          # beside the ladder: under it the roof would hold you for ever
 	if player._climbing: player._climbing.kill()
 	var eyes: Node3D = thing.get_node("Eyes"); player._seat_eyes = eyes.global_transform
 	var to := eyes.global_position.direction_to(look)

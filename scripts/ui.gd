@@ -69,14 +69,15 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 	$Hud/Prompt.text = "" if Decor.held else "      ".join(said)
 
 func _set_mode(value: String) -> void:
-	mode = value
+	if value == "play" and Story.talk: value = "talk"          # somebody began to speak behind the menu, the notebook or a game
+	var held := mode == "menu" and player and player.frozen; mode = value
 	$Hud.visible = value in ["play", "talk"]
 	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
-	if player: player.frozen = value != "play"
+	if player and value != "menu": player.frozen = value != "play" or held          # a pause does not let you out of a scene
 	Settings.rest(value in ["book", "letter", "menu"])
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
@@ -92,7 +93,7 @@ func _input(event: InputEvent) -> void:
 			"play", "talk", "game": _before = mode; mode = "menu"
 			"menu": mode = _before
 			"book": mode = "play"
-	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
+	elif event.is_action_pressed("notebook") and (mode == "book" or mode == "play" and not player.frozen):
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
@@ -130,7 +131,7 @@ func _on_talk(talk: Dictionary) -> void:
 	if talk.is_empty():
 		if mode == "talk": mode = "play"
 		return
-	if mode == "play": mode = "talk"
+	if mode in ["play", "book"]: mode = "talk"
 	_lines = talk.lines.duplicate()
 	_show_line()
 
@@ -459,6 +460,7 @@ func _explore(here: Vector2) -> void:
 	Game.flags["seen"] = _seen.get_data()
 
 func _load_seen() -> void:
+	_had = Game.items.duplicate()          # what is in the bag already is not news
 	if Game.flags.get("seen") is PackedByteArray and Game.flags.seen.size() == 64 * 64:
 		_seen = Image.create_from_data(64, 64, false, Image.FORMAT_L8, Game.flags.seen)
 	else: _seen.fill(Color.BLACK)
