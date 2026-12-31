@@ -267,6 +267,9 @@ func _tigers_and_goats() -> void:
 		await _press()
 	await _until(func() -> bool: return main.ui.mode == "talk", 20.0, "he has something to say")
 	await _check("bagh_played"); _true(Game.flags.get("bagh_lost", 0) == 1 and Game.clock_runs and not player.seat, "one game lost, and up again")
+	Story.moment.emit("bagh_goats"); await _until(func() -> bool: return board._turn, 12.0, "once more"); await _press(); await _until(func() -> bool: return not board._turn, 3.0, "his turn")
+	for i in 2: await _press("jump")
+	await _until(func() -> bool: return main.ui.mode != "game", 6.0, "one may get up while he thinks"); _true(Game.flags.get("bagh_lost", 0) == 1, "and has not lost by it"); await _listen(); await _wait(1.0)
 
 ## The clock at once, as after sleeping.
 func _at(hour: float) -> void: await _listen(); Game.hour = hour; Game.loaded.emit(); await _wait(1.0)

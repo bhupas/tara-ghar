@@ -30,6 +30,7 @@ var _from := -1                         ## the piece you have lifted
 var _pointer := Vector2(2, 2)
 var _lifted := false                    ## just now, by the finger that is still down
 var _going := 0.0                       ## seconds in which a second press gets you up
+var _up := false                        ## you are getting up, as soon as his hand is off the board
 
 func place(i: int) -> Vector3: return Vector3((i % 5 - 2) * STEP, TOP, (i / 5 - 2) * STEP)
 
@@ -63,6 +64,7 @@ func play(side: String, person: Person, player: Player, screen: UI) -> void:
 	_remember(end)
 
 func _play() -> String:
+	_up = false
 	while game.winner() == "":
 		var move: Vector2i
 		_turn = game.goats_turn == (yours == "goats")
@@ -72,7 +74,7 @@ func _play() -> String:
 			ring.visible = false; dots.visible_instance_count = 0
 			await _wait(randf_range(0.7, 1.6))
 			move = game.think(clampi(1 + Game.flags.get("bagh_won", 0) - Game.flags.get("bagh_lost", 0), 1, 3))        # he wakes up when you win
-		if move == UP: return ""
+		if move == UP or _up: return ""
 		var stuck := game.stuck_tigers()
 		var goats := not game.goats_turn; var your_move := goats != (yours == "goats"); var over := game.play(move)
 		await _move(move, over, your_move)
@@ -210,8 +212,9 @@ func _process(delta: float) -> void:
 	if yours == "" or ui.mode != "game": return
 	_going -= delta
 	if Input.is_action_just_pressed("jump") and game.winner() == "":
-		if _going > 0.0: chosen.emit(UP)
-		elif _turn: _going = 4.0; _say("going")
+		if _going <= 0.0: _going = 4.0; _say("going")
+		elif _turn: chosen.emit(UP)
+		else: _up = true
 	if not _turn: return
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if stick: _pointer = (_pointer + stick * delta * 5.0).clamp(Vector2(-0.4, -0.4), Vector2(4.4, 4.4)); _look()
