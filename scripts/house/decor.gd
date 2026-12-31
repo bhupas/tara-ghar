@@ -121,7 +121,9 @@ func put() -> void:
 ## One pot is one part of one room: the wall, or the band below it.
 func _paint() -> void:
 	var all: Dictionary = Game.flags.get("walls", {}).duplicate(true); var part := "wall" if _at.y > house.to_global(_side.inner.position).y + 0.1 + Home.data.band else "band"
-	all.get_or_add(String(_side.name), {})[part] = held.trim_prefix("lime_"); Game.set_flag("walls", all)
+	var walls: Dictionary = all.get_or_add(String(_side.name), {})
+	if walls.get(part) == held.trim_prefix("lime_"): return          # a second tap wastes no pot
+	walls[part] = held.trim_prefix("lime_"); Game.set_flag("walls", all)
 	get_tree().call_group("hands", "act", "paint"); Sound.play("glass_wipe", _at); Game.take("decor_" + held)
 	if Game.count("decor_" + held) < 1: drop()
 
