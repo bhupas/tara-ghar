@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _things(); await _again(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
+	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -53,6 +53,15 @@ func _things() -> void:
 	Game.flags.erase("mark"); tap.call(); _true(not fish.call().open and "later" in _note(), "without a rod it opens later: " + _note()); tap.call(); _true("mark" not in Game.flags, "a second tap takes the mark away")
 	Game.flags.has_rod = true; tap.call(); _true(fish.call().open and " m away" in _note(), "with a rod it says how far: " + _note()); ui.get_node("Hud/Guide").look()
 	_true(_flat(ui.get_node("Hud/Guide")._to, UI.place("fishing_beach")) < 1.0, "the star leads there"); map.get_node("Marks").queue_redraw(); await _shot("things"); Game.flags.erase("has_rod"); Game.flags.erase("mark")
+	var look: LabelSettings = ui.get_node("Book/Page/Note").label_settings; for row: Dictionary in ui._map.things: for line: String in [ui._map.do % [row.words, "1840 m"], ui._map.later % row.words, "%s. %s" % [row.words, ui._map.place_click]]:
+		_true(look.font.get_string_size(line, 0, -1, look.font_size).x < ui.get_node("Book/Page/Note").size.x, "too long for one line: " + line)
+	var asked := []; var hear := func(what: String) -> void: asked.append(what)
+	var beach := UI.place("fishing_beach"); Game.flags.has_rod = true; Game.flags.stove_lit = true; Game.flags.been_fishing_beach = [beach.x, beach.y, beach.z]
+	var were := ui.asked.get_connections().map(func(one: Dictionary) -> Callable: return one.callable); for one: Callable in were: ui.asked.disconnect(one)
+	ui.asked.connect(hear)
+	tap.call(); _true("again" in _note() and asked.is_empty(), "where you have been, it says what the next tap does: " + _note()); tap.call(); _true(asked == ["place"], "and the next tap takes you there")
+	ui.asked.disconnect(hear); for one: Callable in were: ui.asked.connect(one)
+	for flag: String in ["stove_lit", "has_rod", "been_fishing_beach", "mark"]: Game.flags.erase(flag)
 	var key := InputEventAction.new(); key.action = "jump"; key.pressed = true; Input.parse_input_event(key); await _wait(0.1)
 	_true(ui.things().is_empty() and "Show" in ui.get_node("Book/Page/Things").text, "the jump key hides them"); _true(ui.pins().size() == 2 and ui.mode == "book", "house and bicycle stay"); await _shot("things_hidden")
 	Settings.values.things = true; Settings.read(); _true(not Settings.values.things, "and it is remembered")
@@ -72,6 +81,24 @@ func _again() -> void:
 	_true(_flat(player.global_position, UI.place("tara_ghar")) < 20.0 and _flat(bike.global_position, player.global_position) < 6.0, "you are at home, %s, and so is the bicycle, %s" % [player.global_position, bike.global_position])
 	_true(ui.mode == "play" and not player.frozen and ui.get_node("Fade").color.a < 0.05 and "mark" not in Game.flags, "awake, free and without the mark (%s)" % ui.mode); _true(Game.hour > hour + 0.4, "it took a while"); await _shot("home")
 	player.get_on(bike); player.get_off(); _true(player.global_position.y > 80.0, "and one can get on and off there")
+
+## Tap a place where you have been twice and you are there. A place you have never seen you must find yourself.
+func _trips() -> void:
+	var temple := UI.place("temple"); var map: Control = ui.get_node("Book/Page/Map"); var tap := func(at: Vector3) -> void: ui.tap_book(map.get_global_transform() * ui._on_map(Vector2(at.x, at.z))); await _wait(0.1)
+	_put(Vector2(430, -300)); ui._seen.fill(Color.BLACK); Game.flags.erase("been_temple"); ui.mode = "book"; await _wait(0.2); await tap.call(temple); _true("again" not in _note(), "a place where you have not been only gets the star: " + _note())
+	await tap.call(temple); _true("mark" not in Game.flags and ui.mode == "book", "and the second tap takes the mark away")
+	ui.mode = "play"; _put(Vector2(temple.x + 14.0, temple.z + 9.0)); await _wait(0.5)
+	while ui.get_node("Hud/Place").modulate.a > 0.0: await _wait(0.2)          # one name at a time
+	await _wait(1.0); var was := player.global_position; _put(Vector2(430, -300)); ui.mode = "book"; await _wait(0.2)
+	await tap.call(temple); _true("again" in _note(), "one you know says what the next tap does: " + _note()); await _shot("trip_note")
+	await tap.call(UI.place("market")); _true(ui._marked(Vector2(UI.place("market").x, UI.place("market").z)), "a tap on another place moves the mark and does not send you off"); await tap.call(temple); await tap.call(temple); await _wait(4.0)
+	_true(_flat(player.global_position, was) < 1.0 and absf(player.global_position.y - was.y) < 0.6 and _flat(bike.global_position, was) < 30.0, "you stand where you stood, %s, not %s, the bicycle %.0f m from you" % [was, player.global_position, _flat(bike.global_position, was)])
+	_true(ui.mode == "play" and not player.frozen and ui.get_node("Fade").color.a < 0.05 and "mark" not in Game.flags, "awake, free and without the mark (%s)" % ui.mode); await _shot("trip")
+	var space := main.get_world_3d().direct_space_state; ui._seen.fill(Color.WHITE)
+	for home: Dictionary in Ground.world.homes:
+		if home.id not in ui._map.names: continue
+		var spot := ui.stood(Vector2(home.x, home.z)); player.put(spot + Vector3.UP * 0.3, 0.0); await _wait(0.4); var here := player.global_position; _true(_flat(here, Vector3(home.x, 0, home.z)) < 30.0 and Ground.water_depth(here.x, here.z) < 0.1, "%s: on dry ground near the house, %s" % [home.id, here])
+		var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = CapsuleShape3D.new(); ask.shape.radius = 0.28; ask.shape.height = 1.4; ask.transform.origin = here + Vector3.UP * 0.95; ask.collision_mask = 1; _true(space.intersect_shape(ask, 1).is_empty(), "%s: and in nothing" % home.id)
 
 ## From all over the valley, on the roads and far from them: it stands free, on dry ground, where one can walk to.
 func _everywhere() -> void:

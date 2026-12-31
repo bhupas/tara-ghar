@@ -55,6 +55,7 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   On the glass a thumb is a small picture: `*stick`, `*up`, `*down`, `*sides`, `*look`, `*tap` in `data/keys.json`.
 - **Few words.** A goal has at most 45 letters, a hint one or two keys and a word each: the star shows the way and the picture says the rest. `test_few_words` watches the goals. Stories and letters may take their time.
 - **Lists:** an answer with a `price` in a talk makes the whole list a shop: a number stands at the right with a coin, words ("3 / 8") without one. The market, the crate and the wishes use it (`UI._show_line`).
+- **Things to do on the map:** the rows under `things` in `data/map.json`: `at` a place (or `spot` [x, z]), `icon` in `art/ui/icons`, `when` as in `data/story.json`, `words`. A new row is all it takes (`UI.things()`); test: `tests/find.gd`.
 - **The star** (`scripts/guide.gd`) flies ahead along `Ways.route` to your own mark on the map, or else to the goal of the story. At the edge of the picture it waits with an arrow. Tapping it turns you to it, tapping a thing walks there and uses it (`Player.go_to`).
 - **Round buttons on the glass** (`Touch._buttons`) are only there while they do something: what you look at names the big one (Talk, Light, Take), Sprint, Jump or Hop and Bell come
   while the stick is pushed and fade out after it. Each has its own place, so none changes under a thumb. Sprint counts only together with the stick and ends with it: nothing on the glass moves you by itself.

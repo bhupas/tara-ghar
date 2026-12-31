@@ -2,7 +2,7 @@ extends Node3D
 ## Everybody who lives here. Nobody moves by themselves: this script moves the bones of those you see and nobody else. In each
 ## frame one pose at most is worked out anew, for whoever has waited longest for how near they are; the others show the next
 ## picture of a loop that was recorded while the game loaded. Whoever you do not see only decides where to go.
-## It also keeps the village road alive: whoever has the place "road" in the timetable is sent to where you are going to be,
+## It also keeps every road alive: whoever has the place "road" in the timetable is sent to where you are going to be,
 ## never while you look.
 
 const MOVES := 60.0                      ## metres: farther away nobody takes a step
@@ -14,7 +14,8 @@ const LANE := 140.0                      ## metres from you: nearer than this th
 const UNSEEN := 95.0                     ## farther than this somebody may change places
 
 var road: PackedVector3Array = []        ## the village road: the valley road wherever homes are near
-var spots: Array[Transform3D] = []       ## places beside it where somebody can work, facing the road
+var spots: Array[Transform3D] = []       ## places beside this and every other road where somebody can work, facing the road
+var _close: Array[Transform3D] = []      ## those near you
 var villagers: Array[Person] = []
 var all: Array[Puppet] = []
 var birds: Array[Bird] = []
@@ -65,17 +66,18 @@ func set_quality(quality: int) -> void:
 	for bird in birds: bird.shade(_shadows)
 
 func _find_spots() -> void:
+	for line: Array in Ground.world.roads.values(): _beside(line, line == Ground.world.roads.valley)
+func _beside(line: Array, valley: bool) -> void:
 	var gone := APART
 	var side := 1.0
-	var line: Array = Ground.world.roads.valley
 	for i in range(1, line.size() - 1):
 		var here := Vector3(line[i][0], line[i][1], line[i][2])
-		if not Ground.world.homes.any(func(h: Dictionary) -> bool: return Vector2(h.x - here.x, h.z - here.z).length() < 66.0): continue
-		road.append(here)
+		var village: bool = valley and Ground.world.homes.any(func(h: Dictionary) -> bool: return Vector2(h.x - here.x, h.z - here.z).length() < 66.0)
+		if village: road.append(here)
 		gone += here.distance_to(Vector3(line[i - 1][0], line[i - 1][1], line[i - 1][2]))
 		if gone < APART: continue
 		var along := Vector3(line[i + 1][0] - line[i - 1][0], 0, line[i + 1][2] - line[i - 1][2]).normalized()
-		for off: float in [5.0, -5.0, 6.5, -6.5, 3.6, -3.6]:
+		for off: float in [5.0, -5.0, 6.5, -6.5, 3.6, -3.6, 2.7, -2.7] if village else [2.7, -2.7, 2.3]:          # outside the village at the edge of the road: trees and walls stand beside it
 			var p := here + along.cross(Vector3.UP) * off * side
 			p.y = Ways.height(p.x, p.z)
 			if absf(p.y - here.y) > 1.4 or Ground.normal(p.x, p.z).y < 0.93 or Ground.water_depth(p.x, p.z) > 0.0: continue
@@ -174,7 +176,7 @@ func _look_after_road() -> void:
 		_way = (here - _was).normalized() if here.distance_to(_was) < 20.0 else Vector3.ZERO
 		_was = here
 		ahead = here + _way * 45.0
-		_to_look_after = villagers.size()
+		_to_look_after = villagers.size(); _look_round(here)
 	while _to_look_after > 0:
 		_to_look_after -= 1
 		if _find_work(villagers[_to_look_after], here, false): return
@@ -182,8 +184,10 @@ func _look_after_road() -> void:
 func _fill_road(at_once: bool) -> void:
 	var you := all[0]._player()
 	if you == null: return
-	_was = you.global_position; _way = Vector3.ZERO; ahead = _was
+	_was = you.global_position; _way = Vector3.ZERO; ahead = _was; _look_round(_was)
 	for one in villagers: _find_work(one, _was, at_once)
+
+func _look_round(here: Vector3) -> void: _close = spots.filter(func(s: Transform3D) -> bool: return here.distance_to(s.origin) < 130.0)
 
 ## Sends somebody who is "on the road" to the emptiest place near you that you cannot see being filled. False: nothing to do here.
 func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
@@ -192,8 +196,8 @@ func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
 	if one.on_road and not at_once and (away < 34.0 or (away < UNSEEN and one.seen(one.global_position))): return away >= 34.0
 	var best := -1
 	var best_score := -1e9
-	for i in spots.size():
-		var spot := spots[i].origin
+	for i in _close.size():
+		var spot := _close[i].origin
 		var far := here.distance_to(spot)
 		if far > 125.0 or (not at_once and far < 45.0): continue
 		var pull := ahead.distance_to(spot) * 0.6
@@ -202,7 +206,7 @@ func _find_work(one: Person, here: Vector3, at_once: bool) -> bool:
 		for other in villagers:
 			if other != one and other.visible: room = minf(room, other.global_position.distance_to(spot))
 		if room > 5.0 and room - pull > best_score and (at_once or far > 62.0 or not one.seen(spot)): best_score = room - pull; best = i
-	if best >= 0 and (at_once or not one.on_road or away > here.distance_to(spots[best].origin) + 12.0): one.work_at(spots[best])
+	if best >= 0 and (at_once or not one.on_road or away > here.distance_to(_close[best].origin) + 12.0): one.work_at(_close[best])
 	return true
 
 ## Then whoever walks the lane past the tea shop walks the road where you are.

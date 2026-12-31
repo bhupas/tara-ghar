@@ -44,11 +44,11 @@ void vertex() {
 	if (rows > 0.5 && kind.r > 0.5) root.x = floor(root.x * 2.5 + 0.5) * 0.4;
 	float r1 = dice(root); float r2 = dice(root + 31.7);
 	float road = road_from(way_map, uv, way.r); float path = way.g * 6.0;
-	float beside = max(smoothstep(6.0, 3.6, road), smoothstep(3.6, 1.4, path));
+	float beside = max(smoothstep(5.4, 3.0, road), smoothstep(3.6, 1.4, path));
 	float slow = textureLod(noise, root * patch_size, 0.0).g;
 	float grows = mix(mix(likes.x, likes.y, kind.b), likes.z * step(0.1, way.a), kind.r);
 	grows = max(grows, likes.w * beside * (1.0 - kind.r)) * smoothstep(patches.x - 0.03, patches.x + 0.03, slow) * smoothstep(patches.y + 0.03, patches.y - 0.03, slow);
-	grows *= step(2.7 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35);
+	grows *= step(1.9 + 0.5 * r2, road) * step(room + 0.35 * r2, path) * step(way.b, 0.35);
 	ivec2 q = ivec2(floor(root - vec2(311.0, 92.0)));
 	if (q.x >= 0 && q.y >= 0 && q.x < 12 && q.y < 10) {
 		int n = q.y * 12 + q.x; ivec4 part = dug * ivec4(equal(ivec4(n / 30), ivec4(0, 1, 2, 3)));          // some drivers cannot look up dug[n / 30]

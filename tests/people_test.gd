@@ -415,9 +415,12 @@ func test_the_road_is_alive() -> void:
 	rider.add_child(eyes)
 	eyes.make_current()
 	Game.day = 5
-	var road: Array = people.road
-	check(road.size() > 60, "there is a village road")
-	for hour: float in [6.2, 7.5, 10.2, 12.0, 14.0, 15.5, 16.4, 17.5, 19.4]:
+	check(people.road.size() > 60, "there is a village road")
+	var far := func(name: String, from: int, to: int) -> Array: return (Ground.world.roads[name] as Array).slice(from, to).map(func(p: Array) -> Vector3: return Vector3(p[0], p[1], p[2]))
+	var rides := [6.2, 7.5, 10.2, 12.0, 14.0, 15.5, 16.4, 17.5, 19.4].map(func(h: float) -> Array: return [h, Array(people.road), 70.0, "the village"])
+	rides += [[9.0, far.call("ring", 0, 260), 90.0, "the south"], [15.5, far.call("ring", 1000, 1300), 90.0, "the forest in the east"], [16.6, far.call("arrival", 40, 200), 90.0, "the road you came"]]
+	for ride: Array in rides:
+		var hour: float = ride[0]; var road: Array = ride[1]
 		Game.hour = hour
 		rider.global_position = road[0]
 		for one: Person in people.villagers: one._be_there()
@@ -436,8 +439,8 @@ func test_the_road_is_alive() -> void:
 					if one.visible: near = minf(near, one.global_position.distance_to(rider.global_position))
 				if near > 40.0: alone += 2.5
 				if near > worst: worst = near; where = rider.global_position
-		print("  %4.1f h: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, worst, where, alone])
-		check(worst < 70.0 and alone < (60.0 if hour > 19.0 or hour == 12.0 else 30.0), "somebody is near at %.1f h" % hour)      # at noon the upper road is quiet until people live in the empty houses
+		print("  %4.1f h, %s: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, ride[3], worst, where, alone])
+		check(worst < ride[2] and alone < (60.0 if hour > 19.0 or hour == 12.0 else 30.0 if ride[2] == 70.0 else 120.0), "somebody is near at %.1f h" % hour)      # at noon the upper road is quiet until people live in the empty houses
 	rider.free()
 
 func test_hari_and_dolma() -> void:

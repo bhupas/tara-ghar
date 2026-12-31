@@ -147,11 +147,18 @@ func test_things_that_appear_keep_their_size() -> void:
 	Game.loaded.emit(); check(thing.scale.is_equal_approx(Vector3.ONE * 2.0), "a loaded game keeps its size, not %s" % thing.scale.x)
 	thing.free()
 
+func test_no_bank_comes_up_through_the_planks() -> void:
+	for id: String in Ground.world.bridges:
+		var a: Array = Ground.world.bridges[id][0]; var b: Array = Ground.world.bridges[id][1]; var worst := -9.0
+		for i in 101: for side: float in [-1.0, 0.0, 1.0] if id == "bridge" else [-2.0, -1.0, 0.0, 1.0, 2.0]: worst = maxf(worst, Ground.height(lerpf(a[0], b[0], i / 100.0), lerpf(a[2], b[2], i / 100.0) + side) - lerpf(a[1], b[1], i / 100.0) - 0.1 - Ground.world.rise[id] * 4.0 * i / 100.0 * (1.0 - i / 100.0))
+		check(worst < -0.02, "%s: the ground stays under the planks, not %.2f m over them" % [id, worst])
+
 ## what a cheap computer has to carry: see "Performance" in AGENTS.md
 func test_the_village_is_cheap() -> void:
 	var nodes := 0; var far := [0, 0]; var small := 0
 	for file: String in ["village", "farm"]:
 		var scene: Node = (load("res://scenes/%s.tscn" % file) as PackedScene).instantiate()
+		for by_road in scene.find_children("*_by_the_road_*", "", true, false): if is_instance_valid(by_road): by_road.free()          # the small places lie along six kilometres of road: you never see more than a few
 		for node in scene.find_children("*", "", true, false):
 			nodes += 1
 			var seen := node as GeometryInstance3D

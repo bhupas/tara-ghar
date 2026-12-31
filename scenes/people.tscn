@@ -166,69 +166,69 @@ transform = Transform3D(0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.50000, -123
 [node name="rain_3" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, -122.300, 59.410, 18.600)
 [node name="tea_front" type="Marker3D" parent="Places"]
-transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -119.600, 59.109, 16.400)
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -119.600, 59.103, 16.400)
 [node name="tea_stand_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, -0.89443, -119.900, 59.108, 22.300)
+transform = Transform3D(-0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, -0.89443, -119.900, 59.102, 22.300)
 [node name="tea_stand_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, -119.300, 59.104, 23.500)
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, -119.300, 59.100, 23.500)
 [node name="tea_counter_1" type="Marker3D" parent="Places"]
 transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, -123.350, 59.410, 21.500)
 [node name="tea_glass_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.75926, 0, -0.65079, 0, 1, 0, 0.65079, 0, -0.75926, -119.900, 59.109, 20.300)
+transform = Transform3D(-0.75926, 0, -0.65079, 0, 1, 0, 0.65079, 0, -0.75926, -119.900, 59.103, 20.300)
 [node name="tea_glass_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.75258, 0, 0.65850, 0, 1, 0, -0.65850, 0, 0.75258, -119.200, 59.109, 21.100)
+transform = Transform3D(0.75258, 0, 0.65850, 0, 1, 0, -0.65850, 0, 0.75258, -119.200, 59.103, 21.100)
 [node name="tea_squat_1" type="Marker3D" parent="Places"]
-transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, -121.000, 59.107, 23.200)
+transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, -121.000, 59.101, 23.200)
 [node name="tea_squat_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.23257, 0, -0.97258, 0, 1, 0, 0.97258, 0, 0.23257, -121.600, 59.108, 24.100)
+transform = Transform3D(0.23257, 0, -0.97258, 0, 1, 0, 0.97258, 0, 0.23257, -121.600, 59.102, 24.100)
 [node name="tea_kid_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, -0.95783, -113.400, 59.107, 22.200)
+transform = Transform3D(-0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, -0.95783, -113.400, 59.101, 22.200)
 [node name="tea_kid_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.40959, 0, 0.91227, 0, 1, 0, -0.91227, 0, 0.40959, -113.100, 59.097, 23.200)
+transform = Transform3D(0.40959, 0, 0.91227, 0, 1, 0, -0.91227, 0, 0.40959, -113.100, 59.092, 23.200)
 [node name="tables_1" type="Marker3D" parent="Places"]
 transform = Transform3D(0.27927, 0, -0.96021, 0, 1, 0, 0.96021, 0, 0.27927, -119.770, 58.996, 32.720)
 [node name="Door1" type="Marker3D" parent="Places/tables_1"]
-position = Vector3(-4.396, 0.071, -0.196)
+position = Vector3(-4.396, 0.066, -0.196)
 [node name="Door2" type="Marker3D" parent="Places/tables_1"]
-position = Vector3(-2.994, 0.115, 1.002)
+position = Vector3(-2.994, 0.120, 1.002)
 [node name="Door3" type="Marker3D" parent="Places/tables_1"]
-position = Vector3(0.006, 0.089, 1.099)
+position = Vector3(0.006, 0.095, 1.099)
 [node name="tables_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.27927, 0, -0.96021, 0, 1, 0, 0.96021, 0, 0.27927, -120.050, 59.010, 31.760)
+transform = Transform3D(0.27927, 0, -0.96021, 0, 1, 0, 0.96021, 0, 0.27927, -120.050, 59.007, 31.760)
 [node name="Door1" type="Marker3D" parent="Places/tables_2"]
-position = Vector3(-3.396, 0.057, -0.197)
+position = Vector3(-3.396, 0.054, -0.197)
 [node name="Door2" type="Marker3D" parent="Places/tables_2"]
-position = Vector3(-1.994, 0.101, 1.002)
+position = Vector3(-1.994, 0.108, 1.002)
 [node name="Door3" type="Marker3D" parent="Places/tables_2"]
-position = Vector3(0.006, 0.092, 1.099)
+position = Vector3(0.006, 0.096, 1.099)
 [node name="tables_3" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.28143, 0, 0.95958, 0, 1, 0, -0.95958, 0, -0.28143, -117.830, 58.916, 33.300)
+transform = Transform3D(-0.28143, 0, 0.95958, 0, 1, 0, -0.95958, 0, -0.28143, -117.830, 58.911, 33.300)
 [node name="tables_4" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.27987, 0, 0.96004, 0, 1, 0, -0.96004, 0, -0.27987, -118.140, 58.928, 32.250)
+transform = Transform3D(-0.27987, 0, 0.96004, 0, 1, 0, -0.96004, 0, -0.27987, -118.140, 58.931, 32.250)
 [node name="tables_stool_1" type="Marker3D" parent="Places"]
-transform = Transform3D(0.02585, 0, 0.99967, 0, 1, 0, -0.99967, 0, 0.02585, -119.120, 59.001, 29.410)
+transform = Transform3D(0.02585, 0, 0.99967, 0, 1, 0, -0.99967, 0, 0.02585, -119.120, 58.998, 29.410)
 [node name="tables_stool_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.02585, 0, -0.99967, 0, 1, 0, 0.99967, 0, -0.02585, -120.280, 59.031, 29.380)
+transform = Transform3D(-0.02585, 0, -0.99967, 0, 1, 0, 0.99967, 0, -0.02585, -120.280, 59.029, 29.380)
 [node name="Door1" type="Marker3D" parent="Places/tables_stool_2"]
-position = Vector3(-0.921, 0.036, 0.553)
+position = Vector3(-0.921, 0.033, 0.553)
 [node name="tables_stool_3" type="Marker3D" parent="Places"]
-transform = Transform3D(0.93343, 0, 0.35876, 0, 1, 0, -0.35876, 0, 0.93343, -117.870, 58.854, 35.300)
+transform = Transform3D(0.93343, 0, 0.35876, 0, 1, 0, -0.35876, 0, 0.93343, -117.870, 58.859, 35.300)
 [node name="lane" type="Marker3D" parent="Places"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -115.800, 59.108, 24.100)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -115.800, 59.103, 24.100)
 [node name="lane_1" type="Marker3D" parent="Places"]
-transform = Transform3D(0.95759, 0, 0.28814, 0, 1, 0, -0.28814, 0, 0.95759, -107.400, 58.438, 53.200)
+transform = Transform3D(0.95759, 0, 0.28814, 0, 1, 0, -0.28814, 0, 0.95759, -107.400, 58.460, 53.200)
 [node name="lane_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.95759, 0, -0.28814, 0, 1, 0, 0.28814, 0, -0.95759, -124.100, 59.304, -2.300)
+transform = Transform3D(-0.95759, 0, -0.28814, 0, 1, 0, 0.28814, 0, -0.95759, -124.100, 59.319, -2.300)
 [node name="chautari_board" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -117.750, 59.580, 47.000)
 [node name="path_wall" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.76941, 0, -0.63876, 0, 1, 0, 0.63876, 0, -0.76941, -117.000, 58.740, 48.700)
 [node name="path_work" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.67572, 0, -0.73715, 0, 1, 0, 0.73715, 0, -0.67572, -112.900, 58.601, 54.200)
+transform = Transform3D(-0.67572, 0, -0.73715, 0, 1, 0, 0.73715, 0, -0.67572, -112.900, 58.600, 54.200)
 [node name="chautari_dust" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.738, 44.200)
+transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.733, 44.200)
 [node name="chautari_dust_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, -115.400, 58.738, 43.100)
+transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, -115.400, 58.733, 43.100)
 [node name="chautari_1" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, -118.466, 58.740, 49.462)
 [node name="chautari_2" type="Marker3D" parent="Places"]
@@ -266,9 +266,9 @@ position = Vector3(0.606, 0.000, -3.898)
 [node name="river_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -31.200, 28.118, 559.900)
 [node name="race_start" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.600, 52.573, 119.400)
+transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.600, 52.579, 119.400)
 [node name="race_start_bike" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.000, 52.505, 119.555)
+transform = Transform3D(-0.96815, 0, 0.25038, 0, 1, 0, -0.25038, 0, -0.96815, -89.000, 52.488, 119.555)
 [node name="bus_bench" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.82534, 0, -0.56464, 0, 1, 0, 0.56464, 0, -0.82534, 641.462, 159.869, 409.605)
 [node name="bus_bench_bike" type="Marker3D" parent="Places"]
@@ -314,7 +314,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -230
 [node name="rice_8" type="Marker3D" parent="Places"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -229.180, 78.130, 340.800)
 [node name="bus_wait" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.98271, 0, -0.18515, 0, 1, 0, 0.18515, 0, -0.98271, -115.600, 59.109, 14.200)
+transform = Transform3D(-0.98271, 0, -0.18515, 0, 1, 0, 0.18515, 0, -0.98271, -115.600, 59.103, 14.200)
 [node name="stall_sell" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, -0.76604, -70.677, 46.974, 117.214)
 [node name="stall_seeds" type="Marker3D" parent="Places"]
@@ -398,15 +398,15 @@ transform = Transform3D(0.83275, 0, 0.55365, 0, 1, 0, -0.55365, 0, 0.83275, -252
 [node name="school_porch_2" type="Marker3D" parent="Places"]
 transform = Transform3D(0.97189, 0, 0.23544, 0, 1, 0, -0.23544, 0, 0.97189, -251.530, 96.600, 66.001)
 [node name="forge" type="Marker3D" parent="Places"]
-transform = Transform3D(0.20924, 0, 0.97786, 0, 1, 0, -0.97786, 0, 0.20924, -107.762, 58.050, 76.586)
+transform = Transform3D(0.21413, 0, 0.97681, 0, 1, 0, -0.97681, 0, 0.21413, -107.765, 58.050, 76.600)
 [node name="porch_forge_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.884, 58.050, 77.969)
+transform = Transform3D(-0.21413, 0, -0.97681, 0, 1, 0, 0.97681, 0, -0.21413, -107.894, 58.050, 77.982)
 [node name="porch_forge_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.738, 58.050, 77.284)
+transform = Transform3D(-0.21413, 0, -0.97681, 0, 1, 0, 0.97681, 0, -0.21413, -107.744, 58.050, 77.298)
 [node name="porch_forge_3" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.186, 58.050, 75.329)
+transform = Transform3D(-0.21413, 0, -0.97681, 0, 1, 0, 0.97681, 0, -0.21413, -107.183, 58.050, 75.345)
 [node name="porch_forge_4" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -106.685, 58.050, 74.421)
+transform = Transform3D(-0.21413, 0, -0.97681, 0, 1, 0, 0.97681, 0, -0.21413, -106.677, 58.050, 74.440)
 [node name="hajurba" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.52371, 0, 0.85189, 0, 1, 0, -0.85189, 0, -0.52371, -149.444, 69.100, 32.429)
 [node name="porch_hajurba_1" type="Marker3D" parent="Places"]
@@ -510,15 +510,15 @@ transform = Transform3D(-0.57188, 0, -0.82034, 0, 1, 0, 0.82034, 0, -0.57188, -2
 [node name="porch_empty1_4" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.57188, 0, -0.82034, 0, 1, 0, 0.82034, 0, -0.57188, -207.515, 88.590, -118.138)
 [node name="empty2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.19553, 0, 0.98070, 0, 1, 0, -0.98070, 0, 0.19553, -229.058, 92.650, 172.587)
+transform = Transform3D(0.18178, 0, 0.98334, 0, 1, 0, -0.98334, 0, 0.18178, -229.050, 92.650, 172.545)
 [node name="porch_empty2_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.19553, 0, -0.98070, 0, 1, 0, 0.98070, 0, -0.19553, -229.192, 92.650, 174.130)
+transform = Transform3D(-0.18178, 0, -0.98334, 0, 1, 0, 0.98334, 0, -0.18178, -229.163, 92.650, 174.091)
 [node name="porch_empty2_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.19553, 0, -0.98070, 0, 1, 0, 0.98070, 0, -0.19553, -229.055, 92.650, 173.444)
+transform = Transform3D(-0.18178, 0, -0.98334, 0, 1, 0, 0.98334, 0, -0.18178, -229.036, 92.650, 173.402)
 [node name="porch_empty2_3" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.19553, 0, -0.98070, 0, 1, 0, 0.98070, 0, -0.19553, -228.500, 92.650, 171.321)
+transform = Transform3D(-0.18178, 0, -0.98334, 0, 1, 0, 0.98334, 0, -0.18178, -228.510, 92.650, 171.272)
 [node name="porch_empty2_4" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.19553, 0, -0.98070, 0, 1, 0, 0.98070, 0, -0.19553, -227.979, 92.650, 170.242)
+transform = Transform3D(-0.18178, 0, -0.98334, 0, 1, 0, 0.98334, 0, -0.18178, -228.004, 92.650, 170.186)
 [node name="empty3" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.09506, 0, 0.99547, 0, 1, 0, -0.99547, 0, -0.09506, -297.014, 114.320, 175.715)
 [node name="porch_empty3_1" type="Marker3D" parent="Places"]
@@ -642,7 +642,7 @@ transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -148
 [node name="open_asha" type="Marker3D" parent="Places"]
 transform = Transform3D(0.52371, 0, -0.85189, 0, 1, 0, 0.85189, 0, 0.52371, -149.513, 69.100, 31.649)
 [node name="open_bir" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.20924, 0, -0.97786, 0, 1, 0, 0.97786, 0, -0.20924, -107.399, 58.050, 75.845)
+transform = Transform3D(-0.21413, 0, -0.97681, 0, 1, 0, 0.97681, 0, -0.21413, -107.398, 58.050, 75.861)
 [node name="open_hari" type="Marker3D" parent="Places"]
 transform = Transform3D(0.16938, 0, -0.98555, 0, 1, 0, 0.98555, 0, 0.16938, -147.080, 70.170, 126.686)
 [node name="open_dolma" type="Marker3D" parent="Places"]
@@ -690,7 +690,7 @@ transform = Transform3D(0.31360, 0, -0.94955, 0, 1, 0, 0.94955, 0, 0.31360, 315.
 [node name="sixth_hari" type="Marker3D" parent="Places"]
 transform = Transform3D(0.59893, 0, -0.80080, 0, 1, 0, 0.80080, 0, 0.59893, 316.595, 80.810, 114.416)
 [node name="sixth_sarita" type="Marker3D" parent="Places"]
-transform = Transform3D(0.82709, 0, -0.56207, 0, 1, 0, 0.56207, 0, 0.82709, 318.504, 80.780, 115.881)
+transform = Transform3D(0.82709, 0, -0.56207, 0, 1, 0, 0.56207, 0, 0.82709, 318.504, 80.779, 115.881)
 [node name="sixth_rajan" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.70701, 0, -0.70720, 0, 1, 0, 0.70720, 0, -0.70701, 316.293, 80.914, 103.795)
 [node name="sixth_gopal" type="Marker3D" parent="Places"]
@@ -706,11 +706,11 @@ transform = Transform3D(0.70701, 0, -0.70720, 0, 1, 0, 0.70720, 0, 0.70701, 316.
 [node name="sixth_kanchha" type="Marker3D" parent="Places"]
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 321.900, 80.842, 111.500)
 [node name="pema_wait" type="Marker3D" parent="Places"]
-transform = Transform3D(0.28288, 0, 0.95916, 0, 1, 0, -0.95916, 0, 0.28288, -121.600, 58.855, 44.900)
+transform = Transform3D(0.28288, 0, 0.95916, 0, 1, 0, -0.95916, 0, 0.28288, -121.600, 58.846, 44.900)
 [node name="pema_light_1" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.56725, 0, 0.82354, 0, 1, 0, -0.82354, 0, -0.56725, -140.687, 65.475, 39.310)
+transform = Transform3D(-0.56725, 0, 0.82354, 0, 1, 0, -0.82354, 0, -0.56725, -140.687, 65.527, 39.310)
 [node name="pema_light_2" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.97442, 0, 0.22472, 0, 1, 0, -0.22472, 0, -0.97442, -163.483, 76.534, 55.399)
+transform = Transform3D(-0.97442, 0, 0.22472, 0, 1, 0, -0.22472, 0, -0.97442, -163.483, 76.523, 55.399)
 [node name="kitchen_side" type="Marker3D" parent="Places"]
 transform = Transform3D(0.42289, 0, -0.90618, 0, 1, 0, 0.90618, 0, 0.42289, 326.050, 87.210, 107.450)
 [node name="Door1" type="Marker3D" parent="Places/kitchen_side"]
@@ -776,49 +776,49 @@ transform = Transform3D(-0.78632, 0, 0.61782, 0, 1, 0, -0.61782, 0, -0.78632, -7
 [node name="holi_ram" type="Marker3D" parent="Places"]
 transform = Transform3D(0.78632, 0, -0.61782, 0, 1, 0, 0.61782, 0, 0.78632, -72.700, 46.974, 135.000)
 [node name="bus_door" type="Marker3D" parent="Places"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 52.487, 121.000)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 52.524, 121.000)
 [node name="Door1" type="Marker3D" parent="Places/bus_door"]
-position = Vector3(2.700, 0.188, -2.100)
+position = Vector3(2.700, 0.208, -2.100)
 [node name="Door2" type="Marker3D" parent="Places/bus_door"]
-position = Vector3(0.200, 0.296, -2.100)
+position = Vector3(0.200, 0.209, -2.100)
 [node name="bus_door_2" type="Marker3D" parent="Places"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 51.964, 126.400)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -94.700, 51.974, 126.400)
 [node name="Door1" type="Marker3D" parent="Places/bus_door_2"]
-position = Vector3(2.700, -0.253, 2.100)
+position = Vector3(2.700, -0.252, 2.100)
 [node name="Door2" type="Marker3D" parent="Places/bus_door_2"]
-position = Vector3(0.200, -0.156, 2.100)
+position = Vector3(0.200, -0.202, 2.100)
 [node name="bus_nima" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.34174, 0, 0.93979, 0, 1, 0, -0.93979, 0, -0.34174, -89.900, 52.080, 121.200)
+transform = Transform3D(-0.34174, 0, 0.93979, 0, 1, 0, -0.93979, 0, -0.34174, -89.900, 52.130, 121.200)
 [node name="bus_sandeep" type="Marker3D" parent="Places"]
-transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -90.900, 52.305, 121.900)
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -90.900, 52.361, 121.900)
 [node name="bus_suman" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.16440, 0, -0.98639, 0, 1, 0, 0.98639, 0, -0.16440, -91.100, 52.417, 121.000)
+transform = Transform3D(-0.16440, 0, -0.98639, 0, 1, 0, 0.98639, 0, -0.16440, -91.100, 52.435, 121.000)
 [node name="bus_sagar" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.87416, 0, -0.48564, 0, 1, 0, 0.48564, 0, -0.87416, -90.500, 52.459, 120.300)
+transform = Transform3D(-0.87416, 0, -0.48564, 0, 1, 0, 0.48564, 0, -0.87416, -90.500, 52.447, 120.300)
 [node name="bus_hari" type="Marker3D" parent="Places"]
-transform = Transform3D(0.07670, 0, 0.99705, 0, 1, 0, -0.99705, 0, 0.07670, -88.900, 51.810, 123.200)
+transform = Transform3D(0.07670, 0, 0.99705, 0, 1, 0, -0.99705, 0, 0.07670, -88.900, 51.834, 123.200)
 [node name="bus_kiran" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.07670, 0, -0.99705, 0, 1, 0, 0.99705, 0, -0.07670, -90.200, 52.155, 123.100)
+transform = Transform3D(-0.07670, 0, -0.99705, 0, 1, 0, 0.99705, 0, -0.07670, -90.200, 52.186, 123.100)
 [node name="bus_dolma" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, -0.28735, -88.600, 51.603, 122.100)
+transform = Transform3D(-0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, -0.28735, -88.600, 51.632, 122.100)
 [node name="bus_pasang" type="Marker3D" parent="Places"]
-transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, -89.600, 51.985, 122.400)
+transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, -89.600, 52.029, 122.400)
 [node name="bus_maya" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.16440, 0, 0.98639, 0, 1, 0, -0.98639, 0, -0.16440, -89.800, 51.634, 130.200)
+transform = Transform3D(-0.16440, 0, 0.98639, 0, 1, 0, -0.98639, 0, -0.16440, -89.800, 51.643, 130.200)
 [node name="bus_nirmala" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.17889, 0, -0.98387, 0, 1, 0, 0.98387, 0, -0.17889, -90.900, 51.657, 130.000)
+transform = Transform3D(-0.17889, 0, -0.98387, 0, 1, 0, 0.98387, 0, -0.17889, -90.900, 51.670, 130.000)
 [node name="bus_sunita" type="Marker3D" parent="Places"]
-transform = Transform3D(0.83205, 0, -0.55470, 0, 1, 0, 0.55470, 0, 0.83205, -90.600, 51.547, 131.100)
+transform = Transform3D(0.83205, 0, -0.55470, 0, 1, 0, 0.55470, 0, 0.83205, -90.600, 51.582, 131.100)
 [node name="bus_gopal" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.96152, 0, -0.27472, 0, 1, 0, 0.27472, 0, -0.96152, -91.200, 52.641, 119.300)
+transform = Transform3D(-0.96152, 0, -0.27472, 0, 1, 0, 0.27472, 0, -0.96152, -91.200, 52.663, 119.300)
 [node name="stop_nima" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.99810, 0, 0.06156, 0, 1, 0, -0.06156, 0, -0.99810, -91.100, 52.283, 123.300)
+transform = Transform3D(-0.99810, 0, 0.06156, 0, 1, 0, -0.06156, 0, -0.99810, -91.100, 52.255, 123.300)
 [node name="stop_hari" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.98969, 0, 0.14324, 0, 1, 0, -0.14324, 0, -0.98969, -89.200, 51.908, 123.200)
+transform = Transform3D(-0.98969, 0, 0.14324, 0, 1, 0, -0.14324, 0, -0.98969, -89.200, 51.937, 123.200)
 [node name="stop_dolma" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.99309, 0, 0.11733, 0, 1, 0, -0.11733, 0, -0.99309, -89.700, 52.016, 122.300)
+transform = Transform3D(-0.99309, 0, 0.11733, 0, 1, 0, -0.11733, 0, -0.99309, -89.700, 52.062, 122.300)
 [node name="stop_maya" type="Marker3D" parent="Places"]
-transform = Transform3D(-0.98983, 0, 0.14229, 0, 1, 0, -0.14229, 0, -0.98983, -90.200, 51.657, 130.000)
+transform = Transform3D(-0.98983, 0, 0.14229, 0, 1, 0, -0.14229, 0, -0.98983, -90.200, 51.660, 130.000)
 [node name="kiran_wheel" type="Marker3D" parent="Places"]
 transform = Transform3D(0.17791, 0, 0.98405, 0, 1, 0, -0.98405, 0, 0.17791, -144.372, 69.770, 125.917)
 [node name="kiran_porch" type="Marker3D" parent="Places"]
@@ -852,9 +852,9 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -161
 [node name="garden_wall" type="Marker3D" parent="Places"]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 304.220, 81.660, 139.350)
 [node name="water_spout" type="Marker3D" parent="Places"]
-transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.349, 52.000)
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -182.900, 80.355, 52.000)
 [node name="water_spout_2" type="Marker3D" parent="Places"]
-transform = Transform3D(0.95578, 0, 0.29409, 0, 1, 0, -0.29409, 0, 0.95578, -182.500, 80.349, 53.300)
+transform = Transform3D(0.95578, 0, 0.29409, 0, 1, 0, -0.29409, 0, 0.95578, -182.500, 80.355, 53.300)
 [node name="glimpse_hajurba" type="Marker3D" parent="Places"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -153.090, 75.860, 31.860)
 [node name="glimpse_hari" type="Marker3D" parent="Places"]
@@ -882,7 +882,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 36.0
 [node name="Door1" type="Marker3D" parent="Places/glimpse_bridge"]
 position = Vector3(-22.000, -0.605, -0.840)
 [node name="Door2" type="Marker3D" parent="Places/glimpse_bridge"]
-position = Vector3(23.000, 0.222, -3.440)
+position = Vector3(23.000, 0.328, -3.440)
 [node name="Cat_stone" type="Marker3D" parent="Places"]
 transform = Transform3D(-0.03313, 0, -0.99945, 0, 1, 0, 0.99945, 0, -0.03313, 234.000, 76.640, 113.500)
 [node name="lost_sheep_1" type="Marker3D" parent="Places"]
@@ -898,7 +898,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 344.
 [node name="dog_first" type="Marker3D" parent="Places"]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="dog_village" type="Marker3D" parent="Places"]
-transform = Transform3D(0.67828, 0, 0.73480, 0, 1, 0, -0.73480, 0, 0.67828, -114.400, 58.736, 49.400)
+transform = Transform3D(0.67828, 0, 0.73480, 0, 1, 0, -0.73480, 0, 0.67828, -114.400, 58.730, 49.400)
 [node name="Kitler" parent="." instance=ExtResource("kitler")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -66.000, 46.974, 128.000)
 [node name="Kanchha" parent="." instance=ExtResource("kanchha")]
@@ -910,7 +910,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, 0.00000, -125
 [node name="Bir" parent="." instance=ExtResource("bir")]
 transform = Transform3D(0.20311, 0, 0.97916, 0, 1, 0, -0.97916, 0, 0.20311, -108.060, 57.900, 67.041)
 [node name="Asha" parent="." instance=ExtResource("asha")]
-transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.738, 44.200)
+transform = Transform3D(-0.60000, 0, 0.80000, 0, 1, 0, -0.80000, 0, -0.60000, -114.600, 58.733, 44.200)
 [node name="Suntali" parent="." instance=ExtResource("suntali")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -57.000, 46.974, 128.000)
 [node name="Farmer" parent="." instance=ExtResource("farmer")]
@@ -1051,14 +1051,14 @@ dye = 1.2
 [node name="Dog" parent="." instance=ExtResource("dog")]
 transform = Transform3D(0.60639, 0, -0.79517, 0, 1, 0, 0.79517, 0, 0.60639, 478.912, 113.273, 240.878)
 [node name="Cow" parent="." instance=ExtResource("cow")]
-transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -126.500, 60.396, 40.500)
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -126.500, 60.369, 40.500)
 owned = "cow"
 lamp = 16
 called = "Dolma's cow"
 [node name="Goat1" parent="." instance=ExtResource("goat")]
-transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -147.200, 63.940, -48.900)
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -147.200, 63.862, -48.900)
 [node name="Goat2" parent="." instance=ExtResource("goat")]
-transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -148.600, 64.153, -50.600)
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -148.600, 64.165, -50.600)
 tint = Color(0.62, 0.5, 0.42, 1)
 [node name="Goat3" parent="." instance=ExtResource("goat")]
 transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -67.800, 46.974, 129.500)
@@ -1068,12 +1068,12 @@ roams = 0.7
 transform = Transform3D(0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, 0.86603, -66.900, 46.974, 129.800)
 roams = 0.7
 [node name="Hen1" parent="." instance=ExtResource("hen")]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -117.200, 59.074, 26.600)
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -117.200, 59.073, 26.600)
 [node name="Hen2" parent="." instance=ExtResource("hen")]
-transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -115.900, 58.999, 28.200)
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -115.900, 58.984, 28.200)
 tint = Color(1, 1, 1, 1)
 [node name="Hen3" parent="." instance=ExtResource("hen")]
-transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -118.200, 59.005, 29.300)
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -118.200, 59.003, 29.300)
 tint = Color(0.42, 0.34, 0.34, 1)
 [node name="Hen4" parent="." instance=ExtResource("hen")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -147.800, 68.696, 30.300)
@@ -1087,7 +1087,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 317.
 [node name="Crow1" parent="." instance=ExtResource("crow")]
 transform = Transform3D(0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, 0.86603, 333.000, 80.764, 132.000)
 [node name="Crow2" parent="." instance=ExtResource("crow")]
-transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -120.600, 58.801, 51.200)
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -120.600, 58.796, 51.200)
 [node name="Sparrow1" parent="." instance=ExtResource("sparrow")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 318.600, 80.764, 121.000)
 [node name="Sparrow2" parent="." instance=ExtResource("sparrow")]
@@ -1102,6 +1102,196 @@ transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, -63.
 transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -64.800, 46.974, 126.900)
 [node name="Sparrow7" parent="." instance=ExtResource("sparrow")]
 transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, -62.600, 46.974, 127.400)
+[node name="Road_hen1" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.22495, 0, 0.97437, 0, 1, 0, -0.97437, 0, 0.22495, 64.130, 32.302, 623.641)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 0.9
+[node name="Road_hen2" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.89879, 0, 0.43837, 0, 1, 0, -0.43837, 0, -0.89879, 66.618, 32.565, 624.028)
+tint = Color(1, 1, 1, 1)
+roams = 0.9
+[node name="Road_hen3" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.62932, 0, -0.77715, 0, 1, 0, 0.77715, 0, -0.62932, -396.254, 118.439, 457.882)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 0.9
+[node name="Road_hen4" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, 0.61566, -395.724, 118.316, 460.344)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 0.9
+[node name="Road_hen5" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -402.758, 160.044, -202.533)
+tint = Color(1, 1, 1, 1)
+roams = 0.9
+[node name="Road_hen6" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -403.072, 160.412, -205.031)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 0.9
+[node name="Road_hen7" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.99985, 0, 0.01745, 0, 1, 0, -0.01745, 0, -0.99985, 46.109, 68.145, -511.942)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 0.9
+[node name="Road_hen8" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.24192, 0, -0.97030, 0, 1, 0, 0.97030, 0, -0.24192, 48.627, 68.561, -511.948)
+tint = Color(1, 1, 1, 1)
+roams = 0.9
+[node name="Road_hen9" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.89101, 0, -0.45399, 0, 1, 0, 0.45399, 0, 0.89101, 282.006, 113.703, -495.905)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 0.9
+[node name="Road_hen10" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, 279.609, 113.235, -496.676)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 0.9
+[node name="Road_hen11" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.60182, 0, 0.79864, 0, 1, 0, -0.79864, 0, -0.60182, 623.673, 139.709, -302.669)
+tint = Color(1, 1, 1, 1)
+roams = 0.9
+[node name="Road_hen12" parent="." instance=ExtResource("hen")]
+transform = Transform3D(-0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, -0.91355, 624.416, 140.124, -300.263)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 0.9
+[node name="Road_hen13" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.19081, 0, -0.98163, 0, 1, 0, 0.98163, 0, 0.19081, 581.906, 155.667, 195.503)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 0.9
+[node name="Road_hen14" parent="." instance=ExtResource("hen")]
+transform = Transform3D(0.99939, 0, -0.03490, 0, 1, 0, 0.03490, 0, 0.99939, 582.466, 155.750, 193.048)
+tint = Color(1, 1, 1, 1)
+roams = 0.9
+[node name="Road_goat15" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, 505.160, 119.845, 518.255)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.2
+[node name="Road_goat16" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.88295, 0, 0.46947, 0, 1, 0, -0.46947, 0, -0.88295, 508.514, 120.492, 516.066)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
+[node name="Road_buffalo17" parent="." instance=ExtResource("buffalo")]
+transform = Transform3D(-0.65606, 0, -0.75471, 0, 1, 0, 0.75471, 0, -0.65606, 74.725, 33.469, 636.024)
+roams = 1.0
+[node name="Road_sparrow18" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.58779, 0, -0.80902, 0, 1, 0, 0.80902, 0, 0.58779, -385.782, 116.229, 494.531)
+roams = 0.6
+[node name="Road_sparrow19" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.92050, 0, 0.39073, 0, 1, 0, -0.39073, 0, 0.92050, -385.884, 116.121, 495.420)
+roams = 0.6
+[node name="Road_sheep20" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -414.055, 131.230, 360.186)
+tint = Color(1, 1, 1, 1)
+roams = 1.6
+[node name="Road_sheep21" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -413.135, 130.166, 368.223)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.6
+[node name="Road_goat22" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.27564, 0, -0.96126, 0, 1, 0, 0.96126, 0, -0.27564, -401.015, 147.502, 233.371)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
+[node name="Road_goat23" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.87462, 0, -0.48481, 0, 1, 0, 0.48481, 0, 0.87462, -400.866, 147.433, 237.374)
+tint = Color(1, 1, 1, 1)
+roams = 1.2
+[node name="Road_sparrow24" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.66913, 0, 0.74314, 0, 1, 0, -0.74314, 0, 0.66913, -403.723, 160.728, -82.786)
+roams = 0.8
+[node name="Road_sparrow25" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.57358, 0, 0.81915, 0, 1, 0, -0.81915, 0, -0.57358, -404.420, 160.696, -81.912)
+roams = 0.8
+[node name="Road_sparrow26" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.92718, 0, -0.37461, 0, 1, 0, 0.37461, 0, -0.92718, -404.293, 160.666, -81.067)
+roams = 0.8
+[node name="Road_buffalo27" parent="." instance=ExtResource("buffalo")]
+transform = Transform3D(0.15643, 0, -0.98769, 0, 1, 0, 0.98769, 0, 0.15643, -209.266, 90.118, -498.997)
+roams = 1.0
+[node name="Road_sheep28" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -87.476, 66.092, -482.487)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.6
+[node name="Road_sheep29" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.29237, 0, 0.95630, 0, 1, 0, -0.95630, 0, 0.29237, -95.190, 68.210, -480.050)
+tint = Color(1, 1, 1, 1)
+roams = 1.6
+[node name="Road_goat30" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.86603, 0, 0.50000, 0, 1, 0, -0.50000, 0, -0.86603, 124.901, 83.465, -525.130)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.2
+[node name="Road_goat31" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.68200, 0, -0.73135, 0, 1, 0, 0.73135, 0, -0.68200, 128.883, 84.198, -525.558)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
+[node name="Road_sparrow32" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.55919, 0, -0.82904, 0, 1, 0, 0.82904, 0, 0.55919, 435.398, 106.105, -467.567)
+roams = 0.6
+[node name="Road_sparrow33" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.93358, 0, 0.35837, 0, 1, 0, -0.35837, 0, 0.93358, 435.978, 106.094, -466.886)
+roams = 0.6
+[node name="Road_sheep34" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, 557.585, 124.407, -398.894)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.6
+[node name="Road_sheep35" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(-0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, -0.99619, 564.333, 124.945, -394.433)
+tint = Color(1, 1, 1, 1)
+roams = 1.6
+[node name="Road_goat36" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, -0.30902, 646.994, 162.061, -182.185)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.2
+[node name="Road_goat37" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.85717, 0, -0.51504, 0, 1, 0, 0.51504, 0, 0.85717, 646.706, 161.483, -186.180)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
+[node name="Road_sparrow38" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.69466, 0, 0.71934, 0, 1, 0, -0.71934, 0, 0.69466, 650.796, 169.196, -88.825)
+roams = 0.8
+[node name="Road_sparrow39" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.54464, 0, 0.83867, 0, 1, 0, -0.83867, 0, -0.54464, 650.084, 169.176, -87.963)
+roams = 0.8
+[node name="Road_sparrow40" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, 650.197, 169.160, -87.116)
+roams = 0.8
+[node name="Road_sheep41" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.12187, 0, -0.99255, 0, 1, 0, 0.99255, 0, 0.12187, 244.225, 65.110, 244.164)
+tint = Color(1, 1, 1, 1)
+roams = 1.6
+[node name="Road_sheep42" parent="." instance=ExtResource("sheep")]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 247.831, 64.624, 236.922)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.6
+[node name="Road_goat43" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.32557, 0, 0.94552, 0, 1, 0, -0.94552, 0, 0.32557, 94.940, 43.914, 334.094)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
+[node name="Road_goat44" parent="." instance=ExtResource("goat")]
+transform = Transform3D(-0.84805, 0, 0.52992, 0, 1, 0, -0.52992, 0, -0.84805, 90.966, 43.281, 334.592)
+tint = Color(1, 1, 1, 1)
+roams = 1.2
+[node name="Road_sparrow45" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -96.856, 52.067, 237.749)
+roams = 0.6
+[node name="Road_sparrow46" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.52992, 0, -0.84805, 0, 1, 0, 0.84805, 0, 0.52992, -96.571, 52.092, 236.902)
+roams = 0.6
+[node name="Road_sparrow47" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(0.94552, 0, 0.32557, 0, 1, 0, -0.32557, 0, 0.94552, -191.709, 81.630, -64.388)
+roams = 0.8
+[node name="Road_sparrow48" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, -0.10453, -192.327, 81.700, -63.456)
+roams = 0.8
+[node name="Road_sparrow49" parent="." instance=ExtResource("sparrow")]
+transform = Transform3D(-0.99255, 0, 0.12187, 0, 1, 0, -0.12187, 0, -0.99255, -192.127, 81.752, -62.626)
+roams = 0.8
+[node name="Road_buffalo50" parent="." instance=ExtResource("buffalo")]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, -303.994, 127.972, -46.761)
+roams = 1.0
+[node name="Road_goat51" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.83867, 0, -0.54464, 0, 1, 0, 0.54464, 0, 0.83867, 570.760, 132.678, 323.190)
+tint = Color(0.8, 0.72, 0.66, 1)
+roams = 1.2
+[node name="Road_goat52" parent="." instance=ExtResource("goat")]
+transform = Transform3D(0.71934, 0, 0.69466, 0, 1, 0, -0.69466, 0, 0.71934, 573.599, 133.258, 326.015)
+tint = Color(0.62, 0.5, 0.42, 1)
+roams = 1.2
 [node name="Sheep1" parent="." instance=ExtResource("sheep")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -203.000, 363.987, -781.000)
 [node name="Sheep2" parent="." instance=ExtResource("sheep")]
@@ -1140,7 +1330,7 @@ owned = "hen"
 nth = 2
 roams = 1.5
 [node name="Bought_hen3" parent="." instance=ExtResource("hen")]
-transform = Transform3D(-0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.50000, 341.400, 80.854, 123.400)
+transform = Transform3D(-0.50000, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.50000, 341.400, 80.853, 123.400)
 tint = Color(0.42, 0.34, 0.34, 1)
 owned = "hen"
 nth = 3
@@ -1188,7 +1378,7 @@ owned = "goat"
 nth = 3
 roams = 2.0
 [node name="Bought_sheep1" parent="." instance=ExtResource("sheep")]
-transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 343.600, 80.981, 95.400)
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 343.600, 80.989, 95.400)
 owned = "sheep"
 nth = 1
 roams = 2.3
@@ -1199,7 +1389,7 @@ owned = "sheep"
 nth = 2
 roams = 2.2
 [node name="Bought_sheep3" parent="." instance=ExtResource("sheep")]
-transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 345.600, 82.062, 91.600)
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 345.600, 82.076, 91.600)
 tint = Color(0.86, 0.82, 0.78, 1)
 owned = "sheep"
 nth = 3
@@ -1239,7 +1429,7 @@ size = 0.55
 roams = 2.2
 called = "the kid"
 [node name="Young_sheep" parent="." instance=ExtResource("sheep")]
-transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 343.600, 80.981, 95.400)
+transform = Transform3D(0.50000, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.50000, 343.600, 80.989, 95.400)
 owned = "sheep"
 young = true
 size = 0.55

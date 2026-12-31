@@ -126,7 +126,7 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails(); roadside()
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -618,6 +618,65 @@ func forest_places() -> void:
 	var cane := far_place("bamboo", "Bamboo_forest", 6.0); bench(cane, -2.0, 0.0, PI / 2); lantern(82, "stone", ground(cane, 0.6, -2.0), 0.0, cane); lantern(83, "stone", ground(cane, -14.0, -2.0), 0.0, cane)
 	var cave := far_place("cave", "Cave", 2.0, -2.0, -0.55); model("cave", "Stones", Vector3.ZERO, 0.0, cave); lantern(92, "stone", ground(cave, 2.6, 2.6), 0.0, cave); lantern(93, "stone", ground(cave, 0.3, -2.4), 0.0, cave)
 	var spring := far_place("hot_spring", "Hot_spring", -6.0, 22.0); model("hot_basin", "Basin", Vector3(0, 0.1, 0), 0.0, spring); bench(spring, 0.0, 3.6, PI)
+
+## Small places along the roads, so that nobody rides long past nothing: a farm, goats, a garden, a tree to rest under. data/roadside.json says what stands where;
+## +z looks at the road. tools/nature.py leaves the trees out there, tools/people_scene.py brings the animals and scripts/people/people.gd the people.
+const FARMS := ["n2", "n6", "high2", "n5", "n9", "low3", "n1"]
+func roadside() -> void:
+	var random := RandomNumberGenerator.new(); random.seed = 5; var nth := {}
+	for spot: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/roadside.json")):
+		var kind: String = spot.kind; var n: int = nth.get(kind, 0); nth[kind] = n + 1
+		var place := group("%s_by_the_road_%d" % [kind.capitalize(), n + 1], Ground.on(spot.x, spot.z), deg_to_rad(spot.turn))
+		var put := func(file: String, x: float, z: float, yaw := 0.0, size := 1.0) -> Node3D: return on(place, file, file.capitalize().replace(" ", "_"), x, z, yaw + random.randf_range(-0.08, 0.08), size * random.randf_range(0.95, 1.05))
+		var beds := func(x: float, z: float, wide: int, deep: int) -> void:        # one kind of vegetable in each row
+			for j in deep:
+				var crop: String = ["mustard", "tomato", "marigold", "potato", "radish", "pumpkin"][(n * 2 + j) % 6]
+				for i in wide: on(place, "square_soil", "Soil", x + i * 1.05, z - j * 1.05); on(place, "square_" + crop, crop.capitalize(), x + i * 1.05, z - j * 1.05, (i * 5 + j) % 4 * PI / 2)
+			var middle := place.transform * Vector3(x + (wide - 1) * 0.525, 0, z - (deep - 1) * 0.525); clear.append("[%.2f, %.2f, %.3f, %.2f, %.2f]" % [middle.x, middle.z, place.rotation.y, wide * 0.53, deep * 0.53])
+		var light := func(x: float, z: float) -> void: lantern(0, "stone", ground(place, x, z), 0.0, place)
+		match kind:
+			"farm":
+				var floor_ := -INF; for corner: Vector2 in [Vector2(-4, -5), Vector2(4, -5), Vector2(-4, 1), Vector2(4, 1)]: floor_ = maxf(floor_, ground(place, corner.x, corner.y).y)
+				var house := Vector3(0, floor_, -2.5); var s := 1.0 if n % 2 else -1.0
+				model("home_" + FARMS[n % FARMS.size()], "House", house, 0.0, place); model("care_" + FARMS[n % FARMS.size()], "Flowers", house, 0.0, place); smoke(house + Vector3(1.6 * s, 6.6 if FARMS[n % FARMS.size()] in ["n1", "n2", "n5"] else 4.6, -0.3), place)
+				model("lantern_hanging", "Lantern_at_the_door", house + Vector3(-1.05, 2.36, 3.7), 0.0, place, 1.2); lamp(0, house + Vector3(-1.05, 1.98, 3.7), place, 6.0)
+				for x: float in [-7.9, -3.7, 3.7, 7.9]: put.call("yard_wall", x, 6.3)
+				put.call("haystack", -7.0 * s, -1.0, n); put.call("banana", -6.6 * s, -5.6); put.call("woodpile", -5.9 * s, 1.4, PI / 2 * -s); put.call("tulsi", -2.4 * s, 4.7); put.call("pots", 2.0 * s, 4.2, n); put.call("doko", -3.4 * s, 4.4)
+				beds.call(6.3 if s > 0.0 else -7.4, 3.4, 2, 6); put.call("laundry", 4.9 * s, 4.7, 0.2 * s).add_to_group("out_by_day", true)
+			"goats":
+				put.call("goat_pen", 0.0, -0.9); put.call("haystack", 4.0, -1.8, n, 0.8); put.call("doko", -3.2, 1.4); put.call("rock_2", -4.3, -2.6, n)
+				for z: float in [-1.2, 1.4]: put.call("fence_panel", 5.0, z + 1.2, PI / 2); put.call("fence_panel", -5.0, z, PI / 2)
+			"buffalo":
+				put.call("buffalo_shed", 0.0, -1.6); put.call("haystack", 4.0, -2.2, n); put.call("haystack", 5.2, 0.6, n + 2, 0.75); put.call("yard_wall", -4.5, 3.6); put.call("yard_wall", 4.5, 3.6); put.call("banana", -4.4, -2.4)
+			"garden":
+				beds.call(-2.6, 1.6, 6, 4); put.call("scarecrow", 0.55, -2.4, 0.3); put.call("doko", 3.7, 1.8); put.call("pots", -3.8, 2.0)
+				for x: float in [-2.6, 0.0, 2.6]: put.call("fence_panel", x, -3.2)
+				for z: float in [-1.9, 0.7]: put.call("fence_panel", -4.4, z, PI / 2); put.call("fence_panel", 4.4, z, PI / 2)
+			"orchard":
+				for at: Vector2 in [Vector2(-4.8, -3.2), Vector2(-1.4, -3.8), Vector2(2.0, -3.1), Vector2(5.0, -3.6), Vector2(-3.2, 0.2), Vector2(0.4, -0.3), Vector2(4.0, 0.4)]: put.call("tree_orange", at.x, at.y, at.x * 2.0)
+				put.call("yard_wall", -4.9, 4.5); put.call("yard_wall", -0.7, 4.5); put.call("doko", 3.0, 3.6); put.call("pile_orange", 3.8, 3.4, 0.0, 1.6); put.call("pile_orange", 3.5, 4.1, 1.0, 1.6)
+			"rest":
+				if n % 2: model("chautari", "Platform", Vector3(0, ground(place, 0, -1.6).y, -1.6), 0.0, place); model("tree_pipal", "Tree", Vector3(0, ground(place, 0, -1.6).y + 0.8, -1.6), n, place, 0.85); seat("chautari_seat_%d" % (n + 3), Vector3(1.7, ground(place, 1.7, 0.3).y + 0.6, 0.3), PI, place, Vector3(1.2, 0.5, 0.9))
+				else: put.call("tree_shade", 0.0, -2.2, n); on(place, "seat_ring", "Seat_round_the_tree", 0.0, -2.2, 0.3, 0.8)
+				bench(place, -3.9, 1.8, 0.4); put.call("rock_2", 4.2, -0.6, n); light.call(3.2, 2.4)
+			"shrine":
+				match n % 3:
+					0: on(place, "forest_shrine", "Shrine", 0.0, -0.8); put.call("marigolds", -1.6, 1.9); put.call("marigolds", 1.6, 1.9)
+					1: on(place, "mani_wall", "Prayer_stones", 0.0, -1.2, 0.0, 0.62); put.call("cairn", 4.2, 0.4)
+					2: put.call("cairn", -1.6, -0.6, 0.0, 1.4); put.call("cairn", 0.9, -1.4, 2.0); on(place, "flag_line_10m", "Flags", 0.0, -2.2, 0.15).position.y += 4.0
+				for x: float in [-4.6, 4.6]: put.call("flag_pole", x, -2.2, x)
+				light.call(-3.4, 1.4)
+			"hives":
+				put.call("beehives", -1.6, -1.2); put.call("beehives", 2.0, -1.7, 0.25); put.call("doko", 3.4, 0.4)
+				for at: Vector2 in [Vector2(-3.4, -0.2), Vector2(-2.9, 0.9), Vector2(-0.2, 0.4), Vector2(0.6, 1.1), Vector2(2.4, 0.5)]: put.call("marigolds", at.x, at.y, at.x, 1.15)
+				for x: float in [-2.6, 0.0, 2.6]: put.call("fence_panel", x, -2.8)
+			"wood":
+				on(place, "tool_shed", "Shed", -1.8, -1.8); put.call("woodpile", 1.9, -2.2); put.call("woodpile", 3.4, 0.2, -PI / 2); put.call("woodpile", -4.1, 0.0, PI / 2)
+				for i in 6: put.call("log", 0.2 + 0.85 * (i % 3), 0.8 + 0.7 * (i / 3), i * 1.1, 1.3)
+			"harvest":
+				put.call("maize_rack", -2.3, -1.6, 0.1); put.call("haystack", 2.6, -1.8, n); put.call("pots", -3.6, 0.6); put.call("doko", 0.3, -0.9); put.call("doko", 2.8, 1.2, 1.0)
+				put.call("mat_grain", -1.2, 1.2, 0.2).add_to_group("out_by_day", true); put.call("mat_chilli", 1.3, 1.3, -0.15).add_to_group("out_by_day", true)
+				for i in 3: put.call("pile_pumpkin", 3.5 - 0.3 * i, -0.2 + 0.45 * i, i, 1.7)
 
 func south_places() -> void:
 	var swing := far_place("swing_tree", "Swing", 1.5, -1.0); model("swing", "Ping", Vector3.ZERO, PI / 2, swing); on(swing, "tree_shade", "Tree", -5.5, -10.0, 0.7); lantern(103, "stone", ground(swing, 3.6, -3.4), 0.0, swing); bench(swing, -4.0, 3.0, PI / 2)

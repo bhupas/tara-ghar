@@ -83,8 +83,8 @@ func _arrive(here: Vector3) -> void:
 	if ui.mode != "play" or ui.player.frozen or name_.modulate.a > 0.0: return
 	for id: String in Ground.world.places:
 		var p: Array = Ground.world.places[id]
-		if Game.flags.get("been_" + id) or Vector2(p[0] - here.x, p[2] - here.z).length() > 30.0: continue
-		Game.flags["been_" + id] = true; var words: String = ui._map.names[id].get_slice(",", 0); name_.text = words[0].to_upper() + words.substr(1); Sound.play("star_chime", null, -14.0)
+		if Game.flags.get("been_" + id) is Array or Vector2(p[0] - here.x, p[2] - here.z).length() > 30.0: continue
+		Game.flags["been_" + id] = [here.x, here.y, here.z]; var words: String = ui._map.names[id].get_slice(",", 0); name_.text = words[0].to_upper() + words.substr(1); Sound.play("star_chime", null, -14.0)
 		var show := create_tween(); show.tween_property(name_, "modulate:a", 1.0, 0.8); show.tween_interval(2.6); show.tween_property(name_, "modulate:a", 0.0, 1.2); return
 
 static func metres(far: float) -> String: return "%d m" % snappedi(far, 10)

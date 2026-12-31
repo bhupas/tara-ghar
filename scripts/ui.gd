@@ -2,7 +2,7 @@ class_name UI extends CanvasLayer
 ## Everything written on the screen. It stays small and quiet, and never puts a box over the valley.
 
 signal closed                       ## the letter was put away
-signal asked(pin: String)           ## tapped twice on the map: the bicycle is to come, or you want to go home
+signal asked(pin: String)           ## tapped twice on the map: the bicycle is to come, or you want to go home or to a place you know
 
 const NICE := {"log": "log|logs", "hinge": "hinge|hinges", "slate": "slate|slates", "page": "page of sums", "books": "box of books", "paints": "box of paints", "slipper": "slipper, left", "ball": "football", "map_piece": "piece of a star map|pieces of a star map", "comb": "honeycomb|honeycombs", "coal": "piece of coal|pieces of coal",
 	"honey": "jar of honey", "flour": "bag of flour", "school_book": "school book|school books", "letter_cat": "letter to somebody with paws", "answer": "answer with a paw print", "old_blanket": "old blanket", "colour": "handful of colour|handfuls of colour", "rope": "coil of rope|coils of rope", "plank": "plank|planks", "sapling": "orange sapling|orange saplings", "straw": "bale of straw|bales of straw"}
@@ -345,12 +345,24 @@ func _marked(at: Vector2) -> bool: return Game.flags.get("mark", []) != [] and V
 ## The first tap sends the star there. The second brings you together, unless you are near already or in the middle of something.
 func _tap_pin(pin: String, at: Vector2) -> void:
 	var far := func(to: Vector2) -> String: return Guide.metres(maxf(to.distance_to(Vector2(player.global_position.x, player.global_position.z)), 10.0))
-	var comes := at.distance_to(Vector2(player.global_position.x, player.global_position.z)) > 25.0 and not Moments._busy and player.seat == null and (pin == "bike" or Game.has_flag("stove_lit"))
+	var comes := _free(at) and (pin == "bike" or Game.has_flag("stove_lit"))
 	if not _marked(at): Game.flags.mark = [at.x, at.y]; $Book/Page/Note.text = _map[pin] % far.call(at) + (" " + _map[pin + ("_touch" if Touch.on else "_click")] if comes else "")
 	elif not comes: Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
 		asked.emit(pin)
 		if pin == "bike": $Book/Page/Note.text = _map.brought % far.call(pins().bike[0])
+
+func _free(at: Vector2) -> bool: return at.distance_to(Vector2(player.global_position.x, player.global_position.z)) > 25.0 and not Moments._busy and player.seat == null
+## The second tap takes you to a place where you have been, as it takes you home.
+func _can_go(at: Vector2) -> bool: return Game.has_flag("stove_lit") and _free(at) and stood(at) != Vector3.INF
+## Where you stood when you first came to this place; at a house you have seen, the road before it. INF: you do not know it.
+func stood(at: Vector2) -> Vector3:
+	for id: String in _map.names:
+		var here := place(id); if Vector2(here.x, here.z).distance_to(at) > 1.0: continue
+		var been: Variant = Game.flags.get("been_" + id)
+		if been is Array: return Vector3(been[0], been[1], been[2])
+		if id not in Ground.world.places and _known(at): return Ways.net.get_point_position(Ways.net.get_closest_point(here))
+	return Vector3.INF
 
 ## Every spot on the map that has something to say, and its words.
 func _spots() -> Dictionary:
@@ -387,15 +399,18 @@ func tap_book(at: Vector2) -> void:
 	var pin: String = all.keys().reduce(func(a: String, b: String) -> String: return a if here.distance_to(all[a][1]) < here.distance_to(all[b][1]) else b)
 	if here.distance_to(all[pin][1]) < (34.0 if Touch.on else 24.0): _tap_pin(pin, all[pin][0])
 	elif _tap_thing(here): pass
-	elif old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < reach:
-		Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
 		var spot := (here / map.size - Vector2(0.5, 0.5)) * Ground.SIZE * 0.86
-		var words: String = _map.open if _known(spot) else _map.blank; var near := reach; var spots := _spots()
+		var words: String = _map.open if _known(spot) else _map.blank; var near := reach; var spots := _spots(); var was := Vector2(old[0], old[1]) if old else Vector2.INF
+		if old and was not in spots: spots[was] = ""
 		for other: Vector2 in spots:
 			if here.distance_to(_on_map(other)) < near: near = here.distance_to(_on_map(other)); spot = other; words = spots[other]
-		Game.flags.mark = [spot.x, spot.y]
-		$Book/Page/Note.text = _map.mark % [words, Guide.metres(spot.distance_to(Vector2(player.global_position.x, player.global_position.z)))]
+		if old and spot.distance_to(was) < 1.0:
+			if _can_go(spot): asked.emit("place")
+			else: Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
+		else:
+			Game.flags.mark = [spot.x, spot.y]
+			$Book/Page/Note.text = _map.mark % [words, Guide.metres(spot.distance_to(Vector2(player.global_position.x, player.global_position.z)))] + (" " + _map["place_touch" if Touch.on else "place_click"] if _can_go(spot) else "")
 	Sound.play("paper"); $Book/Page/Map/Marks.queue_redraw()
 
 static func place(id: String) -> Vector3:
@@ -411,15 +426,17 @@ func turn_room() -> Rect2: return $Book/Page/Turn.get_global_rect().grow(36.0 if
 
 func things_room() -> Rect2: return $Book/Page/Things.get_global_rect().grow(36.0 if Touch.on else 8.0)
 
-## The star goes there, and the line above the map says what it is. A second tap takes the mark away.
+## The star goes there, and the line above the map says what it is. A second tap takes you there if it is open and you have been there, or else the mark away.
 func _tap_thing(here: Vector2) -> bool:
 	var near := things().filter(func(thing: Dictionary) -> bool: return here.distance_to(thing.drawn) < (30.0 if Touch.on else 19.0))
 	if near.is_empty(): return false
 	var thing: Dictionary = near.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if here.distance_to(a.drawn) < here.distance_to(b.drawn) else b)
-	if _marked(thing.spot): Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
+	if _marked(thing.spot):
+		if thing.open and _can_go(thing.spot): asked.emit("place")
+		else: Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
 		Game.flags.mark = [thing.spot.x, thing.spot.y]; var far: float = thing.spot.distance_to(Vector2(player.global_position.x, player.global_position.z))
-		$Book/Page/Note.text = _map.do % [thing.words, Guide.metres(maxf(far, 10.0))] if thing.open else _map.later % thing.words
+		$Book/Page/Note.text = _map.later % thing.words if not thing.open else "%s. %s" % [thing.words, _map["place_touch" if Touch.on else "place_click"]] if _can_go(thing.spot) else _map.do % [thing.words, Guide.metres(maxf(far, 10.0))]
 	return true
 
 func _pin(pin: Control, at: Vector2) -> void:

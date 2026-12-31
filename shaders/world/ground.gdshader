@@ -40,11 +40,11 @@ void fragment() {
 	if (near > 0.0) {
 		vec4 k = texture(kinds_map, uv);
 		vec4 way = texture(way_map, uv); float snowy = way.b < 0.35 ? smoothstep(0.03, 0.12, way.b) : 0.0;
-		float road = road_from(way_map, uv, way.r); float is_road = smoothstep(3.1, 2.5, road);
+		float road = road_from(way_map, uv, way.r); float is_road = smoothstep(2.3, 1.7, road);
 		// the painted map has one pixel a metre; ways are drawn again here with a clean edge
 		float wobble = (texture(noise, xz * 0.11).r - 0.5) * 1.1; float edge = 0.05 + fwidth(road);
 		vec3 dirt = mix(vec3(0.67, 0.34, 0.15), verge, smoothstep(edge, -edge, road - 0.30 - wobble * 0.5));
-		col = mix(col, dirt, smoothstep(edge, -edge, road - 2.75 - wobble) * near);
+		col = mix(col, dirt, smoothstep(edge, -edge, road - 1.95 - wobble * 0.8) * near);
 		float trod = smoothstep(edge, -edge, way.g * 6.0 - 0.95 - wobble * 0.6) * (1.0 - step(0.5, way.b));
 		col = mix(col, vec3(0.60, 0.47, 0.30), trod * near * (1.0 - is_road) * (1.0 - 0.85 * snowy));
 		float layer = way.b > 0.5 ? 4.0 : is_road > 0.5 ? 2.0 : snowy > 0.5 ? 6.0 : n.y < 0.66 ? 5.0 : k.r > 0.5 ? 3.0 : k.b > 0.4 ? 1.0 : 0.0;

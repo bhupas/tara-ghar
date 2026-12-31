@@ -11,6 +11,8 @@
 "home": "Your house, %s away.",
 "home_click": "Click again: go home.",
 "home_touch": "Tap again: go home.",
+"place_click": "Click again: go there.",
+"place_touch": "Tap again: go there.",
 "blank": "a place you have not seen yet",
 "open": "a spot of your own",
 "lamp": "a lamp that is still dark",

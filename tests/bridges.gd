@@ -4,6 +4,7 @@ extends Node3D
 ## that is how people ride, and most of them once ended below the bridge.
 ## Run: bash tools/test.sh bridges
 
+const EYES := Vector2(1.42, 1.68)          ## how high your eyes stay over the planks and the road to them: they once dived into every bridge
 const UNDER := 0.25          ## feet this far from the height that Ways gives for the deck: beneath the bridge, or floating over it
 @onready var player: Player = $Player
 @onready var bike: Bike = $Bike
@@ -117,11 +118,25 @@ func _go(what: String, way: PackedVector3Array, riding: bool) -> void:
 		if deck > Ground.height(at.x, at.z) + 1.0:
 			if at.y < deck - UNDER: problem = "went below the bridge"
 			elif at.y > deck + UNDER: problem = "is above the deck"
+		if riding and time > 1.0 and absf(at.y - deck) < 0.1: _measure(at)
 		if still > 5.0: problem = "stuck"
 		if problem: problem += " at %.1f, %.1f, %.1f (deck or ground %.1f), towards %.1f, %.1f" % [at.x, at.y, at.z, Ways.height(at.x, at.z), way[i].x, way[i].z]
 	for key in ["forward", "back", "left", "right", "run"]: Input.action_release(key)
+	if riding: print("  %s: eyes %.2f to %.2f m over the ground, wheels %.2f m in it" % [what, _eyes.x, _eyes.y, _sunk])
+	if riding and (_eyes.x < EYES.x or _eyes.y > EYES.y): _say(what, "the eyes go up and down: %.2f to %.2f m, lowest at %.0f, %.0f" % [_eyes.x, _eyes.y, _low.x, _low.z])
+	if riding and _sunk > 0.05: _say(what, "a wheel is drawn %.2f m in the ground" % _sunk)
+	_eyes = Vector2(9, 0); _sunk = 0.0
 	if problem: _say(what, problem)
 	else: print("  %s: fine, %.0f s" % [what, time])
+
+var _eyes := Vector2(9, 0); var _low := Vector3.ZERO; var _sunk := 0.0
+func _measure(at: Vector3) -> void:
+	var eyes := player.camera.global_position; var high := eyes.y - _ground(eyes)
+	if high < _eyes.x: _low = at
+	_eyes = Vector2(minf(_eyes.x, high), maxf(_eyes.y, high))
+	for wheel: Node3D in [bike.front, bike.back]: _sunk = maxf(_sunk, _ground(wheel.global_position + Vector3.UP * 0.6) - wheel.global_position.y + 0.33)
+func _ground(from: Vector3) -> float:
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 6.0, 1, [bike.get_rid(), player.get_rid()])); return hit.position.y if hit else from.y - 1.5
 
 func _say(what: String, problem: String) -> void:
 	bad += 1
