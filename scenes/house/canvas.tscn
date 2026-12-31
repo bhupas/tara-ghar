@@ -1,44 +1,41 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/house/canvas.gd" id="1"]
-[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="2"]
+[ext_resource type="FontFile" path="res://art/fonts/Righteous-Regular.ttf" id="2"]
 [ext_resource type="Theme" path="res://art/theme.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="LabelSettings" id="words"]
 font = ExtResource("2")
-font_size = 34
-font_color = Color(1, 0.96, 0.88, 1)
-outline_size = 7
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
-
-[sub_resource type="LabelSettings" id="keys"]
-font = ExtResource("2")
-font_size = 24
-font_color = Color(1, 0.96, 0.88, 0.85)
-outline_size = 6
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
+font_size = 32
+font_color = Color(0.227, 0.071, 0.157, 1)
 
 [sub_resource type="StyleBoxFlat" id="button"]
-bg_color = Color(0.13, 0.075, 0.105, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.96, 0.88, 0.35)
+bg_color = Color(1, 0.98, 0.94, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.227, 0.071, 0.157, 1)
 corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
 corner_radius_bottom_left = 26
+corner_detail = 12
+anti_aliasing_size = 1.2
 
 [sub_resource type="StyleBoxFlat" id="drop"]
 bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.071, 0.157, 1)
 corner_radius_top_left = 46
-corner_radius_top_right = 38
-corner_radius_bottom_right = 48
-corner_radius_bottom_left = 40
+corner_radius_top_right = 46
+corner_radius_bottom_right = 46
+corner_radius_bottom_left = 46
 corner_detail = 12
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 6
+anti_aliasing_size = 1.2
 
 [sub_resource type="StyleBoxFlat" id="ring"]
 bg_color = Color(1, 1, 1, 0.12)
@@ -66,6 +63,48 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 22
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.965, 0.93, 0.855, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.227, 0.071, 0.157, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+corner_detail = 12
+anti_aliasing_size = 1.2
+
+[sub_resource type="StyleBoxFlat" id="pick"]
+bg_color = Color(1, 0.765, 0.361, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.071, 0.157, 1)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+corner_detail = 12
+anti_aliasing_size = 1.2
+
+[sub_resource type="StyleBoxFlat" id="round"]
+bg_color = Color(1, 0.765, 0.361, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.071, 0.157, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+corner_detail = 12
+anti_aliasing_size = 1.2
 
 [node name="Canvas" type="CanvasLayer"]
 layer = 5
@@ -103,6 +142,38 @@ offset_bottom = 360
 mouse_filter = 2
 expand_mode = 1
 texture_filter = 2
+
+[node name="Left" type="Panel" parent="Page"]
+offset_left = -832
+offset_top = -452
+offset_right = -564
+offset_bottom = 264
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Right" type="Panel" parent="Page"]
+offset_left = 590
+offset_top = -446
+offset_right = 882
+offset_bottom = -246
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="Paint" type="Panel" parent="Page"]
+offset_left = 0
+offset_top = 0
+offset_right = 124
+offset_bottom = 124
+mouse_filter = 2
+theme_override_styles/panel = SubResource("round")
+
+[node name="Point" type="Panel" parent="Page"]
+offset_left = 0
+offset_top = 0
+offset_right = 132
+offset_bottom = 92
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pick")
 
 [node name="Colours" type="Control" parent="Page"]
 offset_left = -800
@@ -316,7 +387,6 @@ offset_left = -520
 offset_top = 406
 offset_right = 520
 offset_bottom = 450
-label_settings = SubResource("keys")
 
 [node name="Brush" type="Panel" parent="."]
 offset_left = 0

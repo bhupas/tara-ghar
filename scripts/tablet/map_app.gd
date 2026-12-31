@@ -5,7 +5,7 @@ extends Control
 
 const NEAR := 6.0                    ## points to a metre
 const EDGE := 900.0                  ## metres from the middle of the valley to where the map ends
-const WALLS := 620.0                 ## and to the mountains at both sides
+const WALLS := 760.0                 ## and to the mountains at both sides
 const INKS := {"nature": Color("4c9a5b"), "water": Color("2b95a5"), "holy": Color("8a5a9e"), "shop": Color("e27a2c"), "people": Color("b5583f"), "sight": Color("5b76b8"), "home": Color("ffc35c"), "wish": Color("d9483b"), "lamp": Color("6b5566"), "spot": Color("d9483b")}
 const PAPER := Color(1.0, 0.98, 0.94)
 const DARK := Color(0.227, 0.071, 0.157)
@@ -186,7 +186,7 @@ func _paint() -> void:
 		full.append(box.grow(3.0)); _drawn.append([point, at]); _sign(point, at, wide, its)
 		if (names or important and zoom > 0.75) and point.kind != "lamp" and not its:
 			var words: String = point.name.get_slice(",", 0); var long := font.get_string_size(words, 0, -1, 30).x; for side: float in [1.0, -1.0]:
-				var line := Rect2(at.x + wide + 8.0 if side > 0.0 else at.x - wide - 8.0 - long, at.y - 20.0, long, 40.0); if full.any(func(other: Rect2) -> bool: return other.intersects(line)) or line.intersects(Rect2(me - Vector2.ONE * 24.0, Vector2.ONE * 48.0)): continue
+				var line := Rect2(at.x + wide + 8.0 if side > 0.0 else at.x - wide - 8.0 - long, at.y - 20.0, long, 40.0); if side > 0.0 and line.end.x > size.x or full.any(func(other: Rect2) -> bool: return other.intersects(line)) or line.intersects(Rect2(me - Vector2.ONE * 24.0, Vector2.ONE * 48.0)): continue
 				full.append(line); var low := Vector2(line.position.x, at.y + 11.0); pins.draw_string_outline(font, low, words, 0, -1, 30, 10, Color(PAPER, 0.95)); pins.draw_string(font, low, words, 0, -1, 30, INKS[point.kind].darkened(0.45) if point.kind != "home" else DARK); break
 	var turn := -ui.player.rig.rotation.y; var breath := 0.5 + 0.5 * sin(_pulse * 2.4)
 	pins.draw_circle(me, 30.0 + 10.0 * breath, Color(0.13, 0.52, 0.62, 0.22), true, -1.0, true); Guide.draw_you(pins, me, turn)

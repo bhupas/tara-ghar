@@ -6,7 +6,7 @@ const RIDES := {"arrival": ["arrival", 8], "past the house": ["arrival", -45], "
 var main: Main
 var pre := 0          ## when the scripts were done and drawing began
 var post := 0         ## when drawing was done
-const NEW := [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
+const NEW := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 
 func _ready() -> void:
 	var o := {"quality": "0", "secs": "12", "lamps": "108", "season": "autumn", "wing": "0"}

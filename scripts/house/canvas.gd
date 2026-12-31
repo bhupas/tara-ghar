@@ -24,7 +24,8 @@ var _stamps := {}
 
 func _ready() -> void:
 	visible = false; set_process(false); set_process_input(false); sheet.texture = _shown
-	for i in COLOURS.size(): $Page/Colours.get_child(i).self_modulate = Color(COLOURS[i]).lightened(0.2 if i == 0 else 0.0)          # ink on a dark page would not be seen
+	for i in COLOURS.size(): $Page/Colours.get_child(i).self_modulate = Color(COLOURS[i])
+	for one: Control in $Page/Brushes.get_children(): one.self_modulate = KeyLine.INK
 	Story.moment.connect(func(what: String) -> void: if what == "easel": open())
 	Game.loaded.connect(_on_easel); _on_easel.call_deferred()
 
@@ -123,6 +124,5 @@ func _dab(where: Vector2) -> void:
 
 func _look() -> void:
 	var ring: Control = $Brush; var wide: float = BRUSHES[brush] * sheet.size.x / SIZE.x; ring.size = Vector2.ONE * maxf(wide, 16.0); ring.position = at - ring.size / 2.0; ring.self_modulate = Color(COLOURS[colour]).lightened(0.15)
-	for i in COLOURS.size(): $Page/Colours.get_child(i).scale = Vector2.ONE * (1.18 if i == colour else 1.0)
-	for i in BRUSHES.size(): $Page/Brushes.get_child(i).modulate.a = 1.0 if i == brush else 0.45
-	for button: Control in $Page/Does.get_children(): button.modulate.a = 1.0 if _is_at(button) else 0.75
+	for pair: Array in [[$Page/Paint, $Page/Colours.get_child(colour)], [$Page/Point, $Page/Brushes.get_child(brush)]]: pair[0].global_position = pair[1].get_global_rect().get_center() - pair[0].size / 2.0          # what is chosen lies on gold
+	for button: Control in $Page/Does.get_children(): button.self_modulate = KeyLine.GOLD if _is_at(button) and not Touch.on else Color.WHITE

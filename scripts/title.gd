@@ -65,7 +65,7 @@ func _new() -> void:
 
 ## The valley steps back into the dark while you choose, so the words are easy to read.
 func _settings(open: bool) -> void:
-	$Options.visible = open
+	$Options.visible = open; $Version.visible = not open          # on a short phone it would lie under the card
 	create_tween().tween_property($Picture, "modulate", Color(0.42, 0.36, 0.50) if open else Color.WHITE, 0.4)
 
 func _go(fresh: bool) -> void:

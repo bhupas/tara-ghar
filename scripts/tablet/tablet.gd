@@ -57,7 +57,8 @@ func show_app(which: String) -> void:
 	look.set_shader_parameter("glass", 0.0 if live else 1.0); body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if live else Control.MOUSE_BEHAVIOR_INHERITED          # with the camera the mouse turns your head
 	for key: Button in keys.get_children():
 		var its := key.name.to_lower(); key.visible = has(its); key.focus_mode = Control.FOCUS_NONE if live else Control.FOCUS_ALL
-	_light(); _tell(); screen.get_node("Bar/Row/Title").queue_redraw(); screen.modulate = Color.WHITE if live else Color(0.80, 0.74, 0.72).lerp(Color.WHITE, _day()); var page: Control = screen.get_node(which.capitalize()); if page.has_method("fill"): page.fill()
+	_light(); _tell(); screen.get_node("Bar/Row/Title").queue_redraw(); for lit: Control in [screen, keys, $Room/Body/Rail]: var clear := lit.modulate.a; lit.modulate = Color(Color(0.80, 0.74, 0.72).lerp(Color.WHITE, _day()) if not live or lit != screen else Color.WHITE, clear)
+	var page: Control = screen.get_node(which.capitalize()); if page.has_method("fill"): page.fill()
 	if not new or live: page.modulate.a = 1.0; page.position.x = 0.0; return
 	page.modulate.a = 0.0; page.position.x = 48.0; var tween := create_tween().set_parallel(); tween.tween_property(page, "modulate:a", 1.0, 0.2); tween.tween_property(page, "position:x", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if which != "gallery": (keys.get_node(which.capitalize()) as Button).grab_focus()
