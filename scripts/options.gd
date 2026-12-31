@@ -66,7 +66,7 @@ func _devices() -> void:
 		else: DisplayServer.file_dialog_show("", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, ["*.taraghar;Tara Ghar"], _chose))
 	_say.name = "Say"; _say.theme_type_variation = "Plain"; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; $Rows.add_child(_say)
 	_open.visible = not owner is UI          # on the title only: in the middle of a story the one you play would be written over it
-	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("" if Game.twin.is_empty() else "The copy is out of reach. Save it again." if Game.twin.get("lost") else "Every save goes into your copy too.")
+	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("You choose where, Google Drive for example. Once is enough." if Game.twin.is_empty() else "The copy is out of reach. Save it again." if Game.twin.get("lost") else "Every save goes into your copy too.\nSave it again to choose another place.")
 	fresh.call(); visibility_changed.connect(fresh)
 
 func _tell(words: String, other := {}, from := "") -> void: _other = other; _from = from; _open.text = "Replace" if other else "Open a copy"; _say.text = words; _say.visible = words != ""

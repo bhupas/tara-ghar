@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	if _going: _walk(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Options.visible and event.is_action_pressed("ui_cancel"):
+	if $Options.visible and (event.is_action_pressed("ui_cancel") or event is InputEventMouseButton and event.pressed):          # beside the card
 		_settings(false)
 		$Buttons/Settings.grab_focus()
 

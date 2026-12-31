@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="candle"]
+offsets = PackedFloat32Array(0, 0.3, 0.62, 1)
+colors = PackedColorArray(1, 0.68, 0.3, 0.7, 0.86, 0.4, 0.22, 0.36, 0.45, 0.16, 0.24, 0.1, 0.2, 0.06, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="candlelight"]
+gradient = SubResource("candle")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="spark"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 0.95, 0.75, 1, 1, 0.75, 0.35, 0.45, 1, 0.6, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="sparklight"]
+gradient = SubResource("spark")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="comes_and_goes"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[node name="Candlelight" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1300
+offset_top = -900
+offset_right = 1300
+offset_bottom = 860
+mouse_filter = 2
+texture = SubResource("candlelight")
+expand_mode = 1
+
+[node name="Middle" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+mouse_filter = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="Middle"]
+position = Vector2(0, 260)
+amount = 26
+lifetime = 7.0
+preprocess = 7.0
+texture = SubResource("sparklight")
+emission_shape = 3
+emission_rect_extents = Vector2(820, 330)
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 20.0
+initial_velocity_max = 60.0
+scale_amount_min = 0.5
+scale_amount_max = 1.7
+color_ramp = SubResource("comes_and_goes")

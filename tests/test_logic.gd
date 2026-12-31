@@ -164,7 +164,12 @@ func test_the_game_goes_along_to_another_device() -> void:
 	var copy := "user://test_copy.taraghar"; var painting := PackedByteArray([1, 2, 3]); painting.resize(70000)
 	Game.day = 12; Game.hour = 9.5; Game.lamps = range(1, 38); Game.flags = {"pictures": [painting], "step": "live"}; Game.give("rupees", 77); Game.where = {"player": Vector3(1, 2, 3)}; Game.save()
 	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); title._settings(true); var options: Options = title.get_node("Options"); var row := options.get_node("Rows/devices/Parts"); var say: Label = options.get_node("Rows/Say")
-	check(row.get_child(0).visible and row.get_child(1).visible and not say.visible, "one button to save a copy, one to open one, and no word too many")
+	check(row.get_child(0).visible and row.get_child(1).visible and "You choose where" in say.text, "one button to save a copy, one to open one, and who decides where: " + say.text)
+	await get_tree().process_frame; var card := options.get_global_rect()
+	for at: Array in [[card.position + Vector2(60, 60), true, "a tap on the card leaves it open"], [card.position - Vector2(60, -60), false, "a tap beside it closes the settings"]]:
+		for down: bool in [true, false]: var click := InputEventMouseButton.new(); click.button_index = MOUSE_BUTTON_LEFT; click.pressed = down; click.position = at[0]; click.global_position = at[0]; get_viewport().push_input(click, true)
+		check(options.visible == at[1], at[2])
+	title._settings(true)
 	var before := Game.now(); options._took(true, [copy], 0); check(FileAccess.file_exists(copy) and say.visible and "Saved" in say.text, "a file is there, and it says so: " + say.text)
 	options._took(true, ["user://no/such/place.taraghar"], 0); check("Could not" in say.text, "it says so too when it is not: " + say.text)
 	Game.reset(); Game.day = 3; Game.lamps = [1]; Game.save()          # the other device, where she has tried the game before
