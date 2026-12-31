@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 	if state == RUNS and yours and Input.is_action_just_pressed("use") and _t > 0.5: return _put_down()
 	player.yaw += angle_difference(was, air.yaw); _look(delta); _carry(); _show()
 	Sound.loop("ride_wind", state == FLIES, null, 0.6 + 0.03 * air.speed)
-	$Words/Keys.text = "" if not yours else words.run if state == RUNS else words.fly if _t < 14.0 else ""
+	$Words/Keys.text = "" if not yours else words.run if state == RUNS else words.fly if _t < 14.0 else words.down          # else nobody finds out how to come down
 
 ## You step in front of it, and it comes up behind you.
 func _rise(delta: float) -> void:

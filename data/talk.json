@@ -87,7 +87,7 @@
 },
 "wing": {
  "read": "Read the note on the cloth", "take": "Take the wing", "back": "Fold it up", 
- "run": "{forward} run down the hill      {use:Leave} leave it", "fly": "{sides} turn      {forward} faster      {back} slower"
+ "run": "{forward} run down the hill      {use:Leave} leave it", "fly": "{sides} turn      {forward} faster      {back} slower", "down": "{back} hold to land"
 },
 "talks": {
 "wing": {"lines": [["note", "Pinned to the cloth: Run until the hill ends. It always comes home by itself, I have not found out how. Anju"]]},

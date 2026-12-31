@@ -57,7 +57,9 @@ static func talk(about: String) -> Dictionary:
 			var shelf: Dictionary = home() if stall == "home" else goods[stall]
 			for item: String in shelf:
 				if Game.has_flag(item) or Game.count(item) >= shelf[item].get("most", 1e9): continue
-				answers.append({"text": short(shelf[item].name), "price": int(shelf[item].price), "do": ["buy:" + item], "go": "market_" + stall})
+				answers.append({"text": short(shelf[item].name), "price": int(shelf[item].price), "do": ["buy:" + item]})
+			if from >= answers.size(): from = 0          # that was the last one on its page
+			for answer: Dictionary in answers: answer.go = "market_%s:%d" % [stall, from]          # and you stay on it
 			if stall == "buy": more = [{"text": "To build", "go": "market_timber"}, {"text": "For the house", "go": "market_home"}, {"text": "For the farm", "go": "market_farm"}]
 		"board":
 			return {"lines": [["note", "Wanted today: %s, at a very good price. %s." % [goods.sell[wanted()].many, goods.wishes[Game.day % goods.wishes.size()]]],

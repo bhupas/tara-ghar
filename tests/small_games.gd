@@ -78,7 +78,7 @@ func _wing() -> void:
 	var low := "low" in OS.get_cmdline_user_args()          # pictures of the landing: a run with a window has no time for the whole way down
 	if low: wing.air.at = Ground.on(-200, 130) + Vector3.UP * 11.0
 	for one: Array in [["left", 4.0], ["right", 7.0], ["left", 3.0]] if not low else [["left", 1.0]]: _hold(one[0], true); await _wait(one[1]); await _shot("wing_" + one[0]); _hold(one[0], false); await _wait(2.0)
-	_true(player.rig.global_position.distance_to(wing.air.at) < 2.0 and player.global_position.distance_to(from) > 30.0, "you are where the wing is")
+	_true(player.rig.global_position.distance_to(wing.air.at) < 2.0 and player.global_position.distance_to(from) > 30.0, "you are where the wing is"); _true(low or "land" in wing.get_node("Words/Keys").text, "and it says how to come down")
 	while seconds < 400.0 and wing.state == Paraglider.FLIES:
 		await get_tree().process_frame; seconds += get_process_delta_time(); high = maxf(high, player.global_position.y - Ground.height(player.global_position.x, player.global_position.z))
 		_hold("back", low or seconds > 60.0)
