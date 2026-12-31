@@ -46,7 +46,7 @@ func play(id: String, used: Interactable) -> void:
 
 ## Twice a second: does something begin by itself? And where should he be?
 func _look() -> void:
-	_calm = 0 if _busy or ui.mode != "play" else _calm + 1
+	_calm = 0 if _busy or ui.mode != "play" or player.frozen else _calm + 1          # frozen: you fall asleep, or somebody shows you something
 	if not _calm: return
 	_cat(); _put_wishes()
 	if _calm > 20 and Game.day > 1 and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
