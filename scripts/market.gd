@@ -8,16 +8,18 @@ static func open() -> bool:
 
 static func wanted() -> String:
 	var grows: Array = goods.sell.keys().filter(func(crop: String) -> bool: return not goods.sell[crop].has("fish") and Farm.can(crop))        # not everybody has a rod
-	return grows[hash("wish%d" % Game.day) % grows.size()]
+	var luck := func(crop: String) -> int: return rand_from_seed(hash("%s%d" % [crop, Game.day]))[0]          # its own number for each: it stays the same when you sell something else
+	return grows.reduce(func(best: String, crop: String) -> String: return crop if luck.call(crop) > luck.call(best) else best)
 
 static func price(crop: String) -> int:
 	var today: float = goods.sell[crop].price * (0.85 + (hash("%s%d" % [crop, Game.day]) % 40) / 100.0)
 	return roundi(today * (1.6 if crop == wanted() else 1.0))
 
 static func sell(crop: String, amount: int) -> bool:
+	var pays := price(crop) * amount          # before it is gone: some things are wished for only while you have them
 	if not Game.take(crop, amount):
 		return false
-	Farm.earn(price(crop) * amount)
+	Farm.earn(pays)
 	Game.set_flag("sold_" + crop, Game.day)
 	return true
 
