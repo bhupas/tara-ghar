@@ -85,6 +85,7 @@ func save() -> Error:
 		return FileAccess.get_open_error()
 	file.store_var(now())
 	file.close()
+	if _read(save_path + ".tmp").is_empty(): return ERR_FILE_CANT_WRITE          # a full disk takes half of it: that must not push out the good one and then its backup
 	if FileAccess.file_exists(save_path):
 		DirAccess.rename_absolute(save_path, save_path + ".bak")
 	return DirAccess.rename_absolute(save_path + ".tmp", save_path)
@@ -96,11 +97,11 @@ func load_save() -> bool:
 
 ## The saved story, or {} if there is none.
 func written() -> Dictionary:
-	for path: String in [save_path, save_path + ".bak"]:
-		var file := FileAccess.open(path, FileAccess.READ)
-		if file == null or file.get_length() < 8 or file.get_32() > file.get_length():
-			continue
-		file.seek(0)
-		var state: Variant = file.get_var()
-		if state is Dictionary and state.has_all(KEPT): return state
-	return {}
+	var state := _read(save_path); return state if state else _read(save_path + ".bak")
+
+func _read(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() < 8 or file.get_32() > file.get_length(): return {}
+	file.seek(0)
+	var state: Variant = file.get_var()
+	return state if state is Dictionary and state.has_all(KEPT) else {}
