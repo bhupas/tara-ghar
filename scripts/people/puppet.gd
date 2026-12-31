@@ -52,7 +52,7 @@ var always := false        ## decides every frame, wherever you look
 var up := false            ## in the list of those who are awake
 var _shape: MeshInstance3D
 
-## A pose or a step, played once while the game loads and written down. Showing the next picture costs a tenth of working it out.
+## A pose or a step, played once and written down. Showing the next picture costs a tenth of working it out.
 class Loop:
 	var whole: Array[Quaternion] = []      ## every bone, as it is in the first picture
 	var moving: PackedInt32Array = []      ## the bones that change
@@ -62,6 +62,9 @@ class Loop:
 	var pictures := 0
 	var seconds := 0.0                     ## 0: one step, both feet
 static var loops := {}                     ## "hen.glb peck": Loop. All hens share it
+const WRITTEN := "res://art/models/people/loops.bin"          ## all of them. After a change to a body or a movement: bash tools/shot.sh run=res://tests/people_test.tscn write
+const FINE := 1.0 / 4096.0             ## a thirtieth of a degree: a third of the room
+const OF_LOOP := ["whole", "moving", "turns", "hips", "mouth", "pictures", "seconds"]
 var _kind := ""
 var _loop: Loop = null
 var _loop_title := ""
@@ -220,12 +223,30 @@ func replay(delta: float) -> bool:
 ## Which recorded loop fits just now; "" if none does.
 func _loop_name() -> String: return ""
 
+## Playing every loop at each start took a phone seconds.
+static func read_loops() -> bool:
+	var file := FileAccess.open_compressed(WRITTEN, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if file == null: return false
+	var all: Dictionary = file.get_var()
+	for title: String in all:
+		var loop := Loop.new(); loops[title] = loop
+		for i in OF_LOOP.size(): loop.set(OF_LOOP[i], all[title][i])
+	return true
+
+static func write_loops() -> void:
+	var all := {}
+	for title: String in loops:
+		for turns: Array[Quaternion] in [loops[title].whole, loops[title].turns]:
+			for i in turns.size(): var q := turns[i]; turns[i] = Quaternion(snappedf(q.x, FINE), snappedf(q.y, FINE), snappedf(q.z, FINE), snappedf(q.w, FINE))
+		all[title] = OF_LOOP.map(func(what: String) -> Variant: return loops[title].get(what))
+	FileAccess.open_compressed(WRITTEN, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD).store_var(all)
+
 ## people.gd calls this once, while the game loads.
-func record() -> void:
+func record(anew := false) -> void:
 	_kind = $Model.scene_file_path.get_file() + " "
 	var before := [pose, clock, stride]
 	look_at_point = null
-	_record_loops()
+	if anew: _record_loops()
 	stride = before[2]; walking = 0.0; speed = 0.0
 	snap(before[0], before[1])
 

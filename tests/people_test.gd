@@ -179,6 +179,16 @@ func test_only_what_you_see_moves() -> void:
 	check(walked > 12.0, "but people walk on behind your back: %.1f m" % walked)
 	maya.free_again(); rider.free()
 
+## They are read from a file. "write" as an argument writes it anew.
+func test_the_written_loops_are_those_of_today() -> void:
+	var written := Puppet.loops; Puppet.loops = {}
+	for one: Puppet in people.all: one.record(true)
+	if "write" in OS.get_cmdline_user_args(): Puppet.write_loops(); print("  written: %d loops" % Puppet.loops.size()); return
+	check(written.keys() == Puppet.loops.keys(), "the same loops")
+	for title: String in Puppet.loops:
+		var old: Puppet.Loop = written.get(title); var new: Puppet.Loop = Puppet.loops[title]
+		check(old != null and old.moving == new.moving and range(new.turns.size()).all(func(i: int) -> bool: return absf(old.turns[i].normalized().dot(new.turns[i].normalized())) > 0.9999), title + " has changed: write the loops anew")
+
 ## A recorded loop must look like the real thing, or people twitch when you come near.
 func test_loops_look_like_the_real_thing() -> void:
 	print("  %d loops" % Puppet.loops.size())
