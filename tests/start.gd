@@ -5,6 +5,7 @@ extends Node
 func _ready() -> void:
 	Game.save_path = "user://start_save"
 	Settings.path = "user://start_settings.cfg"
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)          # or whoever types meanwhile plays along
 	get_tree().current_scene = null          # so that changing the scene does not remove this test
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/title.tscn")
