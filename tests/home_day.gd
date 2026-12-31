@@ -15,7 +15,7 @@ func _ready() -> void:
 	else:
 		await _clean("nook"); await _at("wake_nook"); await _tap("use"); _true(Game.has_flag("room_nook"), "the cushion wakes the nook"); await _wait(5.0); await _close(); await _shot("nook_awake")
 		await _mend()
-	await _chest(); await _furnish(); await _paint()
+	await _chest(); await _furnish(); await _yard(); await _paint()
 	await _tap("notebook"); await _tap("bell"); await _wait(0.4); _true(main.ui._page == 3, "the notebook has a page about the house"); await _shot("page"); await _tap("notebook")
 	var state := Game.now(); var stands := main.get_node("Decor").get_child_count(); Game.save(); Game.reset(); Game.loaded.emit(); await _wait(0.3); _true(main.get_node("Decor").get_child_count() == 0, "another story has other things"); Game.load_save(); await _wait(0.3)
 	_true(main.get_node("Decor").get_child_count() == stands and Game.flags.decor == state.flags.decor and Game.flags.pictures == state.flags.pictures and Game.flags.walls == state.flags.walls, "everything is where it was: %d things" % stands)
@@ -82,3 +82,17 @@ func _paint() -> void:
 func _shot(what: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	await _wait(0.4); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("res://build/shots/home_%s.png" % what)
+
+## A table in the yard with tea on it, a goat that has no wish to be one, and two quick taps with the lime.
+func _yard() -> void:
+	var mine: Decor = main.get_node("Decor"); var player := main.player; var stood: Array = Game.flags.decor.duplicate(true); for what: String in ["low_table", "tea_set", "marigold_vase", "lime_sky", "lime_sky"]: Game.give("decor_" + what)
+	var look := func(at: Vector3) -> void: var way := player.camera.global_position.direction_to(at); player.yaw = atan2(-way.x, -way.z); player.pitch = asin(way.y)
+	player.put(Ground.on(322.5, 118.0) + Vector3.UP * 0.2, 0.0); await _wait(0.5); mine.hold("low_table"); player.pitch = -0.75; await _wait(0.4); mine.put(); var table: Vector3 = Game.flags.decor[-1].at
+	mine.hold("tea_set"); await _wait(0.2); look.call(table + Vector3.UP * 0.4); await _wait(0.4); mine.put(); var tea: Dictionary = Game.flags.decor[-1]; _true(tea.at.y > table.y + 0.2, "tea on the table")
+	var pieces := mine.get_children().filter(func(one: Node) -> bool: return one is Decor.Piece); mine.move(pieces[-2]); await _wait(0.2); _true(absf(tea.at.y - table.y) < 0.05 and absf(pieces[-1].global_position.y - table.y) < 0.05, "the table is taken up, and the tea stands on the ground, not %.2f m over it" % (tea.at.y - table.y)); mine.drop()
+	var goat: Node3D = get_tree().get_nodes_in_group("animals").filter(func(one: Node3D) -> bool: return one.name.begins_with("Goat") and one.visible)[0]; player.put(goat.global_position + Vector3(0, 0.1, 1.5), 0.0); mine.hold("marigold_vase"); var on := 0
+	for up in 16: look.call(goat.global_position + Vector3.UP * up * 0.1); await _wait(0.05); on += int(Decor.fits and mine._at.y > goat.global_position.y + 0.3 and Vector2(mine._at.x - goat.global_position.x, mine._at.z - goat.global_position.z).length() < 0.5)
+	_true(on == 0, "nobody puts flowers on a goat"); mine.drop()
+	var nook: Room = main.get_node("House/ReadingNook"); var middle := nook.to_global(nook.inner.get_center()); middle.y = nook.to_global(nook.inner.position).y + 0.2; player.put(middle + Vector3(0.6, 0, 0.9), 0.4); player.pitch = 0.1; mine.hold("lime_sky"); await _wait(0.3); mine.put(); mine.put()
+	_true(Game.count("decor_lime_sky") == 1 and Game.flags.walls.ReadingNook.wall == "sky", "two quick taps are one pot of colour, %d are left" % Game.count("decor_lime_sky")); mine.drop()
+	Game.flags.walls.ReadingNook.wall = "ochre"; Game.flags.decor = stood; Game.loaded.emit(); await _wait(0.3)

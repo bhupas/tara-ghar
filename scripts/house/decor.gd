@@ -90,8 +90,20 @@ func drop() -> void:
 	if _ghost: _ghost.queue_free(); _ghost = null
 	if player: player.aim_changed.emit(null, "")
 
-## Up into your hands again.
+## What stands on it, and what stands on that. Only solid things carry others.
+func _on_top(of: Piece) -> Array[Piece]:
+	var all: Array[Piece] = []; var box := _box(of.get_child(0)).grow(0.03)
+	if not Home.thing(of.entry.what).get("solid", false): return all
+	for one in get_children():
+		if one is Piece and one != of and Home.thing(one.entry.what).on != "wall":
+			var at := of.to_local(one.entry.at)
+			if box.has_point(at) and at.y > box.end.y - 0.06: all.append(one); all.append_array(_on_top(one))
+	return all
+
+## Up into your hands again. What stood on it stands on the floor then.
 func move(piece: Piece) -> void:
+	var high := _box(piece.get_child(0)).end.y
+	for one in _on_top(piece): one.entry.at.y -= high; one.global_position.y -= high
 	var entry := piece.entry; Game.flags.decor.erase(entry); player.aim = null; piece.free(); Sound.play("basket", entry.at, -6.0); hold(entry.what, entry.yaw); Game.give("decor_" + held)
 
 func turn() -> void: yaw = wrapf(yaw + TURN, -PI, PI); Sound.play("tap", null, -14.0)
