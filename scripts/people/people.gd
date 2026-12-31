@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	_frame += 1
 	if _frame % 2: _look()
 	else:
-		for i in 3 if _news > 0 else 1: _turn = (_turn + 1) % all.size(); _decide(all[_turn]); _news -= 1
+		for i in 4 if _news > 0 else 2: _turn = (_turn + 1) % all.size(); _decide(all[_turn]); _news -= 1
 		_look_after_road()
 	_move()
 	_fly()
@@ -136,7 +136,9 @@ func _weigh(one: Puppet) -> void:
 	one.shade(_shadows and metres < SHADOW)
 
 func _decide(one: Puppet) -> void:
-	one._think(minf(_now - one.thought, 1.5))
+	var since := minf(_now - one.thought, 5.0 if one.speed > 0.05 else 1.5)
+	while since > 0.5 and one.speed > 0.05: one._think(0.5); since -= 0.5          # behind your back their turn comes every few seconds: they still get as far as they would before your eyes
+	one._think(since)
 	one.thought = _now
 	if not one.up and one.pose != one._posed: one.snap(one.pose, one.clock)      # nobody sees the change
 

@@ -174,9 +174,9 @@ func test_only_what_you_see_moves() -> void:
 	for i in 60: people._process(1.0 / 60.0)
 	check(suntali.clock == then, "nor does she when you look away")
 	maya.go_to("market")
-	var from := maya.global_position
-	for i in 600: people._process(1.0 / 60.0)
-	check(maya.global_position.distance_to(from) > 5.0, "but people walk on behind your back: %.1f m" % maya.global_position.distance_to(from))
+	var from := maya.global_position; var walked := 0.0          # along the way: it may go round a house first
+	for i in 900: people._process(1.0 / 60.0); walked += maya.global_position.distance_to(from); from = maya.global_position
+	check(walked > 12.0, "but people walk on behind your back: %.1f m" % walked)
 	maya.free_again(); rider.free()
 
 ## A recorded loop must look like the real thing, or people twitch when you come near.
