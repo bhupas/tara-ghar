@@ -272,7 +272,7 @@ func _grow(up: bool) -> void:
 func _stroll() -> void:
 	var all: Array = get_parent().spots
 	var from: Vector3 = get_parent().ahead
-	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 60.0 and s.origin.distance_to(global_position) > 25.0)
+	var near := all.filter(func(s: Transform3D) -> bool: return s.origin.distance_to(from) < 60.0 and s.origin.distance_to(global_position) > 25.0 and get_parent().room_at(s.origin, self) > get_parent().need[s.origin])
 	if near.is_empty(): return
 	steps = Ways.route(global_position, near.pick_random().origin)
 	_then = "stand"; _face = null; carrying = _work_pose if _work_pose in ["doko", "pot"] else ""
