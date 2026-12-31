@@ -34,6 +34,8 @@ Need a change in someone else's file? Do not make it. Put it in your report.
 - **`Interactable`** (`scripts/interactable.gd`): an Area3D on layer 3 with `id` and `prompt`. While it has no prompt it hides nothing that lies behind it or in the same place. The player looks at it, sees the
   prompt and calls `use()`. Things that only move themselves (a drawer, a tap) connect `used` and do it. Story things only
   need the right `id`; core listens.
+- **`Joy`** (static, `scripts/joy.gd`): `Joy.rise(self, "heart" or "star", at, many)` lets a few small hearts or stars rise, `Joy.hop(model)` makes a body hop.
+  For something that was kind or that has worked, never for a lamp: those have their own light.
 - **`Lamp`** (`scenes/lamp.tscn`): put one inside a lamp model and give it its number from PLAN.md. `id = 0` is always on. No
   other lights without a reason: the Mobile renderer allows 8 per mesh. Shadows only on the one light that matters in a room.
 - **Materials:** in Python tools, `Node.quads("brick", ...)` gets `art/materials/brick.tres` by name when imported. Ready:
