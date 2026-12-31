@@ -48,6 +48,9 @@ func _last_lamp() -> void:
 	Game.lamps = range(1, 108); Game.loaded.emit(); _step("last_lamp"); Game.hour = 18.2; Game.set_flag("eve_ready"); main.player.put(Vector3(328.0, 81.5, 112.6), 0.0)
 	Story.moment.emit("last_lamp"); await _until_said(""); await _wait(2.5); await _shot("lit"); await _wait(6.5); await _shot("roof"); await _wait(3.0); await _until_said(""); await _wait(2.5)
 	_true(108 in Game.lamps and Story.step.id == "day_1", "all 108, and the five days begin (%s)" % Story.step.id)
+	await _until(func() -> bool: return not main.get_node("Moments")._busy, 10.0, "over"); await _hold("jump", 0.1); await _until(func() -> bool: return main.player.seat == null, 8.0, "you climb down"); await _wait(0.3); var foot := main.player.global_position; var far := 0.0
+	for turn in 8: main.player.yaw = turn * PI / 4.0; await _hold("forward", 0.6); far = maxf(far, main.player.global_position.distance_to(foot))
+	_true(far > 1.0, "and walk away: %.2f m, not stuck in the ladder" % far)
 
 func _home() -> void:
 	_step("doorstep"); Game.hour = 18.0; main.player.put(Vector3(322.5, 81, 109.2), 0.0)
@@ -156,3 +159,5 @@ func _shot(what: String) -> void:
 	if not shots: return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://build/shots/moment_%s_%s.png" % [_name, what]); print("saved moment_%s_%s.png" % [_name, what])
+func _hold(action: String, seconds: float) -> void:
+	for down: bool in [true, false]: var event := InputEventAction.new(); event.action = action; event.pressed = down; Input.parse_input_event(event); await _wait(seconds if down else 0.05)

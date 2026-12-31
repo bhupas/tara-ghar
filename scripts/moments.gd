@@ -91,7 +91,7 @@ func _person(who: String) -> Person:
 func _seat(id: String, look: Vector3) -> void:
 	var thing: Interactable = get_tree().get_nodes_in_group("seats").filter(func(one: Node) -> bool: return one is Interactable and one.id == id)[0]
 	if player.bike: player.get_off()
-	player.put(thing.global_position, 0.0); player.sit(thing)
+	player.put(thing.global_position - Vector3(0, 0, 1.8 if id == "star_seat" else 0.0), 0.0); player.sit(thing)          # at the foot of the ladder, not in it: there you could never get out again
 	if player._climbing: player._climbing.kill()
 	var eyes: Node3D = thing.get_node("Eyes"); player._seat_eyes = eyes.global_transform
 	var to := eyes.global_position.direction_to(look)
