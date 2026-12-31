@@ -17,14 +17,15 @@ func _ready() -> void:
 	await _wait(1.3)
 	_true(not Touch.on, "no thumbs on a computer until somebody touches the screen")
 	await _slow(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them"); await _wait(1.3)
-	_true(ui.mode == "letter", "under his letter lies the one from the cat"); await _slow(Vector2(900, 500))
+	_finger(0, true, Vector2(900, 500)); await _wait(0.1); _finger(0, false, Vector2(900, 500), "canceled"); await _wait(0.6)          # Android takes the finger away, for its own swipe from the side
+	_true(ui.mode == "letter", "under his letter lies the one from the cat, and a finger that was taken away is no tap"); await _slow(Vector2(900, 500))
 	_true(ui.mode == "play", "a slow tap that slips a little puts the letter away (%s)" % ui.mode)
 	var size: Vector2 = pad.pad.size; await _wait(0.5)
 	if "board" in OS.get_cmdline_user_args(): player.get_off(); await _wait(0.5); await _board(ui, player); print("BOARD ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 
 	if "star" in OS.get_cmdline_user_args(): await _star(ui, player); await _sprints(); player.get_off(); await _wait(0.5); await _taps(ui, player); await _saves(ui); await _hole(ui); print("STAR ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 	_true(_shown() == ["use"], "standing still there is only Get off (%s)" % [_shown()]); await _shot("still")
-	_finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)
+	_finger(0, true, Vector2(300, 800)); await _wait(0.5); _finger(0, true, Vector2(300, 800), "long_press"); _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(2.0)          # a thumb that rests first, as Android tells it
 	_true(_shown() == ["run", "jump", "bell"], "riding brings Sprint, Hop and Bell (%s)" % [_shown()])
 	_true(main.bike.speed > 1.5 and not Input.is_action_pressed("run"), "pushing the stick up rides (%.1f m/s)" % main.bike.speed); await _shot("ride")
 	await _move(0, Vector2(300, 670), Vector2(300, 610)); _true(Input.is_action_pressed("run"), "pushing it far sprints"); await _move(0, Vector2(300, 610), Vector2(110, 800)); _true(not Input.is_action_pressed("run"), "but not in a bend"); await _move(0, Vector2(110, 800), Vector2(300, 670))
@@ -198,8 +199,9 @@ func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button
 
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 
-func _finger(index: int, down: bool, at: Vector2) -> void:
-	var event := InputEventScreenTouch.new(); event.index = index; event.pressed = down; event.position = get_viewport().get_screen_transform() * at
+func _finger(index: int, down: bool, at: Vector2, how := "") -> void:
+	var event := InputEventScreenTouch.new(); if how: event.set(how, true)
+	event.index = index; event.pressed = down; event.position = get_viewport().get_screen_transform() * at
 	Input.parse_input_event(event)
 
 func _move(index: int, from: Vector2, to: Vector2) -> void:

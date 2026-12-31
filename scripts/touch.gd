@@ -106,6 +106,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventJoypadButton:
 		if on and event.pressed and not OS.has_feature("mobile"): _show(false)
 	elif event is InputEventScreenTouch:
+		if event.long_press: return          # Android says once more that a resting finger is down
+		if event.canceled: _began.erase(event.index)          # it took the finger for itself (back, a call): no tap
 		if not on: _show(true)
 		if event.pressed: _down(event.index, event.position)
 		else: _up(event.index, event.position)
@@ -143,7 +145,7 @@ func _up(finger: int, at: Vector2) -> void:
 		_push(Vector2.ZERO)
 		if tapped: _tap(at)
 	elif does == "" and ui.mode == "book" and _began.has(finger) and absf(at.x - _began[finger][0].x) > maxf(140.0, 2.0 * absf(at.y - _began[finger][0].y)): ui.turn_page(-1 if at.x > _began[finger][0].x else 1)
-	elif does == "point": get_tree().call_group("tapped", "tap", at)
+	elif does == "point" and _began.has(finger): get_tree().call_group("tapped", "tap", at)
 	elif does not in ["", "look", "run"]: _press(does, false)
 	elif tapped: _tap(at)
 
