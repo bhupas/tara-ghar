@@ -288,6 +288,10 @@ func test_after_a_rest_comes_the_night() -> void:
 	Game.set_flag("saw_cat"); Game.set_flag("met_maya"); Game.hour = 12.0; check(Story.rule("my_bed").do == ["moment:rest"], "by day one rests")
 	Game.hour = 18.3; check(Story.rule("my_bed").do == ["moment:sleep"], "in the evening one sleeps")
 
+## Kanchha has heard it, whatever you answer.
+func test_kanchha_is_told_once() -> void:
+	for answer in 2: Game.reset(); Game.set_flag("star_found"); Game.set_flag("step", "tell"); Game.lamps = range(1, 60); Story.start(); Story.say("kanchha_star"); Story.finish_talk(answer); _listen(); check(Story.step.id == "rest", "answer %d: he does not ask again; it stands at %s" % [answer, Story.step.id])
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
