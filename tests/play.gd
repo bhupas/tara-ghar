@@ -30,7 +30,7 @@ func _ready() -> void:
 	if part < 6 and "keep" in OS.get_cmdline_user_args(): main.keep(); FileAccess.open(file % (part + 1), FileAccess.WRITE).store_var(Game.now())
 	elif part < 6: _true(FileAccess.open(file % (part + 1), FileAccess.READ).get_var().flags.step == Story.step.id, "the next part begins where this one ends")
 	var last: int = Story.steps.find(Story.step)
-	for step: Dictionary in Story.steps.slice(_first, last): if "find" in step: _true(step.id in _sparked, "the spark showed the way in step " + step.id)
+	for step: Dictionary in Story.steps.slice(_first, last): if step.get("find", []).any(func(what: String) -> bool: return not "?my_bed" in what): _true(step.id in _sparked, "the spark showed the way in step " + step.id)
 	print("PLAY ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Game.save_path + ending)
 	DirAccess.remove_absolute(Settings.path)

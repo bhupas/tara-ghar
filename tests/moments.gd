@@ -13,6 +13,7 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
 	await _wait(1.0); main.player.get_off(); Game.weather = "clear"
 	for flag: String in ["door_fell", "stove_lit", "room_living", "room_kitchen", "room_bedroom", "room_nook", "met_hajurba", "met_maya", "saw_gift", "saw_clapper", "saw_cat_wall"]: Game.flags[flag] = true
@@ -62,7 +63,7 @@ func _home() -> void:
 ## On New Year's Day she dreams the end, in the middle of the story and on her bicycle, and everything is as it was afterwards, also in the file.
 func _dream() -> void:
 	_true(Moments.is_new_year({"month": 1, "day": 1}) and not Moments.is_new_year({"month": 12, "day": 31}) and not Moments.is_new_year({"month": 1, "day": 8}), "only in the first week of January")
-	_step("race"); Game.lamps = range(1, 24); Game.day = 5; Game.hour = 10.0; for flag: String in ["he_came", "he_is_home", "new_year", "year_ends", "cat_topi", "b_came"]: Game.flags.erase(flag)
+	_step("race"); Game.lamps = range(1, 24); Game.day = 5; Game.hour = 10.0; for flag: String in ["dreamt", "he_came", "he_is_home", "new_year", "year_ends", "cat_topi", "b_came"]: Game.flags.erase(flag)
 	Game.set_flag("season", "autumn"); Game.items = {"log": 2}; Game.loaded.emit(); main.player.put(Ground.on(-84.0, 134.0) + Vector3.UP * 0.1, 0.4); main.place_bike(main.player.global_position, 0.4); main.player.get_on(main.bike); await _wait(1.0); await _until_said("")
 	var there := main.bike.global_position; var kitler: Kitler = main.get_node("Moments").kitler; var him: Person = main.get_node("People/Bhupas"); var saw_cat := kitler.visible
 	if "dream" in OS.get_cmdline_user_args(): main.get_node("Moments")._calm = 30; main.player.frozen = true; await _wait(1.2); _true(not Moments._busy, "it never begins while she falls asleep or is brought somewhere"); main.player.frozen = false

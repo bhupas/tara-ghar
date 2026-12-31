@@ -23,6 +23,7 @@ func _ready() -> void:
 	await _look("title_sure", title); title.get_node("Buttons/Settings").pressed.emit(); await _wait(0.5); await _look("title_settings", title); title.free(); DirAccess.remove_absolute(Game.save_path)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	if "menus" in OS.get_cmdline_user_args(): ui.closed.emit(); await _wait(1.2); ui.closed.emit(); await _wait(1.2); await _pause(ui); print("MENUS ", "PASS" if wrong == 0 else "FAIL"); return get_tree().quit(mini(wrong, 1))
 	await _wait(1.5); await _look("letter"); ui.closed.emit(); await _wait(1.6); await _look("letter_cat"); ui.closed.emit(); await _wait(1.6); await _look("ride"); await _moving("riding")
 	player.get_off(); await _wait(1.0); ui.toast("You found a piece of a star map"); await _wait(0.4); await _look("walk"); await _moving("walking")

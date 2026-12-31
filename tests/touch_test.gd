@@ -14,6 +14,7 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	var pad: Touch = main.get_node("Touch"); var ui: UI = main.ui; var player: Player = main.player
 	while ui.mode != "letter": await get_tree().process_frame
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	await _wait(1.3)
 	_true(not Touch.on, "no thumbs on a computer until somebody touches the screen")
 	await _slow(Vector2(900, 500)); _true(Touch.on and pad.visible, "the first touch brings them"); await _wait(1.3)

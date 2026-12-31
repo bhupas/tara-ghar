@@ -18,6 +18,7 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); ui = main.ui; player = main.player; bike = main.bike
 	while ui.mode != "letter": await get_tree().process_frame
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
 	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats(); await _called()

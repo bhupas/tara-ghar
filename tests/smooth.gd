@@ -20,6 +20,7 @@ func _ready() -> void:
 	print("%s, loaded in %.1f s, %d nodes, memory %d MB, graphics memory %d MB" % [RenderingServer.get_video_adapter_name(), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_node_count(),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])
 	while main.ui.mode != "letter": await get_tree().process_frame          # the start is over when the letter lies on the screen
+	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "forge_lit", "school_roof", "wall_open"]: Game.flags[flag] = true          # after the letter: a new story starts with nothing
 	for room: String in ["living", "bedroom", "kitchen", "nook", "library", "guest", "art", "bathroom", "prayer", "balcony", "terrace"]: Game.flags["room_" + room] = true

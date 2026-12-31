@@ -299,6 +299,10 @@ func test_after_a_rest_comes_the_night() -> void:
 
 ## Where the star leads to the bed while a big evening is waited for, the bed brings the evening. To sleep would bring the same morning again and again.
 func test_the_bed_brings_the_big_evenings() -> void:
+	for evening: Array in [["visit", "cat_on_wall"], ["storm", "telescope_done"]]:
+		Game.reset(); for flag: String in ["saw_cat", "met_maya", "heard_story", evening[1]]: Game.set_flag(flag)
+		Game.set_flag("step", evening[0]); Story.start(); Game.hour = 9.0; check(Story.rule("my_bed").do == ["moment:rest"] and Story.step.find[0].ends_with("?my_bed") and Story.holds(Story.step.find[0].get_slice("?", 0)), evening[0] + ": by day the star leads to the bed, and one rests")
+		Game.hour = 18.3; check(not Story.holds(Story.step.find[0].get_slice("?", 0)) and Story.rule("my_bed").do == ["moment:sleep"], evening[0] + ": in the evening no more")
 	for evening: Array in [["day_3", "tihar_night", "diya_1"], ["new_year", "year_ends", "star_seat"], ["last_lamp", "eve_ready", "last_lamp"]]:
 		Game.reset(); for flag: String in ["saw_cat", "met_maya", "heard_story", evening[1]]: Game.set_flag(flag)
 		Game.set_flag("step", evening[0]); Story.start(); Game.hour = 6.4; check(Story.rule("my_bed").do == ["moment:rest"], evening[0] + ": by day one rests")
