@@ -115,6 +115,7 @@ func _ready() -> void:
 		care = Care.new(); care.beast = self; shy = 0.0
 		var reach := CollisionShape3D.new(); reach.shape = CapsuleShape3D.new(); reach.shape.radius = 0.45; reach.shape.height = maxf(0.9, 2.6 * _room())
 		reach.rotation.x = PI / 2; reach.position.y = _room(); care.add_child(reach); add_child(care)
+		if not lamp: visible = is_yours(); Game.loaded.connect(func() -> void: visible = is_yours())          # it thinks seconds later: a game that went on at home began with a yard full of strangers
 	if young:
 		bones.set_bone_pose_scale(part.head, Vector3.ONE * 1.25)
 		if part.has("horns"): bones.set_bone_pose_scale(part.horns, Vector3.ONE * 0.3)
