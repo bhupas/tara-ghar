@@ -25,6 +25,7 @@ func _ready() -> void:
 		var body := {"pottery": Vector3(-143, 69.8, 122), "weaving": Vector3(-162.5, 75.5, 122), "momo": Vector3(326.8, 87.3, 105.6)}[craft] as Vector3
 		main.player.put(body, 0.0); await _wait(0.5); var began := Time.get_ticks_msec(); var hour := Game.hour
 		Story.moment.emit(craft); await _until(func() -> bool: return node.is_processing() and main.ui.get_node("Fade").color.a < 0.05, 8.0, craft + " begins")
+		_true(main.keep() and (Game.where.player as Vector3).distance_to(body) < 1.0, "if the phone takes the game away now, you wake up where you stood, not in the floor below the seat")
 		await call("_" + craft, node)
 		await _until(func() -> bool: return main.player.pitch > -0.3, 12.0, "you look up at " + node.who); await _wait(0.5); await _shot(craft + "_face")
 		await _until(func() -> bool: return Story.talk == Story.talks[node.talk], 12.0, "said: " + node.talk)

@@ -35,7 +35,7 @@ func play() -> void:
 	await ui.fade(1.0, 0.5)
 	if place: global_transform = Day.spot(place, people)
 	him.steps.clear(); him._put($Beside.global_transform); him.snap("stand"); him.show(); him.look_at_player(true)
-	player.put($Seat/Eyes.global_position - Vector3.UP * player.EYES, 0.0); player.sit($Seat);          # people look at where your eyes are when you stand
+	player.stood = body; player.put($Seat/Eyes.global_position - Vector3.UP * player.EYES, 0.0); player.sit($Seat);          # people look at where your eyes are when you stand
 	player.pitch = $Seat/Eyes.rotation.x; player.camera.fov = lens
 	if player._climbing: player._climbing.kill()          # you are there at once
 	player._seat_eyes = $Seat/Eyes.global_transform; player.rig.global_transform = player._seat_eyes
@@ -50,7 +50,7 @@ func play() -> void:
 	him.act("nod"); await _wait(1.9)
 	await ui.fade(1.0, 0.6)
 	_active(false); him.look_at_player(false); him.free_again()
-	player.camera.fov = wide; player.stand_up(true); player.put(body, yaw)
+	player.camera.fov = wide; player.stand_up(true); player.put(body, yaw); player.stood = null
 	Game.clock_runs = true; Game.pass_time(0.5); ui.mode = "play"; keep()          # not before: a flag may let somebody speak
 	await ui.fade(0.0, 0.8)
 	Story.say(talk)
