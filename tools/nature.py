@@ -51,6 +51,9 @@ def from_boxes(x, z, world):
         i = np.flatnonzero((abs(X - cx) < w + d + 6) & (abs(Z - cz) < w + d + 6)); p, q, c, s = X[i] - cx, Z[i] - cz, np.cos(yaw), np.sin(yaw); u, v = abs(p * c - q * s) - w, abs(p * s + q * c) - d
         out[i] = np.minimum(out[i], np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0))
     return out.reshape(np.shape(x))
+def not_beside_the_road(x, z):
+    """False on the small places of data/roadside.json"""
+    return np.all([np.hypot(x - o['x'], z - o['z']) > o['room'] for o in json.load(open('data/roadside.json'))], 0)
 def in_the_way(x, z, scale, kind, h, world):
     """True for a tree that would hide a lamp from the star seat on the roof"""
     tall = np.array([9.5, 8.5, 9., 11., 14., 13., 5.5, 9., 8.])[kind] * scale + 1; wide = np.array([3.4, 3.2, 3., 4.2, 2.2, 2.1, 2.4, 1.6, .4])[kind] * scale * .8 + .5; y = at(h, x, z); out = np.zeros(len(x), bool); e = np.array(world['star_seat'])
@@ -75,7 +78,7 @@ def place():
     a, b = jitter(17., rng); ka = pick(k, a, b); s = pick(steep, a, b); lone = (ka[:, 2] < .3) & (ka[:, 3] < .3) & (pick(r[..., 0], a, b) < .1) & (s < 1.) & (at(h, a, b) < 380) & keep_clear(a, b, world, 12, 15, 30, 5.5, 3)
     lone &= rng.random(len(a)) < np.where(ka[:, 0] > .5, .26, .30); a, b = a[lone], b[lone]; q = rng.choice([0, 1, 2, 3, 4, 6, 6, 7], len(a), p=[.2, .16, .14, .08, .08, .14, .14, .06])
     x, z, kind = np.r_[x, a], np.r_[z, b], np.r_[kind, q]; scale = rng.uniform(.78, 1.22, len(x)) * np.where(rng.random(len(x)) < .12, .62, 1.)
-    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))])[(from_boxes(x, z, world) > 1.5) & in_the_way(x, z, scale, kind, h, world)])
+    write('trees', np.column_stack([x, at(h, x, z) - .12, z, rng.uniform(0, 2 * np.pi, len(x)), scale, kind, rng.random(len(x))])[(from_boxes(x, z, world) > 1.5) & not_beside_the_road(x, z) & in_the_way(x, z, scale, kind, h, world)])
     # stones: river boulders, crags on the slopes, slabs on the footpaths
     R = np.array(world['river']); rows = []
     def add(x, z, size, kind, sink=.25): rows.append(np.column_stack([x, at(h, x, z) - size * sink, z, rng.uniform(0, 2 * np.pi, len(x)), size, kind, rng.random(len(x))]))
@@ -185,7 +188,7 @@ def maps():
     bed = fbm((fy + mid[:, 0] * .2) / 26., m1 * 3, 2, 111); stone = np.where((bed > .5)[:, None], lin(176, 146, 132), lin(148, 128, 136)) * (.92 + .16 * dice[:, None]); high = np.where((fbm(mid[:, 0] / 60, fy / 90, 2, 113) > .52)[:, None], lin(150, 142, 160), lin(128, 124, 150)) * (.92 + .16 * dice[:, None]); up = fade((fy - 380 + (m1 - .5) * 200) / 160)[:, None]; stone = stone * (1 - up) + high * up
     white = (fs < .75 + np.clip((fy - 430) / 260, -1, 3.2) + (dice - .5) * .9) & (fy > 400 + (m1 - .5) * 160); snow = white[face] * fade((far - .78) / .02); bare = np.maximum(fade((fs[face] - .92) / .06) * (1 - field), fade((far - .84) / .02) * (steep > .7)); c = mix(c, stone[face], bare); c = mix(c, lin(238, 240, 248) * one, snow); drift = fbm((x * .9 + z * .44) / 9, (z * .9 - x * .44) / 60, 3, 121)[..., None]; c = mix(c, lin(198, 209, 232) * (.74 + .5 * drift), fade((k[..., 3] - .5) * 8))        # the wind has combed the snow
     c = mix(c, tone(lin(202, 190, 178), lin(190, 180, 172)), fade((g - .5) * 5)); wetline = gaussian_filter((r[..., 1] > .004).astype(float), 1.1); c = mix(c, lin(132, 128, 122) * one, fade(wetline * 3.4) * fade((g - .4) * 4))
-    dirt = mix(lin(214, 158, 108) * one, lin(200, 142, 98), fade((n2 - .5) * 8)); verge = mix(dirt, lin(172, 164, 92), fade((.36 - road) / .16)); c = mix(c, lin(188, 160, 100) * one, fade((4.3 - road + (n2 - .5)) / .5) * .7); c = mix(c, verge, fade((2.9 - road + (n2 - .5) * .7) / .5))
+    dirt = mix(lin(214, 158, 108) * one, lin(200, 142, 98), fade((n2 - .5) * 8)); verge = mix(dirt, lin(172, 164, 92), fade((.36 - road) / .16)); c = mix(c, lin(188, 160, 100) * one, fade((3.3 - road + (n2 - .5)) / .5) * .7); c = mix(c, verge, fade((2.1 - road + (n2 - .5) * .7) / .5))
     c = mix(c, lin(206, 184, 150) * one, fade((1.5 - path + (n2 - .5) * .4) / .9) * .75 * (1 - fade(g * 2)));
     rows = np.fromfile(OUT + 'trees.bin', np.float32).reshape(-1, 16); shade = np.zeros((N, N)); np.add.at(shade, (np.clip(rows[:, 11] + H, 0, N - 1).astype(int), np.clip(rows[:, 3] + H, 0, N - 1).astype(int)), rows[:, 13]); shade = np.exp(-gaussian_filter(shade, 2.2) * 14)
     Image.fromarray((np.dstack([srgb(c), np.clip(sky ** 1.4 * (.45 + .55 * shade), .12, 1)]) * 255).round().astype(np.uint8), 'RGBA').save(OUT + 'colour.png')

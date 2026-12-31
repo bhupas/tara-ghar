@@ -26,7 +26,7 @@ func _ready() -> void:
 	Story.step_changed.connect(func(_step: Dictionary) -> void: _keep_soon()); Game.lamp_lit.connect(func(_lamp: int) -> void: _keep_soon())
 	Game.loaded.connect(_fires); ui.asked.connect(func(pin: String) -> void:
 		if pin == "bike": fetch_bike()
-		else: _go_home())
+		else: _go(pin == "home"))
 	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep() else "Could not save. Is the disk full?")
 	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep() else "")
 	await _warm()
@@ -102,8 +102,8 @@ func keep() -> bool:
 
 func _new_story() -> void:
 	Game.reset()
-	Story.start(); Game.flags["been_landslide"] = true          # you begin beside it: no name before the first hint
-	var road: Array = Ground.world.roads.arrival
+	Story.start()
+	var road: Array = Ground.world.roads.arrival; Game.flags["been_landslide"] = road[START]          # you begin beside it: no name before the first hint
 	var from: Array = road[START]
 	var to: Array = road[START + 6]
 	place_bike(Vector3(from[0], from[1] + 0.1, from[2]), atan2(from[0] - to[0], from[2] - to[2]))
@@ -157,11 +157,14 @@ func fetch_bike() -> void:
 			room.transform = Transform3D(Basis(Vector3.UP, facing), spot + Vector3.UP * 0.85)
 			if absf(spot.y - at.y) < 0.4 and spot.distance_to(here) > 2.0 and Guide.dry(here, spot) and get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty(): return place_bike(spot + Vector3.UP * 0.1, facing)
 
-func _go_home() -> void:
+func _go(home: bool) -> void:
 	ui.mode = "play"; player.frozen = true
 	await ui.fade(1.0, 1.0)
 	if player.bike: player.get_off()
-	var by: Transform3D = $Bike_home.global_transform; place_bike(by.origin, $Bike_home.rotation.y); player.put(by * Vector3(4.6, 0.1, -3.0), $Bike_home.rotation.y + 2.35)
+	if not home:
+		var to := Vector2(Game.flags.mark[0], Game.flags.mark[1]); var spot := ui.stood(to); player.put(spot + Vector3.UP * 0.3, atan2(spot.x - to.x, spot.z - to.y)); fetch_bike()
+	else:
+		var by: Transform3D = $Bike_home.global_transform; place_bike(by.origin, $Bike_home.rotation.y); player.put(by * Vector3(4.6, 0.1, -3.0), $Bike_home.rotation.y + 2.35)
 	Game.flags.erase("mark"); Game.pass_time(0.5)
 	await get_tree().create_timer(0.8).timeout
 	player.frozen = ui.mode != "play"; ui.fade(0.0, 1.5)
