@@ -30,6 +30,12 @@
 [ext_resource type="PackedScene" path="res://scenes/paraglider.tscn" id="28"]
 [ext_resource type="Script" path="res://scripts/world/carpet.gd" id="29"]
 
+[ext_resource type="Script" path="res://scripts/world/butterflies.gd" id="bf1"]
+[ext_resource type="Shader" path="res://shaders/world/butterfly.gdshader" id="bf2"]
+
+[sub_resource type="ShaderMaterial" id="butterfly"]
+shader = ExtResource("bf2")
+
 [sub_resource type="ShaderMaterial" id="ground"]
 shader = ExtResource("7")
 render_priority = 10
@@ -147,10 +153,11 @@ shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
 shader_parameter/thinnest = 0.4
-shader_parameter/likes = Vector4(0.8, 0.12, 0, 0.9)
-shader_parameter/patches = Vector2(0.52, 1)
+shader_parameter/likes = Vector4(0.9, 0.12, 0, 1)
+shader_parameter/patches = Vector2(0.45, 1)
 shader_parameter/patch_size = 0.043
 shader_parameter/ground_colour = 0.0
+shader_parameter/size = 1.12
 shader_parameter/bends = Vector4(0.15, 0.33, 1, 2)
 shader_parameter/petal_a = Color(1, 0.72, 0.2, 1)
 shader_parameter/petal_b = Color(0.98, 0.93, 0.86, 1)
@@ -164,12 +171,12 @@ shader_parameter/way_map = ExtResource("3")
 shader_parameter/bump_map = ExtResource("2")
 shader_parameter/noise = ExtResource("6")
 shader_parameter/thinnest = 0.4
-shader_parameter/likes = Vector4(0.3, 0.6, 0, 0.6)
-shader_parameter/patches = Vector2(0.55, 1)
+shader_parameter/likes = Vector4(0.45, 0.6, 0, 0.8)
+shader_parameter/patches = Vector2(0.49, 1)
 shader_parameter/patch_size = 0.057
 shader_parameter/ground_colour = 0.0
 shader_parameter/bends = Vector4(0.15, 0.33, 1, 2)
-shader_parameter/size = 0.8
+shader_parameter/size = 0.95
 shader_parameter/petal_a = Color(0.72, 0.5, 0.86, 1)
 shader_parameter/petal_b = Color(0.95, 0.55, 0.62, 1)
 
@@ -313,6 +320,11 @@ smallest = 0.45
 
 [node name="Plants" type="Node3D" parent="."]
 
+[node name="Butterflies" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("butterfly")
+script = ExtResource("bf1")
+
 [node name="Season" type="Node" parent="."]
 script = ExtResource("25")
 
@@ -347,7 +359,7 @@ swaps = PackedFloat32Array(0.35)
 script = ExtResource("29")
 plant = "flower"
 material = SubResource("flowers")
-per_metre = 0.8
+per_metre = 0.95
 reach = 38.0
 tile = 12.0
 swaps = PackedFloat32Array(0.35)
