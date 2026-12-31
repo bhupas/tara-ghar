@@ -434,4 +434,9 @@ func test_school() -> void:
 func test_buses() -> void:
 	for bus: String in ["Master", "Music", "World", "Effects"]:
 		check(AudioServer.get_bus_index(bus) >= 0, bus + " can be turned up and down")
-	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "nothing clips")
+	check(AudioServer.get_bus_effect(0, 1) is AudioEffectHardLimiter, "nothing clips")
+	var was := Settings.phone
+	for phone: bool in [true, false]:
+		Settings.phone = phone; Settings.apply(get_tree())
+		check(AudioServer.is_bus_effect_enabled(0, 0) == phone, "the tone for small speakers is for phones only")
+	Settings.phone = was

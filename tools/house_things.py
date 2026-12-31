@@ -392,9 +392,11 @@ def porch():
     k = np.array([G.uniform(-5, -2.4, 26), G.uniform(1.5, 6, 26), 0 * np.arange(26) + .02]).T
     for i, p in enumerate(k): d = V(math.cos(i), math.sin(i), 0) * .12; beam(n, "brick" if i % 2 else "plaster", p - d, p + d + V(0, 0, .02 * (i % 3)), .1, one(BRICK if i % 2 else TILE, .2), h=.05)
     n = thing("PorchAwake", "living", (-.45, 9.9, .5), "awake", False)                                         # firewood, corn, marigolds: somebody lives here
-    for r, z in enumerate(np.arange(.58, 1.2, .15)): [beam(n, "wood", (-.62, 8.25 + .165 * j + .08 * (r % 2), z), (-.08, 8.25 + .165 * j + .08 * (r % 2), z), .155, one(V(.26, .16, .09), .2), sides=7) for j in range(11 - r % 2)]
+    for r, z in enumerate(np.arange(.58, 1.2, .15)): [beam(n, "wood", (-.62, 8.25 + .165 * j + .08 * (r % 2), z), (-.08, 8.25 + .165 * j + .08 * (r % 2), z), .134, V(.27, .15, .07) * one(V(1, 1, 1), .3)[0], sides=7) for j in range(11 - r % 2)]
     for y in np.arange(7.9, 11.8, .24):
-        for j in range(3): beam(n, "cloth", (-1.86 + .03 * j, y + .04 * j, 2.45 - .15 * j), (-1.88 + .03 * j, y + .06, 2.27 - .15 * j), .06, one(V(.72, .42, .05), .12), sides=5, w2=.4)
+        for j in range(3):          # cobs in pairs, the husks tied above
+            c = one(V(.72, .40, .045), .12); x, y_, z = -1.86 + .03 * j, y + .04 * j, 2.45 - .15 * j
+            for k in (-1, 1): lathe(n, "paint", V(x, y_ + .033 * k, z - .2), [(.004, 0), (.021, .02), (.031, .08), (.032, .145), (.018, .2)], c * (1 + .1 * k), 6); beam(n, "cloth", (x, y_ + .012 * k, z - .01), (x + .01, y_ + .06 * k, z + .07), .035, V(.62, .54, .34), h=.006, w2=.3)
     t = np.linspace(0, 1, 110); p = np.stack([0 * t - 1.95, 5.2 + 2.6 * t, 2.5 - .4 * np.sin(t * math.pi)], 1); leaves(n, np.repeat(p, 4, 0) + G.normal(0, .025, (440, 3)), -X, .05, GOLD, .15)
     for x, y, z in ((-2.55, 5.1, .02), (-2.55, 7.9, .02), (-1.5, 1.2, .5)): clay(n, (x, y, z), 1.5); leaves(n, V(x, y, z + .45) + blob(90, .24), Z, .07, V(.07, .14, .03)); leaves(n, V(x, y, z + .54) + blob(45, .23), Z, .06, GOLD, .15)
     n = thing("Gift", "living", (-.65, 7.35, .5), solid=False); leaves(n, np.repeat(V(-.65, 7.35, .515)[None], 1, 0), Z, .16, V(.3, .13, .03), 0, 0.); q = V(-.66, 7.33, .525); lathe(n, "brass", q, [(.028, 0), (.03, .004), (.026, .006), (.018, .004), (0, .004)], BRASS, 16); [disc(n, "paint", q + V(dx, dy, .0055), .0035, V(.01, .01, .01), 6) for dx in (-.006, .006) for dy in (-.006, .006)]; tube(n, "cloth", [q + V(0, 0, .007), q + V(.03, .02, .004), q + V(.05, -.01, -.005), q + V(.07, .03, -.007)], .0016, RED * 1.3, 4)

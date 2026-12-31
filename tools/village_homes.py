@@ -51,7 +51,12 @@ def maize(d, x0, x1, y, z, gap=.18):
     d.beam('wood', (x0, y, z), (x1, y, z), .04, W * 1.5)
     for x in np.arange(x0 + .1, x1 - .05, gap):
         for r in range(2):
-            p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); d.beam('paint', p, p + [G.normal(0, .015), -.21, 0], .095, vary((.68, .36, .04), 1, .16)[0], sides=4, w2=.5, caps=False); d.beam('cloth', p + [0, .05, 0], p + [0, -.04, 0], .045, (.55, .47, .28), sides=3, w2=2.2, caps=False)
+            p = np.array([x + G.normal(0, .02), y - .05 - r * .2, z + G.normal(0, .03)]); sway = G.normal(0, .015); c = np.array(vary((.68, .36, .04), 1, .16)[0]); turn = x * 9 + r * 2       # a bunch of three, the husks pulled up and tied
+            for k in range(3):
+                a = turn + k * 2.1; q = p + [math.cos(a) * .034, -.01 * k, math.sin(a) * .034]
+                with d.pen(*q, a): d.lathe('paint', [(.004, -.215), (.021, -.195), (.032, -.13), (.034, -.055), (.02, 0)], np.stack([c * (1.12 if (i + j) % 2 else .86) for i in range(4) for j in range(6)]).astype(np.float32), 6)
+                u = np.array([math.cos(a + .5), 0, math.sin(a + .5)]); v = np.array([-u[2], 0, u[0]]) * .02; d.quads('cloth', [[q + v * .6 + [0, -.05, 0] + u * .036, q - v * .6 + [0, -.05, 0] + u * .036, q - v + [0, .03, 0] + u * .012, q + v + [0, .03, 0] + u * .012], [q + v + [0, .03, 0] + u * .012, q - v + [0, .03, 0] + u * .012, q - v * .3 + [0, .085, 0] + u * .055, q + v * .3 + [0, .085, 0] + u * .055]], (.62, .54, .34))
+            d.beam('cloth', p + [0, .05, 0], p + [0, -.01, 0], .03, (.50, .42, .24), sides=4, caps=False)
 def firewood(m, x, z, w=1.5, h=.95, d=.5):
     """a neat stack; the cut ends show"""
     Y, A = np.arange(.12, h, .23), np.arange(.11, w, .24)

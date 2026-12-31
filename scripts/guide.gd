@@ -139,7 +139,7 @@ static func dry(from: Vector3, to: Vector3) -> bool:
 
 func _show_star(delta: float) -> void:
 	var clear := 0.0; var words := ""; var camera := ui.player.camera; var straight := _lead.way.is_empty(); var its := is_instance_valid(thing) and straight and _to == goal
-	if _there != Vector3.INF and ui.mode == "play" and not (its and ui.player.aim == thing) and (its or _left > 6.0):
+	if _there != Vector3.INF and ui.mode == "play" and not Decor.held and not (its and ui.player.aim == thing) and (its or _left > 6.0):
 		at = _there if at == Vector3.INF or at.distance_to(_there) > 60.0 else at.lerp(_there, 1.0 - exp(-3.0 * delta))
 		clear = 1.0; var side := camera.global_transform.affine_inverse() * at; var spot := Vector2.ZERO; var out := true
 		if side.z > -0.5: spot = Vector2(INF * signf(side.x), size.y * 0.5)

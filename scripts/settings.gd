@@ -32,6 +32,7 @@ static func apply(tree: SceneTree) -> void:
 	for bus: String in ["Master", "Music"]:
 		var i := AudioServer.get_bus_index(bus)
 		if i >= 0: AudioServer.set_bus_volume_linear(i, values[bus])
+	AudioServer.set_bus_effect_enabled(0, 0, phone)          # a small speaker has no low notes: what lies above them comes forward
 	if phone: Engine.max_fps = _pace          # more only makes the phone hot
 	var window := tree.root
 	window.scaling_3d_scale = most(window.size.y)
