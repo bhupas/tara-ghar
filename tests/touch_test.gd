@@ -7,7 +7,7 @@ var wrong := 0
 var shots := "shots" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
-	Game.save_path = "user://touch_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true
+	Game.save_path = "user://touch_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Photos.album = "user://touch_photos/"; Photos.gallery = Photos.album; Photos.eye = func(_from: Viewport) -> Image: return Image.create_empty(600, 270, false, Image.FORMAT_RGB8)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	var shape := Vector2i(1440, 1080) if "tablet" in OS.get_cmdline_user_args() else Vector2i(1920, 1080) if "short" in OS.get_cmdline_user_args() else Vector2i(2400, 1080)
 	get_window().mode = Window.MODE_WINDOWED; get_window().size = shape * 2 / 3
@@ -33,6 +33,8 @@ func _ready() -> void:
 	var felt := []; Touch.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])
 	_finger(1, true, hand); await _wait(0.1); _true("bell" in pad._does.values(), "the bell while riding"); _finger(1, false, hand)
 	_true(felt == [[20, 0.2], [20, 0.4]], "you feel the button and the bell, and nothing while you only ride (%s)" % [felt])
+	_finger(1, true, _button("camera")); await _wait(0.1); _finger(1, false, _button("camera")); await _until(func() -> bool: return Photos.newest().size() == 1, 5.0, "the camera takes a picture while the other thumb rides"); for folder: String in ["small/", ""]: DirAccess.remove_absolute(Photos.album + folder + Photos.newest()[0])
+	Photos.album = Photos.album          # looks again: the pages below are counted without it
 	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
 	_finger(0, false, Vector2(300, 930)); await _wait(0.1)
 	_true(not Input.is_action_pressed("back"), "letting go lets go"); await _star(ui, player); await _sprints(); await _tap(_button("use")); await _wait(0.6)
@@ -195,7 +197,7 @@ func _crafts(ui: UI) -> void:
 		for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
 ## The round buttons at the bottom that can be pressed just now.
-func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button: Array) -> String: return button[0]).filter(func(action: String) -> bool: return action not in ["pause", "notebook"])
+func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button: Array) -> String: return button[0]).filter(func(action: String) -> bool: return action not in ["pause", "notebook", "camera"])          # those are always there
 
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 

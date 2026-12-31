@@ -713,6 +713,57 @@ offset_right = -250
 offset_bottom = -40
 label_settings = SubResource("inksmall")
 
+[node name="Large" type="ColorRect" parent="Book"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.05, 0.94)
+
+[node name="Picture" type="TextureRect" parent="Book/Large"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 170.0
+offset_top = 40.0
+offset_right = -170.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Book/Large"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 170.0
+offset_top = -96.0
+offset_right = -170.0
+offset_bottom = -44.0
+label_settings = SubResource("hand")
+vertical_alignment = 1
+
+[node name="Keys" type="Control" parent="Book/Large"]
+mouse_filter = 2
+script = ExtResource("keyline")
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 600.0
+offset_top = -92.0
+offset_right = -170.0
+offset_bottom = -48.0
+label_settings = SubResource("prompt")
+
 [node name="Photos" type="Control" parent="." node_paths=PackedStringArray("ui")]
 layout_mode = 3
 anchors_preset = 15

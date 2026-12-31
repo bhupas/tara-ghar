@@ -3,10 +3,13 @@ class_name Photos extends Control
 ## from there she can send it. Pictures belong to the player, not to the story: a new story keeps them, and the copy for other devices leaves them out.
 
 const KEEP := 60                     ## so many are in the album. The older ones are still in the gallery
+const PAGE := 12                     ## and so many on one page of it
 const SMALL := 480                   ## how wide the small one for the album is
 const DATED := 20                    ## letters of the date at the beginning of a file name; the rest is what stands below the picture
 
-static var album := "user://photos/"          ## the tests put their own here, as everywhere below
+static var album := "user://photos/":          ## the tests put their own here, as everywhere below
+	set(value): album = value; _all = _read()
+static var _all := _read()           ## the notebook asks in every frame how many there are
 static var gallery := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES) + "/Tara Ghar/"
 static var eye: Callable = _see
 static var opener: Callable = OS.shell_open
@@ -36,11 +39,11 @@ func _keep(image: Image, file: String, shown: bool) -> void:
 	for folder: String in [album + "small", gallery]: DirAccess.make_dir_recursive_absolute(folder)
 	var bad := image.save_jpg(album + file, 0.92) or tiny.save_jpg(album + "small/" + file, 0.9)
 	DirAccess.copy_absolute(album + file, gallery + file)          # no room or no permission there: it is still in the album
-	for old: String in newest().slice(KEEP): DirAccess.remove_absolute(album + old); DirAccess.remove_absolute(album + "small/" + old)
+	for old: String in _read().slice(KEEP): _drop(old)
 	_kept.call_deferred(bad)
 
 func _kept(bad: bool) -> void:
-	_busy = false
+	_busy = false; _all = _read()
 	if bad: ui.toast("Could not keep the picture. Is the disk full?")
 
 ## The print lies at the right for a moment and then flies up into the notebook.
@@ -60,7 +63,8 @@ func _where() -> String:
 
 # ---- the album
 
-static func newest() -> Array:
+static func newest() -> Array: return _all
+static func _read() -> Array:
 	if not DirAccess.dir_exists_absolute(album): return []
 	var all := Array(DirAccess.get_files_at(album)).filter(func(file: String) -> bool: return file.ends_with(".jpg")); all.sort(); all.reverse(); return all
 
@@ -68,6 +72,9 @@ static func words(file: String) -> String: return file.trim_suffix(".jpg").subst
 static func small(file: String) -> Image: return Image.load_from_file(album + "small/" + file) if FileAccess.file_exists(album + "small/" + file) else null
 static func shared(file: String) -> bool: return FileAccess.file_exists(gallery + file)
 static func open(file: String) -> void: opener.call(ProjectSettings.globalize_path(album + file))
+## Out of the album. The copy in the gallery is hers: what is deleted here stays there, and the other way round.
+static func forget(file: String) -> void: _drop(file); _all = _read()
+static func _drop(file: String) -> void: DirAccess.remove_absolute(album + file); DirAccess.remove_absolute(album + "small/" + file)
 
 static func card(image: Image, below: String) -> Control:
 	var one: Control = load("res://scenes/print.tscn").instantiate(); one.get_node("Rows/Picture").texture = ImageTexture.create_from_image(image); one.get_node("Rows/Words").text = below; return one

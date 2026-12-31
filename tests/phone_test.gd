@@ -46,11 +46,12 @@ func _ready() -> void:
 	var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
 	goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
 	await _wait(0.2); await _look("longest"); ui.get_node("Hud/Guide").set_process(true)
-	for i in 12: ui.get_node("Photos")._keep(Image.create_empty(1600, 720, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
+	for i in 15: ui.get_node("Photos")._keep(Image.create_empty(480, 216, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
 	for item: String in UI.NICE: Game.items[item] = 2
 	for item: String in Market.goods.sell: Game.items[item] = 3
 	ui.mode = "book"; await _wait(0.3)
 	for page: int in ui._pages(): ui._show_page(page); await _wait(0.2); await _look("book_%d" % page)
+	ui._show_page(4); ui.see(Photos.newest()[0]); await _wait(0.2); await _look("picture"); ui.forget(); await _wait(0.1); await _look("picture_sure"); ui.see("")
 	ui._show_page(0); var now := Story.step
 	for step: Dictionary in Story.steps: Story.step = step; ui._fill_book(); await get_tree().process_frame; await _look("book_at_" + step.id, main, false)
 	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)

@@ -13,7 +13,7 @@ var _sparked := {}          ## steps in which the golden spark was over what is 
 
 func _ready() -> void:
 	Game.save_path = "user://play_save" + "".join(OS.get_cmdline_user_args())      # both parts may run at once
-	Settings.path = Game.save_path + ".cfg"
+	Settings.path = Game.save_path + ".cfg"; Photos.album = "user://test_photos/"; Photos.gallery = Photos.album + "gallery/"
 	Main.fresh = true
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)

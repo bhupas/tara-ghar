@@ -9,7 +9,7 @@ var _name := ""
 
 func _ready() -> void:
 	Game.save_path = "user://moments_save_%d" % OS.get_process_id();          # several run side by side
-	Settings.path = Game.save_path + ".cfg"; Main.fresh = true
+	Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Photos.album = "user://test_photos/"; Photos.gallery = Photos.album + "gallery/"
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame

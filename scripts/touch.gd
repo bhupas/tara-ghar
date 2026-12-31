@@ -79,8 +79,10 @@ static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vi
 ## [action, word on it, middle, radius]: only what does something just now. Every button has its own place, so none moves under a thumb.
 func _buttons() -> Array:
 	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0], ["camera", "", Vector2(end.x - 320, 80), 46.0]]
+	if ui.mode == "book" and ui._large:
+		var says_: Dictionary = Home.data.words; return [["picture_back", "", Vector2(end.x - 80, 80), 50.0], ["picture_open", says_.open, Vector2(end.x - 80, 290), 64.0], ["picture_drop", says_.sure if ui.sure else says_.delete, Vector2(end.x - 80, 450), 64.0]]
 	if ui.mode == "book":
-		var pages := ui._pages(); var names: Dictionary = Home.data.words.tabs
+		var pages := ui._pages().filter(func(page: int) -> bool: return page <= UI.PHOTOS); var names: Dictionary = Home.data.words.tabs
 		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
@@ -120,6 +122,10 @@ func _down(finger: int, at: Vector2) -> void:
 		if at.distance_to(button[2]) < button[3] * 1.2:
 			_does[finger] = button[0]; buzz(20, 0.2)
 			if button[0] == "run": _fast = not Input.is_action_pressed("run"); return _push(_stick)          # no key goes down: it only counts together with the stick
+			match button[0]:
+				"picture_back": ui.see("")
+				"picture_open": Photos.open(ui._large)
+				"picture_drop": ui.forget()
 			if button[0].begins_with("page_"): ui.show_page(int(button[0].trim_prefix("page_")))
 			return _press(button[0], true)
 	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
@@ -220,7 +226,7 @@ func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
 	for one: Array in _seen.values():
 		var button: Array = one[0]; var there: float = one[1]; var at: Vector2 = button[2]; var held: bool = button[0] in _does.values(); var wide: float = button[3] * (0.7 + 0.3 * there) * (0.92 if held else 1.0)          # it grows in and gives under the thumb
-		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
+		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % mini(ui._page, UI.PHOTOS) or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
 		var clear := (0.95 if held or ready_ else 0.85 if button[0] != "use" else 0.6) * there; var gold: bool = ready_ and button[1] and ui.mode != "game" and (not player.bike or button[0] == "run")
 		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if button[3] > 90.0 else 30, Color(INK, clear))
