@@ -88,7 +88,15 @@ func _wing() -> void:
 	await _wait(0.3); _true(wing.state == Paraglider.LIES and main.ui.mode == "play" and not player.frozen and player.is_physics_processing() and not player.get_node("Shape").disabled, "you stand on your own legs")
 	await _wait(2.0); await _shot("wing_down"); _true(absf(player.global_position.y - Ground.height(player.global_position.x, player.global_position.z)) < 0.5 and Ground.water_depth(player.global_position.x, player.global_position.z) == 0.0, "on dry ground")
 	await _stand(wing.thing.global_position + wing.air.way() * 2.5, wing.thing.global_position); await _shot("wing_behind"); _true(player.aim == wing.thing, "it lies behind you"); await _press("use")
-	await _wait(0.2); _true(wing.state == Paraglider.RESTS and wing.thing.global_position.distance_to(at) < 0.5, "and goes home")
+	await _wait(0.2); _true(wing.state == Paraglider.RESTS and wing.thing.global_position.distance_to(at) < 0.5, "and goes home"); _never_hangs(wing)
+
+## Straight on from these places the wind held you still in the air over a wood, for ever: it lets nobody fly into a hill, and she was too high to be set down.
+func _never_hangs(wing: Paraglider) -> void:
+	for one: Array in [[Vector3(588, 174, 487), 0.0], [Vector3(456, 144, 304), 5.1], [Vector3(199, 113, -48), 3.4]]:
+		var air := Flying.new(); air.tops = wing._top; air.fly(one[0], one[1]); var t := 0.0
+		for warm: Node3D in wing.get_node("Warm").get_children(): air.warm.append(Vector2(warm.global_position.x, warm.global_position.z))
+		while t < 300.0 and air.step(1.0 / 30.0, 0.0, -1.0) != "down": t += 1.0 / 30.0
+		_true(t < 300.0, "who only brakes comes down: from %s she hangs at %s" % [one[0], air.at])
 
 # ----
 
