@@ -36,15 +36,25 @@ static func _see(from: Viewport) -> Image:
 func _keep(image: Image, file: String, shown: bool) -> void:
 	image.convert(Image.FORMAT_RGB8); var tiny := image.duplicate() as Image; tiny.resize(SMALL, SMALL * image.get_height() / image.get_width(), Image.INTERPOLATE_LANCZOS)
 	if shown: _show.call_deferred(tiny, words(file))
-	for folder: String in [album + "small", gallery]: DirAccess.make_dir_recursive_absolute(folder)
+	DirAccess.make_dir_recursive_absolute(album + "small")
 	var bad := image.save_jpg(album + file, 0.92) or tiny.save_jpg(album + "small/" + file, 0.9)
-	DirAccess.copy_absolute(album + file, gallery + file)          # no room or no permission there: it is still in the album
 	for old: String in _read().slice(KEEP): _drop(old)
-	_kept.call_deferred(bad)
+	_kept.call_deferred(bad, file)
 
-func _kept(bad: bool) -> void:
+func _kept(bad: bool, file: String) -> void:
+	if not bad: _share(file)
 	_busy = false; _all = _read()
 	if bad: ui.toast("Could not keep the picture. Is the disk full?")
+
+## No room or no permission there: it is still in the album.
+## Among the pictures of a phone Godot may not write a file, only make the folder. Android's own way is open to every app since Android 11; before that the picture is only in the album.
+static func _share(file: String) -> void:
+	DirAccess.make_dir_recursive_absolute(gallery)
+	if not OS.has_feature("android"): DirAccess.copy_absolute(album + file, gallery + file); return
+	var out: JavaObject = JavaClassWrapper.wrap("java.io.FileOutputStream").FileOutputStream(gallery + file)
+	if out:
+		out.write(FileAccess.get_file_as_bytes(album + file)); out.close()          # and the gallery shows it only when it has been told
+		JavaClassWrapper.wrap("android.media.MediaScannerConnection").scanFile(Engine.get_singleton("AndroidRuntime").getApplicationContext(), PackedStringArray([gallery + file]), PackedStringArray(["image/jpeg"]), null)
 
 ## The print lies at the right for a moment and then flies up into the notebook.
 func _show(image: Image, below: String) -> void:
