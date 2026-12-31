@@ -104,6 +104,8 @@ func test_fishing() -> void:
 			check(place in Angling.FISH[some.kind].where and some.cm >= Angling.FISH[some.kind].cm[0] and some.cm <= Angling.FISH[some.kind].cm[1], "%s %.0f cm in the %s" % [some.kind, some.cm, place])
 	for kind: String in Angling.FISH: check(kind == "sahar" or Angling.FISH[kind].where.is_empty() or kind in Market.goods.sell, "a price and a name for " + kind)
 	for day in 40: Game.day = day; check(Market.wanted() not in Angling.FISH, "nobody must learn to fish for the board")
+	Story.start(); for flag: String in ["has_rod", "passenger_fed", "found_slipper", "asked_ball"]: Game.set_flag(flag)
+	var rod := Fishing.new(); rod._body = Vector3(324, 81, 141); check(rod._story_fish("river") == "ball", "the football Nima asks for"); Game.give("ball"); Game.set_flag("found_ball"); check(rod._story_fish("river") == "", "but only one of it"); rod.free()
 
 func _until_heard(line: Angling, what: Array, pull := func() -> bool: return false) -> Array:
 	var heard := []

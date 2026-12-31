@@ -109,7 +109,7 @@ func cast() -> void:
 func _story_fish(place: String) -> String:
 	if place != "river": return ""
 	if not Game.has_flag("passenger_fed"): return "asala"
-	if Story.holds("ask:ball") and _body.z > 120.0 and _body.z < 420.0: return "ball"
+	if Story.holds("ask:ball") and not Game.has_flag("found_ball") and _body.z > 120.0 and _body.z < 420.0: return "ball"
 	return "slipper" if not Game.has_flag("found_slipper") and randf() < 0.25 else ""
 
 func _input(event: InputEvent) -> void:
