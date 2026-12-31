@@ -90,8 +90,20 @@ func drop() -> void:
 	if _ghost: _ghost.queue_free(); _ghost = null
 	if player: player.aim_changed.emit(null, "")
 
-## Up into your hands again.
+## What stands on it, and what stands on that. Only solid things carry others.
+func _on_top(of: Piece) -> Array[Piece]:
+	var all: Array[Piece] = []; var box := _box(of.get_child(0)).grow(0.03)
+	if not Home.thing(of.entry.what).get("solid", false): return all
+	for one in get_children():
+		if one is Piece and one != of and Home.thing(one.entry.what).on != "wall":
+			var at := of.to_local(one.entry.at)
+			if box.has_point(at) and at.y > box.end.y - 0.06: all.append(one); all.append_array(_on_top(one))
+	return all
+
+## Up into your hands again. What stood on it stands on the floor then.
 func move(piece: Piece) -> void:
+	var high := _box(piece.get_child(0)).end.y
+	for one in _on_top(piece): one.entry.at.y -= high; one.global_position.y -= high
 	var entry := piece.entry; Game.flags.decor.erase(entry); player.aim = null; piece.free(); Sound.play("basket", entry.at, -6.0); hold(entry.what, entry.yaw); Game.give("decor_" + held)
 
 func turn() -> void: yaw = wrapf(yaw + TURN, -PI, PI); Sound.play("tap", null, -14.0)
@@ -109,7 +121,9 @@ func put() -> void:
 ## One pot is one part of one room: the wall, or the band below it.
 func _paint() -> void:
 	var all: Dictionary = Game.flags.get("walls", {}).duplicate(true); var part := "wall" if _at.y > house.to_global(_side.inner.position).y + 0.1 + Home.data.band else "band"
-	all.get_or_add(String(_side.name), {})[part] = held.trim_prefix("lime_"); Game.set_flag("walls", all)
+	var walls: Dictionary = all.get_or_add(String(_side.name), {})
+	if walls.get(part) == held.trim_prefix("lime_"): return          # a second tap wastes no pot
+	walls[part] = held.trim_prefix("lime_"); Game.set_flag("walls", all)
 	get_tree().call_group("hands", "act", "paint"); Sound.play("glass_wipe", _at); Game.take("decor_" + held)
 	if Game.count("decor_" + held) < 1: drop()
 
@@ -122,7 +136,7 @@ func _process(_delta: float) -> void:
 	else:
 		var over: Vector3 = hit.position + hit.normal * 0.3 if wall else hit.position + Vector3.UP * 0.02 if hit else from + look * 2.0
 		var under := _ray(over, over + Vector3.DOWN * 3.0) if wall or not hit else hit
-		if under and under.normal.y > 0.8: _at = under.position + Vector3.UP * (0.015 if held.begins_with("rug_") else 0.0); fits = true          # over the rug that was there
+		if under and under.normal.y > 0.8 and not under.collider.collision_layer & 2: _at = under.position + Vector3.UP * (0.015 if held.begins_with("rug_") else 0.0); fits = true          # over the rug that was there, but not on a goat, a neighbour or the bicycle: they walk away from under it
 		if fits and Home.thing(held).get("solid", false): fits = Vector2(_at.x - from.x, _at.z - from.z).length() > 0.75          # not on your own feet
 	if _ghost:
 		if not fits: _at = from + look * 1.4 + Vector3.DOWN * 0.3

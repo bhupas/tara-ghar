@@ -21,6 +21,7 @@ var aim: Interactable
 var aim_prompt := ""
 var seat: Interactable
 var bike: Bike
+var stood: Variant            ## where you wait while a craft has your body on its own seat, else null. That is where a saved game puts you
 var frozen := false           ## while someone talks, a page is open or the screen is dark
 var _eye := EYES
 var _rise := 0.0              ## how fast your eyes go up

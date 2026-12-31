@@ -25,6 +25,8 @@ var _must := 0.0                        ## and how much of it
 var _lift := -99.0                      ## you rise at least this fast, to stay above what comes
 var _think := 0.0
 var _fresh := 0.0                       ## seconds since you left the ground
+var _seen := Vector3.ZERO               ## where you were a moment ago
+var _still := 0                         ## and for so many moments you have not moved
 
 func start(from: Vector3, facing: float) -> void: at = from; yaw = facing
 
@@ -91,7 +93,8 @@ func _along(go: Vector3) -> Vector3:
 
 ## Five times a second: is it time to come down, and what is in the way?
 func _look(low: float) -> void:
-	var ahead := way(); _lift = -99.0
+	var ahead := way(); _lift = -99.0; _still = _still + 1 if at.distance_to(_seen) < 0.3 else 0; _seen = at
+	if _still > 15: _still = 0; goal = nearest(at); return          # held up over a wood on a hillside, where nothing else would ever bring you down
 	if _fresh > 3.0 and rise < 0.2 and low < 14.0:
 		var spot := at + ahead * (low * 2.0 + 8.0); var good := lands(spot.x, spot.z)
 		if low < 6.0 or not good: goal = Ground.on(spot.x, spot.z) if good else nearest(at); return

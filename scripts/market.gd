@@ -8,16 +8,18 @@ static func open() -> bool:
 
 static func wanted() -> String:
 	var grows: Array = goods.sell.keys().filter(func(crop: String) -> bool: return not goods.sell[crop].has("fish") and Farm.can(crop))        # not everybody has a rod
-	return grows[hash("wish%d" % Game.day) % grows.size()]
+	var luck := func(crop: String) -> int: return rand_from_seed(hash("%s%d" % [crop, Game.day]))[0]          # its own number for each: it stays the same when you sell something else
+	return grows.reduce(func(best: String, crop: String) -> String: return crop if luck.call(crop) > luck.call(best) else best)
 
 static func price(crop: String) -> int:
 	var today: float = goods.sell[crop].price * (0.85 + (hash("%s%d" % [crop, Game.day]) % 40) / 100.0)
 	return roundi(today * (1.6 if crop == wanted() else 1.0))
 
 static func sell(crop: String, amount: int) -> bool:
+	var pays := price(crop) * amount          # before it is gone: some things are wished for only while you have them
 	if not Game.take(crop, amount):
 		return false
-	Farm.earn(price(crop) * amount)
+	Farm.earn(pays)
 	Game.set_flag("sold_" + crop, Game.day)
 	return true
 
@@ -25,9 +27,9 @@ static func buy(item: String) -> bool:
 	var stall: Dictionary = [goods.animals, goods.timber, goods.farm, goods.buy, home()].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
-		if item not in ["rice", "lentils"] or Game.count(item) > 0:
+		if item not in ["rice", "lentils", "seed_radish"] or Game.count(item) > 0:
 			return false
-		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach
+		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach, nor a new beginning: without money and without a seed nothing would ever grow again
 	if stall == goods.farm: Game.set_flag(item); Story.toast.emit(Farm.data.words.bought)
 	else: Game.give(item, stall[item].get("amount", 1))
 	return true

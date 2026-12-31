@@ -104,6 +104,8 @@ func test_fishing() -> void:
 			check(place in Angling.FISH[some.kind].where and some.cm >= Angling.FISH[some.kind].cm[0] and some.cm <= Angling.FISH[some.kind].cm[1], "%s %.0f cm in the %s" % [some.kind, some.cm, place])
 	for kind: String in Angling.FISH: check(kind == "sahar" or Angling.FISH[kind].where.is_empty() or kind in Market.goods.sell, "a price and a name for " + kind)
 	for day in 40: Game.day = day; check(Market.wanted() not in Angling.FISH, "nobody must learn to fish for the board")
+	Story.start(); for flag: String in ["has_rod", "passenger_fed", "found_slipper", "asked_ball"]: Game.set_flag(flag)
+	var rod := Fishing.new(); rod._body = Vector3(324, 81, 141); check(rod._story_fish("river") == "ball", "the football Nima asks for"); Game.give("ball"); Game.set_flag("found_ball"); check(rod._story_fish("river") == "", "but only one of it"); rod.free()
 
 func _until_heard(line: Angling, what: Array, pull := func() -> bool: return false) -> Array:
 	var heard := []
@@ -451,11 +453,20 @@ func test_market_is_fair() -> void:
 	check(not Market.sell("potato", 1), "cannot sell what you do not have")
 	Game.items["rupees"] = 5
 	check(not Market.buy("goat") and Game.count("rupees") == 5, "too poor for a goat, and nothing is lost")
+	var wrong := 0
+	for day in 60:
+		Game.day = day; Game.items = {"egg": 3, "tomato": 2, "radish": 4, "wool": 1}          # some of it could not be had now: it is wished for only while you carry it
+		for crop: String in ["egg", "tomato", "radish", "wool"]: var said := Market.price(crop) * Game.count(crop); var had := Game.count("rupees"); Market.sell(crop, Game.count(crop)); if Game.count("rupees") - had != said: wrong += 1
+	check(wrong == 0, "you get what the list says, not %d times something else" % wrong); var asked := {}
+	for day in 30: Game.day = day; asked[Market.wanted()] = true
+	check(asked.size() >= 4, "and not the same thing is wished for every day: %s" % [asked.keys()])
 
 func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
 	check(not Market.buy("rice") and Game.count("rice") == 1, "but only one bag at a time")
+	check(Market.buy("seed_radish") and Game.count("seed_radish") == 10 and not Market.buy("seed_radish"), "nor is a new beginning, without money and without a seed")
+
 
 func test_settings_are_kept() -> void:
 	Settings.path = "user://test_settings.cfg"
