@@ -123,3 +123,7 @@ func _interrupted() -> void:
 		_true(ui.mode == "talk", "whoever began to speak during %s can be heard to the end (%s)" % [page, ui.mode])
 		for i in 8: await _press("use"); await _wait(0.1)
 		_true(free.call(), "and then you walk on (%s)" % ui.mode); if not free.call(): ui.mode = "talk"; Story.finish_talk()
+	player.frozen = true; await _press("notebook"); _true(ui.mode == "play", "no notebook in a scene"); ui.mode = "play"
+	player.frozen = true; await _press("pause"); await _press("pause"); _true(ui.mode == "play" and player.frozen, "after a pause the scene still holds you")
+	await _press("pause"); main.get_node("Moments")._over(); await _press("pause"); _true(free.call(), "and when it ended in between, you are free")
+	Game.set_flag("stove_lit"); ui.mode = "book"; ui.asked.emit("home"); await _wait(0.2); await _press("pause"); await _wait(2.5); await _press("pause"); await _wait(0.5); _true(free.call(), "home during a pause, and free")

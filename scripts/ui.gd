@@ -68,14 +68,14 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 
 func _set_mode(value: String) -> void:
 	if value == "play" and Story.talk: value = "talk"          # somebody began to speak behind the menu, the notebook or a game
-	mode = value
+	var held := mode == "menu" and player and player.frozen; mode = value
 	$Hud.visible = value in ["play", "talk"]
 	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
-	if player: player.frozen = value != "play"
+	if player and value != "menu": player.frozen = value != "play" or held          # a pause does not let you out of a scene
 	Settings.rest(value in ["book", "letter", "menu"])
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
@@ -91,7 +91,7 @@ func _input(event: InputEvent) -> void:
 			"play", "talk", "game": _before = mode; mode = "menu"
 			"menu": mode = _before
 			"book": mode = "play"
-	elif event.is_action_pressed("notebook") and mode in ["play", "book"]:
+	elif event.is_action_pressed("notebook") and (mode == "book" or mode == "play" and not player.frozen):
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()

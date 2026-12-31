@@ -167,7 +167,7 @@ func _go(home: bool) -> void:
 		var by: Transform3D = $Bike_home.global_transform; place_bike(by.origin, $Bike_home.rotation.y); player.put(by * Vector3(4.6, 0.1, -3.0), $Bike_home.rotation.y + 2.35)
 	Game.flags.erase("mark"); Game.pass_time(0.5)
 	await get_tree().create_timer(0.8).timeout
-	player.frozen = ui.mode != "play"; ui.fade(0.0, 1.5)
+	player.frozen = ui.mode not in ["play", "menu"]; ui.fade(0.0, 1.5)
 
 func place_bike(at: Vector3, facing: float) -> void:
 	var mark: Array = Game.flags.get("mark", []); if mark and Vector2(mark[0] - bike.global_position.x, mark[1] - bike.global_position.z).length() < 3.0: Game.flags.mark = [at.x, at.z]          # your mark goes with it

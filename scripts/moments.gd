@@ -81,7 +81,7 @@ func _begin() -> void:
 	create_tween().tween_property($"../UI/Hud", "modulate:a", 0.0, 0.7)
 
 func _over() -> void:
-	_busy = false; player.frozen = ui.mode != "play"
+	_busy = false; player.frozen = ui.mode not in ["play", "menu"]
 	create_tween().tween_property($"../UI/Hud", "modulate:a", 1.0, 1.0)
 
 func _person(who: String) -> Person:
