@@ -85,9 +85,9 @@ func _buttons() -> Array:
 		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
 	if photos.up:
 		if photos.state == Photos.SHOT: return []
-		var view := photos.window(); var red := photos.knob(); var on_it := [["camera_away", "", Vector2(end.x - 80, 80), 50.0], ["camera_shoot", "", red, 100.0]]; if ui.mode != "album": return on_it
-		var words: Dictionary = Home.data.words; if Photos.newest().size() > 1: on_it.append_array([["picture_last", "", Vector2(view.position.x + 80.0, view.get_center().y), 50.0], ["picture_next", "", Vector2(view.end.x - 80.0, view.get_center().y), 50.0]])
-		return on_it + [["picture_open", words.open, red + Vector2(0, 200), 64.0], ["picture_drop", words.sure if photos.sure else words.delete, red + Vector2(0, 360), 64.0]]
+		var view := photos.window(); var red := photos.knob(); var away := ["camera_away", "", Vector2(end.x - 80, 80), 50.0]; if ui.mode != "album": return [away, ["camera_shoot", "", red, 100.0]]
+		var words: Dictionary = Home.data.words; var beside := [away, ["picture_back", words.camera, red + Vector2(0, 40), 64.0], ["picture_open", words.open, red + Vector2(0, 200), 64.0], ["picture_drop", words.sure if photos.sure else words.delete, red + Vector2(0, 360), 64.0]]
+		return beside + ([["picture_last", "", Vector2(view.position.x + 80.0, view.get_center().y), 50.0], ["picture_next", "", Vector2(view.end.x - 80.0, view.get_center().y), 50.0]] if Photos.newest().size() > 1 else [])
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", ""), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
@@ -127,6 +127,7 @@ func _down(finger: int, at: Vector2) -> void:
 			_does[finger] = button[0]; buzz(20, 0.2)
 			if button[0] == "run": _fast = not Input.is_action_pressed("run"); return _push(_stick)          # no key goes down: it only counts together with the stick
 			match button[0]:
+				"picture_back": ui.mode = "play"
 				"picture_open": Photos.open(photos.seen)
 				"picture_drop": photos.drop()
 				"picture_last": photos.turn(-1)

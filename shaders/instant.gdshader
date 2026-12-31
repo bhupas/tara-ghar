@@ -37,11 +37,13 @@ void fragment() {
 		vec2 f = p - vec2(window.x - 350.0, 190.0); float g = box(f, vec2(84.0, 66.0), 16.0); c = mix(c, vec3(0.25, 0.17, 0.13), edge(g - 12.0));
 		c = mix(c, mix(vec3(0.72, 0.78, 0.80), vec3(1.0, 0.97, 0.88), 0.5 + 0.5 * sin(f.x * 0.22)) * (0.80 - f.y * 0.002), edge(g));
 	}
-	// the button
-	float b = length(p - knob.xy); float r = knob.z * (1.0 - 0.07 * pressed); vec2 n = (p - knob.xy) / knob.z;
-	c = mix(c, c * 0.62, smoothstep(knob.z + 46.0, knob.z + 6.0, length(p - knob.xy - vec2(0.0, 9.0))) * 0.7); c = mix(c, vec3(0.16, 0.10, 0.09), edge(b - knob.z - 13.0));
-	c = mix(c, vec3(0.80, 0.13, 0.09) * (1.06 - 0.35 * n.y - 0.25 * pressed) + vec3(0.32) * smoothstep(0.55, 0.0, length(n - vec2(-0.25, -0.42))) * (1.0 - 0.6 * pressed), edge(b - r));
-	c += vec3(0.30, 0.10, 0.06) * smoothstep(3.0, 0.0, abs(b - r * 0.78)) * 0.5;
+	// the button. Not while the window shows a picture: red always takes one
+	if (shows < 0.5) {
+		float b = length(p - knob.xy); float r = knob.z * (1.0 - 0.07 * pressed); vec2 n = (p - knob.xy) / knob.z;
+		c = mix(c, c * 0.62, smoothstep(knob.z + 46.0, knob.z + 6.0, length(p - knob.xy - vec2(0.0, 9.0))) * 0.7); c = mix(c, vec3(0.16, 0.10, 0.09), edge(b - knob.z - 13.0));
+		c = mix(c, vec3(0.80, 0.13, 0.09) * (1.06 - 0.35 * n.y - 0.25 * pressed) + vec3(0.32) * smoothstep(0.55, 0.0, length(n - vec2(-0.25, -0.42))) * (1.0 - 0.6 * pressed), edge(b - r));
+		c += vec3(0.30, 0.10, 0.06) * smoothstep(3.0, 0.0, abs(b - r * 0.78)) * 0.5;
+	}
 	// the slot
 	float s = box(p - vec2(size.x * 0.5, slot), vec2(372.0, 9.0), 9.0); c = mix(c, vec3(0.42, 0.29, 0.22), edge(s - 5.0)); c = mix(c, vec3(0.02, 0.01, 0.01), edge(s));
 	c += grain(p) * 0.02; c *= light;

@@ -51,9 +51,8 @@ func raise() -> void:
 	var light := lerpf(0.42, 1.0, smoothstep(5.0, 7.5, Game.hour) * smoothstep(20.0, 17.0, Game.hour)); look.set_shader_parameter("light", light); _paper = Color.WHITE * lerpf(light, 1.0, 0.25); _paper.a = 1.0; $Room/Body/Last.modulate = _paper
 	_slide(0.0, 0.42).set_trans(Tween.TRANS_BACK)
 
-## Out of the pictures you come back to the camera first.
 func lower() -> void:
-	if ui.mode == "album": ui.mode = "play"; return
+	if ui.mode == "album": ui.mode = "play"
 	if not up: return
 	state = DOWN; ui.hud(); Sound.play("cloth"); _slide(room.size.y, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
 	_moves.tween_callback(func() -> void: body.visible = false; set_process(false))
