@@ -15,6 +15,7 @@ static var pad := false              ## a controller was touched last
 @export_multiline var text := "": set = _set_text
 var fills := false                   ## the ribbon is as wide as the line itself: the rows of a shop
 var price: Variant = 0               ## at its right end: rupees, golden with a coin, or words
+var picture: Texture2D               ## at its left end: what it is about
 var says := {}                      ## {"use": "Keep"}: names for the round buttons
 var _parts := []                     ## [what: "word", "cap", "gap"; words; width; clear]
 var _wide := 0.0
@@ -73,6 +74,7 @@ func _draw() -> void:
 	if fills:
 		if not centre: x = high * 0.9
 		var tall := high * (2.3 if Touch.on else 1.9); draw_style_box(ribbon, Rect2(0.0, y - tall / 2.0, size.x, tall))
+		if picture: draw_texture_rect(picture, Rect2(high * 0.5, y - tall * 0.44, tall * 0.88, tall * 0.88), false); x = high * 0.8 + tall * 0.88
 		if price:
 			var words := str(price); var gold := Color(1.0, 0.82, 0.46); var coin := Vector2(size.x - high * 1.25, y); var pays := price is not String
 			draw_string(font, Vector2(coin.x - high * (0.65 if pays else -0.36) - font.get_string_size(words, 0, -1, high).x, y + (font.get_ascent(high) - font.get_descent(high)) / 2.0), words, 0, -1, high, gold if pays else Color(PAPER, 0.7))

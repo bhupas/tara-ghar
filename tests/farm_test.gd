@@ -32,6 +32,11 @@ func test_everything_written_down_exists() -> void:
 	for crop: String in data.crops: check(crop in goods and "seed_" + crop in Market.goods.buy and data.crops[crop].seasons.all(func(s: String) -> bool: return s in data.words.seasons), crop + " can be bought and sold")
 	for tool: String in data.tools: check("tool_" + tool in Market.goods.farm, tool + " is for sale")
 
+func test_everything_has_a_picture() -> void:
+	var all: Array = Farm.data.crops.keys().map(func(crop: String) -> String: return "seed_" + crop) + Home.data.words.stock.keys() + UI.NICE.keys() + Home.data.things.keys().map(func(what: String) -> String: return "decor_" + what) + ["compost", "hay", "rupees"]
+	for shelf: String in ["sell", "buy", "timber", "animals", "farm"]: all += Market.goods[shelf].keys()
+	var bare := all.filter(func(item: String) -> bool: return UI.picture(item) == null); check(bare.is_empty(), "without a picture (tools/items.py): %s" % [bare])
+
 func test_the_crate_is_fetched_in_the_night() -> void:
 	check(Farm.rule("farm_crate").do == [], "nothing to sell"); Game.give("radish", 12); Game.give("egg", 2); Game.give("asala", 1); does("farm_crate")
 	check(Story.talk.choose.size() == 4 and Story.talk.choose[-1].text == Farm.data.words.done, "all, radishes, eggs, done, but no fish: %s" % [Story.talk.choose]); Farm.act(["put", "all"])

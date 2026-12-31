@@ -6,6 +6,7 @@ signal asked(pin: String)           ## tapped twice on the map: the bicycle is t
 
 const NICE := {"log": "log|logs", "hinge": "hinge|hinges", "slate": "slate|slates", "page": "page of sums", "books": "box of books", "paints": "box of paints", "slipper": "slipper, left", "ball": "football", "map_piece": "piece of a star map|pieces of a star map", "comb": "honeycomb|honeycombs", "coal": "piece of coal|pieces of coal",
 	"honey": "jar of honey", "flour": "bag of flour", "school_book": "school book|school books", "letter_cat": "letter to somebody with paws", "answer": "answer with a paw print", "old_blanket": "old blanket", "colour": "handful of colour|handfuls of colour", "rope": "coil of rope|coils of rope", "plank": "plank|planks", "sapling": "orange sapling|orange saplings", "straw": "bale of straw|bales of straw"}
+const PICTURES := "res://art/ui/items/%s.png"
 const MAP := "res://data/map.json"             ## what the places are called
 const DARK := "res://data/lamps.json"          ## where every lamp stands that is not in your house: [number, x, y, z]
 
@@ -154,13 +155,13 @@ func speak_aside(column: float) -> void:
 func _show_line() -> void:
 	var said: Array = _lines.pop_front(); _write(said); get_tree().call_group("villagers", "speaks", said[0])
 	if _lines.is_empty() and "choose" in Story.talk:
-		var shop: bool = Story.talk.choose.any(func(one: Dictionary) -> bool: return "price" in one); var row := 860.0 if Touch.on else 680.0
+		var shop: bool = Story.talk.choose.any(func(one: Dictionary) -> bool: return "price" in one or "item" in one); var row := 860.0 if Touch.on else 680.0
 		answers.custom_minimum_size.x = row if shop else 0.0; answers.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if shop else Control.SIZE_FILL
 		for answer: Dictionary in Story.talk.choose:
 			var label := KeyLine.new(); label.custom_minimum_size.x = $Talk.size.x * 0.6; label.size_flags_horizontal = Control.SIZE_EXPAND_FILL          # one below the other
 			if shop:          # what it is at the left, what it costs at the right; the ways to other shelves and out stand two and two below
-				label.fills = true; label.price = answer.get("price", 0); label.centre = not label.price; label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				label.custom_minimum_size = Vector2(row if label.price else row / 2.0 - 10.0, 0.0 if Touch.on else 64.0)
+				label.fills = true; label.price = answer.get("price", 0); label.picture = picture(answer.get("item", "")); label.centre = not (label.price or label.picture); label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				label.custom_minimum_size = Vector2(row / 2.0 - 10.0 if label.centre else row, 0.0 if Touch.on else 64.0)
 			label.label_settings = $Hud/Prompt.label_settings; label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.set_meta("text", answer.text)
 			if Touch.on or shop: label.ribbon = $Hud/Hold/Keys.ribbon          # a button of its own for every finger
@@ -216,10 +217,8 @@ func _fill_book() -> void:
 		if _high($Book/Page/Left/Wishes) < room: break
 	$Book/Page/Map/Marks.queue_redraw(); _name_button()
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
-	var bag := []
-	for item: String in Game.items:
-		if Game.items[item] > 0 and not (Game.has_flag("has_seeds") and _farms(item)) and not item.begins_with("decor_"): bag.append("%d %s" % [Game.items[item], _nice(item, Game.items[item])])
-	$Book/Page/Bag.text = "In my bag: " + (_some(bag, 5) if bag else "nothing but the letter")
+	var bag := _bag(func(item: String) -> bool: return not (Game.has_flag("has_seeds") and _farms(item)), 9)
+	$Book/Page/Bag.text = bag if bag else "In my bag: nothing but the letter"
 	var called := Story.cat_names()
 	$Book/Page/Names.text = "The cat is called " + ", ".join(called) if called else ""
 	var at := player.rig.global_position
@@ -259,16 +258,22 @@ func _fill_house() -> void:
 		rows += cell % Home.data.rooms[room].name + "".join([left.clear, left.sweep, left.mend].map(func(n: int) -> String: return cell % ("-" if n == 0 else str(n)))) + cell % (words.is_whole if done else "")
 	$Book/Page/Farm/Left.text = head % words.page + "[font_size=28][table=5]" + rows + "[/table][/font_size]"
 	var stock := ""
-	for what: String in words.stock: stock += "%s: %s\n   %s\n" % [words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
-	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28]" + stock + "[/font_size]\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
+	for what: String in words.stock: stock += "[cell padding=0,0,16,8]%s[/cell][cell]%s: %s\n%s[/cell]" % [_small(what, 60), words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
+	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28][table=2]" + stock + "[/table][/font_size]\n\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
 
 ## How high its words stand, also before the page is open.
 func _high(words: Label) -> float:
 	var look := words.label_settings; var line_ := look.font.get_height(look.font_size)
 	return look.font.get_multiline_string_size(words.text, 0, words.custom_minimum_size.x, look.font_size).y / line_ * (line_ + look.line_spacing)
 
-## A full bag does not run off the page.
-func _some(all: Array, most: int) -> String: return ", ".join(all.slice(0, most)) + (_map.more % (all.size() - most) if all.size() > most else "")
+## The small picture of a thing one can carry, buy or make (tools/items.py), or null.
+static func picture(item: String) -> Texture2D: return load(PICTURES % item) if ResourceLoader.exists(PICTURES % item) else null
+func _small(item: String, side := 44) -> String: return "[img width=%d height=%d align=center,center]%s[/img]" % [side, side, PICTURES % item]
+
+## What is in the bag, as pictures with a number. A full bag does not run off the page.
+func _bag(which: Callable, most: int) -> String:
+	var all := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and not item.begins_with("decor_") and which.call(item))
+	return "   ".join(all.slice(0, most).map(func(item: String) -> String: return "%s %d" % [_small(item, 52), Game.items[item]])) + (_map.more % (all.size() - most) if all.size() > most else "")
 
 func _farms(item: String) -> bool: return item.begins_with("seed_") or item in Market.goods.sell or item in Farm.data.animals or item in ["compost", "hay"]
 
@@ -279,19 +284,21 @@ func _fill_farm() -> void:
 		var beasts := []
 		for kind: String in Farm.data.animals: for n in range(1, Game.count(kind) + 1):
 			var love: int = Game.flags.get("pet_%s_%d" % [kind, n], {}).get("love", 0)
-			beasts.append(words.fond % [Farm.data.animals[kind].names[n - 1], words.love[0 if love < 1 else 1 if love < 8 else 2 if love < 20 else 3]])
-		$Book/Page/Farm/Left.text = head % words.page + words.now % [words["is"][Farm.season()], ", ".join(crops.keys().filter(Farm.grows_now).map(func(crop: String) -> String: return crops[crop].many))] + ("\n\n" + head % words.next + "\n".join(next) if next else "") \
-			+ "\n\n" + head % words.animals + (", ".join(beasts) if beasts else words.nobody) + ".\n\n" + words.earned % Game.flags.get("earned", 0)
-		var bag := Game.items.keys().filter(func(item: String) -> bool: return Game.items[item] > 0 and _farms(item) and item not in Farm.data.animals).map(func(item: String) -> String: return "%d %s" % [Game.items[item], _nice(item, Game.items[item])])
-		var rows := "".join(words.head.map(func(title: String) -> String: return cell % (pale % title))); var tally: Dictionary = Game.flags.get("tally", {})
-		for crop: String in crops: for it: Variant in [crops[crop].many, ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), int(crops[crop].days), Farm.worth(crop), tally.get(crop, "-")]: rows += cell % it
-		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=27][table=5]" + rows + "[/table]\n[/font_size]\n" + head % words.bag + "[font_size=27]%s[/font_size]" % (_some(bag, 6) if bag else words.bag_empty)
+			beasts.append(_small(kind, 48) + " " + words.fond % [Farm.data.animals[kind].names[n - 1], words.love[0 if love < 1 else 1 if love < 8 else 2 if love < 20 else 3]])
+		$Book/Page/Farm/Left.text = head % words.page + words.now % [words["is"][Farm.season()]] + "\n" + " ".join(crops.keys().filter(Farm.grows_now).map(func(crop: String) -> String: return _small(crop, 56))) + ("\n\n" + head % words.next + "\n".join(next) if next else "") \
+			+ "\n\n" + head % words.animals + ("\n".join(beasts) if beasts else words.nobody) + "\n\n" + words.earned % Game.flags.get("earned", 0)
+		var bag := _bag(func(item: String) -> bool: return _farms(item) and item not in Farm.data.animals, 11)
+		var rows := "".join(words.head.map(func(title: String) -> String: return cell % (pale % title)))
+		for crop: String in crops:          # what does not grow now stands back
+			var ink := "%s" if Farm.grows_now(crop) else "[color=#a58a70]%s[/color]"
+			for it: Variant in [_small(crop, 42) + " " + ink % crops[crop].many, ink % ", ".join(crops[crop].seasons.map(func(s: String) -> String: return words.seasons[s])), ink % int(crops[crop].days), ink % Farm.worth(crop)]: rows += cell % it
+		$Book/Page/Farm/Right.text = head % words.kinds + "[font_size=27][table=4]" + rows + "[/table]\n[/font_size]\n" + head % words.bag + "[font_size=27]%s[/font_size]" % (bag if bag else words.bag_empty)
 	else:
 		var sides := ["", ""]
 		for place: String in Farm.data.makers:
-			var side := int(place in ["needles", "hearth"]); sides[side] += head % (Farm.data.makers[place].name.capitalize() + ("" if Farm.owns(place) else "  [font_size=27]%s[/font_size]" % (pale % words.buy)))
-			for what: String in Farm.data.makes: if Farm.data.makes[what].maker == place: sides[side] += "%s, %d\n   %s\n" % [Market.goods.sell[what].one, Farm.worth(what), pale % Farm.recipe(what)]
-			sides[side] += "\n"
+			var side := int(place in ["needles", "hearth"]); sides[side] += head % (Farm.data.makers[place].name.capitalize() + ("" if Farm.owns(place) else "  [font_size=27]%s[/font_size]" % (pale % words.buy))) + "[table=2]"
+			for what: String in Farm.data.makes: if Farm.data.makes[what].maker == place: sides[side] += "[cell padding=0,0,14,6]%s[/cell][cell]%s, %d\n%s[/cell]" % [_small(what, 64), Market.goods.sell[what].one, Farm.worth(what), "  ".join(Farm.data.makes[what].of.keys().map(func(part: String) -> String: return pale % str(int(Farm.data.makes[what].of[part])) + " " + _small(part, 36)))]
+			sides[side] += "[/table]\n\n"
 		$Book/Page/Farm/Left.text = sides[0]; $Book/Page/Farm/Right.text = sides[1]
 
 ## What people would like, the nearest first.
@@ -480,7 +487,7 @@ func _on_item(item: String, count: int) -> void:
 	var change: int = count - _had.get(item, 0)
 	_had[item] = count
 	if change > 0 and item != "rupees": Sound.play("got")          # coins have a sound of their own
-	if change and mode != "menu" and item != "decor_" + Decor.held and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))])
+	if change and mode != "menu" and item != "decor_" + Decor.held and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))], item)
 
 ## Many lamps may be lit in one night: they are counted once.
 func _count_lamps(_id: int) -> void:
@@ -488,16 +495,17 @@ func _count_lamps(_id: int) -> void:
 	_counting = true; await get_tree().process_frame; _counting = false
 	toast("Lamp %d of 108" % Game.lamps.size())
 
-func toast(text: String) -> void:
-	var label := Label.new()
+func toast(text: String, item := "") -> void:
+	var label := Label.new(); var note := HBoxContainer.new(); note.alignment = BoxContainer.ALIGNMENT_END; note.mouse_filter = Control.MOUSE_FILTER_IGNORE; note.add_child(label)
 	label.text = text
 	label.label_settings = $Hud/Goal.label_settings
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	$Hud/Toasts.add_child(label)
+	if picture(item):
+		var small := TextureRect.new(); small.texture = picture(item); small.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; small.custom_minimum_size = Vector2.ONE * 56.0; small.mouse_filter = Control.MOUSE_FILTER_IGNORE; note.add_child(small)
+	$Hud/Toasts.add_child(note)
 	if $Hud/Toasts.get_child_count() > 9: $Hud/Toasts.get_child(0).free()
-	var tween := label.create_tween()
-	tween.tween_property(label, "modulate:a", 0.0, 1.0).set_delay(3.0)
-	tween.tween_callback(label.queue_free)
+	var tween := note.create_tween()
+	tween.tween_property(note, "modulate:a", 0.0, 1.0).set_delay(3.0)
+	tween.tween_callback(note.queue_free)
 
 ## A small word with a star that comes and goes: what you have done is written down.
 func saved() -> void:

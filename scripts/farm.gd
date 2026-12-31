@@ -123,7 +123,7 @@ static func talk(about: String) -> Dictionary:
 	var words: Dictionary = data.words; var place := about.get_slice(":", 0); var from := int(about.get_slice(":", 1)) if ":" in about else 0
 	var ask := func(line: String, answers: Array, last := []) -> Dictionary: return {"lines": [["note", line]], "choose": page(answers, "farm_" + place, from) + [{"text": words.done}] + last}
 	if place == "crate":
-		var answers := mine().map(func(what: String) -> Dictionary: return {"text": "%d %s" % [Game.count(what), nice(what, Game.count(what))], "price": Game.count(what) * worth(what), "do": ["farm:put:" + what], "go": "farm_crate"})
+		var answers := mine().map(func(what: String) -> Dictionary: return {"text": "%d %s" % [Game.count(what), nice(what, Game.count(what))], "item": what, "price": Game.count(what) * worth(what), "do": ["farm:put:" + what], "go": "farm_crate"})
 		if answers.size() > 1: answers.push_front({"text": words.put_all, "price": mine().reduce(func(sum: int, what: String) -> int: return sum + Game.count(what) * worth(what), 0), "do": ["farm:put:all"], "go": "farm_crate"})
 		return ask.call(words.crate % value(crate()), answers, [{"text": words.back, "do": ["farm:back"], "go": "farm_crate"}] if crate() else [])
 	if place == "board":
@@ -131,15 +131,11 @@ static func talk(about: String) -> Dictionary:
 		var open: Array = Game.flags.wishes.map(func(w: Array) -> int: return w[0]); var answers := []
 		for i: int in open:
 			var wish: Dictionary = data.orders[i]; var who: String = Story.names[wish.who]; var have := Game.count(wish.item)
-			answers.append({"text": words.wish % [who, wish.n, nice(wish.item, wish.n)], "price": price_of(wish) if have >= wish.n else "%d / %d" % [have, wish.n], "do": ["farm:wish:%d" % i]})
+			answers.append({"text": words.wish % [who, wish.n, nice(wish.item, wish.n)], "item": wish.item, "price": price_of(wish) if have >= wish.n else "%d / %d" % [have, wish.n], "do": ["farm:wish:%d" % i]})
 		return ask.call(words.board, answers)
 	var maker := place.trim_prefix("make_"); var able: Array = data.makes.keys().filter(func(what: String) -> bool: return data.makes[what].maker == maker and enough_for(what) > 0)
 	if able.is_empty(): return {"lines": [["note", words.make_none]]}
-	return ask.call(data.makers[maker].title, able.map(func(what: String) -> Dictionary: var n := mini(enough_for(what), 5); return {"text": "%d %s" % [n, nice(what, n)], "do": ["farm:cook:" + what]}))
-
-static func recipe(what: String) -> String:
-	var of: Dictionary = data.makes[what].of
-	return ", ".join(of.keys().map(func(part: String) -> String: var n := int(of[part]); return "%d %s" % [n, nice(part, n) if part in Market.goods.sell else data.words[part]]))
+	return ask.call(data.makers[maker].title, able.map(func(what: String) -> Dictionary: var n := mini(enough_for(what), 5); return {"text": "%d %s" % [n, nice(what, n)], "item": what, "do": ["farm:cook:" + what]}))
 
 ## Long lists come in pages.
 static func page(answers: Array, go: String, from: int, most := many()) -> Array:

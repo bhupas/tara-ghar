@@ -1,6 +1,6 @@
 {
 "rooms": {
-  "living":   {"name": "Living room and hall", "gift": "lantern"},
+  "living":   {"name": "Living room", "gift": "lantern"},
   "kitchen":  {"name": "Kitchen", "gift": "copper_pot"},
   "bedroom":  {"name": "Bedroom", "gift": "quilt_rack"},
   "nook":     {"name": "Reading nook", "sweep": ["nook"], "gift": "floor_cushion"},
