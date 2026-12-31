@@ -26,7 +26,7 @@
 },
 "words": {
   "delete": "Delete", "sure": "Sure?", "camera_look": "{bell} my pictures      ", "camera_keys": "{camera} take it      {pause} put it away", "stays": ["It stays in your Pictures folder.", "It stays in your gallery."], 
-  "stock": {"plank": ["Planks", "a log on the saw-horse, or old boards"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
+  "stock": {"plank": ["Planks", "a log on the saw-horse, or the market"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "behind the house, or the market"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
   "broom": "Take the broom", "no_broom": "Needs the broom from the hall", "sweep": "Sweep",
   "first": "Clear and sweep first (%d left)", "whole": "%s: as good as new. A present lies in the chest.",
   "mud": "Dig some mud", "mud_full": "Both hands are full of mud", "slates": "Take two slates", "slates_full": "Four slates are heavy enough",

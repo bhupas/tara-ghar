@@ -5,7 +5,6 @@ class_name Touch extends CanvasLayer
 
 const LOOK := 1.3                    ## how far a finger turns your head, compared with the mouse
 const PUSH := 120.0                  ## a full push of the stick
-const SPRINT := 1.5                  ## pushed so much further than that, you sprint
 const TAP := 22.0                    ## a finger that moved less than this only tapped
 const LINGER := 1.2                  ## seconds the buttons for moving stay after you stop
 const INK := Color(1.0, 0.98, 0.94)
@@ -190,7 +189,7 @@ func _push(way: Vector2) -> void:
 	for side: Array in [["left", -_stick.x], ["right", _stick.x], ["forward", -_stick.y], ["back", _stick.y]]:
 		if side[1] > 0.12: Input.action_press(side[0], side[1])
 		elif Input.is_action_pressed(side[0]): Input.action_release(side[0])
-	if (way.length() if player.bike == null else -way.y) >= (0.12 if _fast else SPRINT): Input.action_press("run")          # a bend to the side is no sprint
+	if _fast and (way.length() if player.bike == null else -way.y) >= 0.12: Input.action_press("run")          # a bend to the side is no sprint
 	elif Input.is_action_pressed("run"): Input.action_release("run")
 
 ## Nothing stays pressed when the screen changes under the fingers.

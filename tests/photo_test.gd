@@ -22,7 +22,7 @@ func _ready() -> void:
 	check(ui.mode == "play" and "camera" not in names.call() and "tablet" in names.call(), "you can ride off, and the camera is on the tablet (%s)" % [names.call()])
 
 	var hud: Control = ui.get_node("Hud"); Game.day = 7; await _press(); check(photos.up and tablet.app == "camera" and ui.mode == "play" and Photos.newest().is_empty() and not hud.visible, "the first press only lifts it, and the words make room")
-	check(names.call() == ["camera_away", "camera_shoot", "app_today", "app_map", "app_gallery", "app_settings"], "a thumb finds the button, the cross and the other apps (%s)" % [names.call()]); await _wait(0.6)
+	check(names.call() == ["camera_away", "camera_shoot", "app_today", "app_map", "app_gallery", "app_farm", "app_house", "app_settings"], "a thumb finds the button, the cross and the other apps (%s)" % [names.call()]); await _wait(0.6)
 	var body := tablet.body.get_global_rect(); for one: Array in pad._buttons(): check(body.encloses(Rect2(one[2] - Vector2.ONE * one[3], Vector2.ONE * one[3] * 2.0)), one[0] + " is on the tablet"); for other: Array in pad._buttons(): check(one == other or one[2].distance_to(other[2]) > one[3] + other[3], "%s does not lie on %s" % [one[0], other[0]])
 	ui._input(_event("pause")); check(not photos.up and ui.mode == "play" and hud.visible, "Esc and the back of the phone put it away"); await _press(); _touch(pad, "camera_away"); check(not photos.up, "the cross too"); await _press(); ui.mode = "talk"; await _wait(0.1); check(not photos.up and hud.visible, "nobody talks to a camera"); ui.mode = "play"
 	await _press(); await _wait(0.6); _touch(pad, "camera_shoot"); await _press(); await _until(func() -> bool: return not photos._busy)

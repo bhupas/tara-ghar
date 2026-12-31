@@ -74,8 +74,8 @@ func _physics_process(delta: float) -> void:
 		var slope := sin(tilt)          # as both wheels feel it, not the flat piece under the middle: that would pull and let go
 		var fast := rider != null and rider.sprints() and pedal > 0.0
 		_push = move_toward(_push, pedal, 1.8 * delta)
-		speed += _push * 2.8 * maxf(0.0, 1.0 - speed / (9.3 if fast else 4.1)) * delta          # on a flat road that ends at 6.0 and at 3.4 m/s
-		speed -= maxf(0.0, speed - (6.1 if fast else 3.5)) * 1.5 * delta          # nobody races down a hill
+		speed += _push * 2.8 * maxf(0.0, 1.0 - speed / (12.6 if fast else 4.9)) * delta          # on a flat road that ends at 6.9 and at 3.9 m/s
+		speed -= maxf(0.0, speed - (7.0 if fast else 4.0)) * 1.5 * delta          # nobody races down a hill
 		speed -= slope * 9.8 * 0.5 * delta
 		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.022 * speed * speed) * delta)
 		if speed > 0.1: speed = maxf(0.0, speed - maxf(brake, rests) * 4.5 * delta)
@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		if rider and speed > 2.0 and Input.is_action_just_pressed("back"): Sound.play("brake", null, -13.0)
 	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
 		speed = 0.0
-	speed = clampf(speed, -1.2, 7.5)
+	speed = clampf(speed, -1.2, 8.5)
 	steer = lerpf(steer, turn, 1.0 - exp(-4.5 * delta))
 	rotation.y += steer * lerpf(1.5, 0.65, clampf(speed / 7.5, 0.0, 1.0)) * clampf(speed / 1.6, -0.6, 1.0) * delta
 	ahead = -global_basis.z
@@ -125,7 +125,8 @@ func _floor(wheel: Node3D) -> float:
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
-	_tilting += (144.0 * (_slope - tilt) - 24.0 * _tilting) * dt          # a spring that does not swing. Softer than this, and the front wheel goes into a ramp before the bicycle lifts it
+	var stiff := 12.0 * maxf(1.0, speed / 5.0)          # who rides faster is on the ramp sooner
+	_tilting += (stiff * stiff * (_slope - tilt) - 2.0 * stiff * _tilting) * dt          # a spring that does not swing. Softer than this, and the front wheel goes into a ramp before the bicycle lifts it
 	tilt += _tilting * dt
 	lean = lerpf(lean, _bend, 1.0 - exp(-4.0 * delta))
 	var stands := clampf((_fore + _aft) / 2.0, -0.2, 0.2); var real := get_global_transform_interpolated().origin.y + stands

@@ -43,3 +43,4 @@
 | 2026-12-31 | The star years stand in the valley too: ropeway, wind-wheel, dishes and orbs on the roofs, a tea capsule, a radio, a lamp on the bicycle | asked for: the things should fit the look. None of them near a temple, none looks like a lamp to light |
 | 2027-01-01 | Start page and letters: fewer and larger shapes, no village, only the star house. The four stripes only in four places | asked for: more minimal; with stripes on every card it was too much |
 | 2026-12-31 | The map never shows more bare mountain than a third of the glass, and names move aside at its edge | the map was grey and full of the same words when you stood at the edge of the valley |
+| 2027-01-01 | On a phone only the Sprint button sprints. Farm and House are on the tablet from the first minute. The bicycle is about 15 % faster | asked for: the sprint could not be ended, the farm could not be found, the bicycle felt slow. 15 % and no more: in December it was too fast |
