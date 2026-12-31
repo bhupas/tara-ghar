@@ -25,19 +25,24 @@ func _ready() -> void:
 	super()
 	pressed.connect(_fetch)
 	if not OS.has_feature("template"): return          # the editor and the tests ask nobody
+	tidy(ProjectSettings.get_setting("application/config/version"))
 	$Net.timeout = 15.0
 	if $Net.request(LATEST) != OK: return
 	var answer: Array = await $Net.request_completed
 	if answer[1] != 200: return
 	offer(JSON.parse_string(answer[3].get_string_from_utf8()))
-	if not visible: for old in DirAccess.get_files_at(PLACE): DirAccess.remove_absolute(PLACE + old)          # it is in place now
+
+## What was fetched and is in place now goes, with or without a network: it is 130 MB. The name says which version it is; have "": all goes.
+static func tidy(have: String, place := PLACE) -> void:
+	if not DirAccess.dir_exists_absolute(place): return
+	for old in DirAccess.get_files_at(place): if have == "" or not newer(old.get_slice("-", 0), have): DirAccess.remove_absolute(place + old)
 
 func offer(release: Variant) -> void:
 	if not release is Dictionary or not newer(str(release.get("tag_name", "")), ProjectSettings.get_setting("application/config/version")): return
 	var wanted := "TaraGhar.apk" if OS.has_feature("android") else "TaraGhar-Windows.zip"
 	for one: Dictionary in release.get("assets", []):
 		if one.name != wanted or not one.browser_download_url.begins_with(PAGE) or not str(one.digest).begins_with("sha256:"): continue
-		_from = one.browser_download_url; _sum = one.digest.trim_prefix("sha256:"); _size = one.size; _file = PLACE + wanted
+		_from = one.browser_download_url; _sum = one.digest.trim_prefix("sha256:"); _size = one.size; _file = PLACE + release.tag_name.trim_prefix("v").validate_filename() + "-" + wanted
 		_word = "Update to " + release.tag_name.trim_prefix("v"); text = _word; show()
 
 func _process(delta: float) -> void:
@@ -50,7 +55,7 @@ func _process(delta: float) -> void:
 func _fetch() -> void:
 	if _busy: return
 	if not _there():
-		DirAccess.make_dir_recursive_absolute(PLACE); $Net.download_file = _file; $Net.timeout = 0.0; _still = 0.0
+		tidy(""); DirAccess.make_dir_recursive_absolute(PLACE); $Net.download_file = _file; $Net.timeout = 0.0; _still = 0.0
 		if $Net.request(_from) == OK: _busy = true; await $Net.request_completed; _busy = false
 	text = _word if _there() and _install() else "Try again"
 

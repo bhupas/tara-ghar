@@ -653,3 +653,7 @@ func test_the_title_offers_only_a_newer_version() -> void:
 	button.offer(release.call("v999.0")); check(button.visible and "999.0" in button.text, "a newer one shows: " + button.text)
 	button._file = "res://project.godot"; check(not button._there(), "a wrong or half file is never put in place"); button._sum = FileAccess.get_sha256(button._file); check(button._there(), "the published one is")
 	title.free()
+	var place := "user://tidy_test/"; DirAccess.make_dir_recursive_absolute(place)
+	for file: String in ["TaraGhar.apk", "0.24-TaraGhar.apk", "0.25-TaraGhar.apk", "0.26-TaraGhar.apk"]: FileAccess.open(place + file, FileAccess.WRITE).store_string("x")
+	Update.tidy("0.25", place); check(DirAccess.get_files_at(place) == PackedStringArray(["0.26-TaraGhar.apk"]), "after an update the old download is thrown away (%s)" % [DirAccess.get_files_at(place)])
+	Update.tidy("", place); check(DirAccess.get_files_at(place).is_empty(), "and before a new one is fetched, everything"); DirAccess.remove_absolute(place)
