@@ -409,6 +409,7 @@ func _explore(here: Vector2) -> void:
 	Game.flags["seen"] = _seen.get_data()
 
 func _load_seen() -> void:
+	_had = Game.items.duplicate()          # what is in the bag already is not news
 	if Game.flags.get("seen") is PackedByteArray and Game.flags.seen.size() == 64 * 64:
 		_seen = Image.create_from_data(64, 64, false, Image.FORMAT_L8, Game.flags.seen)
 	else: _seen.fill(Color.BLACK)

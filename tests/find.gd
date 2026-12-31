@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted()
+	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -127,3 +127,8 @@ func _interrupted() -> void:
 	player.frozen = true; await _press("pause"); await _press("pause"); _true(ui.mode == "play" and player.frozen, "after a pause the scene still holds you")
 	await _press("pause"); main.get_node("Moments")._over(); await _press("pause"); _true(free.call(), "and when it ended in between, you are free")
 	Game.set_flag("stove_lit"); ui.mode = "book"; ui.asked.emit("home"); await _wait(0.2); await _press("pause"); await _wait(2.5); await _press("pause"); await _wait(0.5); _true(free.call(), "home during a pause, and free")
+
+## Going on with a saved game: what is in the bag is not news, and a dinner that was not finished is still in the bag.
+func _kept() -> void:
+	var toasts := ui.get_node("Hud/Toasts"); var state := Game.now(); state.items = {"radish": 5, "rice": 1, "lentils": 1}; state.flags.cooked = false; state.flags.step = "live"; Game.be(state); main.put_back(); await _wait(0.2)
+	Game.take("radish"); var said: String = toasts.get_child(-1).text; _true(said == "-1 radish", "one radish less is one less, not '%s'" % said)
