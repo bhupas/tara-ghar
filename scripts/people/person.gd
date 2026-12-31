@@ -406,7 +406,7 @@ func speaks(_whose: String) -> void: pass
 ## A bicycle bell: they look up, and wave unless they are on their way or busy with somebody.
 func hear(from: Vector3) -> void:
 	if not visible or pose in ["nap", "lie"] or global_position.distance_to(from) > 16.0: return
-	_rung = 2.6
+	_rung = 2.6; Sound.speak(who, global_position + Vector3.UP * 1.4)
 	if steps.is_empty() and not talking and not borrowed and _gesture <= 0.0: act("wave", 2.6)
 
 ## People look up when you come near, greet you if they know you, and then go on with what they do: a talk with a friend, a new lamp.
@@ -415,7 +415,7 @@ func _notice(delta: float, player: Node3D, away: float) -> void:
 	if player == null or pose in ["nap", "lie"]: look_at_point = null; friend = null; return
 	if _has_day and away < 5.0 and _greeted != Game.day and steps.is_empty() and not talking and not borrowed and _gesture <= 0.0 and Game.has_flag("met_" + who):
 		_greeted = Game.day
-		act("wave" if Day.people[who].get("child", false) else "namaste", 2.6)
+		act("wave" if Day.people[who].get("child", false) else "namaste", 2.6); Sound.speak(who, global_position + Vector3.UP * 1.4)
 	_seek -= delta; _rung -= delta
 	if _seek < 0.0: _seek = 2.0; _find_friend()
 	if watching or _rung > 0.0 or _gesture > 0.0 or (away < 6.0 and fposmod(clock, 11.0) < (4.0 if friend == null else 1.5)):
@@ -572,6 +572,7 @@ func _work(_delta: float) -> void:
 	if every == 0.0: return
 	var t := fposmod(clock, every) / every
 	if t < _beat and pose in ["hammer", "hoe", "sweep", "play"]: beat.emit(pose)
+	if t < _beat and up and pose in ["hoe", "sweep"] and randf() < 0.6: Sound.play(pose, global_position, -15.0 if pose == "hoe" else -8.0)          # not every stroke
 	_beat = t
 	var s := _size
 	match what:

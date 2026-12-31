@@ -12,6 +12,7 @@ func _ready() -> void:
 	add_child(_flame); offset_transform_enabled = true
 	mouse_entered.connect(grab_focus)
 	focus_entered.connect(func() -> void: Sound.play("match", null, -14.0))
+	pressed.connect(func() -> void: Sound.play("press"))
 
 func _process(delta: float) -> void:
 	_glow = move_toward(_glow, 1.0 if has_focus() else 0.0, delta * 5.0)

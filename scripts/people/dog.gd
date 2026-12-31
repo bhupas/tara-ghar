@@ -48,7 +48,7 @@ func _ready() -> void:
 func pet() -> void:
 	Game.set_flag("dog_friend")
 	trail = []; to = null
-	_petted = 3.5
+	_petted = 3.5; Sound.play("dog_happy", global_position); Sound.play("fond", global_position)
 
 func _think(delta: float) -> void:
 	var player := _player()
