@@ -8,14 +8,15 @@ const PUSH := 120.0                  ## a full push of the stick
 const SPRINT := 1.5                  ## pushed so much further than that, you sprint
 const TAP := 22.0                    ## a finger that moved less than this only tapped
 const LINGER := 1.2                  ## seconds the buttons for moving stay after you stop
-const INK := Color(1.0, 0.95, 0.85)
-const GOLD := Color(1.0, 0.8, 0.42)
+const INK := Color(1.0, 0.98, 0.94)
+const GOLD := Color(1.0, 0.765, 0.361)
+const DARK := Color(0.227, 0.071, 0.157)
 const BIGGER := 1.3                  ## words are this much larger on a phone
 
 ## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
 const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6], "log_pick": [20, 0.3], "hoe": [25, 0.6], "plant": [20, 0.4], "rice_plant": [20, 0.4],
 	"pick_crop": [20, 0.4], "sweep": [20, 0.2], "glass_wipe": [20, 0.2], "knock": [20, 0.5], "basket": [20, 0.4], "cup": [20, 0.3], "plop": [20, 0.3], "switch": [20, 0.5], "tap": [20, 0.3],
-	"page": [20, 0.3], "camera": [20, 0.5], "print_out": [700, 0.2], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
+	"page": [20, 0.3], "camera": [20, 0.5], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
 	"lamp_on": [30, 0.4], "lamp_off": [20, 0.3], "job_done": [60, 0.4], "star_chime": [60, 0.3]}
 
 static var on := OS.has_feature("mobile")
@@ -36,7 +37,7 @@ var _seen := {}                      ## action: [button, how clear it is just no
 var _ring := [Vector2.ZERO, 1.0]     ## a tap that found something: where, and how long ago
 var _clock := 0.0
 @onready var guide: Guide = ui.get_node("Hud/Guide")
-@onready var photos: Photos = ui.get_node("Photos")
+@onready var tablet: Tablet = ui.get_node("Tablet")
 
 func _ready() -> void:
 	pad.draw.connect(_draw_pad)
@@ -45,22 +46,25 @@ func _ready() -> void:
 
 func _show(now: bool) -> void:
 	on = now; visible = now
+	if now: calm()
 	if now and not _dressed: _dressed = true; _dress.call_deferred()          # when every line of words is there
 	if not now: _let_go(); get_tree().call_group("key_lines", "refresh")
+
+## Where no mouse points at anything, no button lights up under it: after a tap it would stay lit.
+## ponytail: on a computer with a touch screen the mouse gets no light either, once a finger was there.
+static func calm() -> void:
+	var look: Theme = load("res://art/theme.tres")
+	for kind in look.get_type_list(): if look.has_stylebox("hover", kind): look.set_stylebox("hover", kind, look.get_stylebox("normal", kind)); look.set_stylebox("hover_pressed", kind, look.get_stylebox("pressed", kind))
 
 ## Room for the thumbs: the small map goes up, the words grow, and nothing hides behind the camera hole.
 func _dress() -> void:
 	var wide := get_viewport().get_visible_rect().size.x; var aside := minf(0.0, wide / 2.0 - 1200.0)          # on a short phone the lines below move over, away from the right thumb
 	var map: Control = ui.get_node("Hud/Minimap"); map.set_anchors_preset(Control.PRESET_TOP_LEFT); map.position = Vector2(40, 150)
-	var goal: Label = ui.get_node("Hud/Goal"); goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.offset_right = wide - 400.0; var hint: Control = ui.get_node("Hud/Guide/Hint"); hint.offset_left += aside; hint.offset_right += aside
+	var hint: Control = ui.get_node("Hud/Guide/Hint"); hint.offset_left += aside; hint.offset_right += aside
 	ui.get_node("Hud/Toasts").offset_top += 116.0; ui.answers.add_theme_constant_override("v_separation", 40); ui.get_node("Talk").add_theme_constant_override("separation", 24); ui.get_node("Talk").grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var page: Control = ui.get_node("Book/Page"); page.pivot_offset = page.size / 2.0; page.scale = Vector2.ONE * 1.12
 	var letters := {}          # some lines share theirs
-	for words: String in ["Hud/Prompt", "Hud/Goal", "Talk/Line", "Talk/Speaker"]: letters[ui.get_node(words).label_settings] = true
-	for line: KeyLine in get_tree().get_nodes_in_group("key_lines").filter(func(one: Node) -> bool: return not ui.is_ancestor_of(one)):          # the small games
-		letters[line.label_settings] = true
-		if line.get_parent() is CanvasLayer: line.ribbon = hint.ribbon; line.offset_top = -80.0; line.offset_bottom = -26.0; line.offset_right = aside * 2.0
-		if line.has_node("../Title"): letters[line.get_node("../Title").label_settings] = true
+	for words: String in ["Hud/Guide/Words", "Hud/Goal", "Talk/Card/Line", "Talk/Card/Tag/Speaker"]: letters[ui.get_node(words).label_settings] = true
+	for line: KeyLine in get_tree().get_nodes_in_group("key_lines"): if line.get_parent() is CanvasLayer and line.name == "Keys": line.offset_right = aside * 2.0          # the small games
 	for one: LabelSettings in letters: one.font_size = roundi(one.font_size * BIGGER)
 	get_tree().call_group("key_lines", "refresh")
 	_inside()
@@ -79,19 +83,12 @@ static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vi
 
 ## [action, word on it, middle, radius]: only what does something just now. Every button has its own place, so none moves under a thumb.
 func _buttons() -> Array:
-	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0], ["camera", "", Vector2(end.x - 320, 80), 46.0]]
-	if ui.mode == "book":
-		var pages := ui._pages(); var names: Dictionary = Home.data.words.tabs
-		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
-	if photos.up:
-		if photos.state == Photos.SHOT: return []
-		var view := photos.window(); var red := photos.knob(); var away := ["camera_away", "", Vector2(end.x - 80, 80), 50.0]; if ui.mode != "album": return [away, ["camera_shoot", "", red, 100.0]]
-		var words: Dictionary = Home.data.words; var beside := [away, ["picture_back", words.camera, red + Vector2(0, 40), 64.0], ["picture_open", words.open, red + Vector2(0, 200), 64.0], ["picture_drop", words.sure if photos.sure else words.delete, red + Vector2(0, 360), 64.0]]
-		return beside + ([["picture_last", "", Vector2(view.position.x + 80.0, view.get_center().y), 50.0], ["picture_next", "", Vector2(view.end.x - 80.0, view.get_center().y), 50.0]] if Photos.newest().size() > 1 else [])
+	var end := pad.size; var all := [["pause", "", Vector2(end.x - 88, 88), 56.0], ["tablet", "", Vector2(end.x - 228, 88), 56.0]]
+	if tablet.camera.up: return tablet.touches()
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", ""), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
-	if ui.mode == "game": return [all[0]] + ([all[2]] if photos.can() else []) + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
+	if ui.mode == "game": return [all[0]] + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
 	if riding: use[1] = "Get off" if _stick.y >= 0.0 and absf(player.bike.speed) < 4.0 else ""
 	elif Decor.held: use[1] = ui.put_word()
 	elif player.aim and Story.acts(player.aim) and "use" not in says: use[1] = player.aim_prompt.get_slice(" ", 0).trim_suffix(",")          # Talk, Light, Take: it says what it will do
@@ -121,20 +118,17 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and _does.has(event.index): _drag(event)
 
 func _down(finger: int, at: Vector2) -> void:
+	if ui.mode == "tablet": return          # its own buttons feel the finger
 	_began[finger] = [at, Time.get_ticks_msec()]
 	for button: Array in _buttons():
 		if at.distance_to(button[2]) < button[3] * 1.2:
 			_does[finger] = button[0]; buzz(20, 0.2)
 			if button[0] == "run": _fast = not Input.is_action_pressed("run"); return _push(_stick)          # no key goes down: it only counts together with the stick
 			match button[0]:
-				"picture_back": ui.mode = "play"
-				"picture_open": Photos.open(photos.seen)
-				"picture_drop": photos.drop()
-				"picture_last": photos.turn(-1)
-				"picture_next": photos.turn(1)
-				"camera_away": photos.lower()
-				"camera_shoot": photos.shoot()
-			if button[0].begins_with("page_"): ui.show_page(int(button[0].trim_prefix("page_")))
+				"tablet": tablet.open(tablet.app)
+				"camera_away": tablet.away()
+				"camera_shoot": tablet.camera.shoot()
+			if button[0].begins_with("app_"): tablet.open(button[0].trim_prefix("app_"))
 			return _press(button[0], true)
 	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
 	elif _at_craft(): _does[finger] = "look"; get_tree().call_group("tapped", "touch", at)
@@ -158,19 +152,15 @@ func _up(finger: int, at: Vector2) -> void:
 	if does == "stick":
 		_push(Vector2.ZERO)
 		if tapped: _tap(at)
-	elif does == "" and ui.mode in ["book", "album"] and _began.has(finger) and absf(at.x - _began[finger][0].x) > maxf(140.0, 2.0 * absf(at.y - _began[finger][0].y)): ui.turn_page(-1 if at.x > _began[finger][0].x else 1)
 	elif does == "point" and _began.has(finger): get_tree().call_group("tapped", "tap", at)
 	elif does not in ["", "look", "run"]: _press(does, false)
 	elif tapped: _tap(at)
 
 ## A tap anywhere reads on; on an answer it chooses it; on a thing it uses it, and walks there first; on the star it turns your head.
 func _tap(at: Vector2) -> void:
-	if ui.mode == "album": return photos.tap(at)
-	if photos.up: if photos.last_room().has_point(at): photos.browse()
-	if photos.up: return
+	if tablet.camera.up: return
 	match ui.mode:
 		"letter": _click("use")
-		"book": ui.tap_book(at)
 		"game": get_tree().call_group("tapped", "tap", at)
 		"play":
 			if _on_map(at): _click("notebook")
@@ -191,7 +181,7 @@ func _on_map(at: Vector2) -> bool: return ui.get_node("Hud/Minimap").is_visible_
 func _click(action: String) -> void: _press(action, true); _press(action, false)
 
 func _press(action: String, down: bool) -> void:
-	if not InputMap.has_action(action): return          # the pages of the notebook
+	if not InputMap.has_action(action): return          # what is on the tablet
 	var event := InputEventAction.new(); event.action = action; event.pressed = down
 	Input.parse_input_event(event)
 
@@ -222,7 +212,7 @@ func _process(delta: float) -> void:
 	if _ring[1] < 1.0: _ring[1] += delta * 3.0; pad.queue_redraw()
 	pad.modulate.a = 1.0 if ui.mode == "game" else (ui.get_node("Hud") as Control).modulate.a          # in the big scenes the picture is all there is
 	_moved = LINGER if _stick else _moved - delta
-	var there := _buttons(); var now := [ui.mode, there, ui._page, Decor.fits, player.aim != null]
+	var there := _buttons(); var now := [ui.mode, there, Decor.fits, player.aim != null]
 	for button: Array in there: _seen[button[0]] = [button, _seen[button[0]][1] if button[0] in _seen else 0.0]
 	for action: String in _seen.keys():
 		var clear: float = _seen[action][1]; var to := 1.0 if action in _does.values() or there.any(func(button: Array) -> bool: return button[0] == action) else 0.0
@@ -234,21 +224,14 @@ func _process(delta: float) -> void:
 	_was = now; pad.queue_redraw()
 
 func _draw_pad() -> void:
-	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
-	for one: Array in _seen.values().filter(func(each: Array) -> bool: return each[0][0] != "camera_shoot"):          # that one is on the camera
+	var font: Font = preload("res://art/fonts/Righteous-Regular.ttf")
+	for one: Array in _seen.values().filter(func(each: Array) -> bool: return "_" not in each[0][0]):          # those are on the tablet itself
 		var button: Array = one[0]; var there: float = one[1]; var at: Vector2 = button[2]; var held: bool = button[0] in _does.values(); var wide: float = button[3] * (0.7 + 0.3 * there) * (0.92 if held else 1.0)          # it grows in and gives under the thumb
-		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
-		var clear := (0.95 if held or ready_ else 0.85 if button[0] != "use" else 0.6) * there; var gold: bool = ready_ and button[1] and ui.mode != "game" and (not player.bike or button[0] == "run")
-		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.75 if photos.up else 0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
-		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if button[3] > 90.0 else 30, Color(INK, clear))
-		elif ui.mode == "book" or button[0] == "camera_away": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95 * there), 4.0, true)
-		elif button[0] in ["picture_last", "picture_next"]: var tip := 9.0 if button[0] == "picture_next" else -9.0; pad.draw_polyline([at + Vector2(-tip, -20), at + Vector2(tip, 0), at + Vector2(-tip, 20)], Color(INK, 0.95 * there), 5.0, true)
-		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9 * there), 4.0, true)
-		elif button[0] == "camera":
-			pad.draw_polyline([at + Vector2(-22, -10), at + Vector2(-11, -10), at + Vector2(-7, -17), at + Vector2(7, -17), at + Vector2(11, -10), at + Vector2(22, -10), at + Vector2(22, 16), at + Vector2(-22, 16), at + Vector2(-22, -10)], Color(INK, 0.9 * there), 3.0, true)
-			pad.draw_circle(at + Vector2(0, 2), 8.0, Color(INK, 0.9 * there), false, 3.0, true)
-		else:
-			for side: float in [-1.0, 1.0]: pad.draw_polyline([at + Vector2(0, -13), at + Vector2(20 * side, -18), at + Vector2(20 * side, 13), at + Vector2(0, 18), at + Vector2(0, -13)], Color(INK, 0.9 * there), 3.0, true)
+		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "run" and Input.is_action_pressed("run")
+		var gold: bool = ready_ and ui.mode != "game" and (not player.bike or button[0] == "run"); var clear := (1.0 if ready_ or held or button[0] != "use" else 0.6) * there
+		pad.draw_circle(at + Vector2(0, 5), wide, Color(DARK, 0.85 * clear), true, -1.0, true); pad.draw_circle(at, wide, Color(DARK, clear), true, -1.0, true); pad.draw_circle(at, wide - 5.0, Color(GOLD if gold or held else INK, 0.95 * clear), true, -1.0, true)
+		if button[1]: pad.draw_string(font, at + Vector2(-wide, 11), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 34 if button[3] > 90.0 else 30, Color(DARK, clear))
+		else: var part := wide * 1.12; pad.draw_texture_rect(Tablet.icon(button[0]), Rect2(at - Vector2.ONE * part / 2.0, Vector2.ONE * part), false, Color(DARK, clear))
 	if _ring[1] < 1.0: pad.draw_circle(_ring[0], 30.0 + 40.0 * _ring[1], Color(GOLD, 1.0 - _ring[1]), false, 5.0, true)
 	for finger: int in _does:
 		if _does[finger] != "stick": continue

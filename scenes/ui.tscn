@@ -1,46 +1,62 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui.gd" id="1"]
-
 [ext_resource type="Theme" path="res://art/theme.tres" id="20"]
-
-[ext_resource type="Script" path="res://scripts/lamp_button.gd" id="21"]
-
-[ext_resource type="Texture2D" path="res://art/ui/title/front.png" id="22"]
-
-[ext_resource type="Shader" path="res://shaders/flags.gdshader" id="23"]
-
-[ext_resource type="Shader" path="res://shaders/pause.gdshader" id="24"]
-
-[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="25"]
-
-[ext_resource type="Texture2D" path="res://art/ui/map.png" id="2"]
-
 [ext_resource type="Texture2D" path="res://art/ui/letter.png" id="3"]
-
-[ext_resource type="Texture2D" path="res://art/ui/book.png" id="4"]
-
 [ext_resource type="Texture2D" path="res://art/ui/paw.png" id="5"]
-
-[ext_resource type="Shader" path="res://shaders/map.gdshader" id="6"]
-
 [ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
-
 [ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
-
-[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="9"]
 [ext_resource type="Script" path="res://scripts/guide.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
-[ext_resource type="PackedScene" path="res://scenes/camera.tscn" id="photos"]
-
+[ext_resource type="StyleBox" path="res://art/ui/ribbon.tres" id="ribbon"]
+[ext_resource type="PackedScene" path="res://scenes/candlelight.tscn" id="candlelight"]
+[ext_resource type="PackedScene" path="res://scenes/tablet.tscn" id="tablet"]
+[ext_resource type="PackedScene" path="res://scenes/map_sheet.tscn" id="sheet"]
+[ext_resource type="Script" path="res://scripts/lamp_button.gd" id="lb"]
+[ext_resource type="Script" path="res://scripts/stripes.gd" id="stripes"]
+[ext_resource type="PackedScene" path="res://scenes/options.tscn" id="options"]
+[ext_resource type="FontFile" path="res://art/fonts/Righteous-Regular.ttf" id="rg"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/play.svg" id="i_play"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/gear_six.svg" id="i_gear_six"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/floppy_disk.svg" id="i_floppy_disk"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/sign_out.svg" id="i_sign_out"]
-[ext_resource type="Texture2D" path="res://art/ui/icons/sun_horizon.svg" id="i_sun_horizon"]
-[ext_resource type="Texture2D" path="res://art/ui/title/lamp.png" id="i_lamp"]
-[ext_resource type="PackedScene" path="res://scenes/candlelight.tscn" id="candlelight"]
-[ext_resource type="PackedScene" path="res://scenes/waking.tscn" id="waking"]
+
+[sub_resource type="LabelSettings" id="rest"]
+font = ExtResource("rg")
+font_size = 150
+font_color = Color(1, 0.937, 0.84, 1)
+outline_size = 26
+outline_color = Color(0.227, 0.071, 0.157, 1)
+
+[sub_resource type="StyleBoxFlat" id="rim"]
+draw_center = false
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(0.968, 0.918, 0.816, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+corner_detail = 12
+shadow_color = Color(0.1, 0.03, 0.08, 0.3)
+shadow_size = 6
+anti_aliasing_size = 1.2
+
+[sub_resource type="StyleBoxFlat" id="brass"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.83, 0.55, 0.24, 1)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+corner_detail = 10
+anti_aliasing_size = 1.2
 
 [sub_resource type="Gradient" id="gold"]
 offsets = PackedFloat32Array(0, 0.35, 1)
@@ -74,51 +90,62 @@ shadow_size = 6
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="ribbon"]
-bg_color = Color(0.13, 0.075, 0.105, 0.62)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.98, 0.76, 0.32, 0.28)
+[sub_resource type="StyleBoxFlat" id="speech"]
+content_margin_left = 46.0
+content_margin_top = 34.0
+content_margin_right = 46.0
+content_margin_bottom = 34.0
+bg_color = Color(1, 0.98, 0.94, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.227, 0.071, 0.157, 1)
 corner_radius_top_left = 30
 corner_radius_top_right = 30
 corner_radius_bottom_right = 30
 corner_radius_bottom_left = 30
 corner_detail = 12
+anti_aliasing_size = 1.2
+shadow_color = Color(0.227, 0.071, 0.157, 0.9)
+shadow_size = 1
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="StyleBoxFlat" id="tag"]
+content_margin_left = 26.0
+content_margin_top = 2.0
+content_margin_right = 26.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.765, 0.361, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.227, 0.071, 0.157, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+corner_detail = 12
+anti_aliasing_size = 1.2
 
 [sub_resource type="LabelSettings" id="line"]
 font = ExtResource("7")
-font_size = 34
-font_color = Color(1, 0.97, 0.91, 1)
-outline_size = 9
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
-shadow_size = 8
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_offset = Vector2(0, 2)
+font_size = 36
+font_color = Color(0.227, 0.071, 0.157, 1)
 
 [sub_resource type="LabelSettings" id="speaker"]
-font = ExtResource("7")
-font_size = 26
-font_color = Color(0.98, 0.76, 0.32, 1)
-outline_size = 8
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
-shadow_size = 6
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_offset = Vector2(0, 2)
+font = ExtResource("rg")
+font_size = 28
+font_color = Color(0.227, 0.071, 0.157, 1)
 
 [sub_resource type="LabelSettings" id="hand"]
-font = ExtResource("8")
-font_size = 30
-font_color = Color(1, 0.96, 0.86, 1)
-outline_size = 8
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
-shadow_size = 6
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_offset = Vector2(0, 2)
+font = ExtResource("rg")
+font_size = 28
+font_color = Color(0.227, 0.071, 0.157, 1)
 
 [sub_resource type="LabelSettings" id="place"]
-font = ExtResource("8")
+font = ExtResource("rg")
 font_size = 60
 font_color = Color(1, 0.96, 0.86, 1)
 outline_size = 12
@@ -127,55 +154,10 @@ shadow_size = 8
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_offset = Vector2(0, 2)
 
-[sub_resource type="LabelSettings" id="cross"]
-font = ExtResource("8")
-font_size = 38
-font_color = Color(0.8, 0.12, 0.08, 1)
-outline_size = 8
-outline_color = Color(1, 0.96, 0.86, 0.9)
-
-[sub_resource type="LabelSettings" id="ink"]
-line_spacing = -12.0
-font = ExtResource("8")
-font_size = 31
-font_color = Color(0.24, 0.14, 0.09, 1)
-
-[sub_resource type="LabelSettings" id="inkbig"]
-font = ExtResource("8")
-font_size = 40
-font_color = Color(0.24, 0.14, 0.09, 1)
-
-[sub_resource type="LabelSettings" id="inksmall"]
-line_spacing = -9.0
-font = ExtResource("8")
-font_size = 29
-font_color = Color(0.42, 0.27, 0.18, 1)
-
 [sub_resource type="LabelSettings" id="letter"]
 font = ExtResource("8")
 font_size = 44
 font_color = Color(0.24, 0.14, 0.09, 1)
-
-[sub_resource type="ShaderMaterial" id="mm"]
-shader = ExtResource("6")
-shader_parameter/zoom = 0.16
-shader_parameter/round_edge = 1.0
-
-[sub_resource type="ShaderMaterial" id="bm"]
-shader = ExtResource("6")
-shader_parameter/zoom = 0.86
-shader_parameter/round_edge = 0.0
-
-[sub_resource type="ShaderMaterial" id="pause"]
-shader = ExtResource("24")
-
-[sub_resource type="ShaderMaterial" id="wind"]
-shader = ExtResource("23")
-
-[sub_resource type="LabelSettings" id="rest"]
-font = ExtResource("9")
-font_size = 62
-font_color = Color(1, 0.90, 0.72, 1)
 
 [node name="UI" type="CanvasLayer"]
 process_mode = 3
@@ -216,7 +198,6 @@ offset_left = -300
 offset_top = 34
 offset_right = 300
 offset_bottom = 80
-label_settings = SubResource("prompt")
 
 [node name="Hold" type="Control" parent="Hud"]
 visible = false
@@ -231,12 +212,13 @@ offset_top = -170
 offset_right = 600
 offset_bottom = -50
 
-[node name="Name" type="Label" parent="Hud/Hold"]
+[node name="Name" type="Control" parent="Hud/Hold"]
+mouse_filter = 2
+script = ExtResource("keyline")
 layout_mode = 0
+offset_top = -10
 offset_right = 1200
 offset_bottom = 44
-label_settings = SubResource("speaker")
-horizontal_alignment = 1
 
 [node name="Keys" type="Control" parent="Hud/Hold"]
 mouse_filter = 2
@@ -245,8 +227,6 @@ layout_mode = 0
 offset_top = 54
 offset_right = 1200
 offset_bottom = 114
-label_settings = SubResource("prompt")
-ribbon = SubResource("ribbon")
 
 [node name="Goal" type="Label" parent="Hud"]
 layout_mode = 1
@@ -254,11 +234,13 @@ anchor_left = 0
 anchor_top = 0
 anchor_right = 0
 anchor_bottom = 0
-offset_left = 54
+offset_left = 40
 offset_top = 40
-offset_right = 1000
-offset_bottom = 90
+offset_right = 40
+offset_bottom = 92
+theme_override_styles/normal = ExtResource("ribbon")
 label_settings = SubResource("hand")
+vertical_alignment = 1
 
 [node name="Toasts" type="VBoxContainer" parent="Hud"]
 layout_mode = 1
@@ -271,59 +253,64 @@ offset_top = 44
 offset_right = -54
 offset_bottom = 400
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
-[node name="Minimap" type="TextureRect" parent="Hud"]
+[node name="Minimap" type="Control" parent="Hud"]
 layout_mode = 1
-anchor_left = 1
-anchor_top = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = -244
-offset_top = -244
-offset_right = -44
-offset_bottom = -44
-mouse_filter = 2
-texture = ExtResource("2")
-expand_mode = 1
-material = SubResource("mm")
-
-[node name="Home" type="Control" parent="Hud/Minimap"]
-layout_mode = 0
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -284.0
+offset_top = -284.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 
-[node name="Mark" type="Control" parent="Hud/Minimap"]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Bike" type="Control" parent="Hud/Minimap"]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="You" type="TextureRect" parent="Hud/Minimap"]
+[node name="Glass" type="Control" parent="Hud/Minimap"]
+clip_contents = true
 layout_mode = 1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -11
-offset_top = -11
-offset_right = 11
-offset_bottom = 11
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
 mouse_filter = 2
-texture = ExtResource("5")
-expand_mode = 1
-modulate = Color(0.75, 0.16, 0.10, 1)
-self_modulate = Color(3, 1.2, 1, 1)
 
-[node name="Goal" type="Label" parent="Hud/Minimap"]
+[node name="Sheet" parent="Hud/Minimap/Glass" instance=ExtResource("sheet")]
 layout_mode = 0
-offset_right = 40
-offset_bottom = 50
-label_settings = SubResource("cross")
-horizontal_alignment = 1
-vertical_alignment = 1
-text = "✕"
+
+[node name="Pins" type="Control" parent="Hud/Minimap/Glass"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Rim" type="Panel" parent="Hud/Minimap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("rim")
+
+[node name="Brass" type="Panel" parent="Hud/Minimap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 11.0
+offset_top = 11.0
+offset_right = -11.0
+offset_bottom = -11.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("brass")
 
 [node name="Place" type="Label" parent="Hud"]
 layout_mode = 1
@@ -392,8 +379,6 @@ offset_left = -700
 offset_top = -130
 offset_right = 700
 offset_bottom = -80
-label_settings = SubResource("prompt")
-ribbon = SubResource("ribbon")
 
 [node name="Shade" type="TextureRect" parent="."]
 modulate = Color(1, 1, 1, 0)
@@ -412,275 +397,53 @@ anchor_left = 0.5
 anchor_top = 1
 anchor_right = 0.5
 anchor_bottom = 1
-offset_left = -760
+offset_left = -620
 offset_top = -330
-offset_right = 760
+offset_right = 620
 offset_bottom = -70
 grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("20")
 alignment = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 18
 
-[node name="Speaker" type="Label" parent="Talk"]
+[node name="Card" type="PanelContainer" parent="Talk"]
 layout_mode = 2
-label_settings = SubResource("speaker")
-horizontal_alignment = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("speech")
 
-[node name="Line" type="Label" parent="Talk"]
+[node name="Tag" type="Control" parent="Talk/Card"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Line" type="Label" parent="Talk/Card"]
 layout_mode = 2
 label_settings = SubResource("line")
-horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Speaker" type="Label" parent="Talk/Card/Tag"]
+layout_mode = 0
+offset_top = -58.0
+offset_bottom = -12.0
+theme_override_styles/normal = SubResource("tag")
+label_settings = SubResource("speaker")
+
+[node name="More" type="Control" parent="Talk/Card/Tag"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Answers" type="HFlowContainer" parent="Talk"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 0
+theme_override_constants/v_separation = 12
 alignment = 1
 
-[node name="Book" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-visible = false
-theme = ExtResource("20")
-
-[node name="Dim" type="ColorRect" parent="Book"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.05, 0.03, 0.05, 0.45)
-
-[node name="Page" type="TextureRect" parent="Book"]
-layout_mode = 1
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -750
-offset_top = -470
-offset_right = 750
-offset_bottom = 470
-texture = ExtResource("4")
-expand_mode = 1
-
-[node name="Chapter" type="Label" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 0
-anchor_top = 0
-anchor_right = 0
-anchor_bottom = 0
-offset_left = 90
-offset_top = 70
-offset_right = 640
-offset_bottom = 110
-label_settings = SubResource("inksmall")
-
-[node name="Left" type="VBoxContainer" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 0
-anchor_top = 0
-anchor_right = 0
-anchor_bottom = 0
-offset_left = 90
-offset_top = 118
-offset_right = 636
-offset_bottom = 700
-theme_override_constants/separation = 14
-
-[node name="Goals" type="Label" parent="Book/Page/Left"]
-custom_minimum_size = Vector2(546, 0)
-layout_mode = 2
-label_settings = SubResource("ink")
-autowrap_mode = 3
-
-[node name="Wishes" type="Label" parent="Book/Page/Left"]
-custom_minimum_size = Vector2(546, 0)
-layout_mode = 2
-label_settings = SubResource("inksmall")
-autowrap_mode = 3
-
-[node name="Lamps" type="Label" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 0
-anchor_top = 1
-anchor_right = 0
-anchor_bottom = 1
-offset_left = 90
-offset_top = -284
-offset_right = 630
-offset_bottom = -230
-label_settings = SubResource("inkbig")
-
-[node name="Bag" type="RichTextLabel" parent="Book/Page"]
-layout_mode = 1
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.42, 0.27, 0.18, 1)
-theme_override_fonts/normal_font = ExtResource("8")
-theme_override_font_sizes/normal_font_size = 32
-bbcode_enabled = true
-scroll_active = false
-anchor_left = 0
-anchor_top = 1
-anchor_right = 0
-anchor_bottom = 1
-offset_left = 90
-offset_top = -222
-offset_right = 640
-offset_bottom = -60
-
-[node name="Names" type="Label" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 1
-anchor_top = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = -830
-offset_top = -108
-offset_right = -70
-offset_bottom = -24
-label_settings = SubResource("inksmall")
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Map" type="TextureRect" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 1
-anchor_top = 0
-anchor_right = 1
-anchor_bottom = 0
-offset_left = -830
-offset_top = 70
-offset_right = -70
-offset_bottom = 830
-texture = ExtResource("2")
-expand_mode = 1
-material = SubResource("bm")
-
-[node name="Marks" type="Control" parent="Book/Page/Map"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="You" type="TextureRect" parent="Book/Page/Map"]
-layout_mode = 1
-anchor_left = 0
-anchor_top = 0
-anchor_right = 0
-anchor_bottom = 0
-offset_left = -13
-offset_top = -13
-offset_right = 13
-offset_bottom = 13
-texture = ExtResource("5")
-expand_mode = 1
-self_modulate = Color(3, 0.8, 0.5, 1)
-
-[node name="Goal" type="Label" parent="Book/Page/Map"]
-layout_mode = 1
-anchor_left = 0
-anchor_top = 0
-anchor_right = 0
-anchor_bottom = 0
-offset_left = -20
-offset_top = -30
-offset_right = 20
-offset_bottom = 20
-label_settings = SubResource("cross")
-horizontal_alignment = 1
-text = "✕"
-
-[node name="Note" type="Label" parent="Book/Page"]
-layout_mode = 1
-anchor_left = 1
-anchor_top = 0
-anchor_right = 1
-anchor_bottom = 0
-offset_left = -830
-offset_top = 24
-offset_right = -70
-offset_bottom = 66
-label_settings = SubResource("inksmall")
-horizontal_alignment = 1
-
-[node name="Farm" type="Control" parent="Book/Page"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Left" type="RichTextLabel" parent="Book/Page/Farm"]
-layout_mode = 0
-offset_left = 90
-offset_top = 60
-offset_right = 650
-offset_bottom = 875
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.24, 0.14, 0.09, 1)
-theme_override_constants/line_separation = -8
-theme_override_constants/table_v_separation = -8
-theme_override_fonts/normal_font = ExtResource("8")
-theme_override_font_sizes/normal_font_size = 26
-bbcode_enabled = true
-scroll_active = false
-
-[node name="Right" type="RichTextLabel" parent="Book/Page/Farm"]
-layout_mode = 0
-offset_left = 720
-offset_top = 60
-offset_right = 1430
-offset_bottom = 880
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.24, 0.14, 0.09, 1)
-theme_override_constants/line_separation = -8
-theme_override_constants/table_v_separation = -8
-theme_override_fonts/normal_font = ExtResource("8")
-theme_override_font_sizes/normal_font_size = 26
-bbcode_enabled = true
-scroll_active = false
-
-[node name="Turn" type="Control" parent="Book/Page"]
-mouse_filter = 2
-script = ExtResource("keyline")
-layout_mode = 1
-anchor_left = 0
-anchor_top = 1
-anchor_right = 0
-anchor_bottom = 1
-offset_left = 90
-offset_top = -62
-offset_right = 400
-offset_bottom = -24
-label_settings = SubResource("inksmall")
-centre = false
-
-[node name="Things" type="Control" parent="Book/Page"]
-mouse_filter = 2
-script = ExtResource("keyline")
-layout_mode = 1
-anchor_left = 1
-anchor_top = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = -650
-offset_top = -78
-offset_right = -250
-offset_bottom = -40
-label_settings = SubResource("inksmall")
-
-[node name="Photos" parent="." node_paths=PackedStringArray("ui") instance=ExtResource("photos")]
+[node name="Tablet" parent="." node_paths=PackedStringArray("ui") instance=ExtResource("tablet")]
 ui = NodePath("..")
 
 [node name="Letter" type="Control" parent="."]
@@ -703,9 +466,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -380
-offset_top = -510
+offset_top = -520
 offset_right = 380
-offset_bottom = 470
+offset_bottom = 460
 texture = ExtResource("3")
 expand_mode = 1
 
@@ -754,7 +517,98 @@ offset_left = -300
 offset_top = -80
 offset_right = 300
 offset_bottom = -30
-label_settings = SubResource("prompt")
+
+[node name="Menu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("20")
+
+[node name="Dim" type="ColorRect" parent="Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.025, 0.12, 0.5)
+
+[node name="Stripes" type="Control" parent="Menu"]
+layout_mode = 0
+offset_right = 930.0
+offset_bottom = 292.0
+mouse_filter = 2
+script = ExtResource("stripes")
+
+[node name="Name" type="Label" parent="Menu"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 58.0
+offset_right = 900.0
+offset_bottom = 248.0
+text = "Paused"
+label_settings = SubResource("rest")
+
+[node name="Buttons" type="VBoxContainer" parent="Menu"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 404.0
+offset_right = 700.0
+offset_bottom = 932.0
+theme_override_constants/separation = 16
+
+[node name="Resume" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+theme_type_variation = &"GoldBig"
+text = "Continue"
+icon = ExtResource("i_play")
+alignment = 0
+script = ExtResource("lb")
+
+[node name="Under" type="Label" parent="Menu/Buttons/Resume"]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 76.0
+offset_right = 550.0
+offset_bottom = 126.0
+theme_type_variation = &"Plain"
+theme_override_font_sizes/font_size = 31
+
+[node name="Settings" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+theme_type_variation = &"Card"
+text = "Settings"
+icon = ExtResource("i_gear_six")
+alignment = 0
+script = ExtResource("lb")
+
+[node name="Save" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+theme_type_variation = &"Card"
+text = "Save"
+icon = ExtResource("i_floppy_disk")
+alignment = 0
+script = ExtResource("lb")
+
+[node name="Quit" type="Button" parent="Menu/Buttons"]
+layout_mode = 2
+theme_type_variation = &"Card"
+text = "Exit"
+icon = ExtResource("i_sign_out")
+alignment = 0
+script = ExtResource("lb")
+
+[node name="Options" parent="Menu" instance=ExtResource("options")]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 50.0
+offset_top = 120.0
+offset_right = 950.0
+offset_bottom = 640.0
 
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 3
@@ -766,183 +620,14 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.015, 0.03, 1)
 
-[node name="Waking" parent="Fade" instance=ExtResource("waking")]
-layout_mode = 1
-
-[node name="Menu" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-visible = false
-theme = ExtResource("20")
-
-[node name="Dim" type="ColorRect" parent="Menu"]
+[node name="View" type="TextureRect" parent="Fade"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-material = SubResource("pause")
-
-[node name="Front" type="TextureRect" parent="Menu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_right = 20.0
-offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("22")
 expand_mode = 1
 stretch_mode = 6
-material = SubResource("wind")
 
-[node name="Rest" type="Label" parent="Menu"]
-layout_mode = 0
-offset_left = 130.0
-offset_top = 176.0
-offset_right = 780.0
-offset_bottom = 270.0
-text = "Sit down for a while"
-label_settings = SubResource("rest")
-
-[node name="Buttons" type="VBoxContainer" parent="Menu"]
-layout_mode = 0
-offset_left = 130.0
-offset_top = 300.0
-offset_right = 700.0
-offset_bottom = 800.0
-theme_override_constants/separation = 16
-
-[node name="Resume" type="Button" parent="Menu/Buttons"]
-layout_mode = 2
-theme_type_variation = &"Gold"
-text = "Continue"
-icon = ExtResource("i_play")
-alignment = 0
-script = ExtResource("21")
-
-[node name="Settings" type="Button" parent="Menu/Buttons"]
-layout_mode = 2
-theme_type_variation = &"Card"
-text = "Settings"
-icon = ExtResource("i_gear_six")
-alignment = 0
-script = ExtResource("21")
-
-[node name="Save" type="Button" parent="Menu/Buttons"]
-layout_mode = 2
-theme_type_variation = &"Card"
-text = "Save"
-icon = ExtResource("i_floppy_disk")
-alignment = 0
-script = ExtResource("21")
-
-[node name="Quit" type="Button" parent="Menu/Buttons"]
-layout_mode = 2
-theme_type_variation = &"Card"
-text = "Exit"
-icon = ExtResource("i_sign_out")
-alignment = 0
-script = ExtResource("21")
-
-[node name="Kept" type="Label" parent="Menu"]
-layout_mode = 1
-anchor_top = 1
-anchor_bottom = 1
-offset_left = 134
-offset_top = -110
-offset_right = 1100
-offset_bottom = -60
-mouse_filter = 2
-theme_type_variation = &"Plain"
-theme_override_font_sizes/font_size = 31
-text = "Saved"
-
-[node name="Today" type="PanelContainer" parent="Menu"]
-layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -140.0
-offset_top = 300.0
-offset_right = 760.0
-offset_bottom = 700.0
-mouse_filter = 2
-theme_type_variation = &"Sheet"
-
-[node name="Rows" type="VBoxContainer" parent="Menu/Today"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Chapter" type="Label" parent="Menu/Today/Rows"]
-layout_mode = 2
-theme_type_variation = &"Head"
-theme_override_font_sizes/font_size = 40
-
-[node name="Goal" type="Label" parent="Menu/Today/Rows"]
-custom_minimum_size = Vector2(800, 0)
-layout_mode = 2
-theme_type_variation = &"Plain"
-theme_override_font_sizes/font_size = 40
-autowrap_mode = 3
-
-[node name="Line" type="ColorRect" parent="Menu/Today/Rows"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-mouse_filter = 2
-color = Color(1, 0.82, 0.55, 0.2)
-
-[node name="Lamps" type="HBoxContainer" parent="Menu/Today/Rows"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 22
-
-[node name="Lamp" type="TextureRect" parent="Menu/Today/Rows/Lamps"]
-custom_minimum_size = Vector2(56, 60)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("i_lamp")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Bar" type="ProgressBar" parent="Menu/Today/Rows/Lamps"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-max_value = 108.0
-show_percentage = false
-
-[node name="Words" type="Label" parent="Menu/Today/Rows/Lamps"]
-layout_mode = 2
-theme_type_variation = &"Plain"
-
-[node name="When" type="HBoxContainer" parent="Menu/Today/Rows"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 22
-
-[node name="Sun" type="TextureRect" parent="Menu/Today/Rows/When"]
-modulate = Color(1, 0.8, 0.48, 1)
-custom_minimum_size = Vector2(56, 48)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("i_sun_horizon")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Words" type="Label" parent="Menu/Today/Rows/When"]
-layout_mode = 2
-theme_type_variation = &"Plain"
-
-[node name="Options" parent="Menu" instance=ExtResource("25")]
-visible = false
-layout_mode = 1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -140.0
-offset_top = 120.0
-offset_right = 760.0
-offset_bottom = 640.0

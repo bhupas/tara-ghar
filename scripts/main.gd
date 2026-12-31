@@ -9,12 +9,14 @@ const OFTEN := 60.0        ## seconds between two times that everything is writt
 @onready var ui: UI = $UI
 
 static var fresh := true   ## chosen on the title page: a new story, or go on
+static var view: Texture2D ## the title page as it looked last
 
 var _saving := 0.0
 var _playing := false
 var _began := Time.get_ticks_msec()
 
 func _ready() -> void:
+	$UI/Fade/View.texture = view; view = null
 	get_tree().auto_accept_quit = false
 	Settings.read()
 	Settings.apply(get_tree())
@@ -29,7 +31,7 @@ func _ready() -> void:
 		if pin == "bike": fetch_bike()
 		else: _go(pin == "home"))
 	var save: Button = $UI/Menu/Buttons/Save; save.pressed.connect(func() -> void: save.text = "Saved" if keep(true) else "Could not save. Is the disk full?")
-	var kept: Label = $UI/Menu/Kept; var words := kept.text; kept.visibility_changed.connect(func() -> void: if kept.is_visible_in_tree(): kept.text = words if keep(true) else "")
+	$UI/Menu.visibility_changed.connect(func() -> void: if $UI/Menu.visible: keep(true))          # to pause saves too
 	await _warm()
 	if fresh: _new_story()
 	else: _go_on()
@@ -118,7 +120,7 @@ func _new_story() -> void:
 	_play()
 	Sound.mood("arrival")
 
-func _awake() -> void: create_tween().tween_property($UI/Fade/Waking, "modulate:a", 0.0, 0.5)
+func _awake() -> void: create_tween().tween_property($UI/Fade/View, "modulate:a", 0.0, 0.5).finished.connect($UI/Fade/View.queue_free)
 
 func _go_on() -> void:
 	if not Game.load_save(): _new_story(); return

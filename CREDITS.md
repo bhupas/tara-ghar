@@ -9,7 +9,7 @@ rock_wall_08, snow_02.
 
 ## Fonts
 All under the SIL Open Font License 1.1, from [Google Fonts](https://github.com/google/fonts): Yatra One (The Yatra Project
-Authors), Kalam (Indian Type Foundry), Mukta (Ek Type).
+Authors), Kalam (Indian Type Foundry), Mukta (Ek Type), Righteous (Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic).
 
 ## Drawn for this game
 Title picture, paper map, letter, notebook, paw print and bicycle: made by `tools/title.py`, `tools/map.py`, `tools/bike.py`.
@@ -70,7 +70,7 @@ From [Wikimedia Commons](https://commons.wikimedia.org) (search the title there)
   taking place record, Market recorded audio, Market recorded audio of transaction); sagetyrtle (Laughter(s))
 
 ## Icons
-The small pictures on the buttons (`art/ui/icons`) are from [Phosphor Icons](https://phosphoricons.com) 2.1, MIT licence; the kite, the swing, the heart and the small star are our own:
+The small pictures on the buttons (`art/ui/icons`) are from [Phosphor Icons](https://phosphoricons.com) 2.1, MIT licence; the kite, the swing, the heart, the small star, the tablet, the broom and the seven little pictures of the apps are our own:
 
 > Copyright (c) 2023 Phosphor Icons
 >

@@ -164,7 +164,7 @@ func _land() -> void:
 	var up := create_tween(); up.tween_method(func(t: float) -> void: hook.global_position = from.lerp(_before_you(), t) + Vector3.UP * 0.8 * t * (1.0 - t), 0.0, 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 	var best: bool = alive and line.cm > Game.flags.get("best_" + kind, 0.0)
 	if best: Game.set_flag("best_" + kind, line.cm)
-	$Words/Title.text = Story.fish.found[kind] if not alive else "%s, %d cm%s" % [Story.fish.names[kind], roundi(line.cm), "\n" + Story.fish.best if best else ""]
+	$Words/Title.text = Story.fish.found[kind] if not alive else "%s, %d cm%s" % [Story.fish.names[kind], roundi(line.cm), "   " + Story.fish.best if best else ""]
 	_hint(Story.fish.goes_back if kind == "sahar" else Story.fish.keep if alive else Story.fish.take); _say("landed_" + kind)
 	await up.finished
 	var home: bool = await kept

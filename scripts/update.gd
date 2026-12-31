@@ -46,7 +46,6 @@ func offer(release: Variant) -> void:
 		_word = "Update to " + release.tag_name.trim_prefix("v"); text = _word; show()
 
 func _process(delta: float) -> void:
-	super(delta)
 	if not _busy: return
 	var bytes: int = $Net.get_downloaded_bytes(); _still = _still + delta if bytes == _bytes else 0.0; _bytes = bytes
 	text = "Loading  %d %%" % mini(int(100.0 * bytes / _size), 100)

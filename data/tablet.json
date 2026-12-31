@@ -1,0 +1,8 @@
+{
+"day": "Day %d,  %s", "season": {"autumn": "autumn", "winter": "winter", "spring": "spring", "monsoon": "rains"},
+"lamps": "of 108 lamps", "cat": "The cat is called %s", "bag": "Nothing but the letter",
+"delete": "Delete", "sure": "Sure?", "stays": ["It stays in your Pictures folder", "It stays in your gallery"],
+"camera_keys": "{camera} take it      {pause} put it away", "camera_look": "{bell} my pictures      ",
+"ripe": "ripe", "days": "%d days", "seeds": "%d seeds", "no_seeds": "The market has seeds",
+"sweep": "to sweep", "whole": "As good as new", "gift": "A present lies in the chest beside the stove", "gift_waits": "As good as new, it leaves you a present"
+}

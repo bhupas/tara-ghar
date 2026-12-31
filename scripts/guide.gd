@@ -1,17 +1,23 @@
 class_name Guide extends Control
-## Where to go and what to do: a golden star that flies ahead of you along the road and waits over the next thing, a red cross for it on the small map,
+## Where to go and what to do: a golden star that flies ahead of you along the road and waits over the next thing, the same star on the small map,
 ## and in the beginning which key does what. A hint goes away for good once you have done it.
 
 const CLOSE := 45.0                  ## metres: from here the star flies straight to the thing itself, unless deep water lies between
 const LEAD := 14.0                   ## metres it keeps ahead of you, half as many again by bicycle
 const HIGH := 2.3                    ## and above the road
 const HERE := 9.0                    ## so near, your own mark has done its work
-const PINS := {"bike": preload("res://art/ui/icons/bicycle.svg"), "home": preload("res://art/ui/icons/house.svg")}
+const ZOOM := 1.0                    ## points to a metre on the small map
+const HOUSE := preload("res://art/ui/icons/house.svg")
+const WHEELS := preload("res://art/ui/icons/bicycle.svg")
+const PIN := preload("res://art/ui/icons/map_pin.svg")
+const PAPER := Color(1.0, 0.985, 0.95)
+const DARK := Color(0.227, 0.071, 0.157)
+const GOLD := Color(1.0, 0.765, 0.361)
 
 @export var ui: UI
 @export var glow: Texture2D
 @onready var small: Control = $"../Minimap"
-@onready var zoom: float = small.material.get_shader_parameter("zoom")
+@onready var pins: Control = small.get_node("Glass/Pins")
 
 var thing: Interactable              ## the next thing to use, if the story knows one and it is there
 var goal := Vector3.INF              ## it, or the place of today's goal, or the nearest wish. INF: nothing to find
@@ -20,6 +26,7 @@ var _to := Vector3.INF               ## where it leads you: to your own mark, if
 var _there := Vector3.INF            ## where it is flying
 var _left := 0.0                     ## metres you still have to go
 var _lead := Lead.new()
+var _shown := PackedVector3Array()    ## the way that lies on the small map
 var _edge := 0.0                     ## 1 while it waits at the edge of the glass
 var _turn := 0.0                     ## where its arrow points then
 var _news := false                   ## a step of the story is done: the star is glad
@@ -34,8 +41,7 @@ var _home := UI.place("tara_ghar")
 
 func _ready() -> void:
 	$Star.draw.connect(_draw_star); $Dust.draw.connect(_draw_dust)
-	small.get_node("Mark").draw.connect(func() -> void: draw_mark(small.get_node("Mark"), Vector2.ZERO))
-	for pin: String in PINS: var on: Control = small.get_node(pin.capitalize()); on.draw.connect(func() -> void: draw_pin(on, Vector2.ZERO, PINS[pin], 17.0))
+	pins.draw.connect(_draw_pins)
 	Story.step_changed.connect(func(_step: Dictionary) -> void: _wait = 0.0; _news = true)
 
 func _process(delta: float) -> void:
@@ -43,15 +49,8 @@ func _process(delta: float) -> void:
 	_time += delta; _wait -= delta; _soon -= delta
 	if _wait <= 0.0: _wait = 0.5; look()
 	if _soon <= 0.0: _soon = 0.2; _fly()
-	_show_star(delta)
+	_show_star(delta); pins.queue_redraw()
 	$Hint.visible = ui.mode == "play" and not ui.get_node("Talk").visible          # somebody who calls out comes first
-	_put(small.get_node("Goal"), goal)
-	var mark: Array = Game.flags.get("mark", [])
-	_put(small.get_node("Mark"), Vector3(mark[0], 0.0, mark[1]) if mark else Vector3.INF)
-	var bike := Bike.me.global_position if is_instance_valid(Bike.me) and ui.player.bike == null else Vector3.INF
-	_put(small.get_node("Bike"), bike); var pin: Control = small.get_node("Bike"); var cross: Control = small.get_node("Goal"); pin.position = apart(pin.position, small.size / 2.0, 30.0)
-	if cross.visible: pin.position = apart(pin.position, cross.position + cross.size / 2.0, 34.0)
-	_put(small.get_node("Home"), Vector3.INF if [bike, goal, ui.player.global_position].any(func(there: Vector3) -> bool: return there.distance_to(_home) < 40.0) else _home); small.get_node("Home").position = apart(small.get_node("Home").position, pin.position, 38.0)
 	if _hint and _hint.get("for", 0.0) > 0.0 and _hint.do.any(func(action: String) -> bool: return Input.is_action_pressed(action)):
 		_done += delta
 		if _done > _hint["for"]: _learnt()
@@ -95,7 +94,8 @@ func _learnt() -> void:
 
 ## Five times a second: where the star should be. Along the road while it is far; over the thing itself, or over the place, when you are near.
 func _fly() -> void:
-	if _to == Vector3.INF: _there = Vector3.INF; return
+	if _lead.way != _shown: _shown = _lead.way.duplicate(); small.get_node("Glass/Sheet").lead(PackedVector2Array(Array(_shown).map(func(point: Vector3) -> Vector2: return Vector2(point.x, point.z))))
+	if _to == Vector3.INF: _there = Vector3.INF; _lead.way.clear(); return
 	var here := ui.player.global_position; var flat := Vector2(_to.x - here.x, _to.z - here.z).length()
 	if flat < CLOSE * (1.0 if _lead.way else 1.2) and dry(here, _to):
 		_lead.way.clear(); _left = flat
@@ -166,13 +166,32 @@ func touches(glass: Vector2) -> bool: return $Star.modulate.a > 0.5 and glass.di
 ## Turns your head to the star.
 func face() -> void: ui.player.face(at)
 
-## On the small map, and at its edge if it is further away.
-func _put(pin: Control, at: Vector3) -> void:
-	pin.visible = at != Vector3.INF
-	if not pin.visible: return
-	var rig := ui.player.rig
-	var way := (Vector2(at.x - rig.global_position.x, at.z - rig.global_position.z) / Ground.SIZE / zoom).rotated(rig.rotation.y)
-	pin.position = small.size * (Vector2(0.5, 0.5) + way.limit_length(0.44)) - pin.size / 2.0
+## The small map: the same signs as on the large one. What is further away waits at the edge.
+func _draw_pins() -> void:
+	var rig := ui.player.rig; var from := Vector2(rig.global_position.x, rig.global_position.z); var middle := pins.size / 2.0; var turn := rig.rotation.y; var edge := middle - Vector2.ONE * 26.0
+	var spot := func(there: Vector3) -> Vector2:
+		var way := ((Vector2(there.x, there.z) - from) * ZOOM).rotated(turn); return middle + way * minf(1.0, minf(edge.x / maxf(absf(way.x), 0.1), edge.y / maxf(absf(way.y), 0.1)))
+	var bike := Bike.me.global_position if is_instance_valid(Bike.me) and ui.player.bike == null else Vector3.INF; var star: Vector2 = spot.call(goal) if goal != Vector3.INF else Vector2.INF; var wheel := Vector2.INF
+	if bike != Vector3.INF:
+		wheel = apart(spot.call(bike), middle, 36.0); if star != Vector2.INF: wheel = apart(wheel, star, 36.0)
+	if not [bike, goal, ui.player.global_position].any(func(there: Vector3) -> bool: return there.distance_to(_home) < 40.0):
+		var roof := spot.call(_home) as Vector2; if star != Vector2.INF: roof = apart(roof, star, 36.0)
+		if wheel != Vector2.INF: roof = apart(roof, wheel, 38.0)
+		draw_sign(pins, roof, 17.0, HOUSE, GOLD, DARK)
+	if wheel != Vector2.INF: draw_sign(pins, wheel, 17.0, WHEELS, GOLD, DARK)
+	var mark: Array = Game.flags.get("mark", []); if mark: draw_sign(pins, spot.call(Vector3(mark[0], 0.0, mark[1])), 15.0, PIN, Color(0.85, 0.28, 0.23), Color.WHITE)
+	if star != Vector2.INF: pins.draw_circle(star, 20.0, DARK, true, -1.0, true); shape(pins, star, 21.0)
+	draw_you(pins, middle, 0.0, 0.72)
+
+## A round sign with a picture in it, on both maps.
+static func draw_sign(on: Control, at: Vector2, wide: float, picture: Texture2D, ink: Color, drawn: Color) -> void:
+	on.draw_circle(at + Vector2(2.0, 3.0), wide + 3.0, Color(DARK, 0.3), true, -1.0, true); on.draw_circle(at, wide + 2.5, DARK, true, -1.0, true); on.draw_circle(at, wide - 1.0, ink, true, -1.0, true)
+	if picture: on.draw_texture_rect(picture, Rect2(at - Vector2.ONE * wide * 0.62, Vector2.ONE * wide * 1.24), false, drawn)
+
+## You, and where you look.
+static func draw_you(on: Control, at: Vector2, turn: float, large := 1.0) -> void:
+	on.draw_colored_polygon(PackedVector2Array([Vector2(0, -46), Vector2(20, -12), Vector2(-20, -12)].map(func(corner: Vector2) -> Vector2: return at + corner.rotated(turn) * large)), Color(0.10, 0.45, 0.56))
+	on.draw_circle(at, 19.0 * large, Color.WHITE, true, -1.0, true); on.draw_circle(at, 13.5 * large, Color(0.10, 0.50, 0.62), true, -1.0, true)
 
 func _draw_star() -> void:
 	var star := $Star; star.draw_texture_rect(glow, Rect2(-88, -88, 176, 176), false)
@@ -190,17 +209,7 @@ func _draw_dust() -> void:
 	var camera := ui.player.camera
 	for one: Array in _dust: if not camera.is_position_behind(one[0]): $Dust.draw_circle(camera.unproject_position(one[0]) - global_position, 4.5 * (1.2 - one[2]), Color(1.0, 0.86, 0.5, 0.8 * (1.2 - one[2])), true, -1.0, true)
 
-## The mark you set yourself, on both maps.
-static func draw_mark(on: Control, at: Vector2) -> void:
-	on.draw_circle(at, 9.0, Color(0.98, 0.95, 0.86), true, -1.0, true); on.draw_circle(at, 6.0, Color(0.13, 0.36, 0.55), true, -1.0, true)
-
 ## Never one pin on another: this one moves aside.
 static func apart(at: Vector2, other: Vector2, room: float) -> Vector2:
 	var off := at - other
 	return at if off.length() > room else other + (off.normalized() if off.length() > 1.0 else Vector2.RIGHT) * room
-
-## The bicycle or the house, on both maps, and what one can do, on the big one; blue round it when it is your mark, pale when it is not open yet.
-static func draw_pin(on: Control, at: Vector2, picture: Texture2D, wide: float, marked := false, pale := false) -> void:
-	var ink := Color(0.68, 0.58, 0.46) if pale else Color(0.24, 0.14, 0.09)
-	on.draw_circle(at, wide + (5.0 if marked else 2.5), Color(0.13, 0.36, 0.55) if marked else ink, true, -1.0, true); on.draw_circle(at, wide, Color(0.98, 0.95, 0.86), true, -1.0, true)
-	on.draw_texture_rect(picture, Rect2(at - Vector2.ONE * wide * 0.75, Vector2.ONE * wide * 1.5), false, ink)

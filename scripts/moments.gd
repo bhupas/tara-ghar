@@ -264,7 +264,7 @@ func _last_lamp() -> void:
 	for lamp: Lamp in get_tree().root.find_children("*", "Lamp", true, false):
 		if lamp.id: create_tween().tween_method(lamp._show, 1.0, 1.35, 3.0)
 	create_tween().tween_property(star, "global_position", $Pass.global_position.lerp($Star_home.global_position, 0.3) + Vector3.UP * 60.0, 26.0).set_trans(Tween.TRANS_SINE)
-	await _wait(3.0); ui.get_node("Photos").take("The last lamp"); Story.advance(); await _said()
+	await _wait(3.0); ui.tablet.camera.take("The last lamp"); Story.advance(); await _said()
 	await _wait(2.0); _put_star(); Sound.mood("home"); _over()
 
 ## He walks up the road, in the exact middle, with the star behind him. There is time.
@@ -355,7 +355,7 @@ func _b_comes() -> void:
 	$Lantern.visible = true; _carried_by = him; set_process(true)
 	await ui.fade(0.0, 2.5)
 	while not him.steps.is_empty(): _follow(him.global_position + Vector3.UP * 1.25, 2.0); await get_tree().process_frame
-	him.look_at_player(true); him.act("namaste"); await _wait(1.2); ui.get_node("Photos").take("Somebody with a light"); await _wait(1.2)
+	him.look_at_player(true); him.act("namaste"); await _wait(1.2); ui.tablet.camera.take("Somebody with a light"); await _wait(1.2)
 	_tell("b_comes"); await _said(); await main._look_at(kitler.global_position + Vector3.UP * 0.33, 46.0); await _wait(1.0)
 	Story.say("b_topi"); await _said()
 	await ui.fade(1.0, 1.0); set_process(false); _carried_by = null; $Lantern.global_position = $Lantern_stays.global_position
@@ -363,7 +363,7 @@ func _b_comes() -> void:
 	kitler.appear($In_the_middle.global_position, _paw(0), "sit"); kitler.look_at_point = _paw(0)
 	player._seat_eyes.origin = $Beside.global_position; player.rig.global_position = $Beside.global_position          # and forward again, or the roof hides the paw
 	var to := $Beside.global_position.direction_to(_paw(0) - Vector3.UP * 85.0) as Vector3; player.camera.fov = player.view; player.yaw = atan2(-to.x, -to.z) + 0.38; player.pitch = asin(to.y)
-	await ui.fade(0.0, 2.0); await _wait(2.5); ui.get_node("Photos").take("Happy New Year"); await _wait(1.0)
+	await ui.fade(0.0, 2.0); await _wait(2.5); ui.tablet.camera.take("Happy New Year"); await _wait(1.0)
 
 ## Turns your eyes after somebody, softly. Call it every frame.
 func _follow(at: Vector3, quick: float) -> void:

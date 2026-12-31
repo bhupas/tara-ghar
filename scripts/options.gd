@@ -13,9 +13,8 @@ class Switch extends Button:
 	func _ready() -> void: _way = float(button_pressed); focus_entered.connect(queue_redraw); focus_exited.connect(queue_redraw)
 	func _process(delta: float) -> void: if _way != float(button_pressed): _way = move_toward(_way, float(button_pressed), delta * 7.0); queue_redraw()
 	func _draw() -> void:
-		var track := StyleBoxFlat.new(); track.set_corner_radius_all(29); track.anti_aliasing_size = 1.2; track.bg_color = Color(1.0, 0.85, 0.7, 0.16).lerp(Color(1.0, 0.72, 0.34), _way)
-		if has_focus(): track.set_border_width_all(3); track.border_color = Color(1.0, 0.97, 0.86)
-		var box := Rect2(0.0, size.y / 2.0 - 29.0, 108.0, 58.0); draw_style_box(track, box); draw_circle(box.position + Vector2(lerpf(29.0, 79.0, _way), 29.0), 22.0, Color(1.0, 0.95, 0.85), true, -1.0, true)
+		var track := StyleBoxFlat.new(); track.set_corner_radius_all(29); track.anti_aliasing_size = 1.2; track.bg_color = Color(0.91, 0.845, 0.735).lerp(Color(1.0, 0.72, 0.25), _way); track.set_border_width_all(4); track.border_color = Color(0.86, 0.5, 0.16) if has_focus() else Color(0.227, 0.071, 0.157)
+		var box := Rect2(0.0, size.y / 2.0 - 29.0, 108.0, 58.0); draw_style_box(track, box); draw_circle(box.position + Vector2(lerpf(29.0, 79.0, _way), 29.0), 19.0, Color(0.227, 0.071, 0.157), true, -1.0, true); draw_circle(box.position + Vector2(lerpf(29.0, 79.0, _way), 29.0), 15.0, Color(1.0, 0.98, 0.94), true, -1.0, true)
 
 var _loud := 0.8          ## the music before it was switched off
 
@@ -34,11 +33,12 @@ func _ready() -> void:
 			for i in 3:
 				var part := _part(parts, ["Fast", "Normal", "Beautiful"][i], func() -> void: Settings.put(key, i, get_tree())); part.toggle_mode = true; part.button_group = one_of; part.button_pressed = Settings.values[key] == i
 			visibility_changed.connect(func() -> void: (parts.get_child(Settings.values[key]) as Button).button_pressed = true)          # the game may have chosen since
+	$Rows/Head.visible = not owner is Tablet          # there it stands above
 	_devices()
 
 func _line(called: String, picture: String, text: String) -> HBoxContainer:
 	var line := HBoxContainer.new(); line.name = called; line.custom_minimum_size.y = 106 if Touch.on else 80; line.add_theme_constant_override("separation", 24); $Rows.add_child(line)
-	var icon := TextureRect.new(); icon.texture = load("res://art/ui/icons/%s.svg" % picture); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size.x = 42; icon.modulate = Color(1.0, 0.8, 0.48); line.add_child(icon)
+	var icon := TextureRect.new(); icon.texture = load("res://art/ui/icons/%s.svg" % picture); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size.x = 42; icon.modulate = Color(0.227, 0.071, 0.157); line.add_child(icon)
 	var words := Label.new(); words.text = text; words.theme_type_variation = "Plain"; words.size_flags_horizontal = SIZE_EXPAND_FILL; line.add_child(words)
 	return line
 
@@ -65,7 +65,7 @@ func _devices() -> void:
 		if _other: bring(_other, _from)
 		else: DisplayServer.file_dialog_show("", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, ["*.taraghar;Tara Ghar"], _chose))
 	_say.name = "Say"; _say.theme_type_variation = "Plain"; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; $Rows.add_child(_say)
-	_open.visible = not owner is UI          # on the title only: in the middle of a story the one you play would be written over it
+	_open.visible = not (owner is UI or owner is Tablet)          # on the title only: in the middle of a story the one you play would be written over it
 	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("You choose where, Google Drive for example. Once is enough." if Game.twin.is_empty() else "The copy is out of reach. Save it again." if Game.twin.get("lost") else "Every save goes into your copy too.\nSave it again to choose another place.")
 	fresh.call(); visibility_changed.connect(fresh)
 

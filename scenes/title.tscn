@@ -8,10 +8,6 @@
 
 [ext_resource type="Shader" path="res://shaders/flags.gdshader" id="4"]
 
-[ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="5"]
-
-[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="6"]
-
 [ext_resource type="Texture2D" path="res://art/ui/title/peaks.png" id="7"]
 
 [ext_resource type="Texture2D" path="res://art/ui/title/far.png" id="8"]
@@ -75,19 +71,6 @@ margin = Rect2(0, 724, 0, 724)
 atlas = ExtResource("11")
 region = Rect2(0, 0, 2560, 704)
 margin = Rect2(0, 736, 0, 736)
-
-[sub_resource type="LabelSettings" id="big"]
-font = ExtResource("5")
-font_size = 168
-font_color = Color(1, 0.90, 0.72, 1)
-shadow_size = 26
-shadow_color = Color(0.18, 0.05, 0.16, 0.28)
-shadow_offset = Vector2(0, 5)
-
-[sub_resource type="LabelSettings" id="under"]
-font = ExtResource("5")
-font_size = 52
-font_color = Color(1, 0.80, 0.58, 0.92)
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -207,34 +190,12 @@ mouse_filter = 2
 texture = SubResource("shade")
 expand_mode = 1
 
-[node name="Name" type="Control" parent="."]
-layout_mode = 0
-offset_left = 130.0
-offset_top = 84.0
-mouse_filter = 2
-
-[node name="Big" type="Label" parent="Name"]
-layout_mode = 0
-offset_right = 1100.0
-offset_bottom = 190.0
-text = "Tara Ghar"
-label_settings = SubResource("big")
-
-[node name="Under" type="Label" parent="Name"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 178.0
-offset_right = 1100.0
-offset_bottom = 250.0
-text = "तारा घर"
-label_settings = SubResource("under")
-
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 130.0
-offset_top = 372.0
+offset_top = 404.0
 offset_right = 700.0
-offset_bottom = 900.0
+offset_bottom = 932.0
 theme_override_constants/separation = 16
 
 [node name="Resume" type="Button" parent="Buttons"]
@@ -248,9 +209,9 @@ script = ExtResource("2")
 [node name="Under" type="Label" parent="Buttons/Resume"]
 layout_mode = 0
 offset_left = 112.0
-offset_top = 92.0
+offset_top = 76.0
 offset_right = 550.0
-offset_bottom = 142.0
+offset_bottom = 126.0
 theme_type_variation = &"Plain"
 theme_override_colors/font_color = Color(0.23, 0.07, 0.17, 0.85)
 theme_override_font_sizes/font_size = 31
@@ -314,10 +275,6 @@ offset_right = -30.0
 offset_bottom = -22.0
 horizontal_alignment = 2
 
-[node name="Paws" type="Control" parent="."]
-layout_mode = 0
-mouse_filter = 2
-
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -326,6 +283,5 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.015, 0.03, 1)
 
-[node name="Waking" parent="Fade" instance=ExtResource("waking")]
-modulate = Color(1, 1, 1, 0)
+[node name="Waking" parent="." instance=ExtResource("waking")]
 layout_mode = 1

@@ -4,15 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2"]
 [ext_resource type="PackedScene" path="res://art/models/village/wing.glb" id="3"]
 [ext_resource type="PackedScene" path="res://art/models/village/cheel.glb" id="4"]
-[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
-
-[sub_resource type="LabelSettings" id="keys"]
-font = ExtResource("7")
-font_size = 30
-font_color = Color(1, 0.96, 0.88, 0.95)
-outline_size = 9
-outline_color = Color(0.05, 0.03, 0.04, 0.6)
 
 [sub_resource type="BoxShape3D" id="box"]
 size = Vector3(8.4, 0.9, 3)
@@ -97,6 +89,5 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -18.0
-label_settings = SubResource("keys")
+offset_top = -84.0
+offset_bottom = -26.0

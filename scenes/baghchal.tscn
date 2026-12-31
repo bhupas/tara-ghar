@@ -6,8 +6,8 @@
 [ext_resource type="PackedScene" path="res://art/models/village/bagh_tiger.glb" id="4"]
 [ext_resource type="PackedScene" path="res://art/models/village/bagh_goat.glb" id="5"]
 [ext_resource type="PackedScene" path="res://art/models/village/bagh_walnut.glb" id="6"]
-[ext_resource type="FontFile" path="res://art/fonts/Mukta-Medium.ttf" id="7"]
-[ext_resource type="FontFile" path="res://art/fonts/Kalam-Regular.ttf" id="8"]
+[ext_resource type="LabelSettings" path="res://art/ui/heading.tres" id="heading"]
+[ext_resource type="StyleBox" path="res://art/ui/ribbon.tres" id="ribbon"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
 
 [sub_resource type="StandardMaterial3D" id="glow"]
@@ -35,23 +35,6 @@ transform_format = 1
 instance_count = 12
 visible_instance_count = 0
 mesh = SubResource("dot")
-
-[sub_resource type="LabelSettings" id="hand"]
-font = ExtResource("8")
-font_size = 30
-font_color = Color(1, 0.96, 0.86, 1)
-outline_size = 8
-outline_color = Color(0.05, 0.03, 0.04, 0.75)
-shadow_size = 6
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="LabelSettings" id="keys"]
-font = ExtResource("7")
-font_size = 26
-font_color = Color(1, 0.96, 0.88, 0.9)
-outline_size = 6
-outline_color = Color(0.05, 0.03, 0.04, 0.6)
 
 [node name="Baghchal" type="Node3D" groups=["tapped"]]
 visible = false
@@ -102,11 +85,14 @@ transform = Transform3D(1, 0, 0, 0, 0.3420, 0.9397, 0, -0.9397, 0.3420, 0, 0.849
 visible = false
 
 [node name="Count" type="Label" parent="Words"]
-anchors_preset = 10
-anchor_right = 1.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
 offset_top = 34.0
 offset_bottom = 80.0
-label_settings = SubResource("hand")
+grow_horizontal = 2
+theme_override_styles/normal = ExtResource("ribbon")
+label_settings = ExtResource("heading")
 horizontal_alignment = 1
 
 [node name="Keys" type="Control" parent="Words"]
@@ -116,6 +102,5 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -18.0
-label_settings = SubResource("keys")
+offset_top = -84.0
+offset_bottom = -26.0
