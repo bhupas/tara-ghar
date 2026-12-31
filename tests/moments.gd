@@ -56,8 +56,27 @@ func _home() -> void:
 	await _wait(6.0); var cat: Kitler = main.get_node("People/Kitler"); _true(cat.visible and cat.global_position.distance_to(main.get_node("Moments/Bowl").global_position) < 1.0, "he sits at his empty bowl, at %s" % cat.global_position)
 	_true(main.get_node("Moments/Star").global_position.y > 100.0, "the star hangs over the house")
 
+## On her first day nobody has to sleep first: ten quiet seconds after the door has fallen, and not before.
+## It has to begin by itself, so it needs the word that stands for the date: bash tools/test.sh moments-dream
+func _dream_at_home() -> void:
+	var before := Game.now(); Game.reset(); Story.start(); Game.loaded.emit(); main.player.put(Vector3(322.5, 81, 109.2), 0.0)
+	await _wait(13.0); _true(not Game.dreaming and Story.talk != Story.talks.dream, "no dream before she has knocked")
+	Story.use(main.find_children("*", "Interactable", true, false).filter(func(one: Interactable) -> bool: return one.id == "front_door")[0]); await _until_said(""); await _until(func() -> bool: return Story.talk == Story.talks.kanchha_welcome, 5.0, "Kanchha welcomes her first"); await _until_said("")
+	var since := Time.get_ticks_msec(); await _until(func() -> bool: return Story.talk == Story.talks.dream, 25.0, "then her eyes fall shut"); print("asleep after %.1f s" % ((Time.get_ticks_msec() - since) / 1000.0)); await _until_said("")
+	await _until(func() -> bool: return main.ui.mode == "letter", 12.0, "the letter of the dream"); main.ui.closed.emit(); await _wait(6.0); await _until_said("")
+	await _until(func() -> bool: return Story.talk == Story.talks.b_light, 60.0, "one light is missing"); await _until_said("")
+	await _until(func() -> bool: return Story.talk == Story.talks.b_comes, 60.0, "he comes"); await _until_said("")
+	await _until(func() -> bool: return Story.talk == Story.talks.b_topi, 60.0, "the topi"); await _until_said("")
+	await _until(func() -> bool: return Story.talk == Story.talks.dream_over, 60.0, "she wakes up"); await _until_said("")
+	await _until(func() -> bool: return main.ui.mode == "letter", 5.0, "paper in her hand"); await _shot("home_paper"); main.ui.closed.emit(); await _wait(1.0); await _shot("home_awake")
+	_true(Game.day == 1 and Story.step.id == "fire" and Game.lamps.is_empty() and Game.has_flag("dreamt"), "day 1, and the stove is still cold: day %d, %s" % [Game.day, Story.step.id])
+	_true(main.find_children("*", "Interactable", true, false).any(func(one: Interactable) -> bool: return one.id == "hang_door"), "the door lies where it fell")
+	await _wait(12.0); _true(Story.talk.is_empty() and not Game.dreaming, "it comes only once")
+	main.get_node("Moments")._calm = 0; Game.be(before)
+
 ## On New Year's Day she dreams the end, in the middle of the story and on her bicycle, and everything is as it was afterwards, also in the file.
 func _dream() -> void:
+	if "dream" in OS.get_cmdline_user_args(): await _dream_at_home()
 	_true(Moments.is_new_year({"month": 1, "day": 1}) and not Moments.is_new_year({"month": 12, "day": 31}) and not Moments.is_new_year({"month": 1, "day": 8}), "only in the first week of January")
 	_step("race"); Game.lamps = range(1, 24); Game.day = 5; Game.hour = 10.0; for flag: String in ["he_came", "he_is_home", "new_year", "year_ends", "cat_topi", "b_came"]: Game.flags.erase(flag)
 	Game.set_flag("season", "autumn"); Game.items = {"log": 2}; Game.loaded.emit(); main.player.put(Ground.on(-84.0, 134.0) + Vector3.UP * 0.1, 0.4); main.place_bike(main.player.global_position, 0.4); main.player.get_on(main.bike); await _wait(1.0); await _until_said("")
