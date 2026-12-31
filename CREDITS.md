@@ -33,6 +33,10 @@ Everybody, Kitler, the dog and the other animals, and how they move: made for th
 Everything in `audio/` is made by `tools/sound.py` and `tools/sound_music.py`: recordings are cut, filtered and mixed; the rest is
 computed. All music is composed for this game and synthesised, no samples.
 
+The small answers to small things use only recordings that are listed below, or none. Computed: `voice_man`, `voice_woman`, `voice_child` (hummed, no words),
+`got`, `fond`, `tick`, `press`, `plank`, `milk`, `snip`, `wings`, `chirp` and the loop `bees`. Cut from recordings: `dog_happy` (HaelDB), `bike_stand` (rubberduck, RPG),
+`wash` (rubberduck, water), `kids` (Nocturnal_Vanguard).
+
 From [OpenGameArt](https://opengameart.org), all used under CC0:
 - rubberduck: [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX 2](https://opengameart.org/content/100-cc0-sfx-2),
   [metal and wood](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [RPG](https://opengameart.org/content/80-cc0-rpg-sfx),

@@ -355,6 +355,55 @@ STAR = (1174.7, 1318.5, 1760)          # S R P in D: the three notes of the star
 def pick(rng, *files): return [src(f) for f in files]
 
 
+def hum(rng, base, size, notes):
+    """Somebody says something, and you hear only the tune of it: a throat, a nose, a mouth that opens a little. No word in any language.
+    base: hertz; size: 1 for a man, more for a smaller head; notes: (second, length, half tones at the start, at the end, how far the mouth opens)."""
+    parts = []
+    for at, long, a, b, wide in notes:
+        t = secs(long); k = t / long
+        hz = base * 2 ** ((a + (b - a) * k ** 1.3 + .7 * np.sin(np.pi * k)) / 12) * (1 + .004 * np.sin(2 * np.pi * 5.2 * t) + .003 * wander(rng, long, 8))
+        turn = 2 * np.pi * np.cumsum(hz) / SR
+        throat = sum(np.sin(h * turn + h) * h ** -1.25 for h in range(1, int(3600 / base)))
+        nose = bp(throat, 210 * size, 330 * size) + .12 * bp(throat, 900 * size, 1200 * size)
+        low, high = ((460, 850), (620, 1100), (400, 1700), (330, 760))[rng.integers(4)]          # o, a, e, u
+        mouth = bp(throat, low * size * .85, low * size * 1.15) + .55 * bp(throat, high * size * .9, high * size * 1.1) + .06 * bp(throat, 2300 * size, 2700 * size)
+        opens = wide * np.sin(np.pi * np.clip(k * 1.15 - .12, 0, 1)) ** .8
+        breath = .03 * bp(hiss(rng, long)[: len(t)], 900, 2600)
+        parts.append((lp((unit(nose) * (1 - opens) + unit(mouth) * opens + breath) * np.interp(t, [0, .035, long * .55, long], [0, 1, .8, 0]) ** 1.2, 2600 * size ** .5), at, .75 + .25 * wide))
+    return mixed(*parts)
+
+
+## the tunes of five things people say: a question, a friendly one, a little story, a surprise, a thought
+SAID = [[(0, .17, 0, 1, .3), (.2, .30, 2, 6, .7)],
+        [(0, .15, 3, 3, .7), (.17, .14, 4, 3, .3), (.33, .33, 2, -2, .8)],
+        [(0, .13, 0, 1, .4), (.15, .13, 3, 3, .8), (.30, .13, 1, 1, .3), (.45, .14, 4, 3, .8), (.62, .30, 1, -3, .5)],
+        [(0, .30, 2, 7, .9), (.36, .22, 3, 0, .4)],
+        [(0, .34, 1, -1, .05), (.40, .15, 2, 2, .7), (.57, .28, 0, -3, .4)]]
+
+
+def kalimba(hz, live=1.0):
+    """A thin iron tongue on a small box, plucked with the thumb."""
+    return [(hz, 1, .9 * live), (hz * 2, .22, .45 * live), (hz * 3.01, .06, .25 * live), (hz * 5.4, .09, .07 * live)]
+
+
+def drop(rng, a, b, s=.09):
+    """A small round pop: a tone that jumps up and is gone."""
+    t = secs(s)
+    return np.sin(2 * np.pi * np.cumsum(a + (b - a) * (t / s) ** .6) / SR) * np.exp(-t / (s * .3)) * np.clip(t / .003, 0, 1)
+
+
+def flight(rng):
+    """Small wings, away: many quick strokes that get fainter."""
+    s = .85; t = secs(s); strokes = 2 * np.pi * np.cumsum(np.interp(t, [0, .2, s], [27, 22, 17])) / SR
+    return lp(bp(hiss(rng, s), 500, 3000), 3400) * np.clip(np.sin(strokes), 0, 1) ** 1.6 * shape(s, (0, 0), (.04, 1), (.35, .5), (s, 0)) ** 1.5
+
+
+def slaps(rng, i):
+    """Washing at the tap: wet cloth on a flat stone, twice or three times, and the water that runs off."""
+    gap = rng.uniform(.52, .62); wet = lambda k: mixed((lp(hiss(rng, .16), 900) * shape(.16, (0, 0), (.006, 1), (.05, .35), (.16, 0)), 0, 1), (lp(speed(src("splash_0%d.ogg" % (3 + (i + k) % 5)), 1.1), 3000), .01, .45))
+    return mixed(*[(wet(k), gap * k, 1 - .15 * k) for k in range(2 + i % 2)], (lp(src("bubble_0%d.ogg" % (1 + i % 3)), 2500), gap * 2.6, .2))
+
+
 # ---------------------------------------------------------------- every one-shot: name: (loudest moment in LUFS, its variants)
 
 def shots():
@@ -498,6 +547,23 @@ def shots():
         "star_chime": (-25, lambda: [mixed(*[(ring(3.5, BOWL(hz, .5), .004), i * gap, .9 - .1 * i) for i, hz in enumerate(notes)]) for gap, notes in ((.17, (1175, 1319, 1760, 2349)), (.21, (1319, 1760, 1976)))]),
         "sleep": (-26, lambda: [mixed((tune_fx("G D, P, S,:3", 392, 5, .62), 0, .8), (ring(5, BOWL(196, 1), .06), 1.9, .4))]),
         "wake": (-25, lambda: [mixed((tune_fx("S, P, D, S G:3", 392, 4.5, .34), 0, .9), (bird_whistle(r(5), [(0, .09, 2500, 2900), (.14, .08, 2700, 3100), (.27, .14, 3000, 2500)]), 1.6, .12))]),
+        # small answers to small things: under your own hands, and never twice alike
+        "voice_man": (-36, lambda: [hum(r(300 + i), 122, 1.0, said) for i, said in enumerate(SAID)]),
+        "voice_woman": (-36, lambda: [hum(r(310 + i), 212, 1.16, said) for i, said in enumerate(SAID)]),
+        "voice_child": (-36, lambda: [hum(r(320 + i), 292, 1.34, said) for i, said in enumerate(SAID)]),
+        "got": (-37, lambda: [mixed((drop(r(1), 330 * k, 620 * k), 0, .7), (ring(.7, kalimba(880 * k, .7), .002), .035, .55)) for k in (1, 1.125, 1.335, .89)]),
+        "fond": (-35, lambda: [mixed(*[(ring(1.3, kalimba(hz), .003), .12 * n, .8 + .1 * n) for n, hz in enumerate(notes)]) for notes in ((587, 880), (659, 988), (587, 740, 880))]),
+        "tick": (-43, lambda: [ring(.06, [(1180 * k, 1, .035), (1930 * k, .35, .02), (540 * k, .4, .03)], .001) for k in (1, 1.06, .94)]),
+        "press": (-38, lambda: [mixed((ring(.12, [(520 * k, 1, .08), (1010 * k, .4, .04)], .001), 0, .8), (ring(.6, kalimba(1175 * k, .6), .002), .02, .35)) for k in (1, 1.125)]),
+        "plank": (-43, lambda: [mixed((ring(.14, [(168 * k, 1, .10), (291 * k, .7, .07), (505 * k, .4, .04), (840 * k, .2, .02)], .001), 0, 1), (ring(.08, [(310 * k, 1, .05), (620, .4, .03)], .001), .055, .35)) for k in (1, 1.09, .93, 1.18, .87)]),
+        "bike_stand": (-37, lambda: [mixed((lp(src("chain_0%d.ogg" % i), 4200), .03, .6), (ring(.2, [(760 * k, 1, .1), (1890 * k, .5, .06)], .001), .1, .45), (cloth(r(i), .3), 0, .4), (ring(.9, [(2350 * k, 1, .8), (2362 * k, .7, .7)], .003), .12, .10)) for i, k in ((1, 1), (2, 1.08))]),
+        "dog_happy": (-34, lambda: [mixed(*[(lp(hp(speed(src("dog_barking_mono.wav", a, b), k * q), 200), 2300), at, g) for (a, b), at, g, q in zip(((.5, .84), (0, .32), (1.67, 2.04)), (0, .27, .58), (.7, 1, .5), (1, 1.06, 1.12))][: 2 + n % 2]) for n, k in enumerate((1.36, 1.44, 1.3))]),
+        "milk": (-37, lambda: [mixed(*[(mixed((lp(bp(hiss(r(i * 9 + n), .3), 900, 3600), 3800) * shape(.3, (0, 0), (.05, 1), (.2, .7), (.3, 0)), 0, 1), (ring(.3, [(690 * k, 1, .2), (1540 * k, .4, .1)], .03), .02, .3)), .42 * n, 1 - .12 * (n % 2)) for n in range(4)]) for i, k in ((1, 1), (2, .9))]),
+        "snip": (-38, lambda: [mixed(*[(mixed((bp(hiss(r(i * 9 + n), .13), 2200, 6000) * shape(.13, (0, 0), (.09, 1), (.13, 0)), 0, .6), (ring(.12, [(2450, 1, .07), (3900, .5, .04)], .0006), .11, .5)), .3 * n, 1) for n in range(3)]) for i in (1, 2)]),
+        "wings": (-37, lambda: [flight(r(i)) for i in (1, 2, 3)]),
+        "chirp": (-35, lambda: [bird_whistle(r(330 + i), [(at, .07, 3300 * k, 3900 * k) if n % 2 else (at, .06, 4100 * k, 3500 * k) for n, at in enumerate(times)]) for i, (k, times) in enumerate(((1, (0, .13)), (1.06, (0, .1, .22)), (.94, (0,)), (1.02, (0, .16, .27, .37))))]),
+        "wash": (-29, lambda: [slaps(r(340 + i), i) for i in range(3)]),
+        "kids": (-27, lambda: [far_away(r(350 + i), lp(mixed(*[(speed(hp(src("group_giggling.ogg", a, b), 220), k), at, g) for a, b, k, at, g in parts]), 2600), .5) for i, parts in enumerate((((0, 2.1, 1.16, 0, 1), (2.1, 5.2, 1.3, .5, .6)), ((2.1, 5.2, 1.12, 0, 1), (0, 2.1, 1.34, .9, .5)), ((0, 2.1, 1.25, 0, .8), (0, 2.1, 1.08, .7, .7))))]),
     }
 
 
@@ -641,6 +707,15 @@ def loops():
             ears.append(level(roar, -20) + level(around(lambda v: lp(v, 2600), drops), -27))
         return np.array(ears).T
 
+    def bees():
+        """Nine of them over the marigolds. Each comes nearer and goes away again in its own time."""
+        s = 9.0; q = r(360); out = np.zeros(int((s + 1.5) * SR))
+        for i in range(9):
+            hz = q.uniform(168, 262) * (1 + .035 * wander(q, s + 1.5, .8) + .008 * wander(q, s + 1.5, 9))
+            turn = 2 * np.pi * np.cumsum(hz) / SR
+            out += sum(np.sin(h * turn + i) * h ** -1.1 for h in range(1, 9)) * np.clip(.35 + .5 * wander(q, s + 1.5, .35), .03, 1.5) ** 1.5 * q.uniform(.4, 1)
+        return around(lambda v: lp(hp(v, 140), 1700), round_loop(out, s, 1.2, 1))
+
     return {
         # weather and nature, both ears
         "birds_dawn": (-24, lambda: round_loop(lp(hp(src("Reveil_des_oiseaux.ogg", 62, 107, 2), 900), 8500), 43)),
@@ -659,6 +734,7 @@ def loops():
         "bus": (-21, diesel),
         "feast": (-24, feast),
         "kite_flutter": (-28, flutter),
+        "bees": (-29, bees),
         "kitchen": (-28, lambda: level(round_loop(lp(src("cooking_without_cover_01_0.ogg", 0, 9.9), 3500), 8.8, 1), -21) + level(round_loop(lp(src("boilingwater01.wav", 5, 15), 1800), 8.8, 1), -25)),
         "tap": (-26, lambda: round_loop(lp(hp(src("kitchensink01.wav", 6, 15), 200), 4000, 1), 8, .8)),
         "purr": (-26, lambda: round_loop(for_phones(lp(warm_purr(src("cat_purractive_loop.wav")), 1100, 4), -7, 1300), 7.2, .6)),
