@@ -112,7 +112,7 @@ func written() -> Dictionary:
 
 # ---- the copy for another device: a file where the player wants it, in Google Drive or on a stick. The game itself sends nothing
 
-const SELDOM := 300000          ## milliseconds between two copies while you play. With many paintings one is a megabyte or two, and a phone pays for it
+const SELDOM := 300000          ## milliseconds between two copies while you play. With many paintings one is nearly a megabyte, and a phone pays for it
 
 var _job := -1                  ## a copy may lie in the network: nobody waits for it
 var _result: Callable

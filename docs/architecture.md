@@ -68,7 +68,16 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   baked copy in `scenes/village/places/`. Test: `tests/bridges.gd` (2 and 3 ride and walk by the star alone, from beside, from the bank and from below).
 - **Saving:** `Main` saves 3 s after a step, a lamp or anything finished (`_keep_soon`), when you pause, and every minute. A small "Saved" shows it. The button Save is only for peace of mind.
 - **Another device:** Settings has "Save a copy" and, on the title only, "Open a copy" (`Options._devices`). The copy is the saved story itself in one `.taraghar` file; the system's own
-  window asks where (on Android that includes Google Drive). `Game.read` lets only a real story in, one that is already here is named before it is replaced and then kept as `tara_ghar.before`. Settings stay with each device.
+  window asks where (on Android that includes Google Drive). From then on both devices know the file (`Game.twin`, kept beside the save as `.copy`): it is written again when you pause, go to the title,
+  close the game or leave it with the Home button, and at most every five minutes in between; the title reads it (`Game.look`) and `Game.weigh` says whether the story went on elsewhere: then Continue goes on
+  there, and only when both went on it asks. `Game.read` lets only a real story in; one that is replaced is kept as `tara_ghar.before`. Settings stay with each device. The game itself sends nothing.
+- **Paintings** (`scripts/house/canvas.gd`) are WebP of at most 16 kB, and 60 of them (`ROOM`, `MOST`): a save stays under a megabyte.
+- **The start:** the page with the paw (`scenes/waking.tscn`) stays until the valley has drawn its first picture; `title.gd` adds the valley before it goes, because `change_scene` would show an empty picture between them.
+  How people and animals move is read from `art/models/people/loops.bin`. After changing a model of a person or an animal write it anew: `"$GODOT" --headless --path . res://tests/people_test.tscn -- write 1`
+  (`people_test` fails when it is out of date).
+- **Android, fingers:** a finger that rests for half a second is reported a second time (`long_press`), and one the system takes away as `canceled`: `scripts/touch.gd` ignores the first and does not count the second as a tap.
+- **Updates** (`scripts/update.gd`): what an update has downloaded is thrown away at the next start and before a new one is fetched (`Update.tidy`).
+- **Small speakers:** on a phone the bus Master has an equalizer in front of its limiter (`default_bus_layout.tres`, switched on in `Settings.apply`): fewer low notes, which it cannot play, and a little more above them.
 - **Menus:** looks are type variations in `art/theme.tres` (`Card`, `Gold`, `GoldBig`, `Part`, `Sheet`, `Plain`, `Head`); buttons with `scripts/lamp_button.gd` slide forward with a flame. Title and pause share `scenes/options.tscn`.
 - **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).
 
