@@ -1,5 +1,7 @@
 class_name Options extends PanelContainer
-## The four settings, and one more on a phone, the same on the title and on the pause page. Each row is a node with the name of its setting.
+## The four settings, and one more on a phone, the same on the title and on the pause page. Each row is a node with the name of its setting. Below them the game goes along to another device.
+
+signal brought             ## the story of another device is here now
 
 const ROWS := [["Sound", "Master", "speaker_high", 0.0, 1.0], ["Music", "Music", "music_notes", 0.0, 1.0], ["Mouse speed", "look", "arrows_clockwise", 0.3, 2.5], ["Picture", "quality", "mountains"], ["Vibration", "vibration", "vibrate"]]
 const WIDE := 450.0
@@ -21,20 +23,66 @@ func _ready() -> void:
 	for row: Array in ROWS:
 		var key: String = row[1]
 		if key == "vibration" and not Touch.on: continue
-		var line := HBoxContainer.new(); line.name = key; line.custom_minimum_size.y = 106 if Touch.on else 80; line.add_theme_constant_override("separation", 24); $Rows.add_child(line)
-		var icon := TextureRect.new(); icon.texture = load("res://art/ui/icons/%s.svg" % row[2]); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size.x = 42; icon.modulate = Color(1.0, 0.8, 0.48); line.add_child(icon)
-		var words := Label.new(); words.text = "Turning speed" if Touch.on and key == "look" else row[0]; words.theme_type_variation = "Plain"; words.size_flags_horizontal = SIZE_EXPAND_FILL; line.add_child(words)
+		var line := _line(key, row[2], "Turning speed" if Touch.on and key == "look" else row[0])
 		if row.size() == 5:
 			var slider := HSlider.new(); slider.name = "Slider"; slider.min_value = row[3]; slider.max_value = row[4]; slider.step = (row[4] - row[3]) / 20.0; slider.value = Settings.values[key]
 			slider.custom_minimum_size.x = WIDE; slider.size_flags_vertical = SIZE_FILL; slider.value_changed.connect(func(v: float) -> void: Settings.put(key, v, get_tree()); Sound.play("tick")); line.add_child(slider)
 			if key == "Music": _with_switch(slider)
 		elif key == "vibration": _switch(line, Settings.values[key], func(yes: bool) -> void: Settings.put(key, yes, get_tree()); Touch.buzz(60, 0.6))
 		else:
-			var parts := HBoxContainer.new(); parts.name = "Parts"; parts.add_theme_constant_override("separation", 10); parts.custom_minimum_size.x = WIDE; line.add_child(parts); var one_of := ButtonGroup.new()
+			var parts := _parts(line); var one_of := ButtonGroup.new()
 			for i in 3:
-				var part := Button.new(); part.text = ["Fast", "Normal", "Beautiful"][i]; part.theme_type_variation = "Part"; part.toggle_mode = true; part.button_group = one_of; part.size_flags_horizontal = SIZE_EXPAND_FILL; part.size_flags_vertical = SIZE_SHRINK_CENTER
-				part.custom_minimum_size = Vector2(142, 100 if Touch.on else 62); part.button_pressed = Settings.values[key] == i; part.pressed.connect(func() -> void: Settings.put(key, i, get_tree()); Sound.play("press")); parts.add_child(part)
+				var part := _part(parts, ["Fast", "Normal", "Beautiful"][i], func() -> void: Settings.put(key, i, get_tree())); part.toggle_mode = true; part.button_group = one_of; part.button_pressed = Settings.values[key] == i
 			visibility_changed.connect(func() -> void: (parts.get_child(Settings.values[key]) as Button).button_pressed = true)          # the game may have chosen since
+	_devices()
+
+func _line(called: String, picture: String, text: String) -> HBoxContainer:
+	var line := HBoxContainer.new(); line.name = called; line.custom_minimum_size.y = 106 if Touch.on else 80; line.add_theme_constant_override("separation", 24); $Rows.add_child(line)
+	var icon := TextureRect.new(); icon.texture = load("res://art/ui/icons/%s.svg" % picture); icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; icon.custom_minimum_size.x = 42; icon.modulate = Color(1.0, 0.8, 0.48); line.add_child(icon)
+	var words := Label.new(); words.text = text; words.theme_type_variation = "Plain"; words.size_flags_horizontal = SIZE_EXPAND_FILL; line.add_child(words)
+	return line
+
+func _parts(line: HBoxContainer) -> HBoxContainer:
+	var parts := HBoxContainer.new(); parts.name = "Parts"; parts.add_theme_constant_override("separation", 10); parts.custom_minimum_size.x = WIDE; line.add_child(parts)
+	return parts
+
+func _part(parts: HBoxContainer, text: String, does: Callable) -> Button:
+	var part := Button.new(); part.text = text; part.theme_type_variation = "Part"; part.size_flags_horizontal = SIZE_EXPAND_FILL; part.size_flags_vertical = SIZE_SHRINK_CENTER; part.custom_minimum_size = Vector2(142, 100 if Touch.on else 62)
+	part.pressed.connect(func() -> void: Sound.play("press"); does.call()); parts.add_child(part)
+	return part
+
+# ---- the game goes along to another device: a file, wherever the player wants it (Google Drive, a stick). The game itself sends nothing
+
+var _other := {}          ## a story from another device, waiting for your yes because there is one here
+var _open: Button
+@onready var _say := Label.new()
+
+func _devices() -> void:
+	var parts := _parts(_line("devices", "devices", "Other device"))
+	var copy := _part(parts, "Save a copy", func() -> void: DisplayServer.file_dialog_show("", "", "Tara Ghar day %d.taraghar" % Game.written().day, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, ["*.taraghar;Tara Ghar"], _took))
+	_open = _part(parts, "", func() -> void:
+		if _other: _bring(_other)
+		else: DisplayServer.file_dialog_show("", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, ["*.taraghar;Tara Ghar"], _chose))
+	_say.name = "Say"; _say.theme_type_variation = "Plain"; _say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; $Rows.add_child(_say)
+	_open.visible = not owner is UI          # on the title only: in the middle of a story the one you play would be written over it
+	var fresh := func() -> void: copy.visible = not Game.written().is_empty(); _tell("")
+	fresh.call(); visibility_changed.connect(fresh)
+
+func _tell(words: String, other := {}) -> void: _other = other; _open.text = "Replace" if other else "Open a copy"; _say.text = words; _say.visible = words != ""
+
+func _took(ok: bool, files: PackedStringArray, _filter: int) -> void:
+	if ok: _tell("Saved. Start the game there: Settings, Open a copy." if Game.copy_to(files[0]) else "Could not save it there.")
+
+func _chose(ok: bool, files: PackedStringArray, _filter: int) -> void:
+	if not ok: return
+	var other := Game.read(files[0]); var here := Game.written()
+	if other.is_empty(): _tell("This is not a game of Tara Ghar.")
+	elif here: _tell("The copy:  %s\nHere now:  %s" % [Game.short(other), Game.short(here)], other)
+	else: _bring(other)
+
+func _bring(other: Dictionary) -> void:
+	if Game.bring(other): brought.emit()
+	else: _tell("Could not save. Is the disk full?")
 
 func _switch(line: HBoxContainer, now: bool, does: Callable) -> Switch:
 	var one := Switch.new(); one.name = "Switch"; one.button_pressed = now; one.toggled.connect(does); one.pressed.connect(func() -> void: Sound.play("press")); line.add_child(one)

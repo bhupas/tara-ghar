@@ -159,6 +159,28 @@ func test_the_title_knows_the_backup() -> void:
 	title._settings(true); title._notification(NOTIFICATION_WM_GO_BACK_REQUEST); check(not title.get_node("Options").visible, "the back button of a phone closes the settings first")
 	title.queue_free(); DirAccess.remove_absolute(Game.save_path + ".bak")
 
+## She plays on the phone, goes on at the computer, and nothing is lost on the way.
+func test_the_game_goes_along_to_another_device() -> void:
+	var copy := "user://test_copy.taraghar"; var painting := PackedByteArray([1, 2, 3]); painting.resize(70000)
+	Game.day = 12; Game.hour = 9.5; Game.lamps = range(1, 38); Game.flags = {"pictures": [painting], "step": "live"}; Game.give("rupees", 77); Game.where = {"player": Vector3(1, 2, 3)}; Game.save()
+	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); title._settings(true); var options: Options = title.get_node("Options"); var row := options.get_node("Rows/devices/Parts"); var say: Label = options.get_node("Rows/Say")
+	check(row.get_child(0).visible and row.get_child(1).visible and not say.visible, "one button to save a copy, one to open one, and no word too many")
+	var before := Game.now(); options._took(true, [copy], 0); check(FileAccess.file_exists(copy) and say.visible and "Saved" in say.text, "a file is there, and it says so: " + say.text)
+	options._took(true, ["user://no/such/place.taraghar"], 0); check("Could not" in say.text, "it says so too when it is not: " + say.text)
+	Game.reset(); Game.day = 3; Game.lamps = [1]; Game.save()          # the other device, where she has tried the game before
+	options._chose(false, [], 0); check(Game.written().day == 3, "nothing chosen, nothing changed")
+	var strange := FileAccess.open("user://test_strange", FileAccess.WRITE); strange.store_string("a holiday picture, or anything else"); strange.close(); options._chose(true, ["user://test_strange"], 0); check(Game.written().day == 3 and "not a game" in say.text, "a strange file does nothing: " + say.text)
+	var odd := before.duplicate(true); odd.lamps = "all of them"; strange = FileAccess.open("user://test_strange", FileAccess.WRITE); strange.store_var(odd); strange.close(); options._chose(true, ["user://test_strange"], 0); check(Game.written().day == 3 and "not a game" in say.text, "nor one that only looks like ours")
+	options._chose(true, [copy], 0); check(Game.written().day == 3 and "Day 12" in say.text and "Day 3" in say.text, "it asks before a game takes the place of another: " + say.text)
+	options.hide(); options.show(); check(not say.visible and row.get_child(1).text == "Open a copy", "closing the settings is a no")
+	options._chose(true, [copy], 0); row.get_child(1).pressed.emit()
+	check(Game.written() == before, "one more tap and it is the same game, the painting too"); check(Game.read(Game.save_path + ".before").get("day") == 3, "the one that was here is kept beside it")
+	check(not options.visible and "Day 12" in title.get_node("Buttons/Resume/Under").text, "Continue goes on with it")
+	title.free(); for ending in ["", ".bak"]: DirAccess.remove_absolute(Game.save_path + ending)
+	title = load("res://scenes/title.tscn").instantiate(); add_child(title); options = title.get_node("Options"); title._settings(true); check(not options.get_node("Rows/devices/Parts").get_child(0).visible, "a new device has nothing to copy yet")
+	options._chose(true, [copy], 0); check(Game.written() == before and title.get_node("Buttons/Resume").visible and title.get_node("Buttons/New").theme_type_variation == &"Card", "there it opens at once, and Continue appears"); title.free()
+	for path in [copy, "user://test_strange", Game.save_path + ".before", Game.save_path + ".bak"]: DirAccess.remove_absolute(path)
+
 func test_ground_knows_the_valley() -> void:
 	var house: Array = Ground.world.house
 	check(absf(Ground.height(house[0], house[2]) - house[1]) < 0.3, "the house stands on its yard")
@@ -479,7 +501,7 @@ func test_settings_are_kept() -> void:
 	var before := Settings.values.duplicate()
 	var options: Options = load("res://scenes/options.tscn").instantiate()
 	add_child(options)
-	var rows := options.get_node("Rows"); check(rows.get_child_count() == 5, "a title and four settings, each with its name")
+	var rows := options.get_node("Rows"); check(rows.get_child_count() == 7, "a title, four settings, the other device and what it says")
 	Settings.values.quality = 2; options.hide(); options.show()
 	check((rows.get_node("quality/Parts").get_child(2) as Button).button_pressed and rows.get_node("quality/Parts").get_children().filter(func(one: Button) -> bool: return one.button_pressed).size() == 1, "it shows the picture the game chose for this computer")
 	(rows.get_node("quality/Parts").get_child(1) as Button).pressed.emit(); check(Settings.values.quality == 1, "a tap on Normal is Normal")
@@ -498,7 +520,7 @@ func test_music_and_vibration_can_be_switched_off() -> void:
 	Touch.on = true; Touch.motor = func(ms: int, strength: float) -> void: shaken.append([ms, strength])
 	Settings.values.Music = 0.6; Settings.values.vibration = true
 	var options: Options = load("res://scenes/options.tscn").instantiate(); add_child(options)
-	var rows := options.get_node("Rows"); check(rows.get_child_count() == 6, "a phone has one setting more")
+	var rows := options.get_node("Rows"); check(rows.get_child_count() == 8, "a phone has one setting more")
 	var music: Button = rows.get_node("Music/Switch"); var slider: HSlider = rows.get_node("Music/Slider"); var vibration: Button = rows.get_node("vibration/Switch")
 	check(music.button_pressed and vibration.button_pressed, "both show that they are on")
 	music.button_pressed = false

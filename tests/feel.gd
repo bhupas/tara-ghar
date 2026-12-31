@@ -3,7 +3,7 @@ extends Node
 ## Trembling is what is left of the eyes' way when the slow part of it (a third of a second) is taken away, in points of a 1080 screen.
 ## Run: bash tools/test.sh feel          (or "$GODOT" --headless --fixed-fps 144 --path . res://tests/feel.tscn for a fast screen)
 
-const MOST := {"walk": [1.75, 15.0, 8.0, 3.0], "sprint": [3.3, 24.0, 13.0, 4.0], "ride": [4.0, 8.0, 5.0, 4.0], "ride fast": [5.3, 10.0, 6.0, 5.0]}          ## metres a second, push, millimetres up and down, forwards and back
+const MOST := {"walk": [1.75, 15.0, 8.0, 3.0], "sprint": [4.3, 24.0, 13.0, 4.0], "ride": [4.0, 8.0, 5.0, 4.0], "ride fast": [6.6, 10.0, 6.0, 5.0]}          ## metres a second, push, millimetres up and down, forwards and back
 
 var main: Main
 var player: Player

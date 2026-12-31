@@ -74,8 +74,8 @@ func _physics_process(delta: float) -> void:
 		var slope := sin(tilt)          # as both wheels feel it, not the flat piece under the middle: that would pull and let go
 		var fast := rider != null and rider.sprints() and pedal > 0.0
 		_push = move_toward(_push, pedal, 1.8 * delta)
-		speed += _push * 2.8 * maxf(0.0, 1.0 - speed / (6.3 if fast else 4.1)) * delta          # on a flat road that ends at 4.7 and at 3.4 m/s
-		speed -= maxf(0.0, speed - (4.8 if fast else 3.5)) * 1.5 * delta          # nobody races down a hill
+		speed += _push * 2.8 * maxf(0.0, 1.0 - speed / (9.3 if fast else 4.1)) * delta          # on a flat road that ends at 6.0 and at 3.4 m/s
+		speed -= maxf(0.0, speed - (6.1 if fast else 3.5)) * 1.5 * delta          # nobody races down a hill
 		speed -= slope * 9.8 * 0.5 * delta
 		speed -= signf(speed) * minf(absf(speed), (DRAG.get(under, 0.5) + 0.022 * speed * speed) * delta)
 		if speed > 0.1: speed = maxf(0.0, speed - maxf(brake, rests) * 4.5 * delta)
@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		if rider and speed > 2.0 and Input.is_action_just_pressed("back"): Sound.play("brake", null, -13.0)
 	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
 		speed = 0.0
-	speed = clampf(speed, -1.2, 6.5)
+	speed = clampf(speed, -1.2, 7.5)
 	steer = lerpf(steer, turn, 1.0 - exp(-4.5 * delta))
 	rotation.y += steer * lerpf(1.5, 0.65, clampf(speed / 7.5, 0.0, 1.0)) * clampf(speed / 1.6, -0.6, 1.0) * delta
 	ahead = -global_basis.z
@@ -147,9 +147,10 @@ func carry(p: Player, delta: float) -> void:
 	if speed > 2.0 and (not Touch.looking if Touch.on else Input.get_last_mouse_velocity().length() < 5.0) and Input.get_vector("look_left", "look_right", "look_up", "look_down") == Vector2.ZERO:
 		p.yaw = lerpf(p.yaw, steer * 0.25, 1.0 - exp(-1.2 * delta))
 	var here := get_global_transform_interpolated(); var way := Basis(Vector3.UP, here.basis.get_euler().y)
-	_calm = Player.glide(_calm, tilt, 2.5, delta)
+	var quick := maxf(1.0, pow(speed / 4.7, 2.0))          # who rides faster comes to the next slope sooner: the eyes must not be late for it
+	_calm = Player.glide(_calm, tilt, 2.5 * quick, delta)
 	var seat := here.origin + way * Basis.from_euler(Vector3(_calm.x, 0.0, lean)) * eyes.position
 	var high := seat.y + (_fore + _aft) / 2.0
 	_sight.x += sin(tilt) * speed * delta          # up and down a long hill they keep their height. With the calmer tilt they went on sinking where a road meets a bridge
-	_sight = Player.glide(_sight if absf(_sight.x - high) < 0.6 else Vector2(high, 0.0), high, 7.0 if _airborne == 0.0 else 30.0, delta)
+	_sight = Player.glide(_sight if absf(_sight.x - high) < 0.6 else Vector2(high, 0.0), high, 7.0 * quick if _airborne == 0.0 else 30.0, delta)
 	p.rig.global_transform = Transform3D(way * Basis.from_euler(Vector3(p.pitch + _calm.x * 0.45, p.yaw, lean * 0.35)), Vector3(seat.x, _sight.x, seat.z))

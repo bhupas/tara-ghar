@@ -67,6 +67,8 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   wheel (`_floor` in `scripts/bike.gd`), so none sinks into the planks. After building a bridge model run `res://tools/village_scene.tscn` too: the game shows the
   baked copy in `scenes/village/places/`. Test: `tests/bridges.gd` (2 and 3 ride and walk by the star alone, from beside, from the bank and from below).
 - **Saving:** `Main` saves 3 s after a step, a lamp or anything finished (`_keep_soon`), when you pause, and every minute. A small "Saved" shows it. The button Save is only for peace of mind.
+- **Another device:** Settings has "Save a copy" and, on the title only, "Open a copy" (`Options._devices`). The copy is the saved story itself in one `.taraghar` file; the system's own
+  window asks where (on Android that includes Google Drive). `Game.read` lets only a real story in, one that is already here is named before it is replaced and then kept as `tara_ghar.before`. Settings stay with each device.
 - **Menus:** looks are type variations in `art/theme.tres` (`Card`, `Gold`, `GoldBig`, `Part`, `Sheet`, `Plain`, `Head`); buttons with `scripts/lamp_button.gd` slide forward with a flame. Title and pause share `scenes/options.tscn`.
 - **Your hands:** `get_tree().call_group("hands", "act", "hammer")` shows one stroke (`scripts/hands.gd`, `scenes/hands.tscn`).
 

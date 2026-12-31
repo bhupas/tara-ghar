@@ -4,7 +4,7 @@ class_name Player extends CharacterBody3D
 signal aim_changed(thing: Interactable, prompt: String)
 
 const WALK := 1.7
-const RUN := 3.2
+const RUN := 4.2
 const REACH := 2.6
 const EYES := 1.6
 const STEP := 0.32
@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 		if there.length() > 1.0: go = there.normalized() * (RUN if there.length() > 5.0 else WALK)
 	if on_ground and go and Ground.water_depth(here.x + go.x * 0.2, here.z + go.z * 0.2) > maxf(DEEP, depth):
 		go = Vector3.ZERO          # nobody drowns here; you simply stop at the edge of the deep part
-	var ease := 1.0 - exp(-(2.0 if not is_on_floor() else 5.0 if go else 8.0) * delta)          # you set off gently and stop a little sooner
+	var ease := 1.0 - exp(-(2.0 if not is_on_floor() else 5.0 if go else minf(8.0, 24.0 / maxf(velocity.length(), 1.0))) * delta)          # you set off gently and stop a little sooner; out of a sprint it takes a step more
 	velocity.x = lerpf(velocity.x, go.x, ease)
 	velocity.z = lerpf(velocity.z, go.z, ease)
 	if is_on_floor():
@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_swung = _swing
 	if is_on_floor() and speed > 0.3:
-		_swing += speed * delta / lerpf(0.65, 1.2, speed / RUN)          # who runs takes longer steps
+		_swing += speed * delta / (0.65 + 0.17 * speed)          # who runs takes longer steps
 		if floorf(_swing) > floorf(_swung): Sound.step(surface(), 1.7 if speed > 2.4 else 1.0)
 
 ## On a slope the way is this much longer than on the map. The ground is made of flat pieces: with the same speed on each of them you would get on in little pushes.

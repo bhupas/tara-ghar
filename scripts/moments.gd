@@ -134,7 +134,7 @@ func _race() -> void:
 		while at < line.size() - 2 and line[at + 1].distance_to(here) < line[at].distance_to(here): at += 1
 		var mine := far[at] + clampf((here - line[at]).dot((line[at + 1] - line[at]).normalized()), 0.0, 8.0)
 		var gap: float = mine - him.ridden
-		him.wish = clampf(4.4 + gap * 0.14, 3.1, 5.7) if him.ridden < long else 0.0
+		him.wish = clampf(5.6 + gap * 0.14, 3.1, 7.0) if him.ridden < long else 0.0
 		off = off + get_physics_process_delta_time() if player.bike == null or here.distance_to(line[at]) > 30.0 else 0.0
 		if first == "" and (mine >= long - 1.0 or him.ridden >= long - 1.0): first = "you" if mine >= long - 1.0 else "rajan"; Sound.play("bell_bike")
 		if off > 12.0 or first and (mine >= long - 14.0 and bike.speed < 1.0 or first == "you" and him.ridden >= long - 3.0 and bike.speed < 3.0): break

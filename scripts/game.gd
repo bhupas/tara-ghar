@@ -78,14 +78,15 @@ func be(state: Dictionary) -> void:
 	loaded.emit()
 
 ## Writes beside the old save first, so a power cut can never lose more than the last save.
-func save() -> Error:
-	if dreaming: return OK
+func save() -> Error: return OK if dreaming else _write(now())
+
+func _write(state: Dictionary) -> Error:
 	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_var(now())
+	file.store_var(state)
 	file.close()
-	if _read(save_path + ".tmp").is_empty(): return ERR_FILE_CANT_WRITE          # a full disk takes half of it: that must not push out the good one and then its backup
+	if read(save_path + ".tmp").is_empty(): return ERR_FILE_CANT_WRITE          # a full disk takes half of it: that must not push out the good one and then its backup
 	if FileAccess.file_exists(save_path):
 		DirAccess.rename_absolute(save_path, save_path + ".bak")
 	return DirAccess.rename_absolute(save_path + ".tmp", save_path)
@@ -97,11 +98,26 @@ func load_save() -> bool:
 
 ## The saved story, or {} if there is none.
 func written() -> Dictionary:
-	var state := _read(save_path); return state if state else _read(save_path + ".bak")
+	var state := read(save_path); return state if state else read(save_path + ".bak")
 
-func _read(path: String) -> Dictionary:
+## The saved story as one file for another device. A place the phone chose ("content://") says at once when something is wrong, and need not be readable yet.
+func copy_to(path: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null or not file.store_var(written()): return false
+	file.close()
+	return path.begins_with("content://") or not read(path).is_empty()
+
+## A story from another device takes the place of the one here, which is kept beside it as ".before".
+func bring(state: Dictionary) -> bool:
+	if FileAccess.file_exists(save_path): DirAccess.copy_absolute(save_path, save_path + ".before")
+	return _write(state) == OK
+
+static func short(state: Dictionary) -> String: return "Day %d,  %d of 108 lamps" % [state.day, state.lamps.size()]
+
+## {} when it is not a saved story, whoever wrote it.
+func read(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() < 8 or file.get_32() > file.get_length(): return {}
 	file.seek(0)
 	var state: Variant = file.get_var()
-	return state if state is Dictionary and state.has_all(KEPT) else {}
+	return state if state is Dictionary and state.has_all(KEPT) and KEPT.all(func(key: String) -> bool: return typeof(state[key]) == typeof(get(key))) else {}

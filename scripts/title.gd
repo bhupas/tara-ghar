@@ -14,12 +14,10 @@ func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
 	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
-	var before := Game.written(); $Buttons/Resume.visible = not before.is_empty()
-	$Buttons/Resume.pressed.connect(_go.bind(false))
-	if before: $Buttons/Resume/Under.text = "Day %d,  %d of 108 lamps" % [before.day, before.lamps.size()]
+	_saved(); $Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_new)
-	if not $Buttons/Resume.visible: $Buttons/New.theme_type_variation = "Gold"
 	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
+	$Options.brought.connect(func() -> void: _settings(false); _saved(); $Buttons/Resume.grab_focus(); Sound.play("star_chime"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
 	for i in PAWS:
@@ -58,6 +56,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if $Options.visible and event.is_action_pressed("ui_cancel"):
 		_settings(false)
 		$Buttons/Settings.grab_focus()
+
+func _saved() -> void:
+	var before := Game.written(); $Buttons/Resume.visible = not before.is_empty(); $Buttons/New.theme_type_variation = "Card" if before else "Gold"
+	if before: $Buttons/Resume/Under.text = Game.short(before)
 
 ## A new story writes over the old one, so that takes two taps.
 func _new() -> void:
