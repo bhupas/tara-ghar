@@ -199,14 +199,14 @@ func _moment(id: String) -> void:
 		"bagh_goats", "bagh_tigers": $Baghchal.play(id.trim_prefix("bagh_"), get_tree().get_nodes_in_group("villagers").filter(func(one: Node) -> bool: return one is Person and one.who == "hajurba")[0], player, ui)
 		"passenger": $Fishing.passenger()
 		"cook":
-			Game.set_flag("cooking")
+			player.frozen = true; Game.set_flag("cooking")
 			Sound.play("sizzle")
 			await ui.fade(1.0, 1.0)
 			Game.pass_time(0.7)
 			Sound.play("stir")
 			await get_tree().create_timer(1.5).timeout
-			ui.fade(0.0, 1.5)
-			Game.set_flag("cooked")
+			player.frozen = false; ui.fade(0.0, 1.5)
+			Story.run(["take:rice", "take:lentils", "flag:cooked"])          # only now: whoever closes the game before the dinner is there still has the food
 		_: $Moments.play(id, Story._used)
 
 ## Dusk becomes night while you sit; then, for a moment, somebody sits on a stone at the edge of the wood.

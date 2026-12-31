@@ -132,3 +132,5 @@ func _interrupted() -> void:
 func _kept() -> void:
 	var toasts := ui.get_node("Hud/Toasts"); var state := Game.now(); state.items = {"radish": 5, "rice": 1, "lentils": 1}; state.flags.cooked = false; state.flags.step = "live"; Game.be(state); main.put_back(); await _wait(0.2)
 	Game.take("radish"); var said: String = toasts.get_child(-1).text; _true(said == "-1 radish", "one radish less is one less, not '%s'" % said)
+	Story.run(Story.rule("kitchen_hearth").do); await _wait(1.2); var half := Game.now(); _true(half.items.rice == 1 or Game.has_flag("cooked"), "the rice is not gone before the dinner is there")
+	_true(player.frozen, "and you stay with the pot"); await _wait(3.0); _true(Game.has_flag("cooked") and Game.count("rice") == 0 and Game.count("lentils") == 0 and not player.frozen, "then it is eaten (%s, frozen %s)" % [Game.items, player.frozen])
