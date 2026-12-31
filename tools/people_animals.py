@@ -151,8 +151,8 @@ def bird(name, k, back, belly, bib, beak):
     b.add(blend(.02 * k, ball(u(0, .06, 0), u(.03, .03, .044), (-18, 0, 0)), cone(u(0, .05, .035), u(0, .042, .095), .016 * k, .008 * k, (1.3, .5, 1))), back, 150, FUR, 'hips', cell=.005 * k, edge=lambda p: np.where(p[:, 2] < .04 * k, .052 * k - p[:, 1] - .35 * p[:, 2], -1), color2=belly)
     b.add(blend(.006 * k, ball(u(0, .098, -.036), u(.023, .022, .025)), cone(u(0, .08, -.02), u(0, .09, -.03), .024 * k)), back, 110, FUR, 'head', cell=.004 * k, edge=lambda p: np.maximum(.1 * k - p[:, 1] - 1.2 * np.abs(p[:, 0]) - .3 * (p[:, 2] + .04 * k), -1), color2=bib); b.add(cone(u(0, .097, -.056), u(0, .093, -.078), .0075 * k, .001), beak, 24, LEATHER, 'head', cell=.003 * k)
     for s, q in (('l', -1), ('r', 1)):
-        b.add(ball(u(q * .016, .104, -.051), .0042 * k), '#120d0c', 20, BRASS, 'head', cell=.0025 * k, shadow=False); b.bone('wing_' + s, 'hips', u(q * .024, .072, -.018)); b.add(ball(u(q * .029, .063, .022), u(.006, .019, .046), (14, q * 5, 0)), back, 60, FUR, 'wing_' + s, cell=.0045 * k, edge=lambda p: p[:, 2] - .03 * k, color2='#2a201c'); b.spike(u(q * .012, .036, 0), u(q * .014, .0, -.012), .0018 * k, '#6a5040', 'hips')
-    b.save(.02 * k)
+        b.add(ball(u(q * .016, .104, -.051), .0062 * k), '#120d0c', 26, BRASS, 'head', cell=.0025 * k, shadow=False); b.bone('wing_' + s, 'hips', u(q * .024, .072, -.018)); b.add(ball(u(q * .029, .063, .022), u(.006, .019, .046), (14, q * 5, 0)), back, 60, FUR, 'wing_' + s, cell=.0045 * k, edge=lambda p: p[:, 2] - .03 * k, color2='#2a201c'); b.spike(u(q * .012, .036, 0), u(q * .014, .0, -.012), .0018 * k, '#6a5040', 'hips')
+    b.big('head', 1.22); b.save(.02 * k)
 def sparrow(): bird('sparrow', 1.15, '#8a5a34', '#d8c8b0', '#3a2a22', '#4a3c34')
 def crow(): bird('crow', 2.7, '#1d1c22', '#4a4850', '#5a5862', '#17161a')
 

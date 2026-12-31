@@ -39,7 +39,8 @@ def kanchha():
     b.add(head, BRASS_C, 900, BRASS, 'head', cell=.005, edge=lambda p: np.maximum(ring(.985, .0025)(p), (ring(.835, .004)(p))), color2=DARK)
     grille = both(grow(head, .003), box((0, .868, -.12), (.034, .014, .05), .006), k=.003)
     b.add(grille, DARK, 140, LEATHER, 'head', cell=.0035, shadow=False)
-    b.add(both(grow(head, .0055), box((0, .868, -.12), (.026, .0075, .05), .003), k=.002), TEAL, 90, GLOW, 'mouth', cell=.003, shadow=False)
+    b.add(both(grow(head, .0055), path([(-.025, .8745, -.12), (-.014, .867, -.12), (0, .8635, -.12), (.014, .867, -.12), (.025, .8745, -.12)], [.0045] * 5, (1, 1, 12), k=.003), k=.002), TEAL, 130, GLOW, 'mouth', cell=.0026, shadow=False)      # he would deny it, but he smiles
+    b.add(both(grow(head, .0022), blend(.001, *[ball((q * .083, .893, -.1), (.0175, .013, .05)) for q in (-1, 1)]), k=.002), '#d9745c', 170, SKIN, 'head', cell=.0032, shadow=False)      # copper cheeks
     for s, q in (('l', -1), ('r', 1)):
         c = b.at('eye_' + s)
         b.eye('eye_' + s, .037, TEAL, slit=2); b.lid('lid_' + s, .0405, SHADE, DARK, BRASS, low=0); b.lid('low_' + s, .0398, SHADE, DARK, BRASS, low=0, lower=True)
