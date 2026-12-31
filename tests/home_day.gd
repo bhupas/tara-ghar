@@ -74,6 +74,7 @@ func _paint() -> void:
 	for y in 7: line.call(8 if y < 4 else 6, 3, [Vector2(0.0, 0.05 + y * 0.15), Vector2(1.0, 0.05 + y * 0.15)])
 	for x in 9: line.call(9, 2, [Vector2(0.08 + x * 0.1, 0.55), Vector2(0.08 + x * 0.1, [0.5, 0.4, 0.28, 0.2, 0.3, 0.44, 0.36, 0.3, 0.42][x])])
 	line.call(1, 1, [Vector2(0.33, 0.26), Vector2(0.38, 0.18), Vector2(0.44, 0.27)]); line.call(2, 2, [Vector2(0.6, 0.72), Vector2(0.75, 0.72)]); line.call(4, 1, [Vector2(0.67, 0.73), Vector2(0.69, 0.73)]); await _shot("painting")
+	main.notification(NOTIFICATION_APPLICATION_PAUSED); _true(Game.flags.get("draft", PackedByteArray()) == page.picture.save_png_to_buffer(), "the phone rings and never comes back: what you have painted so far is written down")
 	page.at = page.get_node("Page/Does/Frame").get_global_rect().get_center(); await _hold("use", true); await _hold("use", false); _true(Decor.held == "picture_1" and main.ui.mode == "play" and Game.flags.pictures.size() == 1, "a framed picture in your hands")
 	for turn in 24: main.player.yaw = turn * TAU / 24.0; main.player.pitch = 0.05; await _wait(0.1); if Decor.fits: break
 	await _wait(0.4); await _shot("hang_picture"); await _tap("use"); _true(Game.flags.decor[-1].what == "picture_1", "it hangs"); await _wait(1.0); await _shot("my_picture")

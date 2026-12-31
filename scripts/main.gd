@@ -93,6 +93,7 @@ func _keep_soon() -> void: _saving = maxf(_saving, OFTEN - 3.0)
 func keep() -> bool:
 	_saving = 0.0
 	if not _playing: return false
+	if $Canvas.visible: Game.flags.draft = $Canvas.picture.save_png_to_buffer()          # what you have painted so far
 	Game.where = {"player": player.stood if player.stood != null else player.global_position, "yaw": player.yaw, "bike": bike.global_position, "bike_yaw": bike.rotation.y, "riding": player.bike != null}
 	if Game.save() == OK:
 		if not Game.dreaming: ui.saved()
