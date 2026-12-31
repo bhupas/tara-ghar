@@ -8,6 +8,8 @@ uniform float light = 1.0;      // less at night: it must not blind you
 uniform float clear = 0.0;      // 1 in the one frame that becomes the picture: nothing is drawn in the window then
 uniform float shut = 0.0;       // the shutter
 uniform float pressed = 0.0;
+uniform sampler2D picture : source_color, filter_linear, hint_default_black;
+uniform float shows = 0.0;      // 1: this picture is in the window, and not what is before you
 
 float box(vec2 p, vec2 half_, float r) { vec2 q = abs(p) - half_ + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 float edge(float d) { return smoothstep(1.0, -1.0, d); }
@@ -50,6 +52,10 @@ void fragment() {
 		vec2 q = abs(p - mid); vec2 to = half_ - 70.0; float line = min(max(abs(q.x - to.x) - 2.5, to.y - 74.0 - q.y), max(abs(q.y - to.y) - 2.5, to.x - 74.0 - q.x)); line = max(line, max(q.x - to.x, q.y - to.y) - 2.5);
 		line = min(line, abs(length(p - mid) - 34.0) - 2.0); float mark = edge(line) * 0.75; float dark = smoothstep(-150.0, 0.0, d); dark = dark * dark * 0.6;
 		float blade = edge(half_.y * (1.0 - shut) - q.y); vec3 w = mix(mix(vec3(0.05, 0.03, 0.05), vec3(1.0, 0.95, 0.85), mark), vec3(0.03, 0.02, 0.03), blade);
+		if (shows > 0.5) {
+			vec2 own = vec2(textureSize(picture, 0)); float wide = own.x / own.y * half_.y / half_.x; vec2 t = (p - mid) / half_ * vec2(max(1.0 / wide, 1.0), max(wide, 1.0));
+			w = texture(picture, t * 0.5 + 0.5).rgb * step(max(abs(t.x), abs(t.y)), 1.0) * mix(1.0, 0.75, smoothstep(-40.0, 0.0, d)); blade = 1.0;
+		}
 		c = mix(c, w, inside); a = mix(1.0, max(max(dark, mark) * (1.0 - clear), blade), inside);
 	}
 	COLOR = vec4(c, a);

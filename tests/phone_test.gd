@@ -51,8 +51,8 @@ func _ready() -> void:
 	for item: String in Market.goods.sell: Game.items[item] = 3
 	ui.mode = "book"; await _wait(0.3)
 	for page: int in ui._pages(): ui._show_page(page); await _wait(0.2); await _look("book_%d" % page)
-	ui._show_page(4); ui.see(Photos.newest()[0]); await _wait(0.2); await _look("picture"); ui.forget(); await _wait(0.1); await _look("picture_sure"); ui.see("")
-	ui.mode = "play"; var photos: Photos = ui.get_node("Photos"); photos.raise(); await _wait(0.7); await _look("camera"); photos.shoot(); await _wait(1.8); await _look("camera_print"); await _wait(1.8); await _look("camera_after"); await _wait(2.0); ui.mode = "book"
+	ui.mode = "play"; var photos: Photos = ui.get_node("Photos"); photos.raise(); await _wait(0.7); await _look("camera"); photos.browse(); await _wait(0.2); await _look("album"); photos.drop(); await _wait(0.1); await _look("album_sure"); ui.mode = "play"
+	photos.shoot(); await _wait(1.8); await _look("camera_print"); await _wait(1.8); await _look("camera_after"); await _wait(2.0); photos.raise(); await _wait(0.6); photos.browse(); await _wait(0.2); await _look("album_new"); photos.lower(); ui.mode = "book"
 	ui._show_page(0); var now := Story.step
 	for step: Dictionary in Story.steps: Story.step = step; ui._fill_book(); await get_tree().process_frame; await _look("book_at_" + step.id, main, false)
 	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)
@@ -142,7 +142,6 @@ func _things(from: Node) -> Array:
 	if from != main: return all
 	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("v_separation")
 	if ui.answers.is_visible_in_tree(): for answer: Control in ui.answers.get_children(): all.append([answer, answer.get_global_rect().grow(gap / 2.0)])
-	for card: Control in ui.get_node("Book/Page/Photos/Cards").get_children(): if card.is_visible_in_tree(): all.append([card, card.get_global_rect()])
 	if ui.mode == "book" and ui.get_node("Book/Page/Turn").visible: all.append([ui.get_node("Book/Page/Turn"), ui.turn_room()])
 	if ui.mode == "book" and ui.get_node("Book/Page/Things").visible: all.append([ui.get_node("Book/Page/Things"), ui.things_room()])
 	if easel.visible: for group: String in ["Colours", "Brushes", "Does"]: for one: Control in easel.get_node("Page/" + group).get_children(): all.append([one, easel.room(one)])

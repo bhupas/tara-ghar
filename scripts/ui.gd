@@ -75,13 +75,13 @@ func _set_mode(value: String) -> void:
 	hud()
 	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"; $Photos.visible = value not in ["book", "menu"]
-	if value != "book": see("")
+	if value != "album": $Photos.see("")
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
 	if player and value != "menu": player.frozen = value != "play" or held          # a pause does not let you out of a scene
-	Settings.rest(value in ["book", "letter", "menu"])
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
+	Settings.rest(value in ["book", "album", "letter", "menu"])
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value in ["menu", "book", "album"] else Input.MOUSE_MODE_HIDDEN if value == "paint" else Input.MOUSE_MODE_CAPTURED
 	if value == "menu":
 		$Menu/Options.visible = false; $Menu/Today.visible = true; $Menu/Buttons/Save.text = "Save"; _fill_today()
 		$Menu/Buttons/Resume.grab_focus()
@@ -98,17 +98,18 @@ func _input(event: InputEvent) -> void:
 			"play", "game" when $Photos.state == Photos.UP: $Photos.lower()
 			"play", "talk", "game": _before = mode; mode = "menu"
 			"menu": mode = _before
-			"book" when _large: see("")
-			"book": mode = "play"
+			"book", "album": mode = "play"
 	elif event.is_action_pressed("notebook") and (mode == "book" or mode == "play" and not player.frozen):
-		if $Photos.up and Photos.newest(): _page = PHOTOS
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
-	elif event.is_action_pressed("camera") and mode in ["play", "game"]: $Photos.press()
+	elif event.is_action_pressed("camera") and mode in ["play", "game", "album"]: $Photos.press()
 	elif $Photos.up and mode == "play" and event.is_action_pressed("use"): $Photos.shoot()
+	elif $Photos.up and mode == "play" and event.is_action_pressed("bell") and Photos.newest(): $Photos.browse()
+	elif mode == "album" and _clicks(event): $Photos.tap(event.position)
+	elif mode == "album" and event.is_action_pressed("bell"): turn_page()
+	elif mode == "album" and event.is_action_pressed("use"): Photos.open($Photos.seen)
+	elif mode == "album" and event.is_action_pressed("jump"): $Photos.drop()
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
-	elif _large and event.is_action_pressed("use"): Photos.open(_large)
-	elif _large and event.is_action_pressed("jump"): forget()
 	elif mode == "book" and _page == 0 and event.is_action_pressed("jump"): show_things()
 	elif mode == "play" and event.is_action_pressed("bell") and other():
 		if Decor.held: Decor.me.turn()
@@ -116,7 +117,7 @@ func _input(event: InputEvent) -> void:
 		else: Bed.other_seed(); Sound.play("paper")
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply(); Sound.play("tick")
-	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
+	elif mode == "book" and _clicks(event): tap_book(event.position)
 	elif mode == "letter" and _since > 1.0 and event.is_action_pressed("use"):
 		Sound.play("page"); closed.emit()
 	elif mode == "talk" and event.is_action_pressed("use"): _next()
@@ -124,6 +125,8 @@ func _input(event: InputEvent) -> void:
 		_choose(_chosen + (1 if event.is_action_pressed("back") else -1)); Sound.play("tick")
 	else: return
 	get_viewport().set_input_as_handled()
+
+func _clicks(event: InputEvent) -> bool: return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION
 
 func _process(delta: float) -> void:
 	_since += delta
@@ -143,7 +146,7 @@ func _on_talk(talk: Dictionary) -> void:
 	if talk.is_empty():
 		if mode == "talk": mode = "play"
 		return
-	if mode in ["play", "book"]: mode = "talk"
+	if mode in ["play", "book", "album"]: mode = "talk"
 	_lines = talk.lines.duplicate()
 	_show_line()
 
@@ -244,25 +247,23 @@ func _fill_book() -> void:
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
 	_show_page(_page)
 
-const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house", 4: "photos"}
-const PHOTOS := 4                  ## the first page of the album; the older pictures follow on 5, 6 ...
-## The map; the house, once you live in it; the farm and what one can make, once you have seeds; your pictures, once there is one.
-func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else []) + range(PHOTOS, PHOTOS + ceili(Photos.newest().size() / float(Photos.PAGE)))
+const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house"}
+## The map; the house, once you live in it; the farm and what one can make, once you have seeds.
+func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else [])
 func _after(page: int, by := 1) -> int: return _pages()[wrapi(_pages().find(page) + by, 0, _pages().size())]
 
 func turn_page(by := 1) -> void:
-	if _large: see(Photos.newest()[wrapi(Photos.newest().find(_large) + by, 0, Photos.newest().size())])
+	if mode == "album": $Photos.turn(by)
 	elif _pages().size() > 1: show_page(_after(_page, by))
 func show_page(page: int) -> void: _show_page(page); Sound.play("page")
 
 var _page := 0
 func _show_page(page: int) -> void:
-	_page = page if page in _pages() else 0; page = _page; see("")
-	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 and (not Touch.on or page >= PHOTOS and _after(page) > page) if part.name == "Turn" else part.name == "Photos" if page >= PHOTOS else part.name == "Farm" if page else str(part.name) not in ["Farm", "Photos"]
-	if page >= PHOTOS: _fill_photos()
-	elif page == 3: _fill_house()
+	_page = page if page in _pages() else 0; page = _page
+	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 and not Touch.on if part.name == "Turn" else part.name == "Farm" if page else part.name != "Farm"
+	if page == 3: _fill_house()
 	elif page: _fill_farm()
-	$Book/Page/Turn.text = ("{tap} %s" if Touch.on else "{bell} %s") % Home.data.words.pages[PAGE_OF.get(_after(page), "older")]
+	$Book/Page/Turn.text = "{bell} " + Home.data.words.pages[PAGE_OF[_after(page)]]
 
 ## Room by room: what lies on it, what is broken, and where the material is.
 func _fill_house() -> void:
@@ -275,28 +276,6 @@ func _fill_house() -> void:
 	var stock := ""
 	for what: String in words.stock: stock += "[cell padding=0,0,16,8]%s[/cell][cell]%s: %s\n%s[/cell]" % [_small(what, 60), words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
 	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28][table=2]" + stock + "[/table][/font_size]\n\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
-
-## The newest pictures, as if somebody had laid them there. A tap opens one in the viewer of the phone or computer.
-func _fill_photos() -> void:
-	var words: Dictionary = Home.data.words; var cards := $Book/Page/Photos/Cards; var all := Photos.newest().slice((_page - PHOTOS) * Photos.PAGE, (_page - PHOTOS + 1) * Photos.PAGE)
-	for old in cards.get_children(): cards.remove_child(old); old.queue_free()
-	for file: String in all:
-		var image := Photos.small(file); if image == null: continue
-		var i := cards.get_child_count(); var card := Photos.card(image, Photos.words(file)); card.set_meta("file", file); cards.add_child(card)
-		card.position = Vector2(i % 4 * 340, i / 4 * 256); card.rotation = 0.022 * sin(i * 2.4 + 1.0)
-	$Book/Page/Photos/Title.text = words.pages.photos; $Book/Page/Photos/Note.text = words["photos_touch" if Touch.on else "photos_keys"] if all.any(Photos.shared) else ""
-
-var _large := ""                   ## the picture you look at, as large as the glass. "": none
-var sure := false                  ## Delete was pressed once
-## Shows one picture as large as the glass, or with "" the album again.
-func see(file: String) -> void:
-	if file: Sound.play("paper"); var image := Image.load_from_file(Photos.album + file); $Book/Large/Picture.texture = ImageTexture.create_from_image(image) if image else null
-	_large = file; sure = false; $Book/Large.visible = file != ""; $Book/Page.visible = file == ""; $Book/Large/Words.text = Photos.words(file); $Book/Large/Keys.text = "" if Touch.on else Home.data.words.picture_keys
-
-## The first time it asks, the second time the picture is gone from the album.
-func forget() -> void:
-	if not sure: sure = true; $Book/Large/Keys.text = "" if Touch.on else Home.data.words.picture_sure; return
-	Photos.forget(_large); Sound.play("paper"); _show_page(_page if _page in _pages() else _page - 1 if _page > PHOTOS else 0)
 
 ## How high its words stand, also before the page is open.
 func _high(words: Label) -> float:
@@ -437,11 +416,9 @@ func nearest_open() -> Vector3:
 ## A click or a tap on the open notebook: on the map it sets your own mark or takes it away, beside the page it closes the book.
 ## ponytail: a controller has no pointer, so it cannot set marks. Give it one if somebody misses it.
 func tap_book(at: Vector2) -> void:
-	if _large: see(""); return
 	var map: Control = $Book/Page/Map
 	if $Book/Page/Turn.visible and turn_room().has_point(at): turn_page(); return
 	if $Book/Page/Things.visible and things_room().has_point(at): show_things(); return
-	if _page >= PHOTOS: for card: Control in $Book/Page/Photos/Cards.get_children(): if card.get_global_rect().has_point(at): see(card.get_meta("file")); return
 	if _page or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return

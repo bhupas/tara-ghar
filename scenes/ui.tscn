@@ -651,39 +651,6 @@ theme_override_font_sizes/normal_font_size = 26
 bbcode_enabled = true
 scroll_active = false
 
-[node name="Photos" type="Control" parent="Book/Page"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="Book/Page/Photos"]
-layout_mode = 0
-offset_left = 90
-offset_top = 44
-offset_right = 500
-offset_bottom = 100
-label_settings = SubResource("inkbig")
-
-[node name="Note" type="Label" parent="Book/Page/Photos"]
-layout_mode = 0
-offset_left = 520
-offset_top = 50
-offset_right = 1430
-offset_bottom = 96
-label_settings = SubResource("inksmall")
-horizontal_alignment = 2
-
-[node name="Cards" type="Control" parent="Book/Page/Photos"]
-layout_mode = 0
-offset_left = 86
-offset_top = 116
-offset_right = 1426
-offset_bottom = 876
-mouse_filter = 2
-
 [node name="Turn" type="Control" parent="Book/Page"]
 mouse_filter = 2
 script = ExtResource("keyline")
@@ -712,57 +679,6 @@ offset_top = -78
 offset_right = -250
 offset_bottom = -40
 label_settings = SubResource("inksmall")
-
-[node name="Large" type="ColorRect" parent="Book"]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.05, 0.03, 0.05, 0.94)
-
-[node name="Picture" type="TextureRect" parent="Book/Large"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 170.0
-offset_top = 40.0
-offset_right = -170.0
-offset_bottom = -110.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Words" type="Label" parent="Book/Large"]
-layout_mode = 1
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 170.0
-offset_top = -96.0
-offset_right = -170.0
-offset_bottom = -44.0
-label_settings = SubResource("hand")
-vertical_alignment = 1
-
-[node name="Keys" type="Control" parent="Book/Large"]
-mouse_filter = 2
-script = ExtResource("keyline")
-layout_mode = 1
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 600.0
-offset_top = -92.0
-offset_right = -170.0
-offset_bottom = -48.0
-label_settings = SubResource("prompt")
 
 [node name="Photos" parent="." node_paths=PackedStringArray("ui") instance=ExtResource("photos")]
 ui = NodePath("..")

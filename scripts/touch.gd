@@ -80,12 +80,14 @@ static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vi
 ## [action, word on it, middle, radius]: only what does something just now. Every button has its own place, so none moves under a thumb.
 func _buttons() -> Array:
 	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0], ["camera", "", Vector2(end.x - 320, 80), 46.0]]
-	if ui.mode == "book" and ui._large:
-		var says_: Dictionary = Home.data.words; return [["picture_back", "", Vector2(end.x - 80, 80), 50.0], ["picture_open", says_.open, Vector2(end.x - 80, 290), 64.0], ["picture_drop", says_.sure if ui.sure else says_.delete, Vector2(end.x - 80, 450), 64.0]]
 	if ui.mode == "book":
-		var pages := ui._pages().filter(func(page: int) -> bool: return page <= UI.PHOTOS); var names: Dictionary = Home.data.words.tabs
+		var pages := ui._pages(); var names: Dictionary = Home.data.words.tabs
 		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
-	if photos.up: return [["camera_away", "", Vector2(end.x - 80, 80), 50.0], ["camera_shoot", "", photos.knob(), 100.0]] if photos.state == Photos.UP else []
+	if photos.up:
+		if photos.state == Photos.SHOT: return []
+		var view := photos.window(); var red := photos.knob(); var on_it := [["camera_away", "", Vector2(end.x - 80, 80), 50.0], ["camera_shoot", "", red, 100.0]]; if ui.mode != "album": return on_it
+		var words: Dictionary = Home.data.words; if Photos.newest().size() > 1: on_it.append_array([["picture_last", "", Vector2(view.position.x + 80.0, view.get_center().y), 50.0], ["picture_next", "", Vector2(view.end.x - 80.0, view.get_center().y), 50.0]])
+		return on_it + [["picture_open", words.open, red + Vector2(0, 200), 64.0], ["picture_drop", words.sure if photos.sure else words.delete, red + Vector2(0, 360), 64.0]]
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", ""), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
@@ -125,9 +127,10 @@ func _down(finger: int, at: Vector2) -> void:
 			_does[finger] = button[0]; buzz(20, 0.2)
 			if button[0] == "run": _fast = not Input.is_action_pressed("run"); return _push(_stick)          # no key goes down: it only counts together with the stick
 			match button[0]:
-				"picture_back": ui.see("")
-				"picture_open": Photos.open(ui._large)
-				"picture_drop": ui.forget()
+				"picture_open": Photos.open(photos.seen)
+				"picture_drop": photos.drop()
+				"picture_last": photos.turn(-1)
+				"picture_next": photos.turn(1)
 				"camera_away": photos.lower()
 				"camera_shoot": photos.shoot()
 			if button[0].begins_with("page_"): ui.show_page(int(button[0].trim_prefix("page_")))
@@ -154,14 +157,15 @@ func _up(finger: int, at: Vector2) -> void:
 	if does == "stick":
 		_push(Vector2.ZERO)
 		if tapped: _tap(at)
-	elif does == "" and ui.mode == "book" and _began.has(finger) and absf(at.x - _began[finger][0].x) > maxf(140.0, 2.0 * absf(at.y - _began[finger][0].y)): ui.turn_page(-1 if at.x > _began[finger][0].x else 1)
+	elif does == "" and ui.mode in ["book", "album"] and _began.has(finger) and absf(at.x - _began[finger][0].x) > maxf(140.0, 2.0 * absf(at.y - _began[finger][0].y)): ui.turn_page(-1 if at.x > _began[finger][0].x else 1)
 	elif does == "point" and _began.has(finger): get_tree().call_group("tapped", "tap", at)
 	elif does not in ["", "look", "run"]: _press(does, false)
 	elif tapped: _tap(at)
 
 ## A tap anywhere reads on; on an answer it chooses it; on a thing it uses it, and walks there first; on the star it turns your head.
 func _tap(at: Vector2) -> void:
-	if photos.up: if photos.last_room().has_point(at): _click("notebook")
+	if ui.mode == "album": return photos.tap(at)
+	if photos.up: if photos.last_room().has_point(at): photos.browse()
 	if photos.up: return
 	match ui.mode:
 		"letter": _click("use")
@@ -232,11 +236,12 @@ func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
 	for one: Array in _seen.values().filter(func(each: Array) -> bool: return each[0][0] != "camera_shoot"):          # that one is on the camera
 		var button: Array = one[0]; var there: float = one[1]; var at: Vector2 = button[2]; var held: bool = button[0] in _does.values(); var wide: float = button[3] * (0.7 + 0.3 * there) * (0.92 if held else 1.0)          # it grows in and gives under the thumb
-		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % mini(ui._page, UI.PHOTOS) or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
+		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
 		var clear := (0.95 if held or ready_ else 0.85 if button[0] != "use" else 0.6) * there; var gold: bool = ready_ and button[1] and ui.mode != "game" and (not player.bike or button[0] == "run")
-		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
+		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.75 if photos.up else 0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if button[3] > 90.0 else 30, Color(INK, clear))
 		elif ui.mode == "book" or button[0] == "camera_away": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95 * there), 4.0, true)
+		elif button[0] in ["picture_last", "picture_next"]: var tip := 9.0 if button[0] == "picture_next" else -9.0; pad.draw_polyline([at + Vector2(-tip, -20), at + Vector2(tip, 0), at + Vector2(-tip, 20)], Color(INK, 0.95 * there), 5.0, true)
 		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9 * there), 4.0, true)
 		elif button[0] == "camera":
 			pad.draw_polyline([at + Vector2(-22, -10), at + Vector2(-11, -10), at + Vector2(-7, -17), at + Vector2(7, -17), at + Vector2(11, -10), at + Vector2(22, -10), at + Vector2(22, 16), at + Vector2(-22, 16), at + Vector2(-22, -10)], Color(INK, 0.9 * there), 3.0, true)

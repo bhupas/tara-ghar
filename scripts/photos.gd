@@ -1,17 +1,16 @@
 class_name Photos extends CanvasLayer
-## An instant camera. The first press lifts it to your eye, the red button takes what is in its window, the print comes out of the slot, develops and flies into the notebook. A copy goes into the pictures of the phone
+## An instant camera. The first press lifts it to your eye, the red button takes what is in its window, the print comes out of the slot and develops. The camera shows the pictures again, in the same window. A copy goes into the pictures of the phone
 ## or computer: from there she can send it. Pictures belong to the player, not to the story: a new story keeps them, and the copy for other devices leaves them out.
 
 const KEEP := 24                     ## so many are in the album: about 4 MB. The older ones are still in the gallery
 const WIDE := 1600                   ## the album has them no wider than this; the gallery gets them as large as the glass
-const PAGE := 12                     ## and so many on one page of it
 const SMALL := 640                   ## how wide the small one for the album is, and the print
 const DATED := 20                    ## letters of the date at the beginning of a file name; the rest is what stands below the picture
 enum {DOWN, UP, SHOT}
 
 static var album := "user://photos/":          ## the tests put their own here, as everywhere below
 	set(value): album = value; _all = _read()
-static var _all := _read()           ## the notebook asks in every frame how many there are
+static var _all := _read()           ## the buttons ask in every frame how many there are
 static var gallery := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES) + "/Tara Ghar/"
 static var eye: Callable = _see
 static var opener: Callable = OS.shell_open
@@ -22,6 +21,8 @@ static var opener: Callable = OS.shell_open
 @onready var look: ShaderMaterial = body.material
 var state := DOWN
 var up: bool: get = _is_up
+var seen := ""                      ## the picture in the window (the mode is "album"), or ""
+var sure := false                   ## Delete was pressed once
 var _busy := false
 var _moves: Tween
 var _paper := Color.WHITE           ## white paper is not white at night
@@ -35,7 +36,7 @@ func _ready() -> void:
 	body.modulate.a = 1.0; if state == DOWN: body.visible = false; set_process(false)
 
 ## Your hands are free and nobody is talking.
-func can() -> bool: return ui.get_node("Fade").color.a < 0.1 and (ui.mode == "play" and not ui.player.frozen or ui.mode == "game" and ui.aside == 0.0 and not (ui.player.seat and ui.player.seat.get_parent() is Craft))
+func can() -> bool: return ui.get_node("Fade").color.a < 0.1 and (ui.mode == "album" or ui.mode == "play" and not ui.player.frozen or ui.mode == "game" and ui.aside == 0.0 and not (ui.player.seat and ui.player.seat.get_parent() is Craft))
 func _process(_delta: float) -> void: if up and not can(): lower()
 
 func press() -> void:
@@ -46,11 +47,13 @@ func raise() -> void:
 	if up or not can(): return
 	state = UP; ui.hud(); set_process(true); Sound.play("cloth"); _fit(); _lay()
 	if not body.visible: body.position.y = room.size.y
-	body.visible = true; $Room/Body/Keys.visible = true; $Room/Body/Keys.text = "" if Touch.on else Home.data.words.camera_keys
+	body.visible = true; $Room/Body/Keys.visible = true; _say()
 	var light := lerpf(0.42, 1.0, smoothstep(5.0, 7.5, Game.hour) * smoothstep(20.0, 17.0, Game.hour)); look.set_shader_parameter("light", light); _paper = Color.WHITE * lerpf(light, 1.0, 0.25); _paper.a = 1.0; $Room/Body/Last.modulate = _paper
 	_slide(0.0, 0.42).set_trans(Tween.TRANS_BACK)
 
+## Out of the pictures you come back to the camera first.
 func lower() -> void:
+	if ui.mode == "album": ui.mode = "play"; return
 	if not up: return
 	state = DOWN; ui.hud(); Sound.play("cloth"); _slide(room.size.y, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
 	_moves.tween_callback(func() -> void: body.visible = false; set_process(false))
@@ -66,7 +69,7 @@ func _fit() -> void:
 	var view := window(); body.size = room.size + Vector2(0.0, 130.0)          # it comes up with a little too much swing
 	look.set_shader_parameter("size", body.size); look.set_shader_parameter("window", Vector4(view.position.x, view.position.y, view.size.x, view.size.y)); look.set_shader_parameter("knob", Vector3(knob().x, knob().y, 95.0))
 
-## Your newest picture, stuck to the camera. A tap on it opens the album.
+## Your newest picture, stuck to the camera. A tap on it shows all of them in the window.
 func _lay() -> void:
 	var last: Control = $Room/Body/Last; for old in last.get_children(): last.remove_child(old); old.queue_free()
 	var image := small(_all[0]) if _all else null; if image == null: return
@@ -74,7 +77,30 @@ func _lay() -> void:
 	var side := window().position.x > 420.0; last.position = Vector2(170.0, 470.0) if side else Vector2(180.0, 1002.0); last.scale = Vector2.ONE * (0.75 if side else 0.5); last.rotation = -0.05
 func last_room() -> Rect2: return $Room/Body/Last.get_child(0).get_global_rect() if up and $Room/Body/Last.get_child_count() else Rect2()
 
+func browse() -> void: if state == UP and ui.mode == "play" and _all: ui.mode = "album"; Sound.play("paper"); see(_all[0])
+func turn(by: int) -> void: Sound.play("paper"); see(_all[wrapi(_all.find(seen) + by, 0, _all.size())])
+func tap(at: Vector2) -> void: if window().has_point(at): turn(-1 if at.x < window().get_center().x else 1)
+
+## This picture is in the window now. "": what is before you.
+func see(file: String) -> void:
+	seen = file; sure = false; var image := Image.load_from_file(album + file) if file else null
+	look.set_shader_parameter("picture", ImageTexture.create_from_image(image) if image else null); look.set_shader_parameter("shows", float(file != "")); $Room/Body/Last.visible = file == ""; _say()
+
+## The first time it asks, the second time the picture is gone from the album.
+func drop() -> void:
+	if not sure: sure = true; return _say()
+	var i := _all.find(seen); forget(seen); Sound.play("paper"); _lay()
+	if _all: see(_all[mini(i, _all.size() - 1)])
+	else: ui.mode = "play"
+
+## The line on the leather. The keys are only for whoever has some.
+func _say() -> void:
+	var says: Dictionary = Home.data.words; var said: String = "" if seen == "" else says.stays[int(Touch.on)] if sure and shared(seen) else "%s      %d / %d" % [words(seen), _all.find(seen) + 1, _all.size()]
+	var keys: String = says.picture_sure if sure else says.picture_keys if seen else (says.camera_look if _all else "") + says.camera_keys
+	$Room/Body/Keys.text = said if Touch.on else said + "      " + keys if said else keys
+
 func shoot() -> void:
+	if ui.mode == "album": ui.mode = "play"; return
 	if state != UP or _busy: return
 	state = SHOT; _busy = true; Sound.play("camera"); $Room/Body/Keys.visible = false
 	look.set_shader_parameter("pressed", 1.0); look.set_shader_parameter("clear", 1.0); var view := window(); var wide := room.size.x
@@ -135,13 +161,13 @@ func _show(image: Image, below: String) -> void:
 	var tween := one.create_tween(); tween.tween_interval(0.3); tween.tween_callback(Sound.play.bind("print_out")); tween.tween_property(one, "position:y", slot.size.y - one.size.y + 8.0, 1.1)
 	tween.tween_interval(0.9); tween.tween_callback(_pull.bind(one))
 
-## You take it: the camera goes down, the print lies at the right until it is done, and then flies up into the notebook.
+## You take it: the camera goes down, the print lies at the right until it is done, and then flies up to the round button of the camera.
 func _pull(one: Control) -> void:
 	one.reparent(room); one.name = "Print"; one.pivot_offset = one.size / 2.0; if state == SHOT: lower()
 	var toasts: Control = ui.get_node("Hud/Toasts"); var there := Vector2(room.size.x - 70.0 - one.size.x * 0.25, toasts.position.y + 20.0 + one.size.y * 0.25 + (toasts.get_combined_minimum_size().y if toasts.is_visible_in_tree() else 0.0))
 	var tween := one.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(one, "position", there - one.pivot_offset, 0.55); tween.tween_property(one, "scale", Vector2.ONE * 0.5, 0.55); tween.tween_property(one, "rotation", 0.05, 0.55)
-	tween.chain().tween_interval(0.9); tween.chain().tween_property(one, "position", Vector2(room.size.x - 200.0, 80.0) - one.pivot_offset, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.chain().tween_interval(0.9); tween.chain().tween_property(one, "position", Vector2(room.size.x - 320.0, 80.0) - one.pivot_offset, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tween.tween_property(one, "scale", Vector2.ONE * 0.06, 0.45).set_ease(Tween.EASE_IN); tween.tween_property(one, "modulate:a", 0.0, 0.12).set_delay(0.35); tween.chain().tween_callback(one.queue_free)
 
 ## The day, and the place if you are at one, or else the season.

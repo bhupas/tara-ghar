@@ -1,5 +1,5 @@
 extends Node
-## The camera: one press lifts it to your eye, the next takes one picture of what is in its window, keeps it in the album and in the gallery, and shows it in the notebook.
+## The camera: one press lifts it to your eye, the next takes one picture of what is in its window, keeps it in the album and in the gallery, and the camera shows it again.
 ## Run: bash tools/test.sh photo_test
 
 const PLACE := "user://photo_test/"
@@ -18,7 +18,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	await _press(); check(Photos.newest().is_empty() and not photos.up, "no camera while a letter is open")
 	ui.closed.emit(); await _wait(0.2); ui.closed.emit(); await _wait(3.0)
-	check(ui.mode == "play" and 4 not in ui._pages(), "no empty album in the notebook")
+	check(ui.mode == "play", "you can ride off"); await _press(); photos.browse(); check(photos.up and ui.mode == "play", "no album without a picture"); photos.lower()
 	check(pad._buttons().any(func(button: Array) -> bool: return button[0] == "camera"), "a phone has a button for it while you ride")
 	var hud: Control = ui.get_node("Hud"); Game.day = 7; await _press(); check(photos.up and Photos.newest().is_empty() and not hud.visible, "the first press only lifts the camera, and the words make room")
 	check(pad._buttons().map(func(button: Array) -> String: return button[0]) == ["camera_away", "camera_shoot"] and pad._buttons()[1][2].distance_to(photos.knob()) < 1.0, "a thumb finds the red button and the cross, nothing else")
@@ -29,8 +29,8 @@ func _ready() -> void:
 	check(Photos.words(all[0]).begins_with("Day 7, "), "it says when and where (%s)" % Photos.words(all[0]))
 	var big := Image.load_from_file(PLACE + "album/" + all[0]); check(big and big.get_width() == 1600, "the album takes little room"); check(Image.load_from_file(PLACE + "gallery/" + all[0]).get_size() == Vector2i(photos.window().size * 2.0), "the gallery has what was in the window, as large as the glass"); check(Photos.small(all[0]).get_width() == Photos.SMALL, "and a small one for the page"); check(masks == [2] and photos.get_viewport().canvas_cull_mask == 0xFFFFFFFF, "no words were on the glass, only the camera (%s)" % [masks])
 	check(Photos.shared(all[0]), "the gallery has it too")
-	await _until(func() -> bool: return photos.room.get_node_or_null("Print") != null); check(not photos.up and hud.visible, "the print comes out, and the camera goes down by itself"); await _until(func() -> bool: return photos.room.get_node_or_null("Print") == null); check(photos.room.get_node_or_null("Print") == null, "and the print flies into the notebook")
-	await _press(); await _wait(0.5); check(photos.last_room().has_area() and glass.encloses(photos.last_room()) and not photos.last_room().intersects(photos.window()), "the newest picture is on the camera (%s)" % photos.last_room()); pad._tap(photos.last_room().get_center()); await _wait(0.1); check(ui.mode == "book" and ui._page == 4 and not photos.up, "a tap on it opens the album"); ui.mode = "play"
+	await _until(func() -> bool: return photos.room.get_node_or_null("Print") != null); check(not photos.up and hud.visible, "the print comes out, and the camera goes down by itself"); await _until(func() -> bool: return photos.room.get_node_or_null("Print") == null); check(photos.room.get_node_or_null("Print") == null, "and the print flies away")
+	await _press(); await _wait(0.5); check(photos.last_room().has_area() and glass.encloses(photos.last_room()) and not photos.last_room().intersects(photos.window()), "the newest picture is on the camera (%s)" % photos.last_room()); pad._tap(photos.last_room().get_center()); await _wait(0.1); check(ui.mode == "album" and photos.seen == all[0] and photos.up and ui.player.frozen, "a tap on it shows it in the window"); _touch(pad, "camera_shoot"); check(ui.mode == "play" and photos.state == Photos.UP and photos.seen == "" and Photos.newest().size() == 1, "the red button goes back to taking pictures"); photos.lower()
 	ui.mode = "game"; await _wait(0.1); check(pad._buttons().any(func(button: Array) -> bool: return button[0] == "camera"), "also on the swing and under the wing"); ui.mode = "play"
 	await photos.take("Happy New Year"); check(masks[-1] == 0, "without the camera on it"); await _until(func() -> bool: return not photos._busy); check(Photos.words(Photos.newest()[0]) == "Happy New Year", "the big evenings keep one by themselves (%s)" % [Photos.newest()])
 
@@ -38,20 +38,17 @@ func _ready() -> void:
 	await _wait(1.1); await _shot(); await _until(func() -> bool: return not photos._busy)          # two in one second have no order
 	check(Photos.newest().size() == Photos.KEEP and Photos.words(Photos.newest()[0]).begins_with("Day 7"), "the album does not grow for ever, and the oldest go first (%d)" % Photos.newest().size())
 
-	check(4 in ui._pages(), "the notebook has a page for them"); ui.mode = "book"; ui._show_page(4); await _wait(0.1)
-	var cards: Array = ui.get_node("Book/Page/Photos/Cards").get_children(); check(cards.size() == 3 and ui.get_node("Book/Page/Photos").visible and not ui.get_node("Book/Page/Map").visible and not ui.get_node("Book/Page/Farm").visible, "those one can read are on it (%d)" % cards.size())
-	ui.tap_book(cards[0].get_global_rect().get_center()); check(ui._large == Photos.newest()[0] and ui.get_node("Book/Large").visible, "a tap shows it large"); var large := ui._large
-	_touch(pad, "picture_open"); check(opened.ends_with(large) and ui.mode == "book", "Open hands it to the viewer of the phone (%s)" % opened)
-	ui.turn_page(); check(ui._large == Photos.newest()[1], "a swipe goes to the next one"); ui.turn_page(-1); check(ui._large == large, "and back")
-	_touch(pad, "picture_drop"); check(large in Photos.newest() and ui.sure, "Delete asks first"); ui.tap_book(Vector2(900, 500)); check(ui._large == "" and ui.mode == "book" and large in Photos.newest(), "a tap on the picture goes back to the album")
-	ui.see(large); check(not ui.sure, "and it has forgotten that it asked"); for i in 2: _touch(pad, "picture_drop")
-	check(large not in Photos.newest() and not FileAccess.file_exists(Photos.album + large) and Photos.small(large) == null and ui._large == "" and ui._page == 4 and Photos.shared(large), "the second time it is gone from the album, and still in the gallery")
-	check(ui.get_node("Book/Page/Photos/Cards").get_child_count() == 2, "the page knows"); ui.see(Photos.newest()[0]); ui._input(_event("pause")); check(ui.mode == "book" and ui._large == "", "the back of the phone closes the picture, not the notebook")
-	FileAccess.open(Photos.album + "2020-01-01 00.00.00 Day 1, old.jpg", FileAccess.WRITE).store_8(0); Photos.album = Photos.album
-	check(ui._pages().slice(-2) == [4, 5], "twenty-four pictures are two pages (%s)" % [ui._pages()]); Photos.newest()[14] = Photos.newest()[0]; check(ui.get_node("Book/Page/Turn").visible, "a phone shows that there are older ones"); ui.tap_book(ui.turn_room().get_center()); await _wait(0.1)
-	check(ui._page == 5 and ui.get_node("Book/Page/Photos/Cards").get_child_count() == 1, "a tap turns to them (%d)" % ui._page); check(pad._buttons().filter(func(button: Array) -> bool: return button[0].begins_with("page_")).size() == 2, "and they need no more round buttons")
-	ui._show_page(5); check(not ui.get_node("Book/Page/Turn").visible, "nothing older after the last page")
-	ui._show_page(0); check(ui.get_node("Book/Page/Map").visible and not ui.get_node("Book/Page/Photos").visible, "and the map is still there"); ui.mode = "play"
+	await _until(func() -> bool: return not photos.up); check(ui._pages().max() < 4, "the notebook has no page for them"); await _press(); _act("bell"); await _wait(0.1); all = Photos.newest(); var names := func() -> Array: return pad._buttons().map(func(button: Array) -> String: return button[0])
+	check(ui.mode == "album" and photos.seen == all[0] and names.call() == ["camera_away", "camera_shoot", "picture_last", "picture_next", "picture_open", "picture_drop"], "a key shows them too, and everything is on the camera (%s)" % [names.call()])
+	for one: Array in pad._buttons(): check(photos.room.get_global_rect().encloses(Rect2(one[2] - Vector2.ONE * one[3], Vector2.ONE * one[3] * 2.0)), one[0] + " is on the glass"); for other: Array in pad._buttons(): check(one == other or one[2].distance_to(other[2]) > one[3] + other[3], "%s does not lie on %s" % [one[0], other[0]])
+	_touch(pad, "picture_next"); check(photos.seen == all[1], "the next one is older"); _touch(pad, "picture_last"); _touch(pad, "picture_last"); check(photos.seen == all[-1], "and round it goes (%s)" % photos.seen); ui.turn_page(); check(photos.seen == all[0], "a swipe does it too"); photos.tap(photos.window().get_center() + Vector2(200, 0)); check(photos.seen == all[1], "and a tap"); photos.see(all[0]); var large: String = all[0]
+	_touch(pad, "picture_open"); check(opened.ends_with(large) and ui.mode == "album", "Open hands it to the viewer of the phone (%s)" % opened)
+	_touch(pad, "picture_drop"); check(large in Photos.newest() and photos.sure, "Delete asks first"); photos.turn(1); photos.turn(-1); check(not photos.sure, "and forgets that it asked"); for i in 2: _touch(pad, "picture_drop")
+	check(large not in Photos.newest() and not FileAccess.file_exists(Photos.album + large) and Photos.small(large) == null and photos.seen == all[1] and Photos.shared(large), "the second time it is gone from the album, still in the gallery, and the next one is there")
+	ui._input(_event("pause")); check(ui.mode == "play" and photos.state == Photos.UP and photos.seen == "", "the back of the phone goes back to the camera"); photos.browse(); Story.say("kanchha_later"); await _wait(0.2); check(ui.mode == "talk" and not photos.up and photos.seen == "", "who speaks comes first (%s)" % ui.mode); while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+	while Photos.newest().size() > 1: Photos.forget(Photos.newest()[0])
+	await _press(); photos.browse(); check("picture_next" not in names.call(), "one alone needs no arrows"); for i in 2: _touch(pad, "picture_drop")
+	check(ui.mode == "play" and photos.state == Photos.UP and Photos.newest().is_empty() and not photos.last_room().has_area(), "after the last one you are back at the camera"); photos.lower()
 
 	FileAccess.open(PLACE + "full", FileAccess.WRITE).store_8(0); Photos.album = PLACE + "full/"; await _until(func() -> bool: return not photos.up); await _shot(); await _until(func() -> bool: return not photos._busy); check(ui.get_node("Hud/Toasts").get_children().any(func(note: Node) -> bool: return "keep" in note.get_child(0).text), "a full disk is said, not hidden")
 	_end()
@@ -65,6 +62,8 @@ func _shot() -> void: await _press(); await _press()
 func _press() -> void:
 	for down: bool in [true, false]: Input.parse_input_event(_event("camera", down))
 	await _wait(0.1)
+
+func _act(action: String) -> void: Input.parse_input_event(_event(action)); Input.parse_input_event(_event(action, false))
 
 func _event(action: String, down := true) -> InputEventAction: var event := InputEventAction.new(); event.action = action; event.pressed = down; return event
 

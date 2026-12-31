@@ -26,10 +26,9 @@
 },
 "words": {
   "page": "The house", "head": ["", "clear", "sweep", "mend", ""], "is_whole": "as good as new", "needs": "To mend it", "none": "none", "yours": "And then",
-  "tabs": {"map": "Map", "house": "House", "farm": "Farm", "makes": "Make", "photos": "Photos"},
-  "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make", "photos": "My pictures", "older": "Older pictures"},
-  "photos_touch": "New ones go to your gallery too.", "photos_keys": "New ones go to your Pictures folder too.",
-  "open": "Open", "delete": "Delete", "sure": "Sure?", "camera_keys": "{camera} take it      {pause} put it away", "picture_keys": "{use} open      {jump} delete      {bell} next      {pause} back", "picture_sure": "{jump} yes, delete it      {pause} back",
+  "tabs": {"map": "Map", "house": "House", "farm": "Farm", "makes": "Make"},
+  "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make"},
+  "open": "Open", "delete": "Delete", "sure": "Sure?", "camera_look": "{bell} my pictures      ", "camera_keys": "{camera} take it      {pause} put it away", "stays": ["It stays in your Pictures folder.", "It stays in your gallery."], "picture_keys": "{use} open      {jump} delete      {bell} next      {pause} back", "picture_sure": "{jump} yes, delete it      {pause} back",
   "stock": {"plank": ["Planks", "a log on the saw-horse, or old boards"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
   "chest_page": "A room as good as new leaves you a present in the chest beside the stove.",
   "broom": "Take the broom", "no_broom": "Needs the broom from the hall", "sweep": "Sweep",
