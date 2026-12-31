@@ -106,7 +106,8 @@ func _walk(delta: float) -> void:
 		var tween := create_tween()
 		tween.tween_property($Fade, "color:a", 1.0, 0.8); tween.parallel().tween_property($Fade/Waking, "modulate:a", 1.0, 0.8)
 		tween.tween_interval(0.05)          # one whole picture of it, before nothing moves
-		tween.tween_callback(func() -> void: get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(VALLEY)))
+		tween.tween_callback(func() -> void:          # change_scene would draw one empty picture first, and on a phone that one stays for six seconds
+			var valley: Node = ResourceLoader.load_threaded_get(VALLEY).instantiate(); get_tree().root.add_child(valley); get_tree().current_scene = valley; queue_free())
 	elif state == ResourceLoader.THREAD_LOAD_FAILED:
 		_going = false
 		$Name/Under.text = "The valley could not be opened. Please install the game again."
