@@ -283,6 +283,11 @@ func test_midnight_is_no_morning() -> void:
 		Game.hour = 0.5; Game.day = 4; Game.set_flag("late"); Story.advance(); check(Story.step.id == night[2] and Story.talk.is_empty(), "nobody says good morning at midnight")
 		check("moment:sleep" in Story.rule("my_bed").get("do", []), "the bed is ready"); Game.hour = 6.4; Story.new_day(); _listen(); check(Story.step.id == night[3], "then it is morning: " + Story.step.id)
 
+## "Rest until evening" brings you to an evening on which one can sleep.
+func test_after_a_rest_comes_the_night() -> void:
+	Game.set_flag("saw_cat"); Game.set_flag("met_maya"); Game.hour = 12.0; check(Story.rule("my_bed").do == ["moment:rest"], "by day one rests")
+	Game.hour = 18.3; check(Story.rule("my_bed").do == ["moment:sleep"], "in the evening one sleeps")
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
