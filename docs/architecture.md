@@ -96,7 +96,8 @@ the chest (`home_chest`). The first evening is an exception: living room, bedroo
 
 Rooms wake with flags: `room_living`, `room_kitchen`, `room_bedroom`, and so on. Awake means: dust and webs gone, colour
 warmer, things in their place. People: `scripts/people/person.gd` offers `go_to(place)`, `talk(on)`, `look_at_player(on)`;
-routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(surface)`, `Sound.mood(name)`.
+routines come from `data/people.json`. `Sound.play(name, at, db)`, `Sound.step(surface)`, `Sound.mood(name)`. `Sound.speak(who)` hums a few syllables for whoever
+says something (`VOICES` in `scripts/sound.gd`: a new person needs a row, a test checks it).
 
 ## A living village and its market
 
