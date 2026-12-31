@@ -96,6 +96,9 @@ def nearest(P, n, reach):
                     d = np.sqrt((i - cx) ** 2 + (j - cz) ** 2)
                     if d < D[j, i]: D[j, i] = d; J[j, i] = k
     return D, J
+def fine(c, y, n=8):
+    """the same line with n times as many points: nearest() takes the height of one point, and with points as far apart as the metres of the map a slope became stairs"""
+    k = np.arange(len(c)); f = np.linspace(0, len(c) - 1, (len(c) - 1) * n + 1); return np.column_stack([np.interp(f, k, c[:, 0]), np.interp(f, k, c[:, 1])]), np.interp(f, k, y)
 def at(h, x, z):
     i, j = np.clip(np.asarray(x, float) + H, 0, N - 1.001), np.clip(np.asarray(z, float) + H, 0, N - 1.001); a, b = i.astype(int), j.astype(int); f, g = i - a, j - b
     return (h[b, a] * (1 - f) + h[b, a + 1] * f) * (1 - g) + (h[b + 1, a] * (1 - f) + h[b + 1, a + 1] * f) * g
@@ -167,7 +170,7 @@ def build():
         yy = ((yy + g).min(1) + (yy - g).max(1)) / 2
         D, J = nearest(c[::5], N, 95.); cap = yy[::5][J] + 1 + .34 * np.maximum(D - 6, 0) + 400 * fade((D - 62) / 33) + 300 * fade((edge - .845) / .05)          # no trenches: the hill leans back from the road, so you can see out
         h = gaussian_filter(np.minimum(h, cap), 2.2) * (D < 90) + h * (D >= 90)
-        D, J = nearest(c, N, 26.); w = fade((22 - D) / 18.6) * (1 - fade((14 - a) / 5)); h = h * (1 - w) + yy[J] * w; g = fade((3.1 - D) / .9); kinds[..., 1] = np.maximum(kinds[..., 1], g); fld *= 1 - fade((7 - D) / 3)
+        line, high = fine(c, yy); D, J = nearest(line, N, 26.); w = fade((22 - D) / 18.6) * (1 - fade((14 - a) / 5)); h = h * (1 - w) + high[J] * w; g = fade((3.1 - D) / .9); kinds[..., 1] = np.maximum(kinds[..., 1], g); fld *= 1 - fade((7 - D) / 3)
         ruts = fade((.55 - abs(D - .95)) / .4) * g; h -= ruts * .07; out['roads'][name] = np.round(np.column_stack([c[:, 0], yy, c[:, 1]])[::2], 2).tolist()
     flat(*HOUSE, 21, 12, hy); flat(322, 134, 17, 9, hy - .15)               # house yard, then farm yard and pond to the south
     p = np.hypot((x - 316) / 7.2, (z - 141) / 5.0) + .12 * (fbm(x * .6, z * .6, 1, 6) - .5); h -= 1.25 * fade((1.15 - p) / .45); fld *= fade((np.hypot(x - 326, z - 122) - 34) / 8)
@@ -182,8 +185,8 @@ def build():
         out['places'][k] = [round(px, 2), round(float(at(h, px, pz)), 2), pz]
     C = [curve(P, 1.) for P in PATHS]; S = [np.convolve(np.pad(at(h, c[:, 0], c[:, 1]), 3, 'edge'), np.ones(7) / 7, 'valid') for c in C]
     for i in CYCLE: g = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C[i], axis=0), axis=1))]; g = abs(g[:, None] - g) * .22; S[i] = ((S[i] + g).min(1) + (S[i] - g).max(1)) / 2
-    D, J = nearest(np.concatenate(C), N, 5.)
-    w = fade((2.6 - D) / 1.7) * (1 - kinds[..., 1]) * dry; h = h * (1 - w) + np.concatenate(S)[J] * w; kinds[..., 1] = np.maximum(kinds[..., 1], .5 * fade((1.15 - D) / .5) * dry); fld *= 1 - fade((2.4 - D) / 1.2)
+    F = [fine(c, s) for c, s in zip(C, S)]; D, J = nearest(np.concatenate([f[0] for f in F]), N, 5.)
+    w = fade((2.6 - D) / 1.7) * (1 - kinds[..., 1]) * dry; h = h * (1 - w) + np.concatenate([f[1] for f in F])[J] * w; kinds[..., 1] = np.maximum(kinds[..., 1], .5 * fade((1.15 - D) / .5) * dry); fld *= 1 - fade((2.4 - D) / 1.2)
     out['paths'] = [np.round(np.column_stack([c[:, 0], at(h, c[:, 0], c[:, 1]), c[:, 1]])[::2], 2).tolist() for c in C]
     gy, gx = np.gradient(h); steep = np.hypot(gx, gy)
     lots = np.ones((N, N))
@@ -206,6 +209,10 @@ def build():
             if line: c = np.concatenate(line); c = c[abs(c[:, 2] - bz) < 40]; ez = float(c[np.argmin(abs(c[:, 0] - ex)), 2])
             ends.append([round(ex, 1), round(float(at(h, ex, ez)), 2), round(ez, 2)])
         out['bridges'][name] = ends
+        if not up: continue
+        (ax, ay, az), (bx, by, bz_) = ends; L = float(np.hypot(bx - ax, bz_ - az)); u = (bx - ax) / L, (bz_ - az) / L; T = np.arange(-8., L + 8.5, .5)          # the bank may not come up through the planks, nor lie askew before them
+        M = np.where((T < 0) | (T > L), at(h, ax + u[0] * T, az + u[1] * T), ay + (by - ay) * T / L - .15); J, I = np.mgrid[int(min(az, bz_)) - 14 + H:int(max(az, bz_)) + 14 + H, int(bx) - 10 + H:int(ax) + 11 + H]
+        t = (I - H - ax) * u[0] + (J - H - az) * u[1]; o = abs((J - H - az) * u[0] - (I - H - ax) * u[1]); w = fade((5.2 - o) / 2.2) * fade((8 - np.maximum(-t, t - L)) / 3); h[J, I] -= np.maximum(h[J, I] - np.interp(t, T, M), 0) * w
     return h.astype(np.float32), kinds, wet, out, steep
 
 def check(h, wet, out, steep):

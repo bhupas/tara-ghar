@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 	_high += (sin(tilt) * speed if _airborne == 0.0 else velocity.y) * delta
 	_high = clampf(lerpf(_high, real, 1.0 - exp(-6.0 * delta)), real - 0.03, real + 0.12)
 	body.position.y = _high - real + stands; var up := sin(tilt) * WHEELS / 2.0
-	if _airborne == 0.0: body.position.y += clampf(maxf(_fore - up, _aft + up) - body.position.y - 0.02, 0.0, 0.3)          # no wheel is ever drawn in the ground
+	if _airborne == 0.0: body.position.y += clampf(maxf(_fore - up, _aft + up) - body.position.y, 0.0, 0.3)          # no wheel is ever drawn in the ground
 	body.rotation = Vector3(tilt, 0.0, lean)
 	handle.rotation.y = steer * lerpf(0.55, 0.12, clampf(speed / 7.0, 0.0, 1.0))
 	var roll := speed * delta / 0.33
@@ -149,6 +149,6 @@ func carry(p: Player, delta: float) -> void:
 	_calm = Player.glide(_calm, tilt, 2.5, delta)
 	var seat := here.origin + way * Basis.from_euler(Vector3(_calm.x, 0.0, lean)) * eyes.position
 	var high := seat.y + (_fore + _aft) / 2.0
-	_sight.x += sin(_calm.x) * speed * delta          # up and down a long hill they keep their height
+	_sight.x += sin(tilt) * speed * delta          # up and down a long hill they keep their height. With the calmer tilt they went on sinking where a road meets a bridge
 	_sight = Player.glide(_sight if absf(_sight.x - high) < 0.6 else Vector2(high, 0.0), high, 7.0 if _airborne == 0.0 else 30.0, delta)
 	p.rig.global_transform = Transform3D(way * Basis.from_euler(Vector3(p.pitch + _calm.x * 0.45, p.yaw, lean * 0.35)), Vector3(seat.x, _sight.x, seat.z))
