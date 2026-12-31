@@ -10,7 +10,6 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame
-	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	for i in 2: main.ui.closed.emit()          # his letter, then the one from the cat
 	await _wait(0.5); main.ui.mode = "play"; main.player.get_off()
 	Game.flags.step = "winter"          # nobody speaks in this one

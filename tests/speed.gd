@@ -39,7 +39,6 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame          # the start is over when the letter lies on the screen
-	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0
 	for flag: String in ["door_fell", "door_hung", "stove_lit", "forge_lit", "school_roof", "wall_open"]: Game.flags[flag] = true          # after the letter: a new story starts with nothing
 	if o.asleep == "0": for room: String in ["living", "bedroom", "kitchen", "nook", "library", "guest", "art", "bathroom", "prayer", "balcony", "terrace"]: Game.flags["room_" + room] = true

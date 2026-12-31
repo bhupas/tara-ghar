@@ -18,7 +18,6 @@ func _ready() -> void:
 	Settings.put("quality", 1, get_tree())
 	main = load("res://scenes/main.tscn").instantiate(); main.process_mode = PROCESS_MODE_PAUSABLE; add_child(main)
 	while main.ui.mode != "letter": await get_tree().process_frame          # the start is over when the letter lies on the screen
-	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	main.ui.mode = "play"; main.ui.visible = false
 	Game.lamps = range(1, 60); Game.day = 9; Game.set_flag("season", o.season); Game.flags.story_sky = ["clear", 9]; Game.weather = "clear"; Game.hour = 11.0; Game.loaded.emit()
 	var camera := Camera3D.new(); camera.fov = 70.0; camera.far = 4000.0; add_child(camera); camera.make_current()

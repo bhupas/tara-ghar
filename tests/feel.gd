@@ -17,7 +17,6 @@ func _ready() -> void:
 	Game.save_path = "user://feel_save"; Settings.path = "user://feel_save.cfg"; Main.fresh = true
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main); player = main.player
 	while main.ui.mode != "letter": await get_tree().process_frame
-	Game.flags.dreamt = true          # the dream of New Year's Day has a test of its own (moments.gd)
 	main.ui.mode = "play"; main.ui.get_node("Letter").visible = false; main.ui.get_node("Fade").color.a = 0.0; player.frozen = false
 	for part in [main.get_node("People")]: part.propagate_call("set_process", [false])
 	if player.bike: player.get_off()
