@@ -248,6 +248,12 @@ func test_his_own_hand_moves_the_pieces() -> void:
 	print("  at worst %.3f m from the point" % worst)
 	him.borrowed = false
 
+func test_a_game_that_goes_on_has_only_your_animals() -> void:
+	Game.items = {"hen": 1, "goat": 1}; Game.loaded.emit(); var strangers := []
+	for one in people.get_children(): if one is Beast and one.owned and not one.lamp and one.visible != one.is_yours(): strangers.append(one.name)
+	check(strangers.is_empty(), "before anybody thinks, these stand in the yard and vanish: %s" % [strangers])
+	Game.items = {}; Game.loaded.emit()
+
 func test_bought_animals_arrive_and_are_looked_after() -> void:
 	Game.flags.done_farm_stroke = true          # or the farm would give you maize for her
 	Game.flags.gave_hen_1 = Game.day                                       # as in a save from before they had names
