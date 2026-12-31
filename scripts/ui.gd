@@ -67,6 +67,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 	$Hud/Prompt.text = "" if Decor.held else "      ".join(said)
 
 func _set_mode(value: String) -> void:
+	if value == "play" and Story.talk: value = "talk"          # somebody began to speak behind the menu, the notebook or a game
 	mode = value
 	$Hud.visible = value in ["play", "talk"]
 	$Hud/Dot.visible = value == "play"
@@ -127,7 +128,7 @@ func _on_talk(talk: Dictionary) -> void:
 	if talk.is_empty():
 		if mode == "talk": mode = "play"
 		return
-	if mode == "play": mode = "talk"
+	if mode in ["play", "book"]: mode = "talk"
 	_lines = talk.lines.duplicate()
 	_show_line()
 

@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
+	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -109,3 +109,17 @@ func _bell() -> void:
 	Game.hour = 12.0; await _wait(0.5); var who: Person = main.get_node("People").villagers.filter(func(one: Person) -> bool: return one.visible and one.steps.is_empty() and one.pose.get_slice(" ", 0) not in ["nap", "lie"])[0]
 	var at := who.global_position + who.global_basis.x * 9.0; _put(Vector2(at.x, at.z)); var way := who.global_position - player.global_position; main.place_bike(player.global_position, atan2(-way.x, -way.z)); player.get_on(bike); who._greeted = Game.day; await _wait(0.5); player.ring(); await _wait(0.2)
 	_true(who.pose.begins_with("wave") and who.look_at_point != null, "%s looks up and waves when you ring (%s)" % [who.who, who.pose]); await _shot("bell"); await _wait(4.0); _true(not who.pose.begins_with("wave"), "and goes on")
+
+func _press(action: String) -> void:
+	for down: bool in [true, false]: var e := InputEventAction.new(); e.action = action; e.pressed = down; Input.parse_input_event(e); await _wait(0.1)
+
+## Pausing or looking at the map in the wrong moment: nobody speaks to a wall, and a scene keeps you until it is over.
+func _interrupted() -> void:
+	if player.bike: player.get_off()
+	ui.mode = "play"; Story.start(); var free := func() -> bool: return ui.mode == "play" and not player.frozen and not ui.get_node("Talk").visible
+	for page: String in ["pause", "notebook"]:
+		await _press(page); _true(ui.mode in ["menu", "book"], "%s opens" % page); Story.say("kanchha_gift"); await _wait(0.2)
+		if ui.mode == "menu": await _press(page)
+		_true(ui.mode == "talk", "whoever began to speak during %s can be heard to the end (%s)" % [page, ui.mode])
+		for i in 8: await _press("use"); await _wait(0.1)
+		_true(free.call(), "and then you walk on (%s)" % ui.mode); if not free.call(): ui.mode = "talk"; Story.finish_talk()
