@@ -46,18 +46,20 @@ func _ready() -> void:
 	var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
 	goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
 	await _wait(0.2); await _look("longest"); ui.get_node("Hud/Guide").set_process(true)
-	for i in 15: ui.get_node("Photos")._keep(Image.create_empty(480, 216, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
+	var tablet := ui.tablet; for i in 15: tablet.camera._keep(Image.create_empty(480, 216, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
 	for item: String in UI.NICE: Game.items[item] = 2
 	for item: String in Market.goods.sell: Game.items[item] = 3
-	ui.mode = "book"; await _wait(0.3)
-	for page: int in ui._pages(): ui._show_page(page); await _wait(0.2); await _look("book_%d" % page)
-	ui.mode = "play"; var photos: Photos = ui.get_node("Photos"); photos.raise(); await _wait(0.7); await _look("camera"); photos.browse(); await _wait(0.2); await _look("album"); photos.drop(); await _wait(0.1); await _look("album_sure"); ui.mode = "play"
-	photos.shoot(); await _wait(1.8); await _look("camera_print"); await _wait(1.8); await _look("camera_after"); await _wait(2.0); photos.raise(); await _wait(0.6); photos.browse(); await _wait(0.2); await _look("album_new"); photos.lower(); ui.mode = "book"
-	ui._show_page(0); var now := Story.step
-	for step: Dictionary in Story.steps: Story.step = step; ui._fill_book(); await get_tree().process_frame; await _look("book_at_" + step.id, main, false)
+	for app: String in Tablet.APPS: if app != "camera": tablet.open(app); await _wait(0.7); await _look("app_" + app)
+	var map: Control = tablet.screen.get_node("Map"); tablet.open("map"); map.find("tara_ghar"); await _wait(0.8); await _look("map_card"); map.choose({}); for chip: String in ["Things", "Wishes", "Lamps"]: map._press(chip, true); await _wait(0.8); await _look("map_" + chip.to_lower())
+	tablet.open("farm"); for tab: String in ["Crops", "Animals", "Make"]: var key: Button = tablet.screen.get_node("Farm").find_child(tab, true, false); key.button_pressed = true; key.pressed.emit(); await _wait(0.3); await _look("farm_" + tab.to_lower())
+	var house: Control = tablet.screen.get_node("House"); tablet.open("house"); for room: String in Home.data.rooms: house.chosen = room; house.fill(); await get_tree().process_frame; await _look("house_" + room, main, false)
+	var pages: Control = tablet.screen.get_node("Gallery"); tablet.open("gallery"); await _wait(0.4); pages.see(Photos.newest()[0]); await _wait(0.2); await _look("gallery_one"); pages.drop(); await _wait(0.1); await _look("gallery_sure")
+	tablet.open("camera"); await _wait(0.7); await _look("camera"); tablet.camera.lower(); await _wait(0.4)
+	var now := Story.step; tablet.open("today"); await _wait(0.7)
+	for step: Dictionary in Story.steps: Story.step = step; tablet.show_app("today"); await get_tree().process_frame; await _look("today_at_" + step.id, main, false)
 	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)
 	await _wait(0.3); Story.moment.emit("easel"); await _wait(0.5); await _look("easel"); main.get_node("Canvas").leave(); await _wait(0.3)
-	await _small_game("fishing", main.get_node("Fishing"), Story.fish.pull, "Sahar, the golden mahseer, 120 cm\n" + Story.fish.best); await _small_game("fishing_keep", main.get_node("Fishing"), Story.fish.keep, "Asala, 24 cm")
+	await _small_game("fishing", main.get_node("Fishing"), Story.fish.pull, "Sahar, the golden mahseer, 120 cm   " + Story.fish.best); await _small_game("fishing_keep", main.get_node("Fishing"), Story.fish.keep, "Asala, 24 cm")
 	var kite: KiteHill = main.get_node("World/Kite"); await _small_game("kite", kite, "45 m      " + kite.words.fly, kite.words.stands)
 	var swing: Swing = main.get_node("World/Swing"); await _small_game("swing", swing, swing.words.keys, swing.words.off[2])
 	var wing: Paraglider = main.get_node("World/Paraglider"); await _small_game("wing", wing, wing.words.fly, ""); await _small_game("wing_run", wing, wing.words.run, "")
@@ -93,7 +95,7 @@ func _words(from: Node) -> Array:
 		var one := node as Control
 		if not one.is_visible_in_tree() or _clear(one) < 0.1 or one.get_parent() is Slider: continue
 		var box := one.get_global_rect(); var high := 0.0; var size := Vector2.ZERO; var side := 0
-		if one is KeyLine and one._parts: high = one.label_settings.font_size; size = Vector2(one._wide, high * 1.4); side = 1 if one.centre else 0
+		if one is KeyLine and one._parts: high = one.high; size = Vector2(one._wide, high * 1.4); side = 1 if one.centre else 0
 		elif one is Label and one.text.strip_edges():
 			var font: Font = one.label_settings.font if one.label_settings and one.label_settings.font else one.get_theme_font("font"); high = one.label_settings.font_size if one.label_settings else one.get_theme_font_size("font_size")
 			size = font.get_multiline_string_size(one.text, 0, box.size.x if one.autowrap_mode else -1.0, int(high)); side = one.horizontal_alignment
@@ -104,8 +106,13 @@ func _words(from: Node) -> Array:
 		if size == Vector2.ZERO: continue
 		if one is RichTextLabel and high == 1000.0: high = one.get_theme_font_size("normal_font_size")
 		var at := box.position + Vector2([0.0, (box.size.x - size.x) / 2.0, box.size.x - size.x, 0.0][side], (box.size.y - size.y) / 2.0 if one is KeyLine or one is Button or one is Label and one.vertical_alignment == 1 else 0.0)
-		all.append([one, Rect2(at, size), high * one.get_global_transform().get_scale().y])
+		var seen_ := _seen(one, Rect2(at, size)); if seen_.has_area(): all.append([one, seen_, high * one.get_global_transform().get_scale().y])
 	return all
+
+## What a list that scrolls shows of it; nothing when its middle is outside.
+func _seen(one: Control, box: Rect2) -> Rect2:
+	var up: Node = one.get_parent(); while up and up is not ScrollContainer: up = up.get_parent()
+	return box if up == null else box.intersection(up.get_global_rect()) if up.get_global_rect().has_point(box.get_center()) else Rect2()
 
 func _clear(one: Node) -> float: return 1.0 if one == null or one is not CanvasItem else (one as CanvasItem).modulate.a * _clear(one.get_parent())
 
@@ -126,24 +133,23 @@ func _look(what: String, from: Node = main, picture := true) -> void:
 	var round_: Array = [] if from != main or not main.get_node("Touch/Pad").is_visible_in_tree() else main.get_node("Touch")._buttons().map(func(button: Array) -> Array: return ["the button " + button[0], Rect2(button[2] - Vector2.ONE * button[3], Vector2.ONE * button[3] * 2.0), 99.0])
 	var all := words + round_
 	for i in all.size(): for j in range(i + 1, all.size()):
-		if all[i][0] is Label and all[i][0].name == "Big" and all[j][0] is Label and all[j][0].name == "Under": continue          # the two names on the title are one picture
+		if all[i][0] is Label and all[i][0].name in ["Big", "Count"] and all[j][0] is Label and all[j][0].name == "Under": continue          # the two names on the title are one picture, and so are the lamps
 		if all[i][0] is Button and all[i][0].is_ancestor_of(all[j][0]): continue          # its second line stands in the room it keeps free below
+		if all[j][0] is String and all[i][0] is Label and all[i][0].name == "Word": continue          # the keys of the tablet: this word is on it
 		var both: Rect2 = all[i][1].intersection(all[j][1])
 		if both.size.x > 6.0 and both.size.y > 12.0: _wrong(what, "%s lies on %s" % [name_.call(all[i][0]), name_.call(all[j][0])])
 	for card: Control in from.find_children("*", "PanelContainer", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree()):
-		if not glass.encloses(card.get_global_rect()): _wrong(what, "the card %s is off the glass %s" % [card.name, card.get_global_rect()])
+		if not glass.encloses(_seen(card, card.get_global_rect())): _wrong(what, "the card %s is off the glass %s" % [card.name, card.get_global_rect()])
 		for word: Array in words: if not card.is_ancestor_of(word[0]) and card.get_global_rect().intersects(word[1]): _wrong(what, "the card %s covers %s" % [card.name, name_.call(word[0])])
-	for one: Array in _things(from): if minf(one[1].size.x, one[1].size.y) < (ROW if one[0] is KeyLine and one[0].name not in ["Turn", "Things"] else THUMB): _wrong(what, "%s is %d x %d to touch" % [name_.call(one[0]), one[1].size.x, one[1].size.y])
+	for one: Array in _things(from): if minf(one[1].size.x, one[1].size.y) < (ROW if one[0] is KeyLine else THUMB): _wrong(what, "%s is %d x %d to touch" % [name_.call(one[0]), one[1].size.x, one[1].size.y])
 
 ## Everything that takes a finger, with the room around it that counts too.
 func _things(from: Node) -> Array:
 	var all := []
-	for one: Control in from.find_children("*", "Control", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree() and (one is BaseButton or one is Slider)): all.append([one, one.get_global_rect()])
+	for one: Control in from.find_children("*", "Control", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree() and (one is BaseButton or one is Slider) and _seen(one, one.get_global_rect()).has_area()): all.append([one, one.get_global_rect()])
 	if from != main: return all
 	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("v_separation")
 	if ui.answers.is_visible_in_tree(): for answer: Control in ui.answers.get_children(): all.append([answer, answer.get_global_rect().grow(gap / 2.0)])
-	if ui.mode == "book" and ui.get_node("Book/Page/Turn").visible: all.append([ui.get_node("Book/Page/Turn"), ui.turn_room()])
-	if ui.mode == "book" and ui.get_node("Book/Page/Things").visible: all.append([ui.get_node("Book/Page/Things"), ui.things_room()])
 	if easel.visible: for group: String in ["Colours", "Brushes", "Does"]: for one: Control in easel.get_node("Page/" + group).get_children(): all.append([one, easel.room(one)])
 	return all
 

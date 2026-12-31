@@ -44,7 +44,7 @@ func _there(what: String, most := 3.4) -> void:
 
 func _door() -> void:
 	var door: Interactable = Story.find(player.global_position); player.put(Vector3(322.84, 81.55, 109.82), -PI / 2.0); await _wait(1.0); Story.use(door); await _wait(0.3)
-	_true(main.ui.get_node("Talk/Speaker").text != "Kanchha", "nobody knows yet whose voice that is: " + main.ui.get_node("Talk/Speaker").text); await _shot("voice"); Story.finish_talk(); await _wait(0.9); _there("the door falls", 5.0); await _shot("door")
+	_true(main.ui.get_node("Talk/Card/Tag/Speaker").text != "Kanchha", "nobody knows yet whose voice that is: " + main.ui.get_node("Talk/Card/Tag/Speaker").text); await _shot("voice"); Story.finish_talk(); await _wait(0.9); _there("the door falls", 5.0); await _shot("door")
 	await _wait(2.8); _there("the welcome"); _true(Story.talk == Story.talks.kanchha_welcome and Story.talk.lines.any(func(l: Array) -> bool: return "robot" in l[1]), "he says what he is"); await _shot("welcome"); await _hush()
 
 func _talks() -> void:
@@ -52,7 +52,7 @@ func _talks() -> void:
 	var only := Array(OS.get_cmdline_user_args()).filter(func(word: String) -> bool: return word in TALKS)
 	for id: String in only if only else TALKS.keys():
 		var at: Array = TALKS[id]; Game.hour = at[2]; player.put(at[0] + Vector3.UP * 0.05, at[1]); he._left = 0.0; await _wait(1.6); await _hush(); he.free_again(); he._be_there(); await _wait(0.3)
-		var was := he.global_position; var saw := he.visible and _sees(was); Story.say(id); while not Story.talk.is_empty() and main.ui.get_node("Talk/Speaker").text != "Kanchha": main.ui.line.visible_ratio = 1.0; main.ui._since = 1.0; main.ui._next(); await get_tree().process_frame
+		var was := he.global_position; var saw := he.visible and _sees(was); Story.say(id); while not Story.talk.is_empty() and main.ui.get_node("Talk/Card/Tag/Speaker").text != "Kanchha": main.ui.line.visible_ratio = 1.0; main.ui._since = 1.0; main.ui._next(); await get_tree().process_frame
 		_true(not he.global_position.distance_to(was) > 0.5 or not saw and not _sees(he.global_position), "%s: he does not appear out of nothing" % id)
 		if only: print(id, " from ", was, " saw ", saw, " to ", he.steps, " now ", he.global_position, " borrowed ", he.borrowed, " comes ", he.comes, " up ", he.up)
 		await _wait(3.2); if only: print("   then ", he.global_position, " steps ", he.steps, " place ", he.place)

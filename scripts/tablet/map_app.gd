@@ -5,6 +5,7 @@ extends Control
 
 const NEAR := 6.0                    ## points to a metre
 const EDGE := 900.0                  ## metres from the middle of the valley to where the map ends
+const WALLS := 620.0                 ## and to the mountains at both sides
 const INKS := {"nature": Color("4c9a5b"), "water": Color("2b95a5"), "holy": Color("8a5a9e"), "shop": Color("e27a2c"), "people": Color("b5583f"), "sight": Color("5b76b8"), "home": Color("ffc35c"), "wish": Color("d9483b"), "lamp": Color("6b5566"), "spot": Color("d9483b")}
 const PAPER := Color(1.0, 0.98, 0.94)
 const DARK := Color(0.227, 0.071, 0.157)
@@ -73,7 +74,7 @@ func _spot(at: Vector2) -> Dictionary: return {"id": "spot", "spot": at, "name":
 ## Where two signs would lie on each other the one that matters more stays. Come nearer and both are there.
 func _weight(point: Dictionary) -> float:
 	if "goal" in point: return 9.0
-	return {"tara_ghar": 8.0, "bike": 7.0, "spot": 7.5}.get(point.id, 6.0 if "wish" in point else 5.0 if "thing" in point else 4.0 if point.kind == "lamp" else 3.0 if point.icon not in ["", "house"] else 2.0 if point.icon else 1.0)
+	return {"tara_ghar": 8.0, "bike": 7.0, "spot": 7.5}.get(point.id, 6.0 if "wish" in point else (5.0 if point.open else 3.5) if "thing" in point else 4.0 if point.kind == "lamp" else 3.0 if point.icon not in ["", "house"] else 2.0 if point.icon else 1.0)
 
 func find(id: String) -> void: for point: Dictionary in _points: if point.id == id or id == "goal" and "goal" in point: fly(point.spot, maxf(zoom, 2.4)); return choose(point)
 
@@ -131,7 +132,7 @@ func _find_way() -> void:
 
 # ---- moving it
 
-func fly(to: Vector2, how: float) -> void: _to = [to, clampf(how, _least(), NEAR)]; _glide = true; _throw = Vector2.ZERO
+func fly(to: Vector2, how: float) -> void: how = clampf(how, _least(), NEAR); _to = [_inside(to, how), how]; _glide = true; _throw = Vector2.ZERO
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree(): return
@@ -142,7 +143,9 @@ func _process(delta: float) -> void:
 	if was != [middle, zoom]: _place()
 	else: pins.queue_redraw()          # you breathe
 
-func _place() -> void: middle = middle.clampf(-EDGE, EDGE); sheet.look(middle, zoom); pins.queue_redraw()
+## The bare mountains take no more than a third of the glass.
+func _inside(at: Vector2, how: float) -> Vector2: var free := (Vector2(WALLS, EDGE) - size / how * Vector2(0.2, 0.5)).maxf(0.0); return at.clamp(-free, free)
+func _place() -> void: middle = _inside(middle, zoom); sheet.look(middle, zoom); pins.queue_redraw()
 func on_glass(spot: Vector2) -> Vector2: return (spot - middle) * zoom + size / 2.0
 func in_valley(at: Vector2) -> Vector2: return (at - size / 2.0) / zoom + middle
 

@@ -1,5 +1,5 @@
 extends Node
-## Plays with fingers only, as on a phone: the letter, riding, getting off, walking, looking, talking, the notebook, pausing.
+## Plays with fingers only, as on a phone: the letter, riding, getting off, walking, looking, talking, the tablet, pausing.
 ## Run: bash tools/test.sh touch_test          (tools/shot.sh run=res://tests/touch_test.tscn shots makes pictures; the window has the shape of a phone; short or tablet gives it another; board plays only the board, star only the star, tapping and saving)
 
 var main: Main
@@ -33,8 +33,9 @@ func _ready() -> void:
 	var felt := []; Touch.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])
 	_finger(1, true, hand); await _wait(0.1); _true("bell" in pad._does.values(), "the bell while riding"); _finger(1, false, hand)
 	_true(felt == [[20, 0.2], [20, 0.4]], "you feel the button and the bell, and nothing while you only ride (%s)" % [felt])
-	var round_ := _button("camera"); _finger(1, true, round_); await _wait(0.1); _finger(1, false, round_); await _wait(0.5); _true(_shown() == ["camera_away", "camera_shoot"] and Input.is_action_pressed("forward"), "the camera comes up while the other thumb rides (%s)" % [_shown()]); var red := _button("camera_shoot"); _finger(1, true, red); await _wait(0.1); _finger(1, false, red); await _until(func() -> bool: return Photos.newest().size() == 1, 5.0, "the camera takes a picture while the other thumb rides"); for folder: String in ["small/", ""]: DirAccess.remove_absolute(Photos.album + folder + Photos.newest()[0])
-	await _until(func() -> bool: return not ui.get_node("Photos").up, 5.0, "it goes down by itself")
+	_finger(0, false, Vector2(300, 670)); await _tap(_button("tablet")); await _wait(0.6); _true(ui.mode == "tablet" and ui.tablet.app == "today", "the tablet comes up (%s, %s)" % [ui.mode, ui.tablet.app]); await _tap(_key("Camera")); await _wait(0.4); _true(ui.tablet.camera.up and ui.mode == "play" and "camera_shoot" in _shown() and "jump" not in _shown(), "a tap on its key brings the camera (%s)" % [_shown()])
+	_finger(0, true, Vector2(300, 800)); await _move(0, Vector2(300, 800), Vector2(300, 670)); await _wait(0.6); _true(Input.is_action_pressed("forward") and main.bike.speed > 1.0, "you ride on while you look through it (%.1f m/s)" % main.bike.speed); await _shot("camera"); var red := _button("camera_shoot"); _finger(1, true, red); await _wait(0.1); _finger(1, false, red); await _until(func() -> bool: return Photos.newest().size() == 1, 5.0, "and take a picture while the other thumb rides"); for folder: String in ["small/", ""]: DirAccess.remove_absolute(Photos.album + folder + Photos.newest()[0])
+	red = _button("camera_away"); _finger(1, true, red); await _wait(0.1); _finger(1, false, red); await _wait(0.4); _true(not ui.tablet.up and Input.is_action_pressed("forward"), "the cross puts it away, and you still ride")
 	Photos.album = Photos.album          # looks again: the pages below are counted without it
 	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
 	_finger(0, false, Vector2(300, 930)); await _wait(0.1)
@@ -44,7 +45,7 @@ func _ready() -> void:
 	player.yaw += 2.5; await _wait(1.6); _true(_shown() == [], "nothing to do, no buttons (%s)" % [_shown()]); await _shot("nothing")
 	yaw = player.yaw; _finger(2, true, Vector2(1300, 500)); _move(2, Vector2(1300, 500), Vector2(1100, 500)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2, "a finger on the right turns your head (%.2f)" % angle_difference(yaw, player.yaw))
-	var line := KeyLine.new(); line.label_settings = ui.get_node("Hud/Prompt").label_settings; line.text = "{use:Sweep}"; ui.get_node("Hud").add_child(line); await _wait(0.1)
+	var line := KeyLine.new(); line.text = "{use:Sweep}"; ui.get_node("Hud").add_child(line); await _wait(0.1)
 	var hold := _button("use"); yaw = player.yaw; _finger(3, true, hold); _move(3, hold, hold + Vector2(-200, 0)); await _wait(0.2)
 	_true(absf(angle_difference(yaw, player.yaw)) > 0.2 and Input.is_action_pressed("use"), "the thumb on Use sweeps and turns the head (%.2f)" % angle_difference(yaw, player.yaw)); _finger(3, false, hold + Vector2(-200, 0)); await _wait(0.1); _true(not Input.is_action_pressed("use"), "and lets go"); line.free()
 	var from := player.global_position; _finger(0, true, Vector2(300, 800)); _move(0, Vector2(300, 800), Vector2(300, 600)); await _wait(1.0)
@@ -68,18 +69,17 @@ func _ready() -> void:
 	for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
 	await _taps(ui, player); await _saves(ui); await _hole(ui); await _board(ui, player); await _wing(ui, player); await _crafts(ui)
-	await _tap(_button("notebook")); _true(ui.mode == "book", "the notebook opens (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("book")
-	var map: Rect2 = ui.get_node("Book/Page/Map").get_global_rect(); await _tap(map.position + map.size * 0.4)
-	_true(ui.mode == "book" and Game.flags.get("mark"), "a tap on the map sets a mark there"); await _shot("map"); await _slow(map.position + map.size * 0.4 + Vector2(20, -25)); _true(not Game.flags.get("mark"), "one more near it takes it away")
-	var spot: Vector2 = ui._spots().keys()[0]; await _tap(ui.get_node("Book/Page/Map").get_global_transform() * ui._on_map(spot) + Vector2(24, 20)); _true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(spot) < 1.0, "a tap 2 mm beside a place means that place"); Game.flags.erase("mark")
-	Game.set_flag("has_seeds"); ui._show_page(0); _true(not ui.get_node("Book/Page/Turn").visible, "round buttons take the place of the words below")
-	for page in [1, 2, 0]: await _tap(_button("page_%d" % page)); _true(ui.mode == "book" and ui._page == page, "a tap on its button opens page %d" % page)
-	for page in [1, 2]: _finger(0, true, Vector2(1500, 600)); await _move(0, Vector2(1500, 600), Vector2(1100, 630)); _finger(0, false, Vector2(1100, 630)); await _wait(0.1); _true(ui.mode == "book" and ui._page == page, "a finger to the left turns to page %d (%d)" % [page, ui._page])
-	for page in [1, 0]: _finger(0, true, Vector2(900, 600)); await _move(0, Vector2(900, 600), Vector2(1300, 580)); _finger(0, false, Vector2(1300, 580)); await _wait(0.1); _true(ui.mode == "book" and ui._page == page, "and to the right back to page %d (%d)" % [page, ui._page])
-	await _tap(map.position - Vector2(40, 0)); _true(ui.mode == "play", "and a tap beside the map closes the book")
-	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); _true(ui.mode == "book", "a tap on the small map opens it again"); Story.say("kanchha_later"); await _wait(0.2); await _tap(map.position - Vector2(40, 0))
+	await _tap(ui.get_node("Hud/Minimap").get_global_rect().get_center()); await _wait(0.8); var map: Control = ui.tablet.screen.get_node("Map"); _true(ui.mode == "tablet" and map.visible, "a tap on the small map opens the large one (%s, talk %s, frozen %s)" % [ui.mode, Story.talk.get("id", Story.talk.keys()), player.frozen]); await _shot("map")
+	var on := func(spot: Vector2) -> Vector2: return map.get_global_transform() * map.on_glass(spot)
+	var middle: Vector2 = map.middle; var hold_: Vector2 = map.get_global_rect().get_center() + Vector2(60, 40); _finger(0, true, hold_); await _move(0, hold_, hold_ - Vector2(200, 0)); _finger(0, false, hold_ - Vector2(200, 0)); await _wait(0.9); _true(map.middle.x > middle.x + 40.0 or map.middle.x > 300.0, "a finger moves it (%s, %s)" % [middle, map.middle]); _true(map.chosen.is_empty(), "and chooses nothing")
+	var zoom: float = map.zoom; _finger(0, true, hold_); _finger(1, true, hold_ + Vector2(100, 0)); await _move(1, hold_ + Vector2(100, 0), hold_ + Vector2(260, 0)); _finger(1, false, hold_ + Vector2(260, 0)); _finger(0, false, hold_); await _wait(0.2); _true(map.zoom > zoom * 1.8 or map.zoom == map.NEAR, "two fingers bring it nearer (%.1f, %.1f)" % [zoom, map.zoom])
+	map.find("market"); map.choose({}); await _wait(1.0); var shop: Vector2 = map._to[0]; await _tap(on.call(shop) + Vector2(24, 20)); _true(map.chosen.get("id") == "market" and map.get_node("Card").visible, "a tap 2 mm beside a place means that place (%s)" % [map.chosen.get("id")]); await _shot("map_card")
+	await _tap(map.get_node("Card/Rows/Buttons/Way").get_global_rect().get_center()); _true(Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(shop) < 1.0, "Show me the way puts a mark there"); await _tap(map.get_node("Card/Rows/Buttons/Way").get_global_rect().get_center()); _true(not Game.flags.get("mark"), "once more takes it away"); await _tap(on.call(shop + Vector2(60, -60))); _true(map.chosen.is_empty(), "a tap on the bare map puts the card away")
+	Game.set_flag("has_seeds"); Game.set_flag("room_living"); ui.tablet.show_app("map"); await _wait(0.2)
+	for app: String in ["Farm", "House", "Gallery", "Settings", "Today", "Map"]: await _tap(_key(app)); await _wait(0.3); _true(ui.mode == "tablet" and ui.tablet.app == app.to_lower() and ui.tablet.screen.get_node(app).visible, "a tap on its key opens " + app); _true(ui.tablet.keys.get_children().filter(func(key: Button) -> bool: return key.button_pressed).size() == 1, "one key is lit"); await _shot("app_" + app.to_lower())
+	await _tap(ui.tablet.get_node("Room/Body/Away").get_global_rect().get_center()); await _wait(0.4); _true(ui.mode == "play" and not ui.tablet.up, "the cross puts it away"); await _tap(_button("tablet")); await _wait(0.6); _true(ui.tablet.app == "map", "it opens where you were"); Story.say("kanchha_later"); await _wait(0.2); _true(ui.mode == "talk" and not ui.tablet.up, "who begins to speak comes first (%s)" % ui.mode)
 	for i in 12: if not Story.talk.is_empty(): await _tap(Vector2(900, 200)); await _wait(0.3)
-	_true(Story.talk.is_empty() and ui.mode == "play", "who began to speak while the book was open can be heard to the end (%s)" % ui.mode); if not Story.talk.is_empty(): ui.mode = "talk"; for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1)
+	_true(Story.talk.is_empty() and ui.mode == "play", "and can be heard to the end (%s)" % ui.mode); if not Story.talk.is_empty(): ui.mode = "talk"; for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1)
 	await _tap(_button("pause")); _true(ui.mode == "menu" and not pad.pad.visible, "pause, and no thumbs over the menu (%s)" % ui.mode); await _shot("pause")
 	DirAccess.remove_absolute(Game.save_path); await _tap(ui.get_node("Menu/Buttons/Save").get_global_rect().get_center())
 	_true(ui.mode == "menu" and FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Buttons/Save").text == "Saved", "Save saves, says so, and stays (%s)" % ui.get_node("Menu/Buttons/Save").text); await _shot("saved")
@@ -131,7 +131,7 @@ func _taps(ui: UI, player: Player) -> void:
 func _saves(ui: UI) -> void:
 	DirAccess.remove_absolute(Game.save_path); var word: Control = ui.get_node("Hud/Saved"); main._saving = 0.0; Game.light(90); await _wait(1.0); _true(not FileAccess.file_exists(Game.save_path), "not in the middle of it")
 	await _until(func() -> bool: return FileAccess.file_exists(Game.save_path), 5.0, "a lamp is lit, and it is written down"); await _wait(0.4); _true(word.modulate.a > 0.5, "a small word says so"); await _shot("autosave"); await _wait(2.6); _true(word.modulate.a < 0.05, "and goes away")
-	DirAccess.remove_absolute(Game.save_path); await _tap(_button("pause")); _true(FileAccess.file_exists(Game.save_path) and ui.get_node("Menu/Kept").text, "to pause saves too"); await _tap(ui.get_node("Menu/Buttons/Resume").get_global_rect().get_center()); await _wait(0.2)
+	DirAccess.remove_absolute(Game.save_path); await _tap(_button("pause")); _true(FileAccess.file_exists(Game.save_path), "to pause saves too"); await _tap(ui.get_node("Menu/Buttons/Resume").get_global_rect().get_center()); await _wait(0.2)
 
 ## The camera hole may be on either side, and changes sides when you turn the phone round.
 func _hole(ui: UI) -> void:
@@ -198,8 +198,9 @@ func _crafts(ui: UI) -> void:
 		for i in 20: if not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 
 ## The round buttons at the bottom that can be pressed just now.
-func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button: Array) -> String: return button[0]).filter(func(action: String) -> bool: return action not in ["pause", "notebook", "camera"])          # those are always there
+func _shown() -> Array: return main.get_node("Touch")._buttons().map(func(button: Array) -> String: return button[0]).filter(func(action: String) -> bool: return action not in ["pause", "tablet"])          # those are always there
 
+func _key(app: String) -> Vector2: return main.ui.tablet.keys.get_node(app).get_global_rect().get_center()
 func _button(action: String) -> Vector2: return main.get_node("Touch")._buttons().filter(func(button: Array) -> bool: return button[0] == action)[0][2]
 
 func _finger(index: int, down: bool, at: Vector2, how := "") -> void:

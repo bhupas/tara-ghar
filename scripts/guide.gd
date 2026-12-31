@@ -168,20 +168,25 @@ func face() -> void: ui.player.face(at)
 
 ## The small map: the same signs as on the large one. What is further away waits at the edge.
 func _draw_pins() -> void:
-	var rig := ui.player.rig; var from := Vector2(rig.global_position.x, rig.global_position.z); var middle := pins.size / 2.0; var turn := rig.rotation.y; var edge := middle - Vector2.ONE * 26.0
+	var all := around()
+	if "home" in all: draw_sign(pins, all.home, 17.0, HOUSE, GOLD, DARK)
+	if "bike" in all: draw_sign(pins, all.bike, 17.0, WHEELS, GOLD, DARK)
+	if "mark" in all: draw_sign(pins, all.mark, 15.0, PIN, Color(0.85, 0.28, 0.23), Color.WHITE)
+	if "goal" in all: pins.draw_circle(all.goal, 20.0, DARK, true, -1.0, true); shape(pins, all.goal, 21.0)
+	draw_you(pins, pins.size / 2.0, 0.0, 0.72)
+
+## Where on the small map the goal, your bicycle, your house and your mark are. What is further away waits at its edge.
+func around() -> Dictionary:
+	var rig := ui.player.rig; var from := Vector2(rig.global_position.x, rig.global_position.z); var middle := pins.size / 2.0; var turn := rig.rotation.y; var edge := middle - Vector2.ONE * 26.0; var all := {}
 	var spot := func(there: Vector3) -> Vector2:
 		var way := ((Vector2(there.x, there.z) - from) * ZOOM).rotated(turn); return middle + way * minf(1.0, minf(edge.x / maxf(absf(way.x), 0.1), edge.y / maxf(absf(way.y), 0.1)))
-	var bike := Bike.me.global_position if is_instance_valid(Bike.me) and ui.player.bike == null else Vector3.INF; var star: Vector2 = spot.call(goal) if goal != Vector3.INF else Vector2.INF; var wheel := Vector2.INF
+	var bike := Bike.me.global_position if is_instance_valid(Bike.me) and ui.player.bike == null else Vector3.INF; if goal != Vector3.INF: all.goal = spot.call(goal)
 	if bike != Vector3.INF:
-		wheel = apart(spot.call(bike), middle, 36.0); if star != Vector2.INF: wheel = apart(wheel, star, 36.0)
+		all.bike = apart(spot.call(bike), middle, 36.0); if "goal" in all: all.bike = apart(all.bike, all.goal, 36.0)
 	if not [bike, goal, ui.player.global_position].any(func(there: Vector3) -> bool: return there.distance_to(_home) < 40.0):
-		var roof := spot.call(_home) as Vector2; if star != Vector2.INF: roof = apart(roof, star, 36.0)
-		if wheel != Vector2.INF: roof = apart(roof, wheel, 38.0)
-		draw_sign(pins, roof, 17.0, HOUSE, GOLD, DARK)
-	if wheel != Vector2.INF: draw_sign(pins, wheel, 17.0, WHEELS, GOLD, DARK)
-	var mark: Array = Game.flags.get("mark", []); if mark: draw_sign(pins, spot.call(Vector3(mark[0], 0.0, mark[1])), 15.0, PIN, Color(0.85, 0.28, 0.23), Color.WHITE)
-	if star != Vector2.INF: pins.draw_circle(star, 20.0, DARK, true, -1.0, true); shape(pins, star, 21.0)
-	draw_you(pins, middle, 0.0, 0.72)
+		all.home = spot.call(_home); for other: String in ["goal", "bike"]: if other in all: all.home = apart(all.home, all[other], 38.0)
+	var mark: Array = Game.flags.get("mark", []); if mark: all.mark = spot.call(Vector3(mark[0], 0.0, mark[1]))
+	return all
 
 ## A round sign with a picture in it, on both maps.
 static func draw_sign(on: Control, at: Vector2, wide: float, picture: Texture2D, ink: Color, drawn: Color) -> void:

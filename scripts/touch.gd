@@ -54,7 +54,7 @@ func _show(now: bool) -> void:
 ## ponytail: on a computer with a touch screen the mouse gets no light either, once a finger was there.
 static func calm() -> void:
 	var look: Theme = load("res://art/theme.tres")
-	for kind in look.get_type_list(): if look.has_stylebox("hover", kind): look.set_stylebox("hover", kind, look.get_stylebox("normal", kind)); look.set_stylebox("hover_pressed", kind, look.get_stylebox("pressed", kind))
+	for kind in look.get_type_list(): if look.has_stylebox("hover", kind): look.set_stylebox("hover", kind, look.get_stylebox("normal", kind)); look.set_stylebox("hover_pressed", kind, look.get_stylebox("pressed", kind)); look.set_stylebox("focus", kind, StyleBoxEmpty.new())
 
 ## Room for the thumbs: the small map goes up, the words grow, and nothing hides behind the camera hole.
 func _dress() -> void:

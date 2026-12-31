@@ -21,7 +21,7 @@ var _moves: Tween
 
 func _ready() -> void:
 	room.resized.connect(_fit); _fit(); screen.get_node("Bar/Row/Title").draw.connect(_stripes); body.position.y = room.size.y - 2.0; body.modulate.a = 0.01; body.show()
-	for key: Button in keys.get_children(): key.pressed.connect(func() -> void: Sound.play("switch"); open(key.name.to_lower()))
+	for key: Button in keys.get_children(): key.pressed.connect(func() -> void: Sound.play("switch"); open(key.name.to_lower()); _light())
 	$Room/Body/Away.pressed.connect(func() -> void: Sound.play("switch"); away())
 	for i in 3: await get_tree().process_frame          # its shaders are built behind the black of the beginning, not when you first lift it
 	body.modulate.a = 1.0; if not up: body.hide(); room.hide()
@@ -56,11 +56,14 @@ func show_app(which: String) -> void:
 	var live := which == "camera"; screen.get_node("Back").visible = not live; screen.get_node("Bar").visible = not live; $Room/Dim.visible = not live
 	look.set_shader_parameter("glass", 0.0 if live else 1.0); body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if live else Control.MOUSE_BEHAVIOR_INHERITED          # with the camera the mouse turns your head
 	for key: Button in keys.get_children():
-		var its := key.name.to_lower(); key.visible = has(its); key.set_pressed_no_signal(its == which); key.focus_mode = Control.FOCUS_NONE if live else Control.FOCUS_ALL
-	_tell(); screen.get_node("Bar/Row/Title").queue_redraw(); screen.modulate = Color.WHITE if live else Color(0.80, 0.74, 0.72).lerp(Color.WHITE, _day()); var page: Control = screen.get_node(which.capitalize()); if page.has_method("fill"): page.fill()
+		var its := key.name.to_lower(); key.visible = has(its); key.focus_mode = Control.FOCUS_NONE if live else Control.FOCUS_ALL
+	_light(); _tell(); screen.get_node("Bar/Row/Title").queue_redraw(); screen.modulate = Color.WHITE if live else Color(0.80, 0.74, 0.72).lerp(Color.WHITE, _day()); var page: Control = screen.get_node(which.capitalize()); if page.has_method("fill"): page.fill()
 	if not new or live: page.modulate.a = 1.0; page.position.x = 0.0; return
 	page.modulate.a = 0.0; page.position.x = 48.0; var tween := create_tween().set_parallel(); tween.tween_property(page, "modulate:a", 1.0, 0.2); tween.tween_property(page, "position:x", 0.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if which != "gallery": (keys.get_node(which.capitalize()) as Button).grab_focus()
+
+## The key of the open app is lit, and no other. On the swing and under the wing there is only the camera.
+func _light() -> void: keys.modulate.a = 1.0 if browses() else 0.35; for key: Button in keys.get_children(): key.set_pressed_no_signal(key.name.to_lower() == app)
 
 ## The next app, for a key or a controller.
 func turn() -> void:
@@ -105,7 +108,8 @@ func _process(delta: float) -> void:
 ## Where a finger finds what is on the tablet while the camera is up: [action, "", middle, radius], as in touch.gd.
 func touches() -> Array:
 	var spot := func(what: String, on: Control) -> Array: var its := on.get_global_rect(); return [what, "", its.get_center(), minf(its.size.x, its.size.y) / 2.0]
-	return [spot.call("camera_away", $Room/Body/Away), spot.call("camera_shoot", camera.get_node("Shutter"))] + ([spot.call("app_gallery", camera.get_node("Last"))] if Photos.newest() else []) \
+	var tools := [spot.call("camera_away", $Room/Body/Away), spot.call("camera_shoot", camera.get_node("Shutter"))]; if not browses(): return tools
+	return tools + ([spot.call("app_gallery", camera.get_node("Last"))] if Photos.newest() else []) \
 		+ keys.get_children().filter(func(key: Button) -> bool: return key.visible and key.name != "Camera").map(func(key: Button) -> Array: return spot.call("app_" + key.name.to_lower(), key))
 
 # ---- small parts the apps are made of

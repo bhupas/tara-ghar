@@ -41,22 +41,19 @@ func _ready() -> void:
 	var out: Vector3 = (door.global_position - UI.place("tara_ghar")) * Vector3(1, 0, 1); var yard := door.global_position + out.normalized() * 9.0
 	main.player.put(Vector3(yard.x, Ground.height(yard.x, yard.z) + 0.3, yard.z), 0.0); main.player.yaw = atan2(out.x, out.z)
 	await _wait(3.0); await _picture("start4")
-	await _press("notebook"); await _wait(0.5)
-	var map: Control = main.ui.get_node("Book/Page/Map"); var note: Label = main.ui.get_node("Book/Page/Note")
-	var cup: Vector2 = map.get_global_rect().position + main.ui.things().filter(func(thing: Dictionary) -> bool: return "tea shop" in thing.words)[0].drawn          # its picture: that is what one sees and clicks
-	await _click(cup + Vector2(5, 3))
-	await _picture("start5")
-	if not Game.flags.get("mark") or Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(Vector2(UI.place("tea").x, UI.place("tea").z)) > 1.0: return _end(false, "a click on the tea shop does not mark it: " + note.text)
-	var said := note.text; await _click(cup)
-	if Game.flags.get("mark"): return _end(false, "a second click does not take the mark away")
-	await _click(map.get_global_rect().position + map.size * 0.3); await _click(Vector2(12, 500))
-	if main.ui.mode != "play": return _end(false, "a click beside the book does not close it")
+	await _press("notebook"); await _wait(0.8); var tablet := main.ui.tablet; var map: Control = tablet.screen.get_node("Map"); map._press("Things", true); map.fly(Vector2.ZERO, 1.2); await _wait(1.5)
+	var shop := Vector2(UI.place("tea").x, UI.place("tea").z); await _click(map.get_global_transform() * map.on_glass(shop) + Vector2(5, 3)); await _picture("start5")
+	if map.chosen.get("id") != "tea": return _end(false, "a click on the tea shop does not open its card: %s" % [map.chosen])
+	var way: Button = map.get_node("Card/Rows/Buttons/Way"); await _click(way.get_global_rect().get_center())
+	if not Game.flags.get("mark") or Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(shop) > 1.0: return _end(false, "Show me the way does not mark it")
+	await _click(way.get_global_rect().get_center()); if Game.flags.get("mark"): return _end(false, "a second click does not take the mark away")
+	await _click(way.get_global_rect().get_center()); await _click(tablet.get_node("Room/Body/Away").get_global_rect().get_center())
+	if main.ui.mode != "play": return _end(false, "the cross does not put the tablet away")
 	await _wait(1.0); await _picture("start6")
-	_end(main.ui.get_node("Hud/Minimap/Mark").visible, "rode %.0f m; %s" % [gone, said])
+	_end("mark" in main.ui.get_node("Hud/Guide").around(), "rode %.0f m; %s" % [gone, map.get_node("Card/Rows/Head/Name").text])
 
 func _click(at: Vector2) -> void:
-	var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = at; e.global_position = at
-	get_viewport().push_input(e, true); await _wait(0.2)
+	for down: bool in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = down; e.position = at; e.global_position = at; get_viewport().push_input(e, true); await _wait(0.1)
 
 func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout
 

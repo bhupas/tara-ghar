@@ -29,7 +29,7 @@ func test_everything_written_down_exists() -> void:
 		check(what in goods and Farm.worth(what) > parts, "%s is worth more than what is in it (%d)" % [what, parts]); check(data.makes[what].maker in data.makers, what + " is made somewhere")
 	for wish: Dictionary in data.orders: check(wish.item in goods and wish.who in Story.names, "%s wishes for %s" % [wish.who, wish.item])
 	for kind: String in data.animals: check(data.animals[kind].item in goods and kind in Market.goods.animals and data.animals[kind].names.size() > Market.goods.animals[kind].most, "%s has names, a price and something to give" % kind)
-	for crop: String in data.crops: check(crop in goods and "seed_" + crop in Market.goods.buy and data.crops[crop].seasons.all(func(s: String) -> bool: return s in data.words.seasons), crop + " can be bought and sold")
+	for crop: String in data.crops: check(crop in goods and "seed_" + crop in Market.goods.buy and data.crops[crop].seasons.all(func(s: String) -> bool: return s in Tablet.words.season), crop + " can be bought and sold")
 	for tool: String in data.tools: check("tool_" + tool in Market.goods.farm, tool + " is for sale")
 
 func test_everything_has_a_picture() -> void:
