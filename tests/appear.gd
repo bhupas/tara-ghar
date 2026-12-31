@@ -21,7 +21,7 @@ func _ready() -> void:
 	main.ui.mode = "play"; main.ui.visible = false
 	Game.lamps = range(1, 60); Game.day = 9; Game.set_flag("season", o.season); Game.flags.story_sky = ["clear", 9]; Game.weather = "clear"; Game.hour = 11.0; Game.loaded.emit()
 	var camera := Camera3D.new(); camera.fov = 70.0; camera.far = 4000.0; add_child(camera); camera.make_current()
-	for what: String in ["People", "Player", "Bike", "World/Water", "Moments"]: main.get_node(what).visible = false          # they move by themselves
+	for what: String in ["People", "Player", "Bike", "World/Water", "World/Butterflies", "Moments"]: main.get_node(what).visible = false          # they move by themselves
 	var bad := 0; var places := []
 	for road: Array in Ground.world.roads.values():
 		for i in range(4, road.size() - 6, maxi(road.size() / 6, 1)): places.append([road, i])
