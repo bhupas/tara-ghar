@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept()
+	await _pins(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -134,3 +134,11 @@ func _kept() -> void:
 	Game.take("radish"); var said: String = toasts.get_child(-1).text; _true(said == "-1 radish", "one radish less is one less, not '%s'" % said)
 	Story.run(Story.rule("kitchen_hearth").do); await _wait(1.2); var half := Game.now(); _true(half.items.rice == 1 or Game.has_flag("cooked"), "the rice is not gone before the dinner is there")
 	_true(player.frozen, "and you stay with the pot"); await _wait(3.0); _true(Game.has_flag("cooked") and Game.count("rice") == 0 and Game.count("lentils") == 0 and not player.frozen, "then it is eaten (%s, frozen %s)" % [Game.items, player.frozen])
+
+## A scene may put you on a seat. When it is over you stand up and walk away, also if the game was closed meanwhile.
+func _seats() -> void:
+	for id: String in ["star_seat", "front_step", "star_view"]:
+		main.get_node("Moments")._seat(id, Vector3.ZERO); await _wait(0.3); var there := player.global_position; player.stand_up(true); await _wait(0.5); var most := 0.0
+		for i in 8:
+			player.put(there, i * PI / 4.0); await _wait(0.3); var from := player.global_position; Input.action_press("forward"); await _wait(1.0); Input.action_release("forward"); most = maxf(most, _flat(from, player.global_position))
+		_true(most > 0.9 and absf(player.global_position.y - there.y) < 3.0, "from %s you can walk away (%.1f m in a second)" % [id, most])
