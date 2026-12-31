@@ -12,6 +12,7 @@ bash tools/test.sh
 code=$(($(sed -n 's/^version.code=//p' export_presets.cfg) + 1))          # a phone refuses a lower number than it has
 sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"$1\"/" project.godot
 bash tools/export.sh windows; bash tools/export.sh android
+unzip -l build/TaraGhar.apk | grep "lib/arm64-v8a/libgodot_android.so" > /dev/null || { echo "This is not for phones (0.26 and 0.27 were built for the emulator: \"App not installed\"). Set architectures/arm64-v8a=true in export_presets.cfg."; exit 1; }
 git commit -qam "chore: version $1"          # after the export: that also writes down which files stay out
 rm -f build/TaraGhar-Windows.zip; (cd build && /c/Windows/System32/tar.exe -a -cf TaraGhar-Windows.zip TaraGhar)
 git push origin HEAD:main
