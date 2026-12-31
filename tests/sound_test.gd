@@ -1,7 +1,9 @@
 extends Node
 ## Tests for everything you hear. Run: "$GODOT" --headless --path . res://tests/sound_test.tscn
 
-const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock bus_horn machine_turn machine_done job_done sheep sheep_bell crow_many kite_wind kite_string swing_creak rice_plant honey coal glass_wipe cloth splash_colour crowd_happy bowls thunder_near cat_answer cat_eats hand_bell"
+const NAMES := "door_creak door_fall door_open door_close door shutter stove_door match fire_whoosh log_pick log_drop paper page book cat_mew purr bell_bike hop land brake pour_tea cup kettle chop sizzle stir dig plant water_plants pick_crop stone_set lamp_on lamp_off tap drawer switch sit stand dog_bark dog_pant chicken goat cow duck crow robot_squeak robot_beep robot_sad hammer notebook sleep wake coin thunder_far temple_bell star_chime coins scales sweep water_pot hoe knock bus_horn machine_turn machine_done job_done sheep sheep_bell crow_many kite_wind kite_string swing_creak rice_plant honey coal glass_wipe cloth splash_colour crowd_happy bowls thunder_near cat_answer cat_eats hand_bell " + SMALL
+## What answers the small things you do, and what is heard beside the road.
+const SMALL := "voice_man voice_woman voice_child got fond tick press plank bike_stand dog_happy milk snip wings chirp wash kids"
 const SURFACES := ["grass", "leaves", "dirt", "gravel", "stone", "mud", "snow", "water", "wood"]
 const MOODS := ["arrival", "house_dark", "home", "village", "forest", "rain", "night", "kitler", "market",
 	"race", "holi", "monsoon", "dashain", "high_pass", "last_lamp", "he_comes", "tihar", "the_end"]
@@ -362,6 +364,72 @@ func test_small_things_of_the_year() -> void:
 	check(heard("hand_bell", 20.0, Vector3(-120, 60, 60)) == 0, "no bells before the night of Lakshmi")
 	Game.flags.tihar_night = true
 	check(heard("hand_bell", 20.0, Vector3(-120, 60, 60)) > 1, "then from every house")
+
+## The loudest 0.4 seconds of a sound as it is played, in dB. Not how loud the ear finds it: only to compare.
+func loudest(id: String) -> float:
+	var most := -99.0; var all: AudioStreamRandomizer = sound._shots[id]
+	for i in all.streams_count:
+		var stream := all.get_stream(i)
+		for part in ceili(stream.get_length() / 0.2): most = maxf(most, level(samples(stream, part * 0.2, 0.4)))
+	return most
+
+func test_small_sounds_stay_small() -> void:
+	var hands := minf(loudest("page"), loudest("cup"))
+	for id in SMALL.split(" "):
+		if id not in ["wash", "kids"]: check(loudest(id) < hands - 2.0, "%s: %.1f dB, a page or a cup: %.1f" % [id, loudest(id), hands])          # those two are far away and get quieter in _maybe
+
+func test_many_at_once_are_one() -> void:
+	var before := sound.get_child_count()
+	for i in 5: sound.play("got")
+	check(sound.get_child_count() == before + 1, "five presents in one moment: one sound")
+	await get_tree().create_timer(0.2).timeout
+	sound.play("got")
+	check(sound.get_child_count() >= before + 1 and sound.get_child(-1).playing, "and the next one is heard again")
+
+func test_everybody_has_a_voice() -> void:
+	for who: String in Day.people: check(who == "kanchha" or who in sound.VOICES, who + " has a voice")
+	for who: String in Story.names: check(who in ["note", "you", "kanchha", "market", "voice"] or who in sound.VOICES, who + " has a voice")
+	for who: String in sound.VOICES: check(sound._shots.has("voice_" + sound.VOICES[who][0]) and (sound.VOICES[who][0] == "child" or not Day.people.get(who, {}).get("child", false)), who + " sounds as old as they are")
+	check(sound.VOICES.hajurba[1] < sound.VOICES.rajan[1], "an old man is lower than a young one")
+	var before := sound.get_child_count()
+	for who: String in ["note", "you", "kanchha"]: sound.speak(who)
+	check(sound.get_child_count() == before, "nobody hums the words nobody says")
+	sound.speak("hajurba"); sound.speak("hajurba")
+	check(sound.get_child_count() == before + 1 and is_equal_approx(sound.get_child(-1).pitch_scale, sound.VOICES.hajurba[1]), "one line, one voice, as high as his")
+	sound.speak("asha", Vector3(331, 82, 110))
+	check(sound.get_child(-1) is AudioStreamPlayer3D and sound.get_child(-1).global_position == Vector3(331, 82, 110), "it comes from where she stands")
+
+func test_planks_of_a_bridge() -> void:
+	var before := sound.get_child_count()
+	for i in 60: sound.bike(4.0, "dirt")
+	check(sound.get_child_count() == before, "no planks on a road")
+	for i in 60: sound.bike(4.0, "wood")
+	check(sound.get_child_count() > before, "a bridge has some")
+
+func test_places_by_the_road() -> void:
+	seed(7)
+	var spot := func(kind: String) -> Vector3:
+		for place: Dictionary in sound.BESIDE: if place.kind == kind: return Ground.on(place.x, place.z) + Vector3.UP * 1.6
+		return Vector3.INF
+	Game.hour = 12.0
+	check(heard("sheep_bell", 60.0, spot.call("goats")) > 2, "small bells at a goat pen")
+	check(heard("wash", 90.0, spot.call("farm")) > 0, "washing at a farm")
+	Game.hour = 23.0
+	check(heard("sheep_bell", 60.0, spot.call("goats")) == 0 and heard("wash", 60.0, spot.call("farm")) == 0, "at night they sleep")
+	var strong := func(id: String, at: Vector3) -> float: camera.position = at; wait(3.0); return strength(id)
+	Game.hour = 12.0
+	check(strong.call("bees", spot.call("hives")) > 0.1, "bees at the hives")
+	Game.hour = 23.0; check(strong.call("bees", spot.call("hives")) == 0.0, "but not at night")
+	Game.hour = 12.0; Game.flags.season = "winter"; check(strong.call("bees", spot.call("hives")) == 0.0, "nor in winter")
+	check(strong.call("flags", spot.call("shrine")) > 0.1 and strong.call("flags", Vector3(330, 82, 110)) == 0.0, "flags flutter at a shrine, not in the yard")
+	check(strong.call("leaves", spot.call("rest")) > 0.1, "leaves over a resting place")
+
+func test_school() -> void:
+	seed(3)
+	var school := Vector3.ZERO
+	for home: Dictionary in Ground.world.homes: if home.id == "school": school = Vector3(home.x, home.y, home.z)
+	Game.hour = 10.0; check(heard("kids", 90.0, school + Vector3(60, 0, 0)) > 0, "children at school")
+	Game.hour = 20.0; check(heard("kids", 90.0, school + Vector3(60, 0, 0)) == 0, "who are at home in the evening")
 
 func test_buses() -> void:
 	for bus: String in ["Master", "Music", "World", "Effects"]:

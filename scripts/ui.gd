@@ -102,13 +102,13 @@ func _input(event: InputEvent) -> void:
 		elif player.aim is Decor.Piece: Decor.me.move(player.aim)
 		else: Bed.other_seed(); Sound.play("paper")
 	elif event.is_action_pressed("minimap") and mode == "play":
-		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply()
+		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply(); Sound.play("tick")
 	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
 	elif mode == "letter" and _since > 1.0 and event.is_action_pressed("use"):
-		closed.emit()
+		Sound.play("page"); closed.emit()
 	elif mode == "talk" and event.is_action_pressed("use"): _next()
 	elif mode == "talk" and answers.get_child_count() and (event.is_action_pressed("forward") or event.is_action_pressed("back")):
-		_choose(_chosen + (1 if event.is_action_pressed("back") else -1))
+		_choose(_chosen + (1 if event.is_action_pressed("back") else -1)); Sound.play("tick")
 	else: return
 	get_viewport().set_input_as_handled()
 
@@ -167,6 +167,7 @@ func _show_line() -> void:
 		_choose(0)
 
 func _write(said: Array) -> void:
+	Sound.speak(said[0])
 	$Talk/Speaker.text = Story.names.get(said[0], "")
 	line.text = said[1]
 	line.modulate = Color(0.86, 0.84, 0.95) if said[0] == "note" else Color.WHITE
@@ -185,7 +186,9 @@ func _next() -> void:
 	if _since < 0.15: return
 	if line.visible_ratio < 1.0: line.visible_ratio = 1.0
 	elif _lines.size(): _show_line()
-	else: Story.finish_talk(_chosen if answers.get_child_count() else -1)
+	else:
+		if answers.get_child_count(): Sound.play("press")
+		Story.finish_talk(_chosen if answers.get_child_count() else -1)
 
 # ---- notebook, map, small notes
 
@@ -474,6 +477,7 @@ var _had := {}
 func _on_item(item: String, count: int) -> void:
 	var change: int = count - _had.get(item, 0)
 	_had[item] = count
+	if change > 0 and item != "rupees": Sound.play("got")          # coins have a sound of their own
 	if change and mode != "menu" and item != "decor_" + Decor.held and (change > 0 or not item.begins_with("seed_")): toast("%+d %s" % [change, _nice(item, absi(change))])
 
 ## Many lamps may be lit in one night: they are counted once.
@@ -504,7 +508,7 @@ func fade(dark: float, seconds: float) -> void:
 @onready var _free_house: String = $Letter/Sheet/Words.text
 ## The letter of the beginning, or another one with words of its own.
 func show_letter(words := "", then := "Go and see") -> void:
-	mode = "letter"
+	mode = "letter"; Sound.play("paper")
 	$Letter/Sheet/Words.text = words if words else _free_house; $Letter/Sheet/Words.label_settings.font_size = 36 if words else 44
 	_since = 0.0
 	$Letter.modulate.a = 0.0

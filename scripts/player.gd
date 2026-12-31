@@ -268,7 +268,7 @@ func ring() -> void: Sound.play("bell_bike", null); get_tree().call_group("villa
 
 func get_on(b: Bike) -> void:
 	bike = b
-	b.rider = self
+	b.rider = self; Sound.play("bike_stand")
 	yaw = 0.0
 	pitch = -0.12
 	$Shape.disabled = true
@@ -277,7 +277,7 @@ func get_off() -> void:
 	var b := bike
 	yaw = b.rotation.y + yaw
 	bike = null
-	b.rider = null
+	b.rider = null; Sound.play("bike_stand")
 	$Shape.disabled = false
 	for side: float in [-0.8, 0.8, 0.0]:
 		var spot := b.global_transform * Vector3(side, 0.15, 0.2)

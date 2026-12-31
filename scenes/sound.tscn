@@ -13,6 +13,8 @@
 [ext_resource type="AudioStream" uid="uid://dm6ps2cc8n00s" path="res://audio/loop/falls.ogg" id="falls"]
 [ext_resource type="AudioStream" uid="uid://bjxh005q7daet" path="res://audio/loop/market.ogg" id="market"]
 [ext_resource type="AudioStream" uid="uid://ccf6akne123e7" path="res://audio/loop/feast.ogg" id="feast"]
+[ext_resource type="AudioStream" uid="uid://4v0dyqionngf" path="res://audio/loop/bees.ogg" id="bees"]
+[ext_resource type="AudioStream" uid="uid://ck1jf6wwmn0mw" path="res://audio/loop/kite_flutter.ogg" id="kite_flutter"]
 [ext_resource type="AudioStream" uid="uid://ct0xl7ctk00ij" path="res://audio/loop/tyre_dirt.ogg" id="tyre_dirt"]
 [ext_resource type="AudioStream" uid="uid://briwrhfwfn4fn" path="res://audio/loop/tyre_gravel.ogg" id="tyre_gravel"]
 [ext_resource type="AudioStream" uid="uid://jlib3tu1xhci" path="res://audio/loop/tyre_stone.ogg" id="tyre_stone"]
@@ -112,6 +114,31 @@ volume_db = -80.0
 unit_size = 16.0
 max_db = 0.0
 max_distance = 400.0
+bus = &"Outside"
+
+[node name="bees" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("bees")
+volume_db = -80.0
+unit_size = 2.5
+max_db = 0.0
+max_distance = 45.0
+bus = &"Outside"
+
+[node name="flags" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("kite_flutter")
+volume_db = -80.0
+unit_size = 4.0
+max_db = 0.0
+pitch_scale = 0.75
+max_distance = 80.0
+bus = &"Outside"
+
+[node name="leaves" type="AudioStreamPlayer3D" parent="Places"]
+stream = ExtResource("trees")
+volume_db = -80.0
+unit_size = 5.0
+max_db = 0.0
+max_distance = 80.0
 bus = &"Outside"
 
 [node name="Bike" type="Node" parent="."]

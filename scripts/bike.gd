@@ -86,6 +86,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = 3.4 + minf(speed, 8.0) * 0.08
 			grounded = false
 			Sound.play("hop", null, -9.0)
+		if rider and speed > 2.0 and Input.is_action_just_pressed("back"): Sound.play("brake", null, -13.0)
 	if rider and Ground.water_depth(here.x + ahead.x, here.z + ahead.z) > 0.6 and under != "wood" and speed > 0.0:
 		speed = 0.0
 	speed = clampf(speed, -1.2, 6.5)

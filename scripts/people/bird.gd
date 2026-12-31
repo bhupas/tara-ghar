@@ -46,6 +46,7 @@ func live(delta: float) -> void:
 		var out := (home - player.global_position).normalized().rotated(Vector3.UP, randf_range(-0.8, 0.8))
 		away = home + Vector3(out.x, 0, out.z).normalized() * 42.0 + Vector3.UP * randf_range(13.0, 20.0)
 		_from = global_position; flying = true
+		if far < shy: Sound.play("wings", global_position)
 	elif flying and air >= 1.0 and far > shy + 10.0 and not night: flying = false
 	var before := global_position
 	air = move_toward(air, 1.0 if flying else 0.0, delta / 5.0)
@@ -70,6 +71,7 @@ func _peck(delta: float) -> void:
 	_wait -= delta
 	if _wait < 0.0:
 		_wait = randf_range(0.5, 2.8)
+		if randf() < 0.1 and name.begins_with("Sparrow"): Sound.play("chirp", global_position, -3.0)
 		if randf() < 0.6:
 			_from = global_position
 			var spot := home + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * roams

@@ -50,6 +50,7 @@ class Care extends Interactable:
 			"stroke": p.stroked = Game.day; p.love += 1; beast.enjoy(); beast.glad(6); Game.set_flag("stroked")
 			"eat": p.fed = Game.day; p.love += 1; beast.eat(); beast.glad(3); Game.take(_food()); Game.set_flag("fed_animal")
 			"take": p.gave = Game.day; loud = 0.0; Game.give(beast.gives.item, int(beast.gives.amount) + int(p.fed == Game.day) + int(p.love >= 10) + int(p.love >= 24))
+		if _next: Sound.play({"stroke": "fond", "eat": "cat_eats", "milk": "milk", "wool": "snip"}.get(_next if _next != "take" else beast.gives.item, "got"), global_position)
 		if _next: Sound.play(beast.gives.sound, global_position, loud); get_tree().call_group("hands", "act", {"stroke": "stroke", "eat": "feed"}.get(_next, "pull" if beast.gives.item == "milk" else "pick"))
 		look(); super()
 var care: Care

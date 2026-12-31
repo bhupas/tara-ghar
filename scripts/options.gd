@@ -26,18 +26,18 @@ func _ready() -> void:
 		var words := Label.new(); words.text = "Turning speed" if Touch.on and key == "look" else row[0]; words.theme_type_variation = "Plain"; words.size_flags_horizontal = SIZE_EXPAND_FILL; line.add_child(words)
 		if row.size() == 5:
 			var slider := HSlider.new(); slider.name = "Slider"; slider.min_value = row[3]; slider.max_value = row[4]; slider.step = (row[4] - row[3]) / 20.0; slider.value = Settings.values[key]
-			slider.custom_minimum_size.x = WIDE; slider.size_flags_vertical = SIZE_FILL; slider.value_changed.connect(func(v: float) -> void: Settings.put(key, v, get_tree())); line.add_child(slider)
+			slider.custom_minimum_size.x = WIDE; slider.size_flags_vertical = SIZE_FILL; slider.value_changed.connect(func(v: float) -> void: Settings.put(key, v, get_tree()); Sound.play("tick")); line.add_child(slider)
 			if key == "Music": _with_switch(slider)
 		elif key == "vibration": _switch(line, Settings.values[key], func(yes: bool) -> void: Settings.put(key, yes, get_tree()); Touch.buzz(60, 0.6))
 		else:
 			var parts := HBoxContainer.new(); parts.name = "Parts"; parts.add_theme_constant_override("separation", 10); parts.custom_minimum_size.x = WIDE; line.add_child(parts); var one_of := ButtonGroup.new()
 			for i in 3:
 				var part := Button.new(); part.text = ["Fast", "Normal", "Beautiful"][i]; part.theme_type_variation = "Part"; part.toggle_mode = true; part.button_group = one_of; part.size_flags_horizontal = SIZE_EXPAND_FILL; part.size_flags_vertical = SIZE_SHRINK_CENTER
-				part.custom_minimum_size = Vector2(142, 100 if Touch.on else 62); part.button_pressed = Settings.values[key] == i; part.pressed.connect(func() -> void: Settings.put(key, i, get_tree())); parts.add_child(part)
+				part.custom_minimum_size = Vector2(142, 100 if Touch.on else 62); part.button_pressed = Settings.values[key] == i; part.pressed.connect(func() -> void: Settings.put(key, i, get_tree()); Sound.play("press")); parts.add_child(part)
 			visibility_changed.connect(func() -> void: (parts.get_child(Settings.values[key]) as Button).button_pressed = true)          # the game may have chosen since
 
 func _switch(line: HBoxContainer, now: bool, does: Callable) -> Switch:
-	var one := Switch.new(); one.name = "Switch"; one.button_pressed = now; one.toggled.connect(does); line.add_child(one)
+	var one := Switch.new(); one.name = "Switch"; one.button_pressed = now; one.toggled.connect(does); one.pressed.connect(func() -> void: Sound.play("press")); line.add_child(one)
 	return one
 
 ## Beside the slider. Off is nothing but a volume of 0.

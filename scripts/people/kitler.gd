@@ -217,6 +217,7 @@ func _attention(_delta: float) -> void:
 		look_at_point = player.global_position + Vector3(0, 1.6, 0)
 		_until = clock + randf_range(2.2, 4.0)
 		if randf() < 0.5: slow_blink()
+		if randf() < 0.15 and Game.has_flag("he_is_home") and player.global_position.distance_to(global_position) < 5.0: Sound.play("cat_mew", global_position, -12.0)          # he has an opinion, now that this is his house
 	else:
 		look_at_point = global_transform * Vector3(randf_range(-3, 3), randf_range(-0.3, 0.8), -2.0) if randf() < 0.7 else null
 		_until = clock + randf_range(5.0, 11.0)

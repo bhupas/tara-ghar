@@ -7,7 +7,21 @@ const REACH := {"dog_bark": 14.0, "rooster": 22.0, "goat": 10.0, "cow": 14.0, "c
 	"cuckoo": 30.0, "frog": 7.0, "chicken": 6.0, "duck": 7.0, "hammer": 9.0, "forge": 26.0, "voices": 8.0, "pots": 7.0,
 	"door_fall": 12.0, "bell_bike": 9.0, "temple_bell": 120.0, "thunder_far": 120.0, "thunder_near": 120.0, "bus_horn": 40.0, "bus": 12.0,
 	"sheep": 12.0, "sheep_bell": 8.0, "crow_many": 25.0, "cat_answer": 30.0, "crowd_happy": 12.0, "splash_colour": 7.0, "machine_turn": 7.0, "machine_done": 12.0,
-	"swing_creak": 6.0, "kite_wind": 8.0, "kite_flutter": 14.0, "hand_bell": 20.0}
+	"swing_creak": 6.0, "kite_wind": 8.0, "kite_flutter": 14.0, "hand_bell": 20.0, "kids": 20.0, "wash": 5.0, "chirp": 5.0,
+	"kettle": 3.0, "pour_tea": 2.5, "log_drop": 6.0, "sweep": 3.0, "hoe": 3.0}
+## Milliseconds before one of these is heard again: five presents in one moment are one small sound, and nobody talks over themselves.
+const GAPS := {"got": 120, "tick": 60, "plank": 90, "wings": 250, "fond": 400, "voice_man": 900, "voice_woman": 900, "voice_child": 900}
+## Nobody speaks words here. Whoever says something hums a little: whose voice it is, and how high (1: as it was made).
+const VOICES := {"hajurba": ["man", 0.84], "bir": ["man", 0.9], "hari": ["man", 1.0], "gopal": ["man", 0.95], "ram": ["man", 0.92], "rajan": ["man", 1.16], "lal": ["man", 0.88], "tashi": ["man", 1.04],
+	"bhupas": ["man", 1.1], "homecomer": ["man", 1.08], "terracer": ["man", 0.94], "farmer": ["man", 0.97], "buyer": ["man", 1.06], "seedman": ["man", 0.9], "herder": ["man", 1.0], "fruiterer": ["woman", 0.9],
+	"cook": ["woman", 0.88], "trader": ["man", 0.96], "idler": ["man", 1.03], "porter": ["woman", 1.0], "kiran": ["man", 1.12], "pasang": ["man", 1.0], "sandeep": ["child", 0.86], "suman": ["child", 0.84], "sagar": ["child", 0.88],
+	"maya": ["woman", 0.96], "suntali": ["woman", 1.05], "dolma": ["woman", 0.86], "sarita": ["woman", 1.0], "kamala": ["woman", 0.84], "anju": ["woman", 1.12], "aunt": ["woman", 0.92], "basketwoman": ["woman", 1.02],
+	"carrier": ["woman", 1.0], "waterwoman": ["woman", 1.08], "grandmother": ["woman", 0.82], "clothier": ["woman", 0.98], "potwoman": ["woman", 0.94], "shopper": ["woman", 1.1], "nirmala": ["woman", 1.04], "sunita": ["woman", 1.12],
+	"asha": ["child", 1.0], "nima": ["child", 0.92], "pema": ["child", 1.08], "sanu": ["child", 1.16], "boy": ["child", 0.96], "girl": ["child", 1.12]}
+## The farms, pens and resting places along the roads, and what is heard at each by day: about once in so many seconds.
+static var BESIDE: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/roadside.json"))
+const AT_WORK := {"goats": {"goat": 25, "sheep_bell": 7}, "buffalo": {"cow": 60, "cow_bell": 10}, "farm": {"wash": 16, "pots": 30}, "wood": {"log_drop": 30}, "harvest": {"basket": 9, "sweep": 11},
+	"garden": {"chirp": 9}, "orchard": {"chirp": 6}, "rest": {"chirp": 7}, "hives": {"chirp": 14}, "shrine": {"chirp": 14}}
 const TYRES := {"dirt": "tyre_dirt", "gravel": "tyre_gravel", "stone": "tyre_stone", "wood": "tyre_stone", "grass": "tyre_grass",
 	"leaves": "tyre_grass", "snow": "tyre_grass", "mud": "tyre_wet", "water": "tyre_wet"}
 ## Seconds from silence to full strength, by the branch of the scene. Loops from loop(): half a second.
@@ -15,7 +29,7 @@ const FADES := {"Weather": 3.0, "Roof": 0.4, "Places": 1.0, "Bike": 0.2, "Kitler
 const STORY_MOODS := ["arrival", "house_dark", "kitler"]   ## these come back until the story moves on; after all others the music follows place, season, weather and hour
 ## What a season does to the voices of the valley. Autumn, and what is not named: 1.
 const YEAR := {
-	"winter": {"birds_dawn": 0.4, "birds_day": 0.4, "insects": 0.0, "crickets": 0.15, "river": 0.7, "stream": 0.6, "falls": 0.8},
+	"winter": {"birds_dawn": 0.4, "birds_day": 0.4, "insects": 0.0, "bees": 0.0, "crickets": 0.15, "river": 0.7, "stream": 0.6, "falls": 0.8},
 	"spring": {"birds_dawn": 1.4, "birds_day": 1.5, "insects": 0.6, "crickets": 0.7},
 	"monsoon": {"insects": 1.4, "crickets": 1.2, "river": 1.6, "stream": 1.8, "falls": 1.5},
 	"dashain": {"stream": 1.3, "river": 1.2}}
@@ -40,9 +54,13 @@ var _ride := {}
 var _ride_left := 0.0
 var _purr := 0.0
 var _purr_left := 0.0
-var _water := {"river": PackedVector3Array(), "stream": PackedVector3Array(), "falls": PackedVector3Array()}   ## pairs of points
+var _along := {"river": PackedVector3Array(), "stream": PackedVector3Array(), "falls": PackedVector3Array(), "bees": PackedVector3Array(), "flags": PackedVector3Array(), "leaves": PackedVector3Array()}   ## where a loop is heard, pairs of points: from here to there, or twice the same spot
+var _last := {}               ## name: when it was last heard, for GAPS
+var _rolled := 0.0            ## metres since the last plank of a bridge
 var _homes: Array[Vector3] = []
 var _forge: Vector3
+var _tea: Vector3
+var _school: Vector3
 var _mood := ""
 var _song := ""               ## the piece that plays or played last
 var _now := false             ## a new mood does not wait for the rest to end
@@ -56,7 +74,16 @@ func _ready() -> void:
 	for stream: Array in Ground.world.streams: _find_water(stream, "stream")
 	for home: Dictionary in Ground.world.homes:
 		if home.id == "forge": _forge = _spot(home)
+		if home.id == "tea": _tea = _spot(home)
+		if home.id == "school": _school = _spot(home)
 		if not home.id.begins_with("empty"): _homes.append(_spot(home))
+	for place: Dictionary in BESIDE:
+		if place.kind == "farm": _homes.append(_beside(place))
+		var id: String = {"hives": "bees", "shrine": "flags", "rest": "leaves"}.get(place.kind, "")
+		if id: _along[id].append_array([_beside(place), _beside(place)])
+	for id: String in ["prayer_flags", "pass", "roadside_chautari"]: _along.flags.append_array([_place(id), _place(id)])
+	for id: String in ["chautari", "swing_tree", "walnut_tree", "roadside_chautari"]: _along.leaves.append_array([_place(id), _place(id)])
+	_along.bees.append_array([_place("honey_hut"), _place("honey_hut")])
 	for player in find_children("*", "", true, false):
 		if "stream" in player: _aim[player] = 0.0
 	if _singer:
@@ -95,10 +122,12 @@ func _find_water(points: Array, id: String) -> void:
 		var a := Vector3(points[i][0], points[i][1], points[i][2])
 		var b := Vector3(points[i + 3][0], points[i + 3][1], points[i + 3][2])
 		var steep := id == "river" and a.y - b.y > 0.5 * Vector2(a.x - b.x, a.z - b.z).length()
-		_water["falls" if steep else id].append_array([a, b])
+		_along["falls" if steep else id].append_array([a, b])
 
 func _spot(place: Dictionary) -> Vector3:
 	return Vector3(place.x, place.y + 1.5, place.z)
+
+func _beside(place: Dictionary) -> Vector3: return Ground.on(place.x, place.z) + Vector3.UP * 1.5
 
 func _place(id: String) -> Vector3:
 	var p: Array = Ground.world.places[id]
@@ -107,12 +136,23 @@ func _place(id: String) -> Vector3:
 # ---- what others call
 
 ## One sound, in the world at a spot or close by. A random variant, never twice the same way.
-func play(id: String, at: Variant = null, db := 0.0) -> void:
+func play(id: String, at: Variant = null, db := 0.0, pitch := 1.0) -> void:
 	_here()
-	if _shots.has(id): _once(_shots[id], at, db, REACH.get(id, 4.0))
+	if id in GAPS:
+		if Time.get_ticks_msec() - _last.get(id, -9999) < GAPS[id]: return
+		_last[id] = Time.get_ticks_msec()
+	if _shots.has(id): _once(_shots[id], at, db, REACH.get(id, 4.0), pitch)
 	else: _miss("sound", id)
 	var eye := get_viewport().get_camera_3d()
 	if id in Touch.FELT and (at == null or eye and eye.global_position.distance_to(at) < 5.0): Touch.buzz.callv(Touch.FELT[id])          # what happens farther off is only heard
+
+## Somebody says something, or greets you: a few hummed syllables from where they are. Who is not to be seen hums from behind the door.
+func speak(who: String, at: Variant = null, db := 0.0) -> void:
+	if who == "market": who = "suntali"
+	if who not in VOICES: return
+	if at == null:
+		for one in get_tree().get_nodes_in_group("villagers"): if one.who == who and one.visible: at = one.global_position + Vector3.UP * 1.4
+	play("voice_" + VOICES[who][0], at, db, VOICES[who][1])
 
 ## One footstep. speed 1 is walking.
 func step(surface: String, speed := 1.0) -> void:
@@ -129,6 +169,8 @@ func bike(speed: float, surface: String, pedalling := false) -> void:
 	var tyre: String = "tyre_wet" if Game.weather == "rain" and not _under_roof else TYRES.get(surface, "tyre_dirt")
 	_ride = {tyre: sqrt(pace) * 0.17, "ride_wind": pace * pace * 0.12, "chain" if pedalling else "freewheel": minf(pace, 0.35) * 0.4}
 	_ride_left = 0.25
+	if surface == "wood": _rolled += absf(speed) * get_physics_process_delta_time()
+	if _rolled > 1.1: _rolled = randf_range(0.0, 0.3); play("plank")
 	if not is_processing(): return
 	for player: AudioStreamPlayer in $Bike.get_children():
 		player.pitch_scale = 0.75 + 0.4 * pace
@@ -216,10 +258,10 @@ func _fade(delta: float) -> void:
 func _listen(ear: Vector3) -> void:
 	_under_roof = indoors(ear)
 	_levels = levels(ear)
-	for id: String in _water:
-		var spot := _nearest(_water[id], ear)
+	for id: String in _along:
+		var spot := _nearest(_along[id], ear)
 		$Places.get_node(id).global_position = spot
-		_levels[id] = YEAR.get(_season(), {}).get(id, 1.0) if ear.distance_to(spot) < $Places.get_node(id).max_distance else 0.0
+		_levels[id] = _levels.get(id, YEAR.get(_season(), {}).get(id, 1.0)) if ear.distance_to(spot) < $Places.get_node(id).max_distance else 0.0
 	for id: String in _loops:
 		for player: Node in _loops[id]:
 			if player is AudioStreamPlayer3D: player.bus = _bus(player.global_position)
@@ -268,6 +310,9 @@ func levels(ear: Vector3) -> Dictionary:
 		"rain_roof": rain * float(_under_roof) * 0.7,
 		"market": float(_market_open()) * lerpf(1.0, 0.5, rain),
 		"feast": float(feast),
+		"bees": _during(8.0, 17.0, 1.0) * warm * (1.0 - rain),
+		"flags": lerpf(0.5, 1.0, maxf(high, rain)),
+		"leaves": 0.6,
 	}
 	var year: Dictionary = YEAR.get(_season(), {})
 	for id: String in year:
@@ -301,6 +346,18 @@ func _life(ear: Vector3) -> void:
 	if day and dry:
 		_maybe("crow", 60, away, ear)
 		if forest and season in ["spring", "monsoon"]: _maybe("cuckoo", 15, away, ear)
+	if day and dry:
+		var place: Dictionary = BESIDE[0]
+		for one: Dictionary in BESIDE:
+			if Vector2(one.x - ear.x, one.z - ear.z).length_squared() < Vector2(place.x - ear.x, place.z - ear.z).length_squared(): place = one
+		for id: String in AT_WORK[place.kind]: _maybe(id, AT_WORK[place.kind][id], _beside(place) + near * 0.5, ear, AMBIENT * (0.5 if id in ["goat", "cow", "log_drop"] else 1.0))
+		if _is(9.0, 15.4): _maybe("kids", 22, _school, ear)
+		_maybe("wash", 45, home + near, ear)
+	if _is(6.5, 20.0):
+		_maybe("kettle", 40, _tea, ear)
+		_maybe("pour_tea", 30, _tea, ear)
+		_maybe("cup", 16, _tea, ear)
+	if randf() < TICK / 8.0: _chat(ear)
 	if day:
 		_maybe("chicken", 18, home + near, ear)
 		_maybe("goat", 30, home + near * 3.0, ear)
@@ -321,17 +378,23 @@ func _life(ear: Vector3) -> void:
 		_maybe("scales", 14, stall, ear)
 		_maybe("chicken", 20, stall, ear)
 
+## Two who talk with each other near you.
+func _chat(ear: Vector3) -> void:
+	var near := get_tree().get_nodes_in_group("villagers").filter(func(one: Node3D) -> bool: return one.visible and one.pose.get_slice(" ", 0) in ["chat", "bargain", "laugh", "serve"] and one.global_position.distance_to(ear) < 12.0)
+	if near: var one: Node3D = near.pick_random(); speak(one.who, one.global_position + Vector3.UP * 1.4, -5.0)
+
 ## About once in so many seconds, if it can be heard at all.
-func _maybe(id: String, every: float, at: Vector3, ear: Vector3) -> void:
-	if randf() < TICK / every and at.distance_to(ear) < REACH.get(id, 4.0) * 25.0: play(id, at, linear_to_db(AMBIENT))
+func _maybe(id: String, every: float, at: Vector3, ear: Vector3, loud := AMBIENT) -> void:
+	if randf() < TICK / every and at.distance_to(ear) < REACH.get(id, 4.0) * 25.0: play(id, at, linear_to_db(loud))
 
 func _bus(at: Variant) -> StringName:
 	return &"Effects" if at == null or indoors(at, 0.4) else &"Outside"
 
-func _player(stream: AudioStream, at: Variant, db: float, reach: float) -> Node:
+func _player(stream: AudioStream, at: Variant, db: float, reach: float, pitch := 1.0) -> Node:
 	var player: Node = AudioStreamPlayer.new() if at == null else AudioStreamPlayer3D.new()
 	player.stream = stream
 	player.volume_db = db
+	player.pitch_scale = pitch
 	player.bus = _bus(at)
 	add_child(player)
 	if at != null:
@@ -341,8 +404,8 @@ func _player(stream: AudioStream, at: Variant, db: float, reach: float) -> Node:
 		player.global_position = at
 	return player
 
-func _once(stream: AudioStream, at: Variant, db: float, reach := 4.0) -> void:
-	var player := _player(stream, at, db, reach)
+func _once(stream: AudioStream, at: Variant, db: float, reach := 4.0, pitch := 1.0) -> void:
+	var player := _player(stream, at, db, reach, pitch)
 	player.finished.connect(player.queue_free)
 	player.play()
 
