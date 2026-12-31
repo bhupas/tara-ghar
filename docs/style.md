@@ -44,3 +44,16 @@ Ideas only. We never copy art, characters, names, words or music.
    What is left of the star years (the ropeway, the wind-wheel, dishes and orbs on the roofs, the tea capsule, the radio) is daylight design: cream enamel, brass rims,
    round panes, stripes of red, orange, gold and teal. Its panes give a breath of teal at night and nothing more: none of it may look like a lamp to light. Never beside a temple, a stupa or a shrine.
 7. **Leaves and grass are shapes**, not noise: clean clumps and layered cones; grass in soft tufts whose colour melts into the ground.
+
+## Flat things
+
+Everything flat on the glass (tablet, start, pause, loading, subtitles, hints, buttons) looks like a home computer from around 1980, as people then dreamed of the future.
+No logo, picture or letter of a real maker.
+
+- **Colours:** cream `#F6EDDA` for pages, `#FFFAF0` for cards, ink `#3A1228` for letters and rims (3 points wide), four stripes in red, orange, gold and teal as the only decoration.
+- **Gold `#FFC35C` means chosen**, and nothing else does: the open app, the lit switch, the button under the pointer. Only one thing in a row is gold.
+- **Letters:** Righteous for names and headings, Mukta for everything one reads.
+- **The name of a page** stands once, between fine lines at the top. Never say it a second time inside.
+- **Pictures before words.** An icon is one filled shape in ink on a coloured tile.
+- **Thumb first:** at least 100 units to touch, 30 to read. The same place for the same thing on every page.
+- At night the tablet dims to a warm grey; it never outshines a lamp.

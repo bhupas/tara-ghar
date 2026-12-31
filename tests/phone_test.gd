@@ -1,6 +1,6 @@
 extends Node
 ## Opens every screen in the shape of a phone and measures what a thumb and an eye need. The glass of a phone is about 68 mm high and 1080 units: 16 units are a millimetre.
-## Run: bash tools/test.sh phone_test          (tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots makes a picture of each; menus only the title and the pause; 1 or 2 only one half; short gives it the shape of an old phone)
+## Run: bash tools/test.sh phone_test          (tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots makes a picture of each; menus only the title and the pause; 1, 2 or 3 only that part; short gives it the shape of an old phone)
 
 const READ := 30.0                   ## the smallest letters, 1.9 mm
 const THUMB := 100.0                 ## the smallest thing to touch, 6 mm
@@ -9,11 +9,12 @@ const ROW := 90.0                    ## an answer: it is as wide as the glass, s
 var main: Main
 var wrong := 0
 var seen := 0
-var half := OS.get_cmdline_user_args()          ## 1 the talks and lists, 2 the rest: side by side they are done in a minute
-var shots := "shots" in half
+var said := OS.get_cmdline_user_args()
+var parts := ["1", "2", "3"].filter(func(part: String) -> bool: return part in said)          ## 1 the talks and lists, 2 the tablet and the pause, 3 the small games: side by side they are done in a minute. None: all
+var shots := "shots" in said
 
 func _ready() -> void:
-	Game.save_path = "user://phone_save" + str("2" in half); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true; Photos.album = "user://phone_photos/"; Photos.gallery = Photos.album + "gallery/"
+	Game.save_path = "user://phone_save" + "".join(parts); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true; Photos.album = "user://phone_photos%s/" % "".join(parts); Photos.gallery = Photos.album + "gallery/"
 	Game.reset(); Game.day = 12; Game.lamps = range(1, 38); Game.save(); Game.reset()          # the title shows Continue
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1280 if "short" in OS.get_cmdline_user_args() else 1600, 720)
 	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); title.get_node("Buttons/Update").show(); await _wait(2.0); await _look("title", title)
@@ -31,7 +32,7 @@ func _ready() -> void:
 	Game.give("rupees", 500); await _wait(5.0)
 	while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 	Decor.me.hold("scarf_hanging"); await _wait(0.4); await _look("hold"); Decor.me.drop(); await _wait(0.3)
-	if "2" not in half:
+	if _does("1"):
 		Farm.act(["put", "maize"]); Game.flags.wishes = [[0, 1], [1, 1], [3, 1]]
 		for stall: String in ["market_sell", "market_buy", "market_home", "farm_crate", "farm_board", "farm_make_hearth"]:
 			Story._open_talk(Market.talk(stall.trim_prefix("market_")) if "market" in stall else Farm.talk(stall.trim_prefix("farm_"))); await _wait(0.4)
@@ -41,33 +42,36 @@ func _ready() -> void:
 		for id: String in Story.talks.keys().filter(func(one: String) -> bool: return Story.talks[one].get("choose", []).size() > 1 or Story.talks[one].get("lines", []).any(func(line: Array) -> bool: return line[1].length() > 170)):
 			var talk: Dictionary = Story.talks[id].duplicate(true); talk.lines.sort_custom(func(a: Array, b: Array) -> bool: return a[1].length() < b[1].length()); talk.lines = [talk.lines[-1]]
 			Story.talk = talk; ui._on_talk(talk); ui.line.visible_ratio = 1.0; await _wait(0.05); await _look("talk_" + id, main, false); Story.talk = {}; ui._on_talk({})
-		if "1" in half: return _end()
-	var longest := func(all: Array) -> String: all.sort_custom(func(a: String, b: String) -> bool: return a.length() < b.length()); return all[-1]
-	var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
-	goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
-	await _wait(0.2); await _look("longest"); ui.get_node("Hud/Guide").set_process(true)
-	var tablet := ui.tablet; for i in 15: tablet.camera._keep(Image.create_empty(480, 216, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
-	for item: String in UI.NICE: Game.items[item] = 2
-	for item: String in Market.goods.sell: Game.items[item] = 3
-	for app: String in Tablet.APPS: if app != "camera": tablet.open(app); await _wait(0.7); await _look("app_" + app)
-	var map: Control = tablet.screen.get_node("Map"); tablet.open("map"); map.find("tara_ghar"); await _wait(0.8); await _look("map_card"); map.choose({}); for chip: String in ["Things", "Wishes", "Lamps"]: map._press(chip, true); await _wait(0.8); await _look("map_" + chip.to_lower())
-	tablet.open("farm"); for tab: String in ["Crops", "Animals", "Make"]: var key: Button = tablet.screen.get_node("Farm").find_child(tab, true, false); key.button_pressed = true; key.pressed.emit(); await _wait(0.3); await _look("farm_" + tab.to_lower())
-	var house: Control = tablet.screen.get_node("House"); tablet.open("house"); for room: String in Home.data.rooms: house.chosen = room; house.fill(); await get_tree().process_frame; await _look("house_" + room, main, false)
-	var pages: Control = tablet.screen.get_node("Gallery"); tablet.open("gallery"); await _wait(0.4); pages.see(Photos.newest()[0]); await _wait(0.2); await _look("gallery_one"); pages.drop(); await _wait(0.1); await _look("gallery_sure")
-	tablet.open("camera"); await _wait(0.7); await _look("camera"); tablet.camera.lower(); await _wait(0.4)
-	var now := Story.step; tablet.open("today"); await _wait(0.7)
-	for step: Dictionary in Story.steps: Story.step = step; tablet.show_app("today"); await get_tree().process_frame; await _look("today_at_" + step.id, main, false)
-	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)
-	await _wait(0.3); Story.moment.emit("easel"); await _wait(0.5); await _look("easel"); main.get_node("Canvas").leave(); await _wait(0.3)
-	await _small_game("fishing", main.get_node("Fishing"), Story.fish.pull, "Sahar, the golden mahseer, 120 cm   " + Story.fish.best); await _small_game("fishing_keep", main.get_node("Fishing"), Story.fish.keep, "Asala, 24 cm")
-	var kite: KiteHill = main.get_node("World/Kite"); await _small_game("kite", kite, "45 m      " + kite.words.fly, kite.words.stands)
-	var swing: Swing = main.get_node("World/Swing"); await _small_game("swing", swing, swing.words.keys, swing.words.off[2])
-	var wing: Paraglider = main.get_node("World/Paraglider"); await _small_game("wing", wing, wing.words.fly, ""); await _small_game("wing_run", wing, wing.words.run, "")
-	for craft: Craft in main.find_children("*", "Craft", true, false):
-		Story.moment.emit(craft.id); await _until(func() -> bool: return craft.is_processing() and ui.get_node("Fade").color.a < 0.05, 9.0, craft.id + " begins"); await _wait(1.8); await _look(craft.id)
-		craft.enough(); await _until(func() -> bool: return not Story.talk.is_empty(), 45.0, craft.id + " ends")
-		while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
+	if _does("2"):
+		var longest := func(all: Array) -> String: all.sort_custom(func(a: String, b: String) -> bool: return a.length() < b.length()); return all[-1]
+		var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
+		goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
+		await _wait(0.2); await _look("longest"); ui.get_node("Hud/Guide").set_process(true)
+		var tablet := ui.tablet; for i in 15: tablet.camera._keep(Image.create_empty(480, 216, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
+		for item: String in UI.NICE: Game.items[item] = 2
+		for item: String in Market.goods.sell: Game.items[item] = 3
+		for app: String in Tablet.APPS: if app != "camera": tablet.open(app); await _wait(0.7); await _look("app_" + app)
+		var map: Control = tablet.screen.get_node("Map"); tablet.open("map"); map.find("tara_ghar"); await _wait(0.8); await _look("map_card"); map.choose({}); for chip: String in ["Things", "Wishes", "Lamps"]: map._press(chip, true); await _wait(0.8); await _look("map_" + chip.to_lower())
+		tablet.open("farm"); for tab: String in ["Crops", "Animals", "Make"]: var key: Button = tablet.screen.get_node("Farm").find_child(tab, true, false); key.button_pressed = true; key.pressed.emit(); await _wait(0.3); await _look("farm_" + tab.to_lower())
+		var house: Control = tablet.screen.get_node("House"); tablet.open("house"); for room: String in Home.data.rooms: house.chosen = room; house.fill(); await get_tree().process_frame; await _look("house_" + room, main, false)
+		var pages: Control = tablet.screen.get_node("Gallery"); tablet.open("gallery"); await _wait(0.4); pages.see(Photos.newest()[0]); await _wait(0.2); await _look("gallery_one"); pages.drop(); await _wait(0.1); await _look("gallery_sure")
+		tablet.open("camera"); await _wait(0.7); await _look("camera"); tablet.camera.lower(); await _wait(0.4)
+		var now := Story.step; tablet.open("today"); await _wait(0.7)
+		for step: Dictionary in Story.steps: Story.step = step; tablet.show_app("today"); await get_tree().process_frame; await _look("today_at_" + step.id, main, false)
+		Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)
+	if _does("3"):
+		await _wait(0.3); Story.moment.emit("easel"); await _wait(0.5); await _look("easel"); main.get_node("Canvas").leave(); await _wait(0.3)
+		await _small_game("fishing", main.get_node("Fishing"), Story.fish.pull, "Sahar, the golden mahseer, 120 cm   " + Story.fish.best); await _small_game("fishing_keep", main.get_node("Fishing"), Story.fish.keep, "Asala, 24 cm")
+		var kite: KiteHill = main.get_node("World/Kite"); await _small_game("kite", kite, "45 m      " + kite.words.fly, kite.words.stands)
+		var swing: Swing = main.get_node("World/Swing"); await _small_game("swing", swing, swing.words.keys, swing.words.off[2])
+		var wing: Paraglider = main.get_node("World/Paraglider"); await _small_game("wing", wing, wing.words.fly, ""); await _small_game("wing_run", wing, wing.words.run, "")
+		for craft: Craft in main.find_children("*", "Craft", true, false):
+			Story.moment.emit(craft.id); await _until(func() -> bool: return craft.is_processing() and ui.get_node("Fade").color.a < 0.05, 9.0, craft.id + " begins"); await _wait(1.8); await _look(craft.id)
+			craft.enough(); await _until(func() -> bool: return not Story.talk.is_empty(), 45.0, craft.id + " ends")
+			while not Story.talk.is_empty(): Story.finish_talk(-1); await _wait(0.1)
 	_end()
+
+func _does(part: String) -> bool: return parts.is_empty() or part in parts
 
 func _end() -> void:
 	print("PHONE ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong, ", %d screens on %s" % [seen, get_viewport().get_visible_rect().size])

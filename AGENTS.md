@@ -20,7 +20,7 @@ These rules apply to people and agents alike. The workflow is copied from LCA+.
 |---|---|
 | `"$GODOT" --headless --path . --import` | import new art (needed once in a fresh worktree) |
 | `bash tools/test.sh` | all quick tests, side by side (about 15 s). `bash tools/test.sh play ride bridges` runs the slow ones: a robot that plays the whole story in six parts side by side, the ride home, and every bridge on foot and by bicycle. After a change to the story, play the parts one after the other with `keep` (top of `tests/play.gd`) |
-| `bash tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots` | pictures of every screen as a phone shows it (`short` for an old phone), and what is too small to read or to touch. `menus`: only title and pause; `1` or `2`: one half, both side by side take a minute |
+| `bash tools/shot.sh run=res://tests/phone_test.tscn size=1600x720 shots` | pictures of every screen as a phone shows it (`short` for an old phone), and what is too small to read or to touch. `menus`: only title and pause; `1`, `2` or `3`: one part, two side by side take a minute |
 | `bash tools/shot.sh run=res://tests/speed.tscn gpu=amd size=1920x1080` | frame times from nine places on each Picture setting; `quality=0 views=yard strip=1` shows what each part costs, `phone=1 quality=0` draws what a phone draws |
 | `bash tools/shot.sh run=res://tests/smooth_speed.tscn gpu=amd size=1920x1080` | rides along the roads and names every stutter and its cause |
 | `bash tools/shot.sh run=res://tests/appear.tscn size=1920x1080 quality=0` | how much of the picture changes only because you come one metre nearer: fails when you would see things appear |

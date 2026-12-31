@@ -11,7 +11,7 @@
 | 2026-10-03 | A closed valley: rock walls, waterfall, gorge, landslide | asked for: a natural border, no invisible walls |
 | 2026-10-03 | A 4.2 km ring road joins house, village, two hamlets, mine, lake and telescope | asked for: a ring road and a fuller map |
 | 2026-10-03 | A market where you sell your harvest and buy seeds and animals; villagers with visible daily lives | asked for: a living village |
-| 2026-10-05 | Only four settings: sound, music, mouse speed, picture; M hides the minimap | asked for: too many settings confuse |
+| 2026-10-05 | Only four settings: sound, music, mouse speed, picture (since 0.27 the small map is always there and M opens the large one) | asked for: too many settings confuse |
 | 2026-10-05 | Stylised look: layers of coloured air, clean simple shapes, painted colour, chunky houses; lessons from nine games in style.md, nothing copied | asked for |
 | 2026-12-25 | Updates: `tools/release.sh` makes both builds with the one signing key and puts them on GitHub under links that never change | asked for: the game can be updated; the saved game stays |
 | 2026-12-26 | A complete farm: seasons, compost, tools, animals to look after, a work bench, a crate and wishes, all optional; crops out of season grow slowly instead of dying, wishes wait a week and cost nothing | asked for: a farm sim; cosy means nobody is ever late |
@@ -38,3 +38,7 @@
 | 2026-12-31 | The camera is an instant camera one lifts to the eye: two presses instead of one, about five seconds until the print is in the notebook, and she can walk on meanwhile. The picture is what was in the window. Its own body with a band of dhaka cloth, no real brand | asked for: the camera screen should feel like a camera. The red button is a little above the middle, asked for too |
 | 2026-12-31 | The pictures are in the camera and not in the notebook: one at a time in its window, with next, Open and Delete beside it | asked for: everything from there. No page of small ones: with 24 pictures nobody gets lost |
 | 2026-12-31 | The album keeps 24 pictures of about 0.15 MB instead of 60 of 0.4 | asked for: they took too much room. Nothing is lost: the full ones are in the gallery |
+| 2026-12-31 | One tablet for everything instead of notebook, paper map and instant camera. At the top only the tablet and pause | asked for: one interface that is not confusing. The three each had a look and keys of their own; the notebook, the instant camera and their shaders are gone |
+| 2026-12-31 | The look of the first home computers for everything flat: cream, ink, four stripes, gold for what is chosen. Letters and icons are free or our own | asked for: retro-futuristic. No real maker's logo, font or picture |
+| 2026-12-31 | The star years stand in the valley too: ropeway, wind-wheel, dishes and orbs on the roofs, a tea capsule, a radio, a lamp on the bicycle | asked for: the things should fit the look. None of them near a temple, none looks like a lamp to light |
+| 2026-12-31 | The map never shows more bare mountain than a third of the glass, and names move aside at its edge | the map was grey and full of the same words when you stood at the edge of the valley |
