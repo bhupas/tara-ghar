@@ -20,7 +20,7 @@ var up := false
 var _moves: Tween
 
 func _ready() -> void:
-	room.resized.connect(_fit); _fit(); screen.get_node("Bar/Row/Title").draw.connect(_stripes); body.position.y = room.size.y - 2.0; body.modulate.a = 0.01; body.show()
+	room.resized.connect(_fit); _fit(); var title: Control = screen.get_node("Bar/Row/Title"); title.draw.connect(func() -> void: Stripes.head(title, keys.get_node(app.capitalize() + "/Word").text)); body.position.y = room.size.y - 2.0; body.modulate.a = 0.01; body.show()
 	for key: Button in keys.get_children(): key.pressed.connect(func() -> void: Sound.play("switch"); open(key.name.to_lower()); _light())
 	$Room/Body/Away.pressed.connect(func() -> void: Sound.play("switch"); away())
 	for i in 3: await get_tree().process_frame          # its shaders are built behind the black of the beginning, not when you first lift it
@@ -90,12 +90,6 @@ func _sink() -> void:
 func _slide(to: float, seconds: float) -> PropertyTweener:
 	if _moves: _moves.kill()
 	_moves = create_tween(); return _moves.tween_property(body, "position:y", to, seconds).set_ease(Tween.EASE_OUT)
-
-## The name of the app between fine stripes, as the windows of the first home computers had it.
-func _stripes() -> void:
-	var on: Control = screen.get_node("Bar/Row/Title"); var font := on.get_theme_font("font", "Head"); var called: String = keys.get_node(app.capitalize() + "/Word").text; var wide := font.get_string_size(called, 0, -1, 40).x; var middle := on.size.x / 2.0
-	for i in 6: var y := on.size.y / 2.0 - 20.0 + i * 8.0; for side: Array in [[20.0, middle - wide / 2.0 - 24.0], [middle + wide / 2.0 + 24.0, on.size.x - 20.0]]: on.draw_rect(Rect2(side[0], y - 1.5, side[1] - side[0], 3.0), Color(0.227, 0.071, 0.157, 0.85))
-	on.draw_string(font, Vector2(0.0, on.size.y / 2.0 + 14.0), called, HORIZONTAL_ALIGNMENT_CENTER, on.size.x, 40, Color(0.227, 0.071, 0.157))
 
 ## The line at the top: the hour, the day, the season, your lamps and your money.
 func _tell() -> void:

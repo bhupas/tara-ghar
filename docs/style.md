@@ -51,7 +51,9 @@ Everything flat on the glass (tablet, start, pause, loading, subtitles, hints, b
 No logo, picture or letter of a real maker.
 
 - **Colours:** cream `#F6EDDA` for pages, `#FFFAF0` for cards, ink `#3A1228` for letters and rims (3 points wide), four stripes in red, orange, gold and teal as the only decoration.
-- **Gold `#FFC35C` means chosen**, and nothing else does: the open app, the lit switch, the button under the pointer. Only one thing in a row is gold.
+- **The line** (`Stripes`) is the sign of the game and stays rare: under the big name (start, loading, pause), beside the name of a page, in the loading bar, and as the way on both maps. Not on cards, sliders or pop-ups: tried, and too much.
+- **Start page and letters** are posters: few large shapes, the sun with the four colours round it, one house, nothing small. The letters lie on a clean page inside the same ring.
+- **Gold `#FFC35C` means chosen**: the lit switch, the button under the pointer, the button whose page is open. The open app of the tablet lies on a white card. Only one thing in a row is gold.
 - **Letters:** Righteous for names and headings, Mukta for everything one reads.
 - **The name of a page** stands once, between fine lines at the top. Never say it a second time inside.
 - **Pictures before words.** An icon is one filled shape in ink on a coloured tile.

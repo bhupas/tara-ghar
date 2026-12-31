@@ -6,19 +6,13 @@
 
 [ext_resource type="Shader" path="res://shaders/title_sky.gdshader" id="3"]
 
-[ext_resource type="Shader" path="res://shaders/flags.gdshader" id="4"]
-
 [ext_resource type="Texture2D" path="res://art/ui/title/peaks.png" id="7"]
 
 [ext_resource type="Texture2D" path="res://art/ui/title/far.png" id="8"]
 
-[ext_resource type="Texture2D" path="res://art/ui/title/middle.png" id="9"]
-
 [ext_resource type="Texture2D" path="res://art/ui/title/village.png" id="10"]
 
 [ext_resource type="Texture2D" path="res://art/ui/title/house.png" id="11"]
-
-[ext_resource type="Texture2D" path="res://art/ui/title/front.png" id="12"]
 
 [ext_resource type="Theme" path="res://art/theme.tres" id="20"]
 
@@ -32,45 +26,28 @@
 [ext_resource type="Script" path="res://scripts/update.gd" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/waking.tscn" id="waking"]
 
-[sub_resource type="Gradient" id="left"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.09, 0.025, 0.12, 0.78, 0.09, 0.025, 0.12, 0.5, 0.09, 0.025, 0.12, 0)
-
-[sub_resource type="GradientTexture2D" id="shade"]
-gradient = SubResource("left")
-width = 128
-height = 4
-
 [sub_resource type="ShaderMaterial" id="sky"]
 shader = ExtResource("3")
 
-[sub_resource type="ShaderMaterial" id="wind"]
-shader = ExtResource("4")
-
 [sub_resource type="AtlasTexture" id="peaks"]
 atlas = ExtResource("7")
-region = Rect2(0, 0, 2560, 606)
-margin = Rect2(0, 500, 0, 834)
+region = Rect2(0, 0, 2560, 550)
+margin = Rect2(0, 460, 0, 890)
 
 [sub_resource type="AtlasTexture" id="far"]
 atlas = ExtResource("8")
-region = Rect2(0, 0, 2560, 766)
-margin = Rect2(0, 674, 0, 674)
-
-[sub_resource type="AtlasTexture" id="middle"]
-atlas = ExtResource("9")
-region = Rect2(0, 0, 2560, 666)
-margin = Rect2(0, 774, 0, 774)
+region = Rect2(0, 0, 2560, 328)
+margin = Rect2(0, 802, 0, 1112)
 
 [sub_resource type="AtlasTexture" id="village"]
 atlas = ExtResource("10")
-region = Rect2(0, 0, 2560, 716)
-margin = Rect2(0, 724, 0, 724)
+region = Rect2(0, 0, 2560, 564)
+margin = Rect2(0, 876, 0, 876)
 
 [sub_resource type="AtlasTexture" id="house"]
 atlas = ExtResource("11")
-region = Rect2(0, 0, 2560, 704)
-margin = Rect2(0, 736, 0, 736)
+region = Rect2(0, 0, 2560, 764)
+margin = Rect2(0, 676, 0, 676)
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -125,20 +102,6 @@ texture = SubResource("far")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Middle" type="TextureRect" parent="Picture"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -50.0
-offset_top = -24.0
-offset_right = 50.0
-offset_bottom = 32.0
-mouse_filter = 2
-texture = SubResource("middle")
-expand_mode = 1
-stretch_mode = 6
-
 [node name="Village" type="TextureRect" parent="Picture"]
 layout_mode = 1
 anchors_preset = 15
@@ -166,29 +129,6 @@ mouse_filter = 2
 texture = SubResource("house")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="Front" type="TextureRect" parent="Picture"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -50.0
-offset_top = -24.0
-offset_right = 50.0
-offset_bottom = 32.0
-mouse_filter = 2
-texture = ExtResource("12")
-expand_mode = 1
-stretch_mode = 6
-material = SubResource("wind")
-
-[node name="Shade" type="TextureRect" parent="."]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_right = 1250.0
-mouse_filter = 2
-texture = SubResource("shade")
-expand_mode = 1
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 0
@@ -256,11 +196,14 @@ download_chunk_size = 1048576
 visible = false
 layout_mode = 1
 anchor_left = 0.5
+anchor_top = 0.5
 anchor_right = 0.5
-offset_left = 50.0
-offset_top = 120.0
-offset_right = 950.0
-offset_bottom = 640.0
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -250.0
+offset_right = 930.0
+offset_bottom = 250.0
+grow_vertical = 2
 
 [node name="Version" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0.55)

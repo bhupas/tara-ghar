@@ -21,10 +21,14 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats(); await _called()
+	_lines(); await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats(); await _called()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
+
+## A Control without a size is not drawn once its corner is off the glass: so the way was missing on both maps.
+func _lines() -> void:
+	for sheet: MapSheet in [ui.get_node("Hud/Minimap/Glass/Sheet"), ui.tablet.screen.get_node("Map/Sheet")]: _true(sheet.get_node("Way") is Node2D, "the way on a map may lie anywhere")
 
 func _true(ok: bool, what: String) -> void: if not ok: wrong += 1; print("WRONG: ", what)
 func _wait(seconds: float) -> void: await get_tree().create_timer(seconds).timeout

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/options.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/x.svg" id="x"]
 
 [node name="Options" type="PanelContainer"]
 custom_minimum_size = Vector2(900, 0)
@@ -13,7 +14,19 @@ script = ExtResource("1")
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Head" type="Label" parent="Rows"]
+[node name="Head" type="HBoxContainer" parent="Rows"]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-theme_type_variation = &"Head"
-text = "Settings"
+theme_override_constants/separation = 20
+
+[node name="Name" type="Control" parent="Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Away" type="Button" parent="Rows/Head"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+theme_type_variation = &"Away"
+icon = ExtResource("x")
+icon_alignment = 1

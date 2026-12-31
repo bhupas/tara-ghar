@@ -2,7 +2,7 @@ extends Control
 ## The first thing you see: our valley at dusk. It is light enough to be here at once, and loads the real valley behind it.
 
 const VALLEY := "res://scenes/main.tscn"
-const DEPTH := {"Peaks": 6.0, "Far": 11.0, "Middle": 18.0, "Village": 30.0, "House": 46.0, "Front": 90.0}
+const DEPTH := {"Peaks": 6.0, "Far": 12.0, "Village": 24.0, "House": 44.0}
 const EDGE := Vector2(-50, -24)          ## the pictures are this much larger than the screen, so that they can move
 
 var _drift := Vector2.ZERO
@@ -16,7 +16,7 @@ func _ready() -> void:
 	_saved(); Game.looked.connect(_news); Game.look(); $Buttons/Resume.pressed.connect(_go.bind(false))
 	$Buttons/New.pressed.connect(_new)
 	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
-	$Options.brought.connect(func() -> void: _settings(false); _saved(); $Buttons/Resume.grab_focus(); Sound.play("star_chime"))
+	$Options.shut.connect(_settings.bind(false)); $Options.brought.connect(func() -> void: _settings(false); _saved(); $Buttons/Resume.grab_focus(); Sound.play("star_chime"))
 	$Buttons/Quit.pressed.connect(get_tree().quit)
 	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
 	for map in ["bumps", "colour"]: ResourceLoader.load_threaded_request("res://art/nature/%s.png" % map)          # a fifth of a second to unpack: beside the rest, not in its way

@@ -40,6 +40,4 @@ material = SubResource("rims")
 [node name="Lines" type="MeshInstance2D" parent="."]
 material = SubResource("lines")
 
-[node name="Way" type="Control" parent="."]
-layout_mode = 0
-mouse_filter = 2
+[node name="Way" type="Node2D" parent="."]

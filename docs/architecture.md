@@ -75,6 +75,7 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   close the game or leave it with the Home button, and at most every five minutes in between; the title reads it (`Game.look`) and `Game.weigh` says whether the story went on elsewhere: then Continue goes on
   there, and only when both went on it asks. `Game.read` lets only a real story in; one that is replaced is kept as `tara_ghar.before`. Settings stay with each device. The game itself sends nothing.
 - **Paintings** (`scripts/house/canvas.gd`) are WebP of at most 16 kB, and 60 of them (`ROOM`, `MOST`): a save stays under a megabyte.
+- **The picture of the start** (`tools/title.py`, four layers and `shaders/title_sky.gdshader`, both in points of 2560 x 1440): the star house is drawn from its real measures. After a change put the printed rows into `scenes/title.tscn` (`margin`, `region`) and run `tools/icon.py`: the icon is the same house.
 - **The start:** the loading page (`scenes/waking.tscn`) stays until the valley has drawn its first picture; `title.gd` adds the valley before it goes and hands its last picture on (`Main.view`), because `change_scene` would show an empty picture between them.
   How people and animals move is read from `art/models/people/loops.bin`. After changing a model of a person or an animal write it anew: `"$GODOT" --headless --path . res://tests/people_test.tscn -- write 1`
   (`people_test` fails when it is out of date).

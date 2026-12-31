@@ -1,89 +1,81 @@
-"""Draws the layers of the title picture in art/ui/title/: our valley at dusk as cut paper. scenes/title.tscn moves them."""
+"""Draws the layers of the title picture in art/ui/title/: our valley at dusk as a poster from yesterday's future, few and large shapes. scenes/title.tscn moves them,
+shaders/title_sky.gdshader has the sky in the same measures (points of 2560 x 1440). The buttons cover the left third: what one should see stands right of x 1000.
+Run: "$PY" tools/title.py, then import. Each layer begins at the row that is printed: `margin` in scenes/title.tscn, and tools/icon.py."""
 import numpy as np
 from PIL import Image, ImageDraw
-W, H, S = 2560, 1440, 2; ROWS = {'peaks': (500, 1106), 'far': (674, 1440), 'middle': (774, 1440), 'village': (724, 1440), 'house': (736, 1440)}          # the rest is empty and stays away; the margins in scenes/title.tscn put each back in its place
-rng = np.random.default_rng(11)
-def noise(x, f, seed):
-    r = np.random.default_rng(seed).random(4096); u = x * f; i = np.floor(u).astype(int); t = u - i; t = t * t * (3 - 2 * t); return r[i % 4096] * (1 - t) + r[(i + 1) % 4096] * t - .5
+W, H, S = 2560, 1440, 2; SUN = (1300, 668)
+RED, ORANGE, GOLD, TEAL, INK = (.788, .231, .169), (.933, .478, .18), (.984, .749, .31), (.165, .58, .565), (.145, .05, .125)          # the four stripes of the tablet, and its ink
+rng = np.random.default_rng(4); X = np.arange(-40, W + 41, 4.); X0 = np.arange(W * S) / S
+def noise(x, y, seed):
+    r = np.random.default_rng(seed).random((256, 256)); i, j = np.floor(x).astype(int), np.floor(y).astype(int); t, u = x - i, y - j; t, u = t * t * (3 - 2 * t), u * u * (3 - 2 * u); g = lambda a, b: r[(j + b) % 256, (i + a) % 256]
+    return (g(0, 0) * (1 - t) + g(1, 0) * t) * (1 - u) + (g(0, 1) * (1 - t) + g(1, 1) * t) * u - .5
 class Layer:
     def __init__(s): s.im = Image.new('RGBA', (W * S, H * S)); s.d = ImageDraw.Draw(s.im)
     def poly(s, p, c): s.d.polygon([(x * S, y * S) for x, y in p], fill=tuple(int(255 * v) for v in c))
     def line(s, p, c, w): s.d.line([(x * S, y * S) for x, y in p], fill=tuple(int(255 * v) for v in c), width=max(1, int(w * S)), joint='curve')
     def oval(s, x, y, a, b, c): s.d.ellipse([(x - a) * S, (y - b) * S, (x + a) * S, (y + b) * S], fill=tuple(int(255 * v) for v in c))
-    def save(s, name, low=None, y0=0, y1=1):
+    def dome(s, x, y, r, c, a=180, b=360): s.d.pieslice([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], a, b, fill=tuple(int(255 * v) for v in c))
+    def hill(s, y, c, rim=None):
+        if rim: s.poly(list(zip(X, y)) + [(W + 40, H + 10), (-40, H + 10)], rim); y = y + 3.5
+        s.poly(list(zip(X, y)) + [(W + 40, H + 10), (-40, H + 10)], c)
+    def save(s, name, low=None, y0=0, y1=1, end=H):
         """low: the colour of the air that gathers at the foot of the layer, between heights y0 and y1"""
         a = np.asarray(s.im.resize((W, H), Image.LANCZOS)).astype(np.float32)
-        if low is not None: t = np.clip((np.arange(H)[:, None] - y0) / (y1 - y0), 0, 1) ** 1.5 * .8; a[..., :3] = a[..., :3] * (1 - t[..., None]) + np.array(low) * 255 * t[..., None]
-        top, end = ROWS.get(name, (0, H)); assert not a[:top, :, 3].any() and not a[end:, :, 3].any(), name
-        Image.fromarray(a[top:end].astype(np.uint8)).save(f'art/ui/title/{name}.png')
-X = np.arange(-40, W + 41, 4.)
-def hill(l, y, c): l.poly(list(zip(X, y)) + [(W + 40, H + 10), (-40, H + 10)], c)
-def pine(l, x, y, h, c, lean=0):
-    n = max(5, int(h / 26)); w = h * .19; l.poly([(x - h * .012, y), (x + h * .012, y), (x + lean, y - h)], c)
-    for i in range(n):
-        t = i / n; top = y - h * (.10 + .9 * t) - h * .16; bot = y - h * (.10 + .9 * t); k = w * (1 - t) ** .85 + h * .012; j = rng.uniform(.82, 1.12, 2); cx = x + lean * t
-        l.poly([(cx, max(top, y - h)), (cx + k * j[0], bot + h * .018), (cx + k * .45, bot - h * .012), (cx, bot + h * .012), (cx - k * .45, bot - h * .012), (cx - k * j[1], bot + h * .018)], c)
-def tree(l, x, y, r, c):
-    l.poly([(x - r * .07, y), (x + r * .07, y), (x + r * .03, y - r), (x - r * .03, y - r)], c)
-    for a, b, k in ((0, 1.5, .62), (-.55, 1.15, .48), (.55, 1.2, .5), (-.2, 1.9, .42), (.3, 1.85, .4)): l.oval(x + a * r, y - b * r, k * r, k * r * .86, c)
-# 1 the white peaks: a sunlit side and a shaded side
-l = Layer(); lit, shade = (1, .74, .56), (.80, .44, .50); P = [(-120, 900), (90, 640), (240, 735), (430, 560), (560, 700), (690, 610), (860, 760), (1050, 520), (1120, 590), (1190, 505), (1400, 760), (1560, 650), (1730, 745), (1950, 570), (2130, 700), (2330, 600), (2700, 900)]
-l.poly(P + [(2700, 1100), (-120, 1100)], shade)
-for i in range(1, len(P) - 1):
-    (x, y), (x0, y0), (x1, y1) = P[i], P[i - 1], P[i + 1]
-    if y < y0 and y < y1:                                                                       # each summit catches the sun on its left
-        q = [(x, y)]; n = 7
-        for k in range(1, n + 1): t = k / n; q.append((x + (rng.uniform(-.1, .30) if k < n else .25) * (x1 - x) * t * .8, y + (y1 - y + 110) * t))
-        l.poly(q + [(x0 + (x - x0) * .1, y0 + 150), (x0, y0)], lit)
-        for m in range(3): t = rng.uniform(.25, .7); a = x + (x1 - x) * t; b = y + (y1 - y) * t; l.poly([(a, b), (a + 26, b + 34), (a - 34, b + 120), (a - 16, b + 40)], (.90, .56, .53))
-l.save('peaks', (.99, .70, .50), 640, 950)
-# 2, 3 the far forest ridges
-for name, base, amp, c, low, trees, seed in (('far', 850, 150, (.70, .33, .43), (.96, .56, .44), 0, 5), ('middle', 930, 170, (.50, .21, .38), (.84, .40, .42), 260, 9)):
-    l = Layer(); y = base + noise(X, 1 / 520, seed) * amp * 2 + noise(X, 1 / 170, seed + 1) * amp * .5 + noise(X, 1 / 40, seed + 2) * amp * .09; hill(l, y, c)
-    for _ in range(trees): x = rng.uniform(0, W); pine(l, x, np.interp(x, X, y) + 8, rng.uniform(26, 62), c)
-    l.save(name, low, base - 60, base + 330)
-# 4 the village side: terraces, homes, a pagoda, a stupa, and the river below
-l = Layer(); c = (.33, .13, .30); y = 1010 + 210 / (1 + np.exp(-(X - 900) / 170)) - 130 * np.exp(-((X - 330) / 300) ** 2) + 420 / (1 + np.exp(-(X - 1190) / 75)) + noise(X, 1 / 210, 21) * 40; g = lambda x: float(np.interp(x, X, y))
-river = lambda dx: [(1190 + 190 * np.sin(t * 5.2 + .4) * t + dx * (4 + 58 * t ** 1.5) + 190 * t, 1130 + 330 * t) for t in np.linspace(0, 1, 60)]
-l.poly([(x, v) for x, v in zip(X, 1118 + noise(X, 1 / 260, 33) * 34 + 16 * np.sin(X / 210))] + [(W + 40, H), (-40, H)], (.42, .18, .34)); l.poly(river(-1) + river(1)[::-1], (1, .72, .48)); l.poly([(a + 6, b) for a, b in river(-.5)] + [(a + 6, b) for a, b in river(.1)][::-1], (1, .88, .68)); hill(l, y, c)
-for k in range(13):                                                                              # terrace edges follow the hill
-    yy = y + 26 + k * 25 + noise(X, 1 / 130, 40 + k) * 16; a, b = 40 + k * 20 + rng.uniform(-50, 50), 930 + k * 12 + rng.uniform(-140, 40); m = (X > a) & (X < min(b, 1040)); l.line(list(zip(X[m], yy[m])), (.47, .20, .36), 5); l.line(list(zip(X[m], yy[m] + 5)), (.27, .10, .27), 4)
-def home(l, x, y, s, c, roof, win=None):
-    l.poly([(x - 1.5 * s, y), (x + 1.5 * s, y), (x + 1.5 * s, y - 1.7 * s), (x - 1.5 * s, y - 1.7 * s)], c); l.poly([(x - 2.0 * s, y - 1.5 * s), (x + 2.0 * s, y - 1.5 * s), (x + 1.25 * s, y - 2.75 * s), (x - 1.25 * s, y - 2.75 * s)], roof)
-    for a in (-.9, 0, .9): l.poly([(x + (a - .2) * s, y - .95 * s), (x + (a + .2) * s, y - .95 * s), (x + (a + .2) * s, y - 1.4 * s), (x + (a - .2) * s, y - 1.4 * s)], win or roof)
-for x, dy, s in ((150, 60, 25), (300, 8, 23), (470, 95, 28), (600, 20, 22), (735, 120, 27), (880, 50, 21), (240, 190, 32), (640, 215, 31)): tree(l, x + 2.7 * s, g(x) + dy + 4, s * .85, (.24, .09, .25)); home(l, x, g(x) + dy, s, (.45, .19, .35), (.23, .085, .24))
-px, py = 415, g(415) + 6                                                                         # pagoda with two roofs, stupa on the shoulder
-for z, a, b in ((0, 46, 66), (74, 30, 46)): l.poly([(px - a * .62, py - z), (px + a * .62, py - z), (px + a * .62, py - z - 46), (px - a * .62, py - z - 46)], (.45, .19, .35)); l.poly([(px - a * 1.35, py - z - 38), (px + a * 1.35, py - z - 38), (px + a * .5, py - z - 76), (px - a * .5, py - z - 76)], (.23, .085, .24))
-l.poly([(px - 4, py - 145), (px + 4, py - 145), (px, py - 185)], (1, .76, .40)); sx, sy = 60, g(60) + 8; l.poly([(sx - 70, sy), (sx + 70, sy), (sx + 60, sy - 18), (sx - 60, sy - 18)], (.52, .24, .38)); l.d.pieslice([(sx - 50) * S, (sy - 66) * S, (sx + 50) * S, (sy + 34) * S], 180, 360, fill=(224, 150, 140, 255)); l.poly([(sx - 13, sy - 64), (sx + 13, sy - 64), (sx + 13, sy - 84), (sx - 13, sy - 84)], (1, .74, .46)); l.poly([(sx - 13, sy - 84), (sx + 13, sy - 84), (sx, sy - 136)], (.86, .50, .36))
-l.save('village', (.62, .27, .38), 1150, 1700)
-# 5 Tara Ghar on its forest shoulder
-l = Layer(); c = (.165, .068, .175); y = 1350 - 260 / (1 + np.exp(-(X - 1540) / 110)) + noise(X, 1 / 150, 61) * 22 + np.clip(X - 2150, 0, 400) * -.12; hill(l, y, c); g = lambda x: float(np.interp(x, X, y))
-for x in list(rng.uniform(2230, 2560, 15)) + list(rng.uniform(1500, 1640, 5)): pine(l, x, g(x) + 12, rng.uniform(150, 330), (.215, .09, .21))
-m = 27.; ox, oy = 1760, 1096; q = lambda a, z: (ox + a * m, oy - z * m); wall, brick, roof, dark, gold = (.40, .17, .29), (.47, .185, .27), (.20, .075, .19), (.125, .05, .15), (1, .80, .42)
-box = lambda a, z, b, t, c: l.poly([q(a, z), q(b, z), q(b, t), q(a, t)], c)
-box(-.4, -.8, 13.4, .5, (.25, .10, .22)); box(0, .4, 13, 3.4, wall); box(0, 3.3, 13, 6.3, brick); box(0, 6.2, 7, 8.3, (.56, .27, .35)); l.poly([q(0, 8.2), q(7, 8.2), q(3.5, 10.7)], (.56, .27, .35))
-for a in np.arange(.2, 13, .9): box(a, 6.05, a + .35, 6.35, dark)
-box(-.2, 3.2, 13.2, 3.5, dark); box(7, 6.2, 13.2, 6.5, dark); box(7.1, 6.5, 13.1, 7.15, (.33, .135, .26))
-l.d.pieslice([*(v * S for v in q(8.7, 9.7)), *(v * S for v in q(12.3, 6.1))], 180, 360, fill=(122, 126, 136, 255))                                    # glass dome on the roof garden
-for a in (-1.8, -.9, 0, .9, 1.8): l.line([q(10.5 + a, 7.9), q(10.5 + a * .55, 9.2), q(10.5, 9.72)], dark, 2.2)
-l.line([q(8.7, 7.9), q(12.3, 7.9)], dark, 4); l.poly([q(-1.25, 7.25), q(-1.05, 7.75), q(3.5, 11.35), q(8.05, 7.75), q(8.25, 7.25), q(3.5, 10.65)], roof); l.oval(*q(3.5, 11.4), 6, 9, roof)
-l.poly([q(-1.3, 2.7), q(14.3, 2.7), q(13.6, 3.75), q(-.6, 3.75)], roof)
-for a in (.2, 3.1, 6, 8.9, 11.8): box(a, .4, a + .22, 2.8, dark)
-def window(a, z, b, t, c=dark): box(a - .22, z - .2, b + .22, t + .22, dark); box(a, z, b, t, c); [l.line([q(a + (b - a) * k / 3, z), q(a + (b - a) * k / 3, t)], dark, 2.4) for k in (1, 2)]; l.line([q(a, (z + t) / 2), q(b, (z + t) / 2)], dark, 2.4)
-window(5.0, 4.0, 8.0, 5.6); window(1.5, 4.1, 2.6, 5.4); window(10.4, 4.1, 11.5, 5.4); window(1.2, 6.9, 2.1, 7.9); window(4.9, 6.9, 5.8, 7.9); window(3.05, 8.6, 3.95, 9.4); window(1.5, 1.0, 2.7, 2.2, gold); box(6.0, .4, 7.4, 2.6, dark)
-box(6.55, 8.0, 7.15, 10.7, wall); box(6.4, 10.6, 7.3, 10.95, dark)
-for a, r in ((-1.6, 38), (14.6, 46), (16.2, 60)): tree(l, *q(a, -.9), r, c)
-for x in (1480, 1555, 1690): pine(l, x, g(x) + 10, rng.uniform(190, 300), c)
-l.save('house')
-# 6 close to us: pines, grass, prayer flags
-l = Layer(); c = (.075, .03, .095); y = 1392 + noise(X, 1 / 190, 71) * 46 - 70 * np.exp(-((X - 2500) / 330) ** 2) - 44 * np.exp(-((X + 40) / 300) ** 2); hill(l, y, c); g = lambda x: float(np.interp(x, X, y))
-for x, h in ((2475, 1130), (2590, 900), (2360, 560), (-15, 760)): pine(l, x, g(max(0, min(W, x))) + 20, h, c, rng.uniform(-10, 10))
-for x in rng.uniform(0, W, 900): k = rng.uniform(16, 52); b = rng.uniform(-14, 14); l.poly([(x - 3, g(x) + 8), (x + 3, g(x) + 8), (x + b, g(x) - k)], c)
-flags = [(.20, .32, .52), (.86, .80, .74), (.72, .20, .22), (.24, .42, .32), (.90, .62, .22)]; t = np.linspace(0, 1, 30); fx = 1580 + t * 890; fy = 60 + t * 250 + 210 * t * (1 - t) * 2.1 - 60; l.line(list(zip(fx, fy)), c, 2.5)
-for i in range(29): x0, y0, x1, y1 = fx[i] + 3, fy[i], fx[i + 1] - 3, fy[i + 1]; s = rng.uniform(-7, 9); l.poly([(x0, y0), (x1, y1), (x1 + s, y1 + 37), (x0 + s * .8, y0 + 35)], np.array(flags[i % 5]) * .86)
-l.save('front')
-# all together, to look at
+        if low is not None: t = np.clip((np.arange(H)[:, None] - y0) / (y1 - y0), 0, 1)[..., None]; a[..., :3] = a[..., :3] * (1 - t) + np.array(low) * 255 * t
+        top = int(np.argmax(a[..., 3].any(1))) // 2 * 2; Image.fromarray(a[top:end].astype(np.uint8)).save(f'art/ui/title/{name}.png'); print(name, top, min(end, H) - top)
+def pine(l, x, y, h, c):
+    for i in range(4): t = i / 4; w = h * .21 * (1 - t * .78); b = y - h * (.10 + .66 * t); l.poly([(x - w, b), (x + w, b), (x, b - h * (.36 - .02 * i))], c)
+    l.poly([(x - h * .022, y), (x + h * .022, y), (x + h * .022, y - h * .12), (x - h * .022, y - h * .12)], c)
+
+# 1 the snow peaks round the sun: a side in the light and a side in the shade, no more. The fish tail is the highest
+def peaks():
+    l = Layer(); lit, shade = (1, .80, .60), (.60, .25, .39)
+    for x, y, left, right, bend in ((2330, 640, 330, 300, 20), (300, 610, 340, 330, -20), (2010, 700, 260, 280, 14), (560, 720, 240, 250, -12), (840, 560, 380, 330, -26), (1690, 512, 260, 380, 18), (1590, 462, 430, 300, 24)):
+        foot = 1010; n = 9; t = np.linspace(0, 1, n); ridge = [(x + bend * np.sin(v * 9 + x) * v * 1.6 + (right - left) * .1 * v, y + (foot - y) * v) for v in t]; edge = lambda side, seed: [(x + side * v + 10 * np.random.default_rng(seed + i).uniform(-1, 1) * (0 < i < n - 1), y + (foot - y) * v ** 1.06) for i, v in enumerate(t)]
+        l.poly(edge(-left, int(x)) + ridge[::-1], lit if x > SUN[0] else shade); l.poly(edge(right, int(x) + 50) + ridge[::-1], shade if x > SUN[0] else lit)
+    l.save('peaks', (.98, .55, .36), 640, 1120, 1010)
+# 2 one ridge in the haze
+def far():
+    l = Layer(); l.hill(905 - 95 * np.exp(-((X - 620) / 330) ** 2) - 70 * np.exp(-((X - 1900) / 360) ** 2) + noise(X / 260, X * 0, 5) * 46, (.63, .20, .29)); l.save('far', (.86, .36, .29), 820, 1010, 1130)
+# 3 the valley, and the river that carries the four stripes from the sun to you
+def village():
+    l = Layer(); l.hill(985 + noise(X / 300, X * 0, 8) * 22, (.46, .13, .26))
+    t = np.linspace(0, 1, 240); x = 1300 + 150 * np.sin(t * 6.7) * (.2 + t) + 10 * t; y = 986 + 470 * t ** 1.25; w = 3 + 60 * t ** 1.5; dx, dy = np.gradient(x), np.gradient(y) * 1.9; n = np.hypot(dx, dy); nx, ny = dy / n, -dx / n * .5
+    side = lambda k: list(zip(x + nx * w * k, y + ny * w * k)); band = lambda a, b, c: l.poly(side(a) + side(b)[::-1], c); band(-1.12, 1.12, INK)
+    for i, c in enumerate((RED, ORANGE, GOLD, TEAL)): band(-1 + i * .5, -.5 + i * .5, c)
+    l.hill(1000 - 120 * np.exp(-((X - 470) / 400) ** 2) + 460 / (1 + np.exp(-(X - 1075) / 68)), (.33, .085, .215), (.80, .30, .25)); l.save('village')
+# 4 Tara Ghar on its shoulder, as it is in the game: stone, brick and plaster, porch, bay window, balcony and the glass dome. Dark but for one window
+def seen(x, y, z, eye=np.array((29., 4.2, -27.)), at=np.array((6.6, 4.6, 3.5)), size=(1900, 950, 1450)):
+    """metres (x along the front, y up, z to the back) to points of the picture"""
+    f = (at - eye) / np.linalg.norm(at - eye); r = np.cross((0, 1, 0), f); r /= np.linalg.norm(r); d = np.array((x, y, z)) - eye; k = size[2] / (d @ f); return size[0] + (d @ r) * k, size[1] - (d @ np.cross(f, r)) * k
+def house():
+    l = Layer(); y = 1300 - 168 / (1 + np.exp(-(X - 1452) / 42)) - 50 / (1 + np.exp(-(X - 1900) / 110)) + 30 * np.exp(-((X - 1270) / 150) ** 2) - 30 * np.exp(-((X - 700) / 480) ** 2); g = lambda at: float(np.interp(at, X, y))
+    for at, h in ((1478, 210), (2286, 262), (2370, 372), (2462, 290)): pine(l, at, g(at) + 10, h, (.25, .07, .19))
+    def face(points, c, rim=3.): q = [seen(*v) for v in points]; l.poly(q, c); rim and l.line(q + q[:2], INK, rim)          # flat colour with the ink line of the cards
+    front = lambda x0, y0, x1, y1, c, z=0., rim=3.: face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], c, rim)
+    right = lambda z0, y0, z1, y1, c, x=13., rim=3.: face([(x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0)], c, rim)
+    stone, brick, cream, wood, tiles = (.74, .44, .40), (.89, .40, .25), (1, .88, .71), (.36, .10, .16), (.62, .17, .19); dim = lambda c: tuple(v * k for v, k in zip(c, (.62, .52, .66)))
+    x, y1 = seen(10., 7.1, 5.6); r = 72                                                                 # the glass dome
+    l.dome(x, y1, r + 3, INK); l.dome(x, y1, r, TEAL); l.dome(x, y1, r, (.42, .80, .74), 180, 250)
+    for k in (-.55, 0, .55): t = np.linspace(0, np.pi / 2, 20); l.line(list(zip(x + k * r * np.cos(t), y1 - r * np.sin(t))), INK, 2.4)
+    l.line([(x - r * .87, y1 - r * .5), (x + r * .87, y1 - r * .5)], INK, 2.4); l.line([(x, y1 - r), (x, y1 - r - 26)], INK, 4)
+    s = [(x + (17 if k % 2 == 0 else 6) * np.sin(k * np.pi / 4), y1 - r - 36 - (17 if k % 2 == 0 else 6) * np.cos(k * np.pi / 4)) for k in range(8)]; l.line(s + s[:2], INK, 7); l.poly(s, GOLD)
+    right(0, 0, 9, 3.2, dim(stone)); right(0, 3.2, 9, 6.3, dim(brick)); right(0, 6.3, 9, 7.2, dim(cream)); front(0, 0, 13, 3.2, stone); front(0, 3.2, 13, 6.3, brick); front(6.4, 6.3, 13, 7.2, cream)
+    face([(0, 6.3, 0), (6.6, 6.3, 0), (6.6, 7.6, 0), (3.3, 10.5, 0), (0, 7.6, 0)], cream)
+    for x0, h0, x1, h1 in ((1.3, 4.1, 2.5, 5.7), (9.7, 4.1, 11.1, 5.7), (1.3, 6.8, 2.3, 8.), (4.3, 6.8, 5.3, 8.), (2.85, 8.6, 3.75, 9.5)): front(x0, h0, x1, h1, wood)
+    face([(8.1, 3.8, 0), (8.1, 5.9, 0), (8.1, 5.9, -.9), (8.1, 3.8, -.9)], dim(wood)); front(4., 3.8, 8.1, 5.9, wood, -.9)
+    for k in (5.35, 6.75): l.line([seen(k, 3.8, -.9), seen(k, 5.9, -.9)], INK, 3)
+    right(1., 3.5, 2.1, 5.7, dim(wood)); right(4., 4.1, 5., 5.6, dim(wood)); right(6.6, 4.1, 7.6, 5.6, dim(wood)); right(5.4, 1.1, 6.6, 2.4, dim(wood))
+    face([(13, 3.3, .3), (14.2, 3.3, .3), (14.2, 4.3, .3), (13, 4.3, .3)], wood); right(.3, 3.3, 8.2, 4.3, dim(tiles), 14.2)          # the balcony
+    face([(3.3, 10.9, -1), (3.3, 10.9, 9.6), (7.5, 7.1, 9.6), (7.5, 7.1, -1)], tiles)                               # the roof
+    for k in (.33, .66): l.line([seen(3.3 + 4.2 * k, 10.9 - 3.8 * k, -1), seen(3.3 + 4.2 * k, 10.9 - 3.8 * k, 9.6)], dim(tiles), 3)
+    face([(-.9, 6.75, -1), (-.9, 7.2, -1), (3.3, 10.95, -1), (7.5, 7.2, -1), (7.5, 6.75, -1), (3.3, 10.4, -1)], INK, 0)
+    right(5., 8.9, 5.9, 11.6, dim(brick), 5.5); face([(4.6, 9.8, 5), (5.5, 9.0, 5), (5.5, 11.6, 5), (4.6, 11.6, 5)], brick); face([(4.4, 11.6, 4.8), (5.7, 11.6, 4.8), (5.7, 11.95, 4.8), (4.4, 11.95, 4.8)], INK)
+    front(0, .5, 10.6, 3., dim(stone), 0, 0); front(5.6, .5, 7., 2.7, INK, 0, 0); front(1.5, .9, 3.9, 2.6, GOLD); l.line([seen(2.7, .9, 0), seen(2.7, 2.6, 0)], INK, 3); l.line([seen(1.5, 1.75, 0), seen(3.9, 1.75, 0)], INK, 3)          # under the porch, with the one light
+    face([(10.6, 0, -2.6), (10.6, 0, 0), (10.6, .5, 0), (10.6, .5, -2.6)], dim(stone)); front(-.2, -.4, 10.6, .5, stone, -2.6)
+    for k in (.1, 4.4, 7.4, 10.3): front(k, .5, k + .28, 2.6, wood, -2.4, 2.)
+    face([(11., 2.4, -2.9), (11., 3.75, 0), (11., 3.4, 0)], INK, 0); face([(-.6, 2.4, -2.9), (11., 2.4, -2.9), (11., 3.75, 0), (-.6, 3.75, 0)], tiles)
+    for k in (.36, .7): l.line([seen(-.6, 2.4 + 1.35 * k, -2.9 + 2.9 * k), seen(11., 2.4 + 1.35 * k, -2.9 + 2.9 * k)], dim(tiles), 3)
+    l.hill(y, INK, (.55, .17, .22)); l.save('house')
 if __name__ == '__main__':
-    t = np.linspace(0, 1, H)[:, None]; stops = [0, .30, .48, .60, .68]; cols = np.array([(.17, .10, .27), (.46, .17, .37), (.86, .36, .38), (.99, .62, .40), (1, .82, .52)]); sky = np.stack([np.interp(t[:, 0], stops, cols[:, i]) for i in range(3)], 1)[:, None].repeat(W, 1); im = Image.fromarray((sky * 255).astype(np.uint8)).convert('RGBA')
-    for n in ('peaks', 'far', 'middle', 'village', 'house', 'front'): p = Image.open(f'art/ui/title/{n}.png'); im.alpha_composite(p, (0, ROWS.get(n, (0,))[0]))
-    im.convert('RGB').resize((1600, 900), Image.LANCZOS).save('build/shots/title.png')
+    for one in (peaks, far, village, house): one()

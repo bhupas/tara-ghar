@@ -13,13 +13,12 @@ func look(middle: Vector2, zoom: float, turn := 0.0) -> void:
 	scale = Vector2.ONE * zoom; rotation = turn; position = get_parent_area_size() / 2.0 - (middle * zoom).rotated(turn)
 
 var _way := PackedVector2Array()
-## The way you are led, over everything else.
+## The way you are led, over everything else. It is a Node2D: a Control without a size is not drawn once its corner is outside the glass.
 func lead(way: PackedVector2Array) -> void: if way != _way: _way = way; $Way.queue_redraw()
 
 func _draw_way() -> void:
 	if _way.size() < 2: return
-	for ink: Array in [[wide + 5.0, Color(0.05, 0.33, 0.38)], [wide, Color(0.16, 0.68, 0.70)]]:
-		$Way.draw_polyline(_way, ink[1], ink[0] / scale.x, true); for end: Vector2 in [_way[0], _way[-1]]: $Way.draw_circle(end, ink[0] / scale.x / 2.0, ink[1], true, -1.0, true)
+	Stripes.lay($Way, _way, wide / 3.2 / scale.x, 2.5 / scale.x)
 
 static func _lines() -> ArrayMesh:
 	var world := Ground.world; var at := func(p: Array) -> Vector2: return Vector2(p[0], p[-1])

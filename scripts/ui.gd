@@ -39,7 +39,7 @@ func _ready() -> void:
 	Game.loaded.connect(_load_seen)
 	if player: player.aim_changed.connect(_on_aim)
 	$Menu/Buttons/Resume.pressed.connect(func() -> void: mode = _before)
-	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible)
+	$Menu/Buttons/Settings.pressed.connect(func() -> void: $Menu/Options.visible = not $Menu/Options.visible); $Menu/Options.shut.connect($Menu/Options.hide)
 	$Menu/Buttons/Quit.pressed.connect(get_tree().quit)          # Save is a button of its own; Main does it
 
 ## Looking at dug soil with more than one kind of seed in the bag: the key of the bicycle bell takes the next kind.

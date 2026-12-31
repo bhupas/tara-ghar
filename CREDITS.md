@@ -12,7 +12,7 @@ All under the SIL Open Font License 1.1, from [Google Fonts](https://github.com/
 Authors), Kalam (Indian Type Foundry), Mukta (Ek Type), Righteous (Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic).
 
 ## Drawn for this game
-Title picture, paper map, letter, notebook, paw print and bicycle: made by `tools/title.py`, `tools/map.py`, `tools/bike.py`.
+Title picture, icon, map, paw print and bicycle: made by `tools/title.py`, `tools/icon.py`, `tools/map.py`, `tools/bike.py`.
 
 ## World
 - `art/nature/ground_detail.webp`, the faint grain of the ground near you, is one picture made from seven textures by
