@@ -92,10 +92,12 @@ func _dream() -> void:
 		await _until(func() -> bool: return Story.talk == Story.talks[id], 45.0, "in the dream: " + id)
 		if id == "b_comes": await _shot("comes"); _true(him.visible, "he is there")
 		await _until_said("")
-	await _wait(9.5); await _shot("card"); await _until(func() -> bool: return Story.talk == Story.talks.dream_over, 30.0, "she wakes up"); await _shot("awake"); await _until_said("")
+	await _wait(9.5); await _shot("card"); await _until(func() -> bool: return Story.talk == Story.talks.dream_over, 30.0, "she wakes up"); _true(FileAccess.open(Game.save_path, FileAccess.READ).get_var().flags.get("wakes", false), "the letter is still to come, also in the file"); await _shot("awake"); await _until_said("")
 	await _until(func() -> bool: return main.ui.mode == "letter", 5.0, "paper in her hand"); await _wait(2.0); _true("only a dream" in main.ui.get_node("Letter/Sheet/Words").text, "and what it says"); await _shot("paper"); main.ui.closed.emit(); await _wait(1.0)
 	_true(Game.lamps.size() == 23 and Story.step.id == "race" and Game.day == 5 and Game.items == {"log": 2} and Game.flags.season == "autumn" and absf(Game.hour - 10.0) < 0.5, "the story stands where it stood: %d lamps, %s, day %d, %.1f h" % [Game.lamps.size(), Story.step.id, Game.day, Game.hour])
 	_true(main.player.bike != null and main.bike.global_position.distance_to(there) < 2.0, "she sits on her bicycle where she was"); _true(not Game.has_flag("new_year") and not Game.has_flag("b_came") and Game.has_flag("dreamt"), "only the dream is remembered")
+	Game.set_flag("wakes"); await _until(func() -> bool: return Story.talk == Story.talks.dream_over, 5.0, "whoever closed the game before the letter was read"); await _until_said("")
+	await _until(func() -> bool: return main.ui.mode == "letter", 5.0, "still gets it"); main.ui.closed.emit(); await _wait(4.0); _true(main.ui.mode == "play" and not main.player.frozen and Story.talk.is_empty(), "and only once")
 	_true(not main.get_node("Moments/Wishes").visible and not main.get_node("Moments/Lantern").visible and not him.visible and not kitler._topi.visible and kitler.visible == saw_cat, "no paw, no lantern, nobody on the step, no topi")
 	var kept: Dictionary = FileAccess.open(Game.save_path, FileAccess.READ).get_var(); _true(kept.flags.has("dreamt") and kept.lamps.size() == 23, "that is what is written down"); main.player.get_off()
 

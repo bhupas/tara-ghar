@@ -50,6 +50,7 @@ func _look() -> void:
 	_calm = 0 if _busy or ui.mode != "play" or player.frozen else _calm + 1          # frozen: you fall asleep, or somebody shows you something
 	if not _calm: return
 	_cat(); _put_wishes()
+	if _calm > 4 and Game.has_flag("wakes"): _wakes(); return
 	if _calm > 20 and Game.has_flag("door_fell") and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (OS.has_feature("template") and is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
 	var home := player.global_position.distance_to($Doorstep.global_position) < 22.0
 	if Story.step.id == "storm" and Game.hour >= 17.0 and Game.hour < 23.5:
@@ -333,11 +334,16 @@ func _dream() -> void:
 	Game.be(FileAccess.open("res://data/last_night.bin", FileAccess.READ).get_var())
 	await _new_year(true)
 	await ui.fade(1.0, 3.0)
-	awake.flags.dreamt = true; Game.be(awake); main.put_back(); player.camera.fov = player.view; Game.dreaming = false; main.keep()
+	awake.flags.dreamt = true; awake.flags.wakes = true; Game.be(awake); main.put_back(); player.camera.fov = player.view; Game.dreaming = false; main.keep()
 	await _wait(1.0); Sound.play("wake"); Sound.mood("home"); await ui.fade(0.0, 3.0)
+	_wakes()
+
+## The letter in your hand. Whoever closes the game before it is read finds it at the next start.
+func _wakes() -> void:
+	_busy = true; player.frozen = true
 	Story.say("dream_over"); await _said()
 	ui.show_letter(letter(Story.gift, "letter_dreamt"), "Keep it"); await ui.closed
-	ui.mode = "play"; _over()
+	Game.set_flag("wakes", false); ui.mode = "play"; _over(); main.keep()
 
 ## One light has not gone up: he carries it. He sits down beside you, and from then on he lives here too.
 func _b_comes() -> void:
