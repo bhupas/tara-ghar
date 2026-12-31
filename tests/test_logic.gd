@@ -266,6 +266,11 @@ func test_the_last_lamp_counts_after_closing() -> void:
 	Game.set_flag("step", "last_lamp"); Game.lamps = range(1, 108); Story.start(); Game.light(108); var left := Game.now(); Game.be(left); Story.go_on(); _listen()
 	check(Story.step.id != "last_lamp", "it burns, so the story goes on; it stands at " + Story.step.id)
 
+## The wall has three logs a day. Before the stove burns nobody can sleep, so nothing else may take them.
+func test_maya_does_not_take_the_first_logs() -> void:
+	Game.set_flag("door_fell"); Game.set_flag("met_maya"); Game.give("log", 3); check(Story.rule("maya_wood").is_empty(), "first your own stove")
+	Game.set_flag("stove_lit"); check(not Story.rule("maya_wood").is_empty(), "then hers")
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
