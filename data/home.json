@@ -26,8 +26,9 @@
 },
 "words": {
   "page": "The house", "head": ["", "clear", "sweep", "mend", ""], "is_whole": "as good as new", "needs": "To mend it", "none": "none", "yours": "And then",
-  "tabs": {"map": "Map", "house": "House", "farm": "Farm", "makes": "Make"},
-  "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make"},
+  "tabs": {"map": "Map", "house": "House", "farm": "Farm", "makes": "Make", "photos": "Photos"},
+  "pages": {"map": "The map", "house": "The house", "farm": "The farm", "makes": "What one can make", "photos": "My pictures"},
+  "photos_touch": "All of them are in your gallery too.", "photos_keys": "All of them are in your Pictures folder too.",
   "stock": {"plank": ["Planks", "a log on the saw-horse, or old boards"], "mud": ["Wet mud", "dig it at the pond"], "slate": ["Roof slates", "the heap behind the house"], "glass": ["Window glass", "the market"], "rope": ["Rope", "the market"]},
   "chest_page": "A room as good as new leaves you a present in the chest beside the stove.",
   "broom": "Take the broom", "no_broom": "Needs the broom from the hall", "sweep": "Sweep",

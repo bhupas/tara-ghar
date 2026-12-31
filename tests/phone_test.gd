@@ -13,7 +13,7 @@ var half := OS.get_cmdline_user_args()          ## 1 the talks and lists, 2 the 
 var shots := "shots" in half
 
 func _ready() -> void:
-	Game.save_path = "user://phone_save" + str("2" in half); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true
+	Game.save_path = "user://phone_save" + str("2" in half); Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true; Photos.album = "user://phone_photos/"; Photos.gallery = Photos.album + "gallery/"
 	Game.reset(); Game.day = 12; Game.lamps = range(1, 38); Game.save(); Game.reset()          # the title shows Continue
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true); get_window().mode = Window.MODE_WINDOWED; get_window().size = Vector2i(1280 if "short" in OS.get_cmdline_user_args() else 1600, 720)
 	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); title.get_node("Buttons/Update").show(); await _wait(2.0); await _look("title", title)
@@ -46,6 +46,7 @@ func _ready() -> void:
 	var goal: Label = ui.get_node("Hud/Goal"); var hint: KeyLine = ui.get_node("Hud/Guide/Hint"); ui.get_node("Hud/Guide").set_process(false); ui.toast("You found a piece of a star map"); goal.modulate.a = 1.0
 	goal.text = longest.call(Story.steps.map(func(step: Dictionary) -> String: return step.today)) + "    1240 m"; hint.text = longest.call(ui.get_node("Hud/Guide")._hints.map(func(one: Dictionary) -> String: return one.touch)); hint.visible = true
 	await _wait(0.2); await _look("longest"); ui.get_node("Hud/Guide").set_process(true)
+	for i in 12: ui.get_node("Photos")._keep(Image.create_empty(1600, 720, false, Image.FORMAT_RGB8), "2026-01-01 00.00.%02d Day 365, a resting place beside the road.jpg" % i, false)
 	for item: String in UI.NICE: Game.items[item] = 2
 	for item: String in Market.goods.sell: Game.items[item] = 3
 	ui.mode = "book"; await _wait(0.3)
@@ -67,6 +68,7 @@ func _ready() -> void:
 func _end() -> void:
 	print("PHONE ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong, ", %d screens on %s" % [seen, get_viewport().get_visible_rect().size])
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path.trim_suffix(".cfg") + ending)
+	for folder: String in ["gallery/", "small/", ""]: if DirAccess.dir_exists_absolute(Photos.album + folder): for file: String in DirAccess.get_files_at(Photos.album + folder): DirAccess.remove_absolute(Photos.album + folder + file)
 	get_tree().quit(1 if wrong else 0)
 
 func _pause(ui: UI) -> void:
@@ -93,6 +95,7 @@ func _words(from: Node) -> Array:
 		elif one is Label and one.text.strip_edges():
 			var font: Font = one.label_settings.font if one.label_settings and one.label_settings.font else one.get_theme_font("font"); high = one.label_settings.font_size if one.label_settings else one.get_theme_font_size("font_size")
 			size = font.get_multiline_string_size(one.text, 0, box.size.x if one.autowrap_mode else -1.0, int(high)); side = one.horizontal_alignment
+			if one.clip_text: size.x = minf(size.x, box.size.x)
 			size.y = one.get_line_count() * (font.get_height(int(high)) + (one.label_settings.line_spacing if one.label_settings else 0.0))
 		elif one is Button and one.text: high = one.get_theme_font_size("font_size"); size = Vector2(one.get_minimum_size().x, high * 1.4)
 		elif one is RichTextLabel and one.text: high = 1000.0; size = Vector2(one.get_content_width(), one.get_content_height()); for found in RegEx.create_from_string("font_size=(\\d+)").search_all(one.text): high = minf(high, float(found.get_string(1)))
@@ -137,6 +140,7 @@ func _things(from: Node) -> Array:
 	if from != main: return all
 	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("v_separation")
 	if ui.answers.is_visible_in_tree(): for answer: Control in ui.answers.get_children(): all.append([answer, answer.get_global_rect().grow(gap / 2.0)])
+	for card: Control in ui.get_node("Book/Page/Photos/Cards").get_children(): if card.is_visible_in_tree(): all.append([card, card.get_global_rect()])
 	if ui.mode == "book" and ui.get_node("Book/Page/Turn").visible: all.append([ui.get_node("Book/Page/Turn"), ui.turn_room()])
 	if ui.mode == "book" and ui.get_node("Book/Page/Things").visible: all.append([ui.get_node("Book/Page/Things"), ui.things_room()])
 	if easel.visible: for group: String in ["Colours", "Brushes", "Does"]: for one: Control in easel.get_node("Page/" + group).get_children(): all.append([one, easel.room(one)])

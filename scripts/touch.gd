@@ -15,7 +15,7 @@ const BIGGER := 1.3                  ## words are this much larger on a phone
 ## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
 const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6], "log_pick": [20, 0.3], "hoe": [25, 0.6], "plant": [20, 0.4], "rice_plant": [20, 0.4],
 	"pick_crop": [20, 0.4], "sweep": [20, 0.2], "glass_wipe": [20, 0.2], "knock": [20, 0.5], "basket": [20, 0.4], "cup": [20, 0.3], "plop": [20, 0.3], "switch": [20, 0.5], "tap": [20, 0.3],
-	"page": [20, 0.3], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
+	"page": [20, 0.3], "camera": [20, 0.5], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
 	"lamp_on": [30, 0.4], "lamp_off": [20, 0.3], "job_done": [60, 0.4], "star_chime": [60, 0.3]}
 
 static var on := OS.has_feature("mobile")
@@ -51,7 +51,7 @@ func _show(now: bool) -> void:
 func _dress() -> void:
 	var wide := get_viewport().get_visible_rect().size.x; var aside := minf(0.0, wide / 2.0 - 1200.0)          # on a short phone the lines below move over, away from the right thumb
 	var map: Control = ui.get_node("Hud/Minimap"); map.set_anchors_preset(Control.PRESET_TOP_LEFT); map.position = Vector2(40, 150)
-	var goal: Label = ui.get_node("Hud/Goal"); goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.offset_right = wide - 280.0; var hint: Control = ui.get_node("Hud/Guide/Hint"); hint.offset_left += aside; hint.offset_right += aside
+	var goal: Label = ui.get_node("Hud/Goal"); goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; goal.offset_right = wide - 400.0; var hint: Control = ui.get_node("Hud/Guide/Hint"); hint.offset_left += aside; hint.offset_right += aside
 	ui.get_node("Hud/Toasts").offset_top += 116.0; ui.answers.add_theme_constant_override("v_separation", 40); ui.get_node("Talk").add_theme_constant_override("separation", 24); ui.get_node("Talk").grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var page: Control = ui.get_node("Book/Page"); page.pivot_offset = page.size / 2.0; page.scale = Vector2.ONE * 1.12
 	var letters := {}          # some lines share theirs
@@ -78,14 +78,14 @@ static func buzz(ms: int, strength: float) -> void: if on and Settings.values.vi
 
 ## [action, word on it, middle, radius]: only what does something just now. Every button has its own place, so none moves under a thumb.
 func _buttons() -> Array:
-	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0]]
+	var end := pad.size; var all := [["pause", "", Vector2(end.x - 80, 80), 46.0], ["notebook", "", Vector2(end.x - 200, 80), 46.0], ["camera", "", Vector2(end.x - 320, 80), 46.0]]
 	if ui.mode == "book":
 		var pages := ui._pages(); var names: Dictionary = Home.data.words.tabs
 		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", ""), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
-	if ui.mode == "game": return [all[0]] + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
+	if ui.mode == "game": return [all[0], all[2]] + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
 	if riding: use[1] = "Get off" if _stick.y >= 0.0 and absf(player.bike.speed) < 4.0 else ""
 	elif Decor.held: use[1] = ui.put_word()
 	elif player.aim and Story.acts(player.aim) and "use" not in says: use[1] = player.aim_prompt.get_slice(" ", 0).trim_suffix(",")          # Talk, Light, Take: it says what it will do
@@ -220,12 +220,15 @@ func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
 	for one: Array in _seen.values():
 		var button: Array = one[0]; var there: float = one[1]; var at: Vector2 = button[2]; var held: bool = button[0] in _does.values(); var wide: float = button[3] * (0.7 + 0.3 * there) * (0.92 if held else 1.0)          # it grows in and gives under the thumb
-		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook"] or button[0] == "run" and Input.is_action_pressed("run")
+		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % ui._page or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
 		var clear := (0.95 if held or ready_ else 0.85 if button[0] != "use" else 0.6) * there; var gold: bool = ready_ and button[1] and ui.mode != "game" and (not player.bike or button[0] == "run")
 		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if button[3] > 90.0 else 30, Color(INK, clear))
 		elif ui.mode == "book": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95 * there), 4.0, true)
 		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9 * there), 4.0, true)
+		elif button[0] == "camera":
+			pad.draw_polyline([at + Vector2(-22, -10), at + Vector2(-11, -10), at + Vector2(-7, -17), at + Vector2(7, -17), at + Vector2(11, -10), at + Vector2(22, -10), at + Vector2(22, 16), at + Vector2(-22, 16), at + Vector2(-22, -10)], Color(INK, 0.9 * there), 3.0, true)
+			pad.draw_circle(at + Vector2(0, 2), 8.0, Color(INK, 0.9 * there), false, 3.0, true)
 		else:
 			for side: float in [-1.0, 1.0]: pad.draw_polyline([at + Vector2(0, -13), at + Vector2(20 * side, -18), at + Vector2(20 * side, 13), at + Vector2(0, 18), at + Vector2(0, -13)], Color(INK, 0.9 * there), 3.0, true)
 	if _ring[1] < 1.0: pad.draw_circle(_ring[0], 30.0 + 40.0 * _ring[1], Color(GOLD, 1.0 - _ring[1]), false, 5.0, true)

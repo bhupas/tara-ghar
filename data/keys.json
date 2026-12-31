@@ -1,5 +1,5 @@
 {
-"use": ["E", "A", "Use"], "jump": ["Space", "X", "Jump"], "bell": ["F", "L1", "Bell"], "notebook": ["M", "Y", "map"], "pause": ["Esc", "menu", "II"],
+"use": ["E", "A", "Use"], "jump": ["Space", "X", "Jump"], "bell": ["F", "L1", "Bell"], "notebook": ["M", "Y", "map"], "pause": ["Esc", "menu", "II"], "camera": ["C", "R1", ""],
 "forward": ["W", "stick up", "*up"], "back": ["S", "stick down", "*down"], "sides": [["A", "D"], "stick left, right", "*sides"],
 "walk": [["W", "A", "S", "D"], "left stick", "*stick"], "run": ["Shift", "press the stick", "Sprint"], "left": ["left button", "A", ""], "wheel": ["wheel", "", ""], "look": ["mouse", "right stick", "*look"], "tap": ["", "", "*tap"]
 }

@@ -6,6 +6,7 @@
 {"id": "walk", "on": "foot", "do": ["forward", "back", "left", "right"], "for": 2.0, "keys": "{walk} walk   {run} sprint", "touch": "{walk} Walk"},
 {"id": "use", "on": "foot", "do": ["use"], "keys": "Follow the star   {use} use what is under it", "touch": "Follow the star   {tap} Tap what is under it"},
 {"id": "book", "on": "foot", "when": "stove_lit", "do": ["notebook"], "keys": "{notebook} open the map", "touch": "{tap} Tap the round map"},
+{"id": "camera", "on": "foot", "when": "room_living", "do": ["camera"], "keys": "{camera} take a picture", "touch": "{tap} The camera takes a picture"},
 {"id": "sweep", "on": "foot", "when": "has_broom", "do": ["use"], "for": 2.5, "keys": "Hold {use} and walk over the dust", "touch": "Hold {Sweep} and {walk} walk over the dust"},
 {"id": "farm", "on": "foot", "when": "grew_*>=1", "do": ["notebook"], "keys": "{notebook}, then {bell}: what grows now", "touch": "{tap} Round map, then Farm: what grows now"}
 ]

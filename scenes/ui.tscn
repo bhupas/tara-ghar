@@ -31,6 +31,7 @@
 [ext_resource type="FontFile" path="res://art/fonts/YatraOne-Regular.ttf" id="9"]
 [ext_resource type="Script" path="res://scripts/guide.gd" id="26"]
 [ext_resource type="Script" path="res://scripts/key_line.gd" id="keyline"]
+[ext_resource type="Script" path="res://scripts/photos.gd" id="photos"]
 
 [ext_resource type="Texture2D" path="res://art/ui/icons/play.svg" id="i_play"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/gear_six.svg" id="i_gear_six"]
@@ -650,6 +651,39 @@ theme_override_font_sizes/normal_font_size = 26
 bbcode_enabled = true
 scroll_active = false
 
+[node name="Photos" type="Control" parent="Book/Page"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Book/Page/Photos"]
+layout_mode = 0
+offset_left = 90
+offset_top = 44
+offset_right = 500
+offset_bottom = 100
+label_settings = SubResource("inkbig")
+
+[node name="Note" type="Label" parent="Book/Page/Photos"]
+layout_mode = 0
+offset_left = 520
+offset_top = 50
+offset_right = 1430
+offset_bottom = 96
+label_settings = SubResource("inksmall")
+horizontal_alignment = 2
+
+[node name="Cards" type="Control" parent="Book/Page/Photos"]
+layout_mode = 0
+offset_left = 86
+offset_top = 116
+offset_right = 1426
+offset_bottom = 876
+mouse_filter = 2
+
 [node name="Turn" type="Control" parent="Book/Page"]
 mouse_filter = 2
 script = ExtResource("keyline")
@@ -678,6 +712,27 @@ offset_top = -78
 offset_right = -250
 offset_bottom = -40
 label_settings = SubResource("inksmall")
+
+[node name="Photos" type="Control" parent="." node_paths=PackedStringArray("ui")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("photos")
+ui = NodePath("..")
+
+[node name="Flash" type="ColorRect" parent="Photos"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.98, 0.93, 0)
 
 [node name="Letter" type="Control" parent="."]
 layout_mode = 3

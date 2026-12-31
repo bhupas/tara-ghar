@@ -74,7 +74,7 @@ func _set_mode(value: String) -> void:
 	var held := mode == "menu" and player and player.frozen; mode = value
 	$Hud.visible = value in ["play", "talk"]
 	$Hud/Dot.visible = value == "play"
-	$Book.visible = value == "book"
+	$Book.visible = value == "book"; $Photos.visible = value not in ["book", "menu"]
 	$Letter.visible = value == "letter"
 	$Menu.visible = value == "menu"
 	get_tree().paused = value == "menu"
@@ -103,6 +103,7 @@ func _input(event: InputEvent) -> void:
 		if Decor.held: Decor.me.turn()
 		elif player.aim is Decor.Piece: Decor.me.move(player.aim)
 		else: Bed.other_seed(); Sound.play("paper")
+	elif event.is_action_pressed("camera") and mode in ["play", "game"]: $Photos.take()
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply(); Sound.play("tick")
 	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
@@ -233,9 +234,9 @@ func _fill_book() -> void:
 	$Book/Page/Note.text = _map["hint_touch" if Touch.on else "hint"]
 	_show_page(_page)
 
-const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house"}
-## The map; the house, once you live in it; the farm and what one can make, once you have seeds.
-func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else [])
+const PAGE_OF := {0: "map", 1: "farm", 2: "makes", 3: "house", 4: "photos"}
+## The map; the house, once you live in it; the farm and what one can make, once you have seeds; your pictures, once there is one.
+func _pages() -> Array: return [0] + ([3] if Game.has_flag("room_living") else []) + ([1, 2] if Game.has_flag("has_seeds") else []) + ([4] if Photos.newest() else [])
 func _after(page: int, by := 1) -> int: return _pages()[wrapi(_pages().find(page) + by, 0, _pages().size())]
 
 func turn_page(by := 1) -> void: if _pages().size() > 1: show_page(_after(_page, by))
@@ -244,8 +245,9 @@ func show_page(page: int) -> void: _show_page(page); Sound.play("page")
 var _page := 0
 func _show_page(page: int) -> void:
 	_page = page if page in _pages() else 0; page = _page
-	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 and not Touch.on if part.name == "Turn" else (part.name == "Farm") == (page > 0)
-	if page == 3: _fill_house()
+	for part: Control in $Book/Page.get_children(): part.visible = _pages().size() > 1 and not Touch.on if part.name == "Turn" else part.name == "Photos" if page == 4 else part.name == "Farm" if page else str(part.name) not in ["Farm", "Photos"]
+	if page == 4: _fill_photos()
+	elif page == 3: _fill_house()
 	elif page: _fill_farm()
 	$Book/Page/Turn.text = "{bell} %s" % Home.data.words.pages[PAGE_OF[_after(page)]]
 
@@ -260,6 +262,16 @@ func _fill_house() -> void:
 	var stock := ""
 	for what: String in words.stock: stock += "[cell padding=0,0,16,8]%s[/cell][cell]%s: %s\n%s[/cell]" % [_small(what, 60), words.stock[what][0], Game.count(what) if Game.count(what) else words.none, pale % words.stock[what][1]]
 	$Book/Page/Farm/Right.text = head % words.needs + "[font_size=28][table=2]" + stock + "[/table][/font_size]\n\n" + head % words.yours + "[font_size=28]" + words.chest_page + "[/font_size]"
+
+## The newest pictures, as if somebody had laid them there. A tap opens one in the viewer of the phone or computer.
+func _fill_photos() -> void:
+	var words: Dictionary = Home.data.words; var cards := $Book/Page/Photos/Cards; var all := Photos.newest().slice(0, 12)
+	for old in cards.get_children(): cards.remove_child(old); old.queue_free()
+	for file: String in all:
+		var image := Photos.small(file); if image == null: continue
+		var i := cards.get_child_count(); var card := Photos.card(image, Photos.words(file)); card.set_meta("file", file); cards.add_child(card)
+		card.position = Vector2(i % 4 * 340, i / 4 * 256); card.rotation = 0.022 * sin(i * 2.4 + 1.0)
+	$Book/Page/Photos/Title.text = words.pages.photos; $Book/Page/Photos/Note.text = words["photos_touch" if Touch.on else "photos_keys"] if Photos.shared(all[0]) else ""
 
 ## How high its words stand, also before the page is open.
 func _high(words: Label) -> float:
@@ -403,7 +415,8 @@ func tap_book(at: Vector2) -> void:
 	var map: Control = $Book/Page/Map
 	if $Book/Page/Turn.visible and turn_room().has_point(at): turn_page(); return
 	if $Book/Page/Things.visible and things_room().has_point(at): show_things(); return
-	if $Book/Page/Farm.visible or not map.get_global_rect().has_point(at):
+	if _page == 4: for card: Control in $Book/Page/Photos/Cards.get_children(): if card.get_global_rect().has_point(at): Sound.play("paper"); Photos.open(card.get_meta("file")); return
+	if _page or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return
 	var here := map.get_global_transform().affine_inverse() * at; var reach := 45.0 if Touch.on else 16.0; var old: Array = Game.flags.get("mark", []); var all := pins()
