@@ -293,6 +293,13 @@ func test_after_a_rest_comes_the_night() -> void:
 	Game.set_flag("saw_cat"); Game.set_flag("met_maya"); Game.hour = 12.0; check(Story.rule("my_bed").do == ["moment:rest"], "by day one rests")
 	Game.hour = 18.3; check(Story.rule("my_bed").do == ["moment:sleep"], "in the evening one sleeps")
 
+## Where the star leads to the bed while a big evening is waited for, the bed brings the evening. To sleep would bring the same morning again and again.
+func test_the_bed_brings_the_big_evenings() -> void:
+	for evening: Array in [["day_3", "tihar_night", "diya_1"], ["new_year", "year_ends", "star_seat"], ["last_lamp", "eve_ready", "last_lamp"]]:
+		Game.reset(); for flag: String in ["saw_cat", "met_maya", "heard_story", evening[1]]: Game.set_flag(flag)
+		Game.set_flag("step", evening[0]); Story.start(); Game.hour = 6.4; check(Story.rule("my_bed").do == ["moment:rest"], evening[0] + ": by day one rests")
+		Game.hour = 18.3; check(Story.rule(evening[2]).do.size() > 0 and not "say:last_lamp_wait" in Story.rule(evening[2]).do, "and in the evening it can begin: " + evening[2])
+
 ## Kanchha has heard it, whatever you answer.
 func test_kanchha_is_told_once() -> void:
 	for answer in 2: Game.reset(); Game.set_flag("star_found"); Game.set_flag("step", "tell"); Game.lamps = range(1, 60); Story.start(); Story.say("kanchha_star"); Story.finish_talk(answer); _listen(); check(Story.step.id == "rest", "answer %d: he does not ask again; it stands at %s" % [answer, Story.step.id])
