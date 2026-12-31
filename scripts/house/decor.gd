@@ -136,7 +136,7 @@ func _process(_delta: float) -> void:
 	else:
 		var over: Vector3 = hit.position + hit.normal * 0.3 if wall else hit.position + Vector3.UP * 0.02 if hit else from + look * 2.0
 		var under := _ray(over, over + Vector3.DOWN * 3.0) if wall or not hit else hit
-		if under and under.normal.y > 0.8: _at = under.position + Vector3.UP * (0.015 if held.begins_with("rug_") else 0.0); fits = true          # over the rug that was there
+		if under and under.normal.y > 0.8 and not under.collider.collision_layer & 2: _at = under.position + Vector3.UP * (0.015 if held.begins_with("rug_") else 0.0); fits = true          # over the rug that was there, but not on a goat, a neighbour or the bicycle: they walk away from under it
 		if fits and Home.thing(held).get("solid", false): fits = Vector2(_at.x - from.x, _at.z - from.z).length() > 0.75          # not on your own feet
 	if _ghost:
 		if not fits: _at = from + look * 1.4 + Vector3.DOWN * 0.3
