@@ -276,6 +276,13 @@ func test_a_save_is_never_half() -> void:
 	Game.set_flag("step", "page"); Game.set_flag("paw_5"); Game.give("page"); Story.start(); Story.say("asha_happy"); _listen(); await get_tree().process_frame
 	check(Story.step.id == "nook" and Game.written().items.get("cushion", 0) == 1, "her cushion is in the save, or nobody could ever go on")
 
+## Midnight is not a morning: who stays up late still has to sleep.
+func test_midnight_is_no_morning() -> void:
+	for night: Array in [["roof", "saw_cat", "sleep", "maya"], ["evening", "heard_story", "sleep_again", "gift"]]:
+		Game.reset(); Game.set_flag("saw_cat", night[1] == "heard_story"); Game.set_flag("step", night[0]); Story.start(); Game.set_flag(night[1]); check(Story.step.id == night[2], "%s follows, not %s" % [night[2], Story.step.id])
+		Game.hour = 0.5; Game.day = 4; Game.set_flag("late"); Story.advance(); check(Story.step.id == night[2] and Story.talk.is_empty(), "nobody says good morning at midnight")
+		check("moment:sleep" in Story.rule("my_bed").get("do", []), "the bed is ready"); Game.hour = 6.4; Story.new_day(); _listen(); check(Story.step.id == night[3], "then it is morning: " + Story.step.id)
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
