@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _again(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
+	await _pins(); await _things(); await _again(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -39,6 +39,24 @@ func _pins() -> void:
 	player.get_off(); await _wait(0.2); _true(pin.visible and "bike" in ui.pins(), "it is there as soon as you get off")
 	_put(Vector2(-84, 134)); await _wait(0.3); var middle: Vector2 = ui.get_node("Hud/Minimap").size / 2.0; var off := (pin.position + pin.size / 2.0 - middle).length()
 	_true(pin.visible and off > middle.x * 0.8 and off < middle.x, "far away it waits at the edge of the small map (%.0f of %.0f)" % [off, middle.x]); await _shot("small")
+
+## What one can do is on the big map: every picture free of the others, open or pale as the story says, and one button hides them all.
+func _things() -> void:
+	ui.mode = "book"; await _wait(0.2); var all := ui.things(); _true(all.size() == ui._map.things.size(), "all things to do are there"); var map: Control = ui.get_node("Book/Page/Map")
+	for i in all.size():
+		_true(all[i].spot != Vector2.ZERO and all[i].picture != null, "a place and a picture for: " + all[i].words); _true(Rect2(Vector2.ZERO, map.size).grow(-UI.WIDE).has_point(all[i].drawn), "on the paper: " + all[i].words)
+		_true(all[i].drawn.distance_to(ui._on_map(all[i].spot)) < 90.0, "%s is drawn %.0f from its place" % [all[i].words, all[i].drawn.distance_to(ui._on_map(all[i].spot))])
+		for other: Dictionary in all.slice(i + 1): _true(all[i].spot.distance_to(other.spot) > 3.0, "two things on one spot: " + other.words); _true(all[i].drawn.distance_to(other.drawn) > UI.WIDE * 2.0, "%s lies on %s" % [all[i].words, other.words])
+		for pin: Array in ui.pins().values(): _true(all[i].drawn.distance_to(pin[1]) > UI.WIDE + 22.0, all[i].words + " lies on a pin")
+	var fish := func() -> Dictionary: return ui.things().filter(func(thing: Dictionary) -> bool: return thing.words.begins_with("Fish"))[0]
+	var tap := func() -> void: ui.tap_book(map.get_global_transform() * fish.call().drawn)
+	Game.flags.erase("mark"); tap.call(); _true(not fish.call().open and "later" in _note(), "without a rod it opens later: " + _note()); tap.call(); _true("mark" not in Game.flags, "a second tap takes the mark away")
+	Game.flags.has_rod = true; tap.call(); _true(fish.call().open and " m away" in _note(), "with a rod it says how far: " + _note()); ui.get_node("Hud/Guide").look()
+	_true(_flat(ui.get_node("Hud/Guide")._to, UI.place("fishing_beach")) < 1.0, "the star leads there"); map.get_node("Marks").queue_redraw(); await _shot("things"); Game.flags.erase("has_rod"); Game.flags.erase("mark")
+	var key := InputEventAction.new(); key.action = "jump"; key.pressed = true; Input.parse_input_event(key); await _wait(0.1)
+	_true(ui.things().is_empty() and "Show" in ui.get_node("Book/Page/Things").text, "the jump key hides them"); _true(ui.pins().size() == 2 and ui.mode == "book", "house and bicycle stay"); await _shot("things_hidden")
+	Settings.values.things = true; Settings.read(); _true(not Settings.values.things, "and it is remembered")
+	key.pressed = false; Input.parse_input_event(key); ui.tap_book(ui.things_room().get_center()); _true(ui.things().size() == all.size() and ui.mode == "book", "a tap on the words brings them back"); ui.mode = "play"
 
 func _again() -> void:
 	Game.flags.erase("stove_lit"); ui.mode = "book"; await _wait(0.2); _true(ui.pins().bike[1].distance_to(ui.pins().home[1]) > 30.0, "two pins, not one on the other")

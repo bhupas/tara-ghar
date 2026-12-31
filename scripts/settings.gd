@@ -4,7 +4,7 @@ class_name Settings
 static var path := "user://settings.cfg"
 const SHARP := [0.67, 0.85, 1.0, 0.67]           ## how much of the screen the valley is drawn at, by level()
 static var phone := OS.has_feature("mobile")
-static var values := {"Master": 1.0, "Music": 0.8, "look": 1.0, "quality": 1, "minimap": true, "vibration": true}
+static var values := {"Master": 1.0, "Music": 0.8, "look": 1.0, "quality": 1, "minimap": true, "things": true, "vibration": true}
 
 static func read() -> void:
 	var file := ConfigFile.new()

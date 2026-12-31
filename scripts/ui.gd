@@ -24,8 +24,10 @@ var _seen_texture: ImageTexture
 var _counting := false
 var _said_saved: Tween
 var _map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+var _pictures := {}                ## of the things to do, by name
 
 func _ready() -> void:
+	for row: Dictionary in _map.things: _pictures[row.icon] = load("res://art/ui/icons/%s.svg" % row.icon)
 	_seen_texture = ImageTexture.create_from_image(_seen)
 	$Hud/Minimap.material.set_shader_parameter("seen", _seen_texture)
 	$Book/Page/Map.material.set_shader_parameter("seen", _seen_texture)
@@ -94,6 +96,7 @@ func _input(event: InputEvent) -> void:
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
+	elif mode == "book" and _page == 0 and event.is_action_pressed("jump"): show_things()
 	elif mode == "play" and event.is_action_pressed("bell") and other():
 		if Decor.held: Decor.me.turn()
 		elif player.aim is Decor.Piece: Decor.me.move(player.aim)
@@ -207,7 +210,7 @@ func _fill_book() -> void:
 		var rest := wishes.size() - n
 		$Book/Page/Left/Wishes.text = "\n".join(["Somebody could use a hand"] + wishes.slice(0, n).map(func(ask: Dictionary) -> String: return ask.today + ".") + (["%d %s: the dots on the map." % [rest, "more" if n else "places" if rest > 1 else "place"]] if rest > 0 else [])) if wishes else ""
 		if _high($Book/Page/Left/Wishes) < room: break
-	$Book/Page/Map/Marks.queue_redraw()
+	$Book/Page/Map/Marks.queue_redraw(); _name_button()
 	$Book/Page/Lamps.text = "%d of 108 lamps" % Game.lamps.size()
 	var bag := []
 	for item: String in Game.items:
@@ -298,8 +301,12 @@ func _mark() -> void:
 	var marks: Control = $Book/Page/Map/Marks; var ink := Color(0.45, 0.16, 0.09)
 	for ask: Dictionary in _wishes(): var at := place(ask.at); marks.draw_circle(_on_map(Vector2(at.x, at.z)), 5.0, ink, true, -1.0, true)
 	for at: Vector3 in _dark_lamps(): marks.draw_circle(_on_map(Vector2(at.x, at.z)), 7.0, ink, false, 2.5, true)
-	var all := pins(); for pin: String in all: Guide.draw_pin(marks, all[pin][1], pin, 22.0, _marked(all[pin][0]))
-	if Game.flags.get("mark") and not all.values().any(func(pin: Array) -> bool: return _marked(pin[0])): Guide.draw_mark(marks, _on_map(Vector2(Game.flags.mark[0], Game.flags.mark[1])))
+	var doable := things()
+	for thing: Dictionary in doable:
+		marks.draw_line(_on_map(thing.spot), thing.drawn, Color(ink, 0.5), 2.0, true)
+		Guide.draw_pin(marks, thing.drawn, thing.picture, WIDE, _marked(thing.spot), not thing.open)
+	var all := pins(); for pin: String in all: Guide.draw_pin(marks, all[pin][1], Guide.PINS[pin], 22.0, _marked(all[pin][0]))
+	if Game.flags.get("mark") and not all.values().any(func(pin: Array) -> bool: return _marked(pin[0])) and not doable.any(func(thing: Dictionary) -> bool: return _marked(thing.spot)): Guide.draw_mark(marks, _on_map(Vector2(Game.flags.mark[0], Game.flags.mark[1])))
 
 ## What you always find on the map: [where it is, where it is drawn]. A bicycle at home stands beside the house, and one near you beside you.
 func pins() -> Dictionary:
@@ -308,6 +315,30 @@ func pins() -> Dictionary:
 	for pin: Array in all.values(): pin.append(_on_map(pin[0]))
 	if "bike" in all: all.bike[1] = Guide.apart(Guide.apart(all.bike[1], _on_map(Vector2(player.global_position.x, player.global_position.z)), 40.0), all.home[1], 50.0)
 	return all
+
+const WIDE := 15.0          ## half of a picture of something to do
+
+## What one can do in the valley (data/map.json), with the place, where its picture is drawn, and whether the story has opened it. Empty while they are hidden.
+## In the village they would lie on each other and on the dots: they move aside, and a thin line shows where they belong.
+func things() -> Array:
+	if not Settings.values.things: return []
+	var others := []; for pin: Array in pins().values(): others.append([pin[1], 22.0 + WIDE + 6.0])
+	for at: Vector3 in _wishes().map(func(ask: Dictionary) -> Vector3: return place(ask.at)) + _dark_lamps(): others.append([_on_map(Vector2(at.x, at.z)), WIDE + 9.0])
+	for sign_: Control in [$Book/Page/Map/You, $Book/Page/Map/Goal]: if sign_.visible: others.append([sign_.position + sign_.size / 2.0, WIDE + 16.0])
+	var all := []
+	for row: Dictionary in _map.things:
+		var at := place(row.at); var spot := Vector2(row.spot[0], row.spot[1]) if "spot" in row else Vector2(at.x, at.z); var from := _on_map(spot); var free := from
+		for i in 400:          # round and round, always a little further out, to the first free spot
+			free = from + Vector2.from_angle(i * 2.4) * 2.6 * sqrt(i)
+			if others.all(func(other: Array) -> bool: return free.distance_to(other[0]) >= other[1]): break
+		others.append([free, WIDE * 2.0 + 7.0])
+		all.append({"spot": spot, "drawn": free, "picture": _pictures[row.icon], "open": row.when.all(Story.holds), "words": row.words})
+	return all
+
+func show_things() -> void:
+	Settings.put("things", not Settings.values.things, get_tree()); Sound.play("page"); _name_button(); $Book/Page/Map/Marks.queue_redraw()
+
+func _name_button() -> void: $Book/Page/Things.text = ("{tap} " if Touch.on else "{jump} ") + _map["hide" if Settings.values.things else "show"]
 
 func _marked(at: Vector2) -> bool: return Game.flags.get("mark", []) != [] and Vector2(Game.flags.mark[0], Game.flags.mark[1]).distance_to(at) < 3.0
 
@@ -348,12 +379,14 @@ func nearest_open() -> Vector3:
 func tap_book(at: Vector2) -> void:
 	var map: Control = $Book/Page/Map
 	if $Book/Page/Turn.visible and turn_room().has_point(at): turn_page(); return
+	if $Book/Page/Things.visible and things_room().has_point(at): show_things(); return
 	if $Book/Page/Farm.visible or not map.get_global_rect().has_point(at):
 		if Touch.on or not $Book/Page.get_global_rect().has_point(at): mode = "play"; Sound.play("notebook")
 		return
 	var here := map.get_global_transform().affine_inverse() * at; var reach := 45.0 if Touch.on else 16.0; var old: Array = Game.flags.get("mark", []); var all := pins()
 	var pin: String = all.keys().reduce(func(a: String, b: String) -> String: return a if here.distance_to(all[a][1]) < here.distance_to(all[b][1]) else b)
 	if here.distance_to(all[pin][1]) < (34.0 if Touch.on else 24.0): _tap_pin(pin, all[pin][0])
+	elif _tap_thing(here): pass
 	elif old and here.distance_to(_on_map(Vector2(old[0], old[1]))) < reach:
 		Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
 	else:
@@ -375,6 +408,19 @@ static func place(id: String) -> Vector3:
 
 ## A finger needs more room than an arrow.
 func turn_room() -> Rect2: return $Book/Page/Turn.get_global_rect().grow(36.0 if Touch.on else 16.0)
+
+func things_room() -> Rect2: return $Book/Page/Things.get_global_rect().grow(36.0 if Touch.on else 8.0)
+
+## The star goes there, and the line above the map says what it is. A second tap takes the mark away.
+func _tap_thing(here: Vector2) -> bool:
+	var near := things().filter(func(thing: Dictionary) -> bool: return here.distance_to(thing.drawn) < (30.0 if Touch.on else 19.0))
+	if near.is_empty(): return false
+	var thing: Dictionary = near.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if here.distance_to(a.drawn) < here.distance_to(b.drawn) else b)
+	if _marked(thing.spot): Game.flags.erase("mark"); $Book/Page/Note.text = _map.gone
+	else:
+		Game.flags.mark = [thing.spot.x, thing.spot.y]; var far: float = thing.spot.distance_to(Vector2(player.global_position.x, player.global_position.z))
+		$Book/Page/Note.text = _map.do % [thing.words, Guide.metres(maxf(far, 10.0))] if thing.open else _map.later % thing.words
+	return true
 
 func _pin(pin: Control, at: Vector2) -> void:
 	pin.pivot_offset = pin.size / 2.0

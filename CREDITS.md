@@ -66,7 +66,7 @@ From [Wikimedia Commons](https://commons.wikimedia.org) (search the title there)
   taking place record, Market recorded audio, Market recorded audio of transaction); sagetyrtle (Laughter(s))
 
 ## Icons
-The small pictures on the buttons (`art/ui/icons`) are from [Phosphor Icons](https://phosphoricons.com) 2.1, MIT licence:
+The small pictures on the buttons (`art/ui/icons`) are from [Phosphor Icons](https://phosphoricons.com) 2.1, MIT licence; the kite and the swing are our own:
 
 > Copyright (c) 2023 Phosphor Icons
 >

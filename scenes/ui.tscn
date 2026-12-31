@@ -659,6 +659,20 @@ offset_bottom = -24
 label_settings = SubResource("inksmall")
 centre = false
 
+[node name="Things" type="Control" parent="Book/Page"]
+mouse_filter = 2
+script = ExtResource("keyline")
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -650
+offset_top = -78
+offset_right = -250
+offset_bottom = -40
+label_settings = SubResource("inksmall")
+
 [node name="Letter" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15

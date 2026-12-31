@@ -128,7 +128,7 @@ func _look(what: String, from: Node = main, picture := true) -> void:
 	for card: Control in from.find_children("*", "PanelContainer", true, false).filter(func(one: Control) -> bool: return one.is_visible_in_tree()):
 		if not glass.encloses(card.get_global_rect()): _wrong(what, "the card %s is off the glass %s" % [card.name, card.get_global_rect()])
 		for word: Array in words: if not card.is_ancestor_of(word[0]) and card.get_global_rect().intersects(word[1]): _wrong(what, "the card %s covers %s" % [card.name, name_.call(word[0])])
-	for one: Array in _things(from): if minf(one[1].size.x, one[1].size.y) < (ROW if one[0] is KeyLine and one[0].name != "Turn" else THUMB): _wrong(what, "%s is %d x %d to touch" % [name_.call(one[0]), one[1].size.x, one[1].size.y])
+	for one: Array in _things(from): if minf(one[1].size.x, one[1].size.y) < (ROW if one[0] is KeyLine and one[0].name not in ["Turn", "Things"] else THUMB): _wrong(what, "%s is %d x %d to touch" % [name_.call(one[0]), one[1].size.x, one[1].size.y])
 
 ## Everything that takes a finger, with the room around it that counts too.
 func _things(from: Node) -> Array:
@@ -138,6 +138,7 @@ func _things(from: Node) -> Array:
 	var ui: UI = main.ui; var easel: Canvas = main.get_node("Canvas"); var gap: float = ui.answers.get_theme_constant("v_separation")
 	if ui.answers.is_visible_in_tree(): for answer: Control in ui.answers.get_children(): all.append([answer, answer.get_global_rect().grow(gap / 2.0)])
 	if ui.mode == "book" and ui.get_node("Book/Page/Turn").visible: all.append([ui.get_node("Book/Page/Turn"), ui.turn_room()])
+	if ui.mode == "book" and ui.get_node("Book/Page/Things").visible: all.append([ui.get_node("Book/Page/Things"), ui.things_room()])
 	if easel.visible: for group: String in ["Colours", "Brushes", "Does"]: for one: Control in easel.get_node("Page/" + group).get_children(): all.append([one, easel.room(one)])
 	return all
 

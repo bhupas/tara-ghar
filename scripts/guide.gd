@@ -35,7 +35,7 @@ var _home := UI.place("tara_ghar")
 func _ready() -> void:
 	$Star.draw.connect(_draw_star); $Dust.draw.connect(_draw_dust)
 	small.get_node("Mark").draw.connect(func() -> void: draw_mark(small.get_node("Mark"), Vector2.ZERO))
-	for pin: String in PINS: var on: Control = small.get_node(pin.capitalize()); on.draw.connect(func() -> void: draw_pin(on, Vector2.ZERO, pin, 17.0))
+	for pin: String in PINS: var on: Control = small.get_node(pin.capitalize()); on.draw.connect(func() -> void: draw_pin(on, Vector2.ZERO, PINS[pin], 17.0))
 	Story.step_changed.connect(func(_step: Dictionary) -> void: _wait = 0.0; _news = true)
 
 func _process(delta: float) -> void:
@@ -199,8 +199,8 @@ static func apart(at: Vector2, other: Vector2, room: float) -> Vector2:
 	var off := at - other
 	return at if off.length() > room else other + (off.normalized() if off.length() > 1.0 else Vector2.RIGHT) * room
 
-## The bicycle or the house, on both maps; blue round it when it is your mark.
-static func draw_pin(on: Control, at: Vector2, what: String, wide: float, marked := false) -> void:
-	var ink := Color(0.24, 0.14, 0.09)
+## The bicycle or the house, on both maps, and what one can do, on the big one; blue round it when it is your mark, pale when it is not open yet.
+static func draw_pin(on: Control, at: Vector2, picture: Texture2D, wide: float, marked := false, pale := false) -> void:
+	var ink := Color(0.68, 0.58, 0.46) if pale else Color(0.24, 0.14, 0.09)
 	on.draw_circle(at, wide + (5.0 if marked else 2.5), Color(0.13, 0.36, 0.55) if marked else ink, true, -1.0, true); on.draw_circle(at, wide, Color(0.98, 0.95, 0.86), true, -1.0, true)
-	on.draw_texture_rect(PINS[what], Rect2(at - Vector2.ONE * wide * 0.75, Vector2.ONE * wide * 1.5), false, ink)
+	on.draw_texture_rect(picture, Rect2(at - Vector2.ONE * wide * 0.75, Vector2.ONE * wide * 1.5), false, ink)
