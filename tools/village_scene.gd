@@ -18,7 +18,7 @@ func _ready() -> void:
 	keep_clear()
 	var pieces := top.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.get_script() == Shown and n.get_children().filter(func(c: Node) -> bool: return c.scene_file_path.ends_with(".glb")).size() > 1)
 	for piece in pieces: Bake.bake(piece, top)        # what comes and goes is a piece of its own
-	for place in top.get_node("Homes").get_children() + top.get_children(): if place.name != "Homes": Bake.bake(place, top)
+	for place in top.get_node("Homes").get_children() + top.get_children(): if not place.name in ["Homes", "Ropeway", "Wind_wheel"]: Bake.bake(place, top)
 	keep("village")
 	farm()
 	keep_clear()
@@ -126,7 +126,68 @@ func village() -> void:
 	tea_shop(); chautari(); footpaths(); market(); lane(); bridges()
 	model("rock_2", "Kitlers_stone", Vector3(world.cat_stone[0], world.cat_stone[1], world.cat_stone[2]), 0.4)
 	forge(); mill(); school(); water_spout(); temple()
-	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails(); roadside()
+	repairs(); roadside_chautari(); stupa(); telescope(); mine(); high_places(); forest_places(); south_places(); gardens(); lake(); star_machines(); mend_village(); tales(); trails(); roadside(); ropeway(); wind_wheel(); roofs()
+
+## The ropeway over the valley: a round hut at each end, pylons between them, and cabins that glide round for ever. x, z in one straight line from east to west.
+## Hut and pylons can be moved by hand, but the rope and its way are made here. world_test.gd measures that nothing comes near it.
+const ROPEWAY := [Vector2(255.0, 20.0), Vector2(214.1, 10.5), Vector2(-43.0, -49.4), Vector2(-168.7, -78.7), Vector2(-218.3, -90.3), Vector2(-259.2, -99.8)]
+const GAUGE := 2.3        ## metres from the middle to each rope: as in tools/village_retro.py
+func ropeway() -> void:
+	var place := group("Ropeway"); var ends: Vector2 = (ROPEWAY[-1] - ROPEWAY[0]).normalized(); var yaw := atan2(ends.x, ends.y); var holds: Array[Vector3] = []; var line: Array[Vector3] = []
+	for i in ROPEWAY.size():
+		var at := Ground.on(ROPEWAY[i].x, ROPEWAY[i].y); var end: bool = i in [0, ROPEWAY.size() - 1]
+		model("rope_station" if end else "rope_pylon", ("Hut_east" if i == 0 else "Hut_west") if end else "Pylon_%d" % i, at, yaw + (PI if i else 0.0), place); holds.append(at + Vector3.UP * (9.0 if end else 26.0))
+	for i in holds.size() - 1:        # it hangs a little between two pylons, the more the further apart they are
+		var long := holds[i].distance_to(holds[i + 1]); var steps := ceili(long / 6.0)
+		for k in steps: var t := k / float(steps); line.append(holds[i].lerp(holds[i + 1], t) + Vector3.DOWN * long * long / 1800.0 * t * (1.0 - t))
+	line.append(holds[-1])
+	var way: Path3D = add(Path3D.new(), "Way", place); way.curve = Curve3D.new(); way.curve.bake_interval = 0.5; var side := Vector3(ends.y, 0, -ends.x) * GAUGE; var on_ := Vector3(ends.x, 0, ends.y) * GAUGE
+	for p in line: way.curve.add_point(p + side)
+	for k in range(1, 8): way.curve.add_point(line[-1] + side * cos(k * PI / 8.0) + on_ * sin(k * PI / 8.0))
+	line.reverse()
+	for p in line: way.curve.add_point(p - side)
+	for k in range(1, 9): way.curve.add_point(line[-1] - side * cos(k * PI / 8.0) - on_ * sin(k * PI / 8.0))
+	var points := PackedVector3Array(); var along := PackedVector3Array(); var edges := PackedVector2Array(); var n := way.curve.point_count
+	for i in n - 1:
+		var a := way.curve.get_point_position(i); var b := way.curve.get_point_position(i + 1); var ahead := (b - a).normalized()
+		for corner: Array in [[a, -1], [a, 1], [b, 1], [a, -1], [b, 1], [b, -1]]: points.append(corner[0]); along.append(ahead); edges.append(Vector2(corner[1], 0))
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = points; a[Mesh.ARRAY_NORMAL] = along; a[Mesh.ARRAY_TEX_UV] = edges
+	var rope: MeshInstance3D = add(MeshInstance3D.new(), "Rope", place); rope.mesh = ArrayMesh.new(); rope.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); rope.mesh.surface_set_material(0, load("res://art/models/village/rope.tres")); rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var round_ := {}
+	for i in 5: var cabin: PathFollow3D = add(PathFollow3D.new(), "Cabin_%d" % (i + 1), way); cabin.rotation_mode = PathFollow3D.ROTATION_Y; piece_of("rope_cabin", "Shape", Vector3.ZERO, cabin, 1.2); round_["Way/Cabin_%d:progress_ratio" % (i + 1)] = Vector2(i, i + 5) / 5.0
+	for_ever(round_, way.curve.get_baked_length() / 2.4, place)
+
+## the wheel on the rise between the lane and the market, seen from both and from the road; it turns once in a quarter of a minute
+func wind_wheel() -> void:
+	var place := group("Wind_wheel", Ground.on(-134.0, 88.0), 1.6); model("wind_tower", "Tower", Vector3.ZERO, 0.0, place); piece_of("wind_wheel", "Wheel", Vector3(0, 11.2, 1.1), place); for_ever({"Wheel:rotation:z": Vector2(0, -TAU)}, 16.0, place)
+
+## what listens to the stars and drinks the sun on the roofs: home, thing, metres to the right and to the front of the middle of the house, turn
+const ROOFS := [["tea", "roof_dish", 2.6, -2.6, 0.5], ["rajan", "roof_dish", -2.0, 0.25, 0.4], ["n2", "roof_dish", 2.6, 0.25, -0.5], ["n4", "roof_dish", -2.8, 0.25, 0.3], ["mill", "roof_dish", 2.2, 0.25, -0.6],
+	["school", "roof_orbs", -3.6, 0.0, 0.0], ["gopal", "roof_orbs", 1.2, 0.0, 0.3], ["n1", "roof_orbs", 2.4, 0.0, 0.0], ["n7", "roof_orbs", -2.4, 0.0, 0.0],
+	["forge", "roof_panels", 0.0, 1.5, 0.0], ["hari", "roof_panels", 0.6, 1.5, 0.0], ["sarita", "roof_panels", -1.6, 1.5, 0.0], ["n5", "roof_panels", 1.6, 1.5, 0.0], ["n8", "roof_panels", -1.4, 1.5, 0.0]]
+func roofs() -> void:
+	for row: Array in ROOFS:
+		var place: Node3D = top.get_node("Tea_shop" if row[0] == "tea" else "Homes/Home_" + row[0]); var house: Node3D = place.get_node("Shop" if row[0] == "tea" else "House"); var faces := PackedVector3Array()
+		for part: MeshInstance3D in house.find_children("House*", "MeshInstance3D", true, false) + house.find_children("Shop*", "MeshInstance3D", true, false): faces.append_array(part.transform * part.mesh.get_faces())
+		var high := func(x: float, z: float) -> float:        # the tiles there, from above
+			var best := -INF
+			for i in range(0, faces.size(), 3): var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 50, z), Vector3.DOWN, faces[i], faces[i + 1], faces[i + 2]); if hit: best = maxf(best, hit.y)
+			return best
+		var at := Vector3(row[2], high.call(row[2], row[3]), row[3]); var thing_ := model(row[1], row[1].capitalize().replace(" ", "_"), at, row[4], place)
+		if row[1] == "roof_panels":        # as the slope lies under its corners
+			var a: float = high.call(at.x - 1.5, at.z - 0.6); var b: float = high.call(at.x + 1.5, at.z - 0.6); var c: float = high.call(at.x - 1.5, at.z + 0.6); var d: float = high.call(at.x + 1.5, at.z + 0.6)
+			var right := Vector3(3.0, (b + d - a - c) / 2.0, 0).normalized(); var down := Vector3(0, (c + d - a - b) / 2.0, 1.2).normalized(); thing_.transform = Transform3D(Basis(right, down.cross(right).normalized(), down).orthonormalized(), Vector3(at.x, (a + b + c + d) / 4.0, at.z))
+
+## the one mesh of a model, without the model round it
+func piece_of(file: String, title: String, at: Vector3, parent: Node, size := 1.0) -> void:
+	var whole: Node = load(MODELS % file).instantiate(); var part: MeshInstance3D = whole.find_children("*", "MeshInstance3D", true, false)[0]
+	var node: MeshInstance3D = add(MeshInstance3D.new(), title, parent); node.mesh = part.mesh; node.cast_shadow = part.cast_shadow; node.position = at; node.scale = Vector3.ONE * size; whole.free()
+
+## what moves evenly and never stops needs no script: values that run from x to y in so many seconds, again and again
+func for_ever(values: Dictionary, seconds: float, place: Node3D) -> void:
+	var turns := Animation.new(); turns.length = seconds; turns.loop_mode = Animation.LOOP_LINEAR
+	for what: String in values: var track := turns.add_track(Animation.TYPE_VALUE); turns.track_set_path(track, what); turns.track_insert_key(track, 0.0, values[what].x); turns.track_insert_key(track, seconds, values[what].y)
+	var list := AnimationLibrary.new(); list.add_animation("for_ever", turns); var player: AnimationPlayer = add(AnimationPlayer.new(), "Moves", place); player.add_animation_library("", list); player.autoplay = "for_ever"
 
 ## kitchen smoke over a roof; village.gd shows it at 6 and 18 h
 var smoke_mesh: Mesh
@@ -398,7 +459,7 @@ func market() -> void:
 	var early := shown(group("Before_the_fire", Vector3.ZERO, 0.0, place), {"from_lamps": Shown.FIRE, "until": true})        # until there is a fire the goods lie there till dusk
 	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, early), {"hours": Vector2(6.2, 18.5)})
 	shown(model("market_middle", "Goods_in_the_middle", Vector3.ZERO, 0.0, place), {"hours": Vector2(6.2, 17.5), "from_lamps": Shown.FIRE})
-	model("market_edge", "Behind_the_stalls", Vector3.ZERO, 0.0, place)
+	model("market_edge", "Behind_the_stalls", Vector3.ZERO, 0.0, place); model("kiosk", "Tea_kiosk", ground(place, -10.5, 4.2), 3.0, place)
 	# the evening fire takes the place of the goods
 	var hearth := Vector3(-1.5, 0, 0.2); var fire := shown(group("Evening_fire", hearth, 0.0, place), {"from_lamps": Shown.FIRE, "hours": Vector2(17.5, 20.5)})
 	for file: String in ["fire_ring", "fire_seats"]: model(file, file.capitalize().replace(" ", "_"), Vector3.ZERO, 0.0, fire)

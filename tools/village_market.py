@@ -137,7 +137,7 @@ def edge():
         put(x, z, .42, .75); q = math.atan2(x, z); u, v = math.cos(q), -math.sin(q)
         for i, c in enumerate(((.45, .37, .24), (.40, .33, .22), (.5, .42, .28))[:n]): sack(m, x + u * (.85 + i * .5), z + v * (.85 + i * .5) + G.normal(0, .08), .25, .55 + .06 * i, c, ((.60, .44, .14), (.62, .56, .40), (.42, .12, .05))[i])
         basket(m, (x - u * .8, 0, z - v * .8), .36, .3); heap(d, (x - u * .8, .22, z - v * .8), .26, 12, crop_one(('orange', 'potato', 'cauliflower', 'onion', 'pumpkin', 'tomato')[int(abs(x * 7)) % 6])[0]); basket(m, (x - u * 1.5, 0, z - v * 1.4), .3, .26); basket(m, (x - u * 1.5, .12, z - v * 1.4), .29, .26)
-    for x, z, yaw in ((-9.6, 4.6, .4), (4.2, 9.9, 1.2)):                     # bamboo and rolled mats for sale, tied in bundles
+    for x, z, yaw in ((-11.2, 7.9, .9), (4.2, 9.9, 1.2)):                     # bamboo and rolled mats for sale, tied in bundles
         with m.pen(x, 0, z, yaw): [m.beam('wood', (-1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), (1.6 + G.normal(0, .12), .07 + (i // 5) * .11, (i % 5) * .12), .1, vary(BAMBOO, 1, .12)[0], sides=5) for i in range(10)]; [m.beam('cloth', (-.9 + i * .34, 0, .95), (-.9 + i * .34 + .1, 1.15, .75), .2, vary((.45, .35, .16), 1, .1)[0], sides=7) for i in range(4)]
     with m.pen(9.9, 0, .6, 1.2), d.pen(9.9, 0, .6, 1.2):                                       # the handcart
         m.boxes('wood', [[-.62 + i * .21, .62, -.85] for i in range(6)], [[-.43 + i * .21, .67, .85] for i in range(6)], vary(W * 2.4, 6, .1)); [m.beam('wood', (x, .6, -.9), (x, .74, 1.95), .07, W * 2, sides=5) for x in (-.55, .55)]; m.beam('wood', (-.55, .74, 1.95), (.55, .74, 1.95), .06, W * 2, sides=5); m.beam('wood', (0, .6, .8), (0, 0, .85), .06, W * 2, sides=5)
