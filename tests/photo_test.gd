@@ -12,7 +12,7 @@ func check(ok: bool, what: String) -> void:
 func _ready() -> void:
 	Game.save_path = "user://photo_test_save"; Settings.path = Game.save_path + ".cfg"; Main.fresh = true; Touch.on = true
 	_clean(PLACE); Photos.album = PLACE + "album/"; Photos.gallery = PLACE + "gallery/"; Photos.opener = func(path: String) -> void: opened = path
-	Photos.eye = func(_from: Viewport) -> Image: var seen := Image.create_empty(1200, 540, false, Image.FORMAT_RGB8); seen.fill(Color.GREEN); return seen
+	Photos.eye = func(_from: Viewport) -> Image: var seen := Image.create_empty(2400, 1080, false, Image.FORMAT_RGB8); seen.fill(Color.GREEN); return seen
 	var main: Main = load("res://scenes/main.tscn").instantiate(); add_child(main); var ui: UI = main.ui; var photos: Photos = ui.get_node("Photos"); var pad: Touch = main.get_node("Touch")
 	while ui.mode != "letter": await get_tree().process_frame
 	await _press(); check(Photos.newest().is_empty(), "no picture while a letter is open")
@@ -22,7 +22,7 @@ func _ready() -> void:
 	Game.day = 7; _press(); await _press(); await _until(func() -> bool: return not photos._busy)
 	var all := Photos.newest(); check(all.size() == 1, "one press, one picture, and a second one at once does nothing (%s)" % [all]); if all.is_empty(): return _end()
 	check(Photos.words(all[0]).begins_with("Day 7, "), "it says when and where (%s)" % Photos.words(all[0]))
-	var big := Image.load_from_file(PLACE + "album/" + all[0]); check(big and big.get_size() == Vector2i(1200, 540), "as large as the glass"); check(Photos.small(all[0]).get_width() == 480, "and a small one for the page")
+	var big := Image.load_from_file(PLACE + "album/" + all[0]); check(big and big.get_size() == Vector2i(1600, 720), "the album takes little room"); check(Image.load_from_file(PLACE + "gallery/" + all[0]).get_size() == Vector2i(2400, 1080), "the gallery has it as large as the glass"); check(Photos.small(all[0]).get_width() == 480, "and a small one for the page")
 	check(Photos.shared(all[0]), "the gallery has it too")
 	ui.mode = "game"; await _wait(0.1); check(pad._buttons().any(func(button: Array) -> bool: return button[0] == "camera"), "also on the swing and under the wing"); ui.mode = "play"
 	await photos.take("Happy New Year"); await _until(func() -> bool: return not photos._busy); check(Photos.words(Photos.newest()[0]) == "Happy New Year", "the big evenings keep one by themselves (%s)" % [Photos.newest()])
@@ -41,9 +41,9 @@ func _ready() -> void:
 	check(large not in Photos.newest() and not FileAccess.file_exists(Photos.album + large) and Photos.small(large) == null and ui._large == "" and ui._page == 4 and Photos.shared(large), "the second time it is gone from the album, and still in the gallery")
 	check(ui.get_node("Book/Page/Photos/Cards").get_child_count() == 2, "the page knows"); ui.see(Photos.newest()[0]); ui._input(_event("pause")); check(ui.mode == "book" and ui._large == "", "the back of the phone closes the picture, not the notebook")
 	FileAccess.open(Photos.album + "2020-01-01 00.00.00 Day 1, old.jpg", FileAccess.WRITE).store_8(0); Photos.album = Photos.album
-	check(ui._pages().slice(-5) == [4, 5, 6, 7, 8], "sixty pictures are five pages (%s)" % [ui._pages()]); Photos.newest()[14] = Photos.newest()[0]; check(ui.get_node("Book/Page/Turn").visible, "a phone shows that there are older ones"); ui.tap_book(ui.turn_room().get_center()); await _wait(0.1)
+	check(ui._pages().slice(-2) == [4, 5], "twenty-four pictures are two pages (%s)" % [ui._pages()]); Photos.newest()[14] = Photos.newest()[0]; check(ui.get_node("Book/Page/Turn").visible, "a phone shows that there are older ones"); ui.tap_book(ui.turn_room().get_center()); await _wait(0.1)
 	check(ui._page == 5 and ui.get_node("Book/Page/Photos/Cards").get_child_count() == 1, "a tap turns to them (%d)" % ui._page); check(pad._buttons().filter(func(button: Array) -> bool: return button[0].begins_with("page_")).size() == 2, "and they need no more round buttons")
-	ui._show_page(8); check(not ui.get_node("Book/Page/Turn").visible, "nothing older after the last page")
+	ui._show_page(5); check(not ui.get_node("Book/Page/Turn").visible, "nothing older after the last page")
 	ui._show_page(0); check(ui.get_node("Book/Page/Map").visible and not ui.get_node("Book/Page/Photos").visible, "and the map is still there"); ui.mode = "play"
 
 	FileAccess.open(PLACE + "full", FileAccess.WRITE).store_8(0); Photos.album = PLACE + "full/"; await _press(); await _until(func() -> bool: return not photos._busy); check(ui.get_node("Hud/Toasts").get_children().any(func(note: Node) -> bool: return "keep" in note.get_child(0).text), "a full disk is said, not hidden")

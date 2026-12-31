@@ -2,7 +2,8 @@ class_name Photos extends Control
 ## The camera. One press takes a picture of what you see, without the words and buttons on it. It goes into the album of the notebook, and a copy into the pictures of the phone or computer:
 ## from there she can send it. Pictures belong to the player, not to the story: a new story keeps them, and the copy for other devices leaves them out.
 
-const KEEP := 60                     ## so many are in the album. The older ones are still in the gallery
+const KEEP := 24                     ## so many are in the album: about 4 MB. The older ones are still in the gallery
+const WIDE := 1600                   ## the album has them no wider than this; the gallery gets them as large as the glass
 const PAGE := 12                     ## and so many on one page of it
 const SMALL := 480                   ## how wide the small one for the album is
 const DATED := 20                    ## letters of the date at the beginning of a file name; the rest is what stands below the picture
@@ -37,23 +38,27 @@ func _keep(image: Image, file: String, shown: bool) -> void:
 	image.convert(Image.FORMAT_RGB8); var tiny := image.duplicate() as Image; tiny.resize(SMALL, SMALL * image.get_height() / image.get_width(), Image.INTERPOLATE_LANCZOS)
 	if shown: _show.call_deferred(tiny, words(file))
 	DirAccess.make_dir_recursive_absolute(album + "small")
-	var bad := image.save_jpg(album + file, 0.92) or tiny.save_jpg(album + "small/" + file, 0.9)
+	var full := image.save_jpg_to_buffer(0.92); if image.get_width() > WIDE: image.resize(WIDE, WIDE * image.get_height() / image.get_width(), Image.INTERPOLATE_LANCZOS)
+	var bad := image.save_jpg(album + file, 0.8) or tiny.save_jpg(album + "small/" + file, 0.9)
 	for old: String in _read().slice(KEEP): _drop(old)
-	_kept.call_deferred(bad, file)
+	_kept.call_deferred(bad, file, full)
 
-func _kept(bad: bool, file: String) -> void:
-	if not bad: _share(file)
+func _kept(bad: bool, file: String, full: PackedByteArray) -> void:
+	_share(file, full)
 	_busy = false; _all = _read()
 	if bad: ui.toast("Could not keep the picture. Is the disk full?")
 
 ## No room or no permission there: it is still in the album.
 ## Among the pictures of a phone Godot may not write a file, only make the folder. Android's own way is open to every app since Android 11; before that the picture is only in the album.
-static func _share(file: String) -> void:
+static func _share(file: String, full: PackedByteArray) -> void:
 	DirAccess.make_dir_recursive_absolute(gallery)
-	if not OS.has_feature("android"): DirAccess.copy_absolute(album + file, gallery + file); return
+	if not OS.has_feature("android"):
+		var there := FileAccess.open(gallery + file, FileAccess.WRITE)
+		if there: there.store_buffer(full)
+		return
 	var out: JavaObject = JavaClassWrapper.wrap("java.io.FileOutputStream").FileOutputStream(gallery + file)
 	if out:
-		out.write(FileAccess.get_file_as_bytes(album + file)); out.close()          # and the gallery shows it only when it has been told
+		out.write(full); out.close()          # and the gallery shows it only when it has been told
 		JavaClassWrapper.wrap("android.media.MediaScannerConnection").scanFile(Engine.get_singleton("AndroidRuntime").getApplicationContext(), PackedStringArray([gallery + file]), PackedStringArray(["image/jpeg"]), null)
 
 ## The print lies at the right for a moment and then flies up into the notebook.

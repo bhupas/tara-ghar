@@ -35,3 +35,4 @@
 | 2026-12-31 | The robot follows with a soft speed (faster the farther you are) along your own way, looks half a metre ahead on it, and his bones move in every picture while he goes with you | asked for: his movement was janky. Measured: 4.5 times a second faster or slower, now 0.7; 6.4 steps a second, now 3.5 (`tests/robot.gd`) |
 | 2026-12-31 | A camera with one button and no mode: no zoom, no frames, no filters. The copy in the gallery is hers, so deleting in the notebook leaves it alone | asked for: nice to have features. Sending a picture is what the phone's own viewer does best |
 | 2026-12-31 | Goods are small pictures instead of words in the market, the notes, the bag and the notebook | asked for several times: too much text |
+| 2026-12-31 | The album keeps 24 pictures of about 0.15 MB instead of 60 of 0.4 | asked for: they took too much room. Nothing is lost: the full ones are in the gallery |
