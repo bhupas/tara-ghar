@@ -131,7 +131,7 @@ func put_back() -> void:
 func _play() -> void:
 	_playing = true
 	Game.clock_runs = true
-	ui.mode = "play"
+	ui.mode = "play"; Story.go_on()
 	ui.fade(0.0, 2.5)
 
 ## The fires you hear are the fires that burn.

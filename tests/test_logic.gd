@@ -250,6 +250,22 @@ func test_sixteen_dinners() -> void:
 	for item: String in ["log", "hinge", "page", "cushion", "books", "slate", "blanket", "paints", "radish"]: check(Game.count(item) == 0, "no %s left in the bag" % item)
 	Story.moment.disconnect(hear)
 
+## Who closes the game in the middle of a talk hears it again, and what it gives is not lost: without the hinges there is no front door, and no story.
+func test_a_talk_outlives_the_game() -> void:
+	Game.set_flag("step", "forge"); Story.start(); Game.set_flag("forge_lit"); Story.say("kanchha_gift")
+	check(Story.step.id == "door" and Story.talk == Story.talks.forge_done, "Bir has made the hinges")
+	var left := Game.now(); Game.reset(); Story.start(); check(Story.talk.is_empty(), "a new story begins in silence"); Game.be(left); Story.go_on()
+	check(Story.talk == Story.talks.forge_done, "he says it again"); Story.finish_talk(); check(Game.count("hinge") == 2, "and gives you both, not %d" % Game.count("hinge"))
+	check(Story.talk == Story.talks.kanchha_gift, "whoever waited to speak still does"); _listen(); left = Game.now(); Game.be(left); Story.go_on(); check(Story.talk.is_empty() and Game.count("hinge") == 2, "once")
+	Game.set_flag("tomorrow:tihar_3"); Story.new_day(); left = Game.now(); Game.reset(); Game.be(left); Story.go_on(); _listen(); check(Game.has_flag("tihar_night"), "and to go to bed and stop playing does not lose the night of lights")
+	Story.say("kanchha_star"); Story.finish_talk(1); left = Game.now(); Game.be(left); Story.go_on(); check(Story.talk == Story.talks.village_helps, "an answer is remembered too"); _listen(); check(Game.has_flag("village_helps"), "the village helps")
+	Moments._busy = true; Story.say("star_warm"); left = Game.now(); Moments._busy = false; Game.be(left); Story.go_on(); check(Story.talk.is_empty(), "but a big scene begins again as a whole, and not with its last words")
+
+## What was reached but not yet counted when the game was closed counts when it goes on.
+func test_the_last_lamp_counts_after_closing() -> void:
+	Game.set_flag("step", "last_lamp"); Game.lamps = range(1, 108); Story.start(); Game.light(108); var left := Game.now(); Game.be(left); Story.go_on(); _listen()
+	check(Story.step.id != "last_lamp", "it burns, so the story goes on; it stands at " + Story.step.id)
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")

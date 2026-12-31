@@ -28,7 +28,6 @@ var fish: Dictionary = _read("talk").fish              ## scripts/village/fishin
 var kitler: Dictionary = _read("talk").kitler          ## who calls him what
 var step: Dictionary = steps[0]
 var talk := {}
-var _next: Array[String] = []               ## talks waiting for this one to end
 var _used: Interactable
 var _busy := false
 
@@ -42,7 +41,7 @@ func _ready() -> void:
 
 ## Picks up wherever the saved game is, or at the beginning.
 func start() -> void:
-	talk = {}; _next.clear()
+	talk = {}; Game.flags.saying = _saying().filter(func(id: String) -> bool: return id in talks)
 	step = steps[0]
 	for s: Dictionary in steps:
 		if s.id == Game.flags.get("step", ""):
@@ -50,6 +49,9 @@ func start() -> void:
 	if step == steps[-1] and not Game.has_flag("new_year"):          # an old save stands at the end of a shorter story: give it what has been written since
 		step = steps.slice(steps.find_custom(func(s: Dictionary) -> bool: return s.id == "clapper") + 1).filter(func(s: Dictionary) -> bool: return not s.until.all(holds))[0]
 	step_changed.emit(step)
+
+## After loading, once you can see and hear: what was being said is said again, and what came true just before the end counts.
+func go_on() -> void: _speak(); advance()
 
 func holds(condition: String) -> bool:
 	if condition.begins_with("!"):
@@ -178,11 +180,18 @@ func _knock(who: String) -> Dictionary:
 		if Day.people[one].home == Day.people[who].home and Mind.at_home(one) and Mind.doing(one) in life[one]: return {"lines": [[one, life[one][Mind.doing(one)]]]}
 	return {"lines": [["note", knock[doing] % names[who] if "%s" in knock[doing] else knock[doing]]]}
 
+## The talks that are not over yet, first the one you hear. They are saved: what a talk gives comes at its end, and nobody says it twice by themselves.
+func _saying() -> Array: return Game.flags.get_or_add("saying", [])
+
 func say(id: String) -> void:
-	if talk.is_empty():
-		_open_talk(talks[id])
-	else:
-		_next.append(id)
+	if talk.is_empty(): _say_now(id)
+	else: _saying().append(id)
+
+func _say_now(id: String) -> void:
+	if not Moments._busy: _saying().push_front(id)          # a big scene is played again as a whole
+	_open_talk(talks[id])
+
+func _speak() -> void: if talk.is_empty() and _saying(): _open_talk(talks[_saying()[0]])
 
 func _open_talk(t: Dictionary) -> void:
 	talk = t
@@ -192,17 +201,15 @@ func _open_talk(t: Dictionary) -> void:
 func finish_talk(answer := -1) -> void:
 	var done := talk
 	var reply: Dictionary = done.choose[answer] if answer >= 0 and "choose" in done else {}
-	talk = {}
+	talk = {}; if _saying() and is_same(done, talks[_saying()[0]]): _saying().pop_front()
 	run(done.get("do", []) + reply.get("do", []))
 	var go: String = reply.get("go", "")
 	if go.begins_with("market_"):
 		_open_talk(Market.talk(go.trim_prefix("market_")))
 	elif go.begins_with("farm_"): _open_talk(Farm.talk(go.trim_prefix("farm_")))
 	elif go.begins_with("home_"): _open_talk(Home.talk(go.trim_prefix("home_")))
-	elif go != "":
-		_open_talk(talks[go])
-	elif talk.is_empty() and _next.size():
-		_open_talk(talks[_next.pop_front()])
+	elif go != "": _say_now(go)
+	else: _speak()
 	if talk.is_empty():
 		talk_changed.emit(talk)
 	advance()
