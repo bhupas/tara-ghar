@@ -14,9 +14,9 @@ func _ready() -> void:
 	Settings.read()
 	Settings.apply(get_tree())
 	$Version.text = "Version " + ProjectSettings.get_setting("application/config/version")
-	$Buttons/Resume.visible = FileAccess.file_exists(Game.save_path)
+	var before := Game.written(); $Buttons/Resume.visible = not before.is_empty()
 	$Buttons/Resume.pressed.connect(_go.bind(false))
-	var before := Game.written(); if before: $Buttons/Resume/Under.text = "Day %d,  %d of 108 lamps" % [before.day, before.lamps.size()]
+	if before: $Buttons/Resume/Under.text = "Day %d,  %d of 108 lamps" % [before.day, before.lamps.size()]
 	$Buttons/New.pressed.connect(_new)
 	if not $Buttons/Resume.visible: $Buttons/New.theme_type_variation = "Gold"
 	$Buttons/Settings.pressed.connect(func() -> void: _settings(not $Options.visible))
