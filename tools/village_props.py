@@ -4,8 +4,8 @@ from village_homes import firewood, pot, marigold, maize, ladder, W
 def bushy(m, p, r, n, size, c, flat=.8, var=.22):
     """a small bush: a clean ball with leaves standing out of it"""
     m.clump(p, r * .82, c, 7, 4, n // 2, size, flat)
-def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None, to=75, cut=(9, 6), limbs=0):
-    """trunks: (x, z, thickness, lean x, lean z). A full crown near, a light one far."""
+def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None, to=75, cut=(9, 6), limbs=0, tufts=0):
+    """trunks: (x, z, thickness, lean x, lean z). A full crown near, a light one far. tufts: so many smaller balls sit on each large one, near and far, so the crown is no smooth balloon."""
     import village_kit as kit; kit.G = globals()['G'] = np.random.default_rng(seed); t, l, f, B = M(f'Trunk_to{to + 120}'), M(f'Leaves_to{to}_noshadow'), M(f'Far_from{to}'), []
     bark = np.array((.20, .14, .10))
     for x, z, w, lx, lz in trunks:
@@ -22,6 +22,9 @@ def tree(name, h, r, trunks, c, seed, roots=0, leaves=2300, size=.21, fruit=None
     tot = sum(q ** 2 for _, q in B)
     for e, q in B:
         l.clump(e, q, c, *cut, int(leaves * q * q / tot), size); f.clump(e, q * 1.03, c, *((7, 4) if to > 50 else (6, 3)), 0)
+        for i in range(tufts):          # evenly round it, none below
+            y = 1 - 1.35 * (i + .5) / tufts; a = i * 2.4 + G.normal(0, .3); w = math.sqrt(1 - y * y); at = e + np.array([math.cos(a) * w, y * .82, math.sin(a) * w]) * q * .78; k = q * G.uniform(.34, .48); tone = np.array(c) * G.uniform(.86, 1.16)
+            l.clump(at, k, tone, 7, 4, int(leaves * 1.4 * k * k / tot), size); f.clump(at, k * 1.03, tone, 5, 3, 0)
         if fruit: d = G.normal(size=(int(q * 5), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); [l.ball('paint', e + v * q * [1, .82, 1] * .97, .085, fruit, 3, 2) for v in d]        # on the skin of the crown
     shade = M(f'Shade_to{to}_shadowonly'); shade.parts = f.parts; write(name, [t, l, f, shade, solid('Trunk', [((x - w * .5, -.5, z - w * .5), (x + w * .5, h * .4, z + w * .5)) for x, z, w, _, _ in trunks])], reach=3., cell=.16)
 
@@ -208,5 +211,5 @@ def lane():
     write('lane_string', [m, g], ao=False)
 PROPS = dict(yard_unswept=unswept, lane_pole=lane, haystack=haystack, woodpile=woodpile, tulsi=tulsi, laundry=laundry, mat_grain=lambda: mat('mat_grain', 'grain'), mat_chilli=lambda: mat('mat_chilli', 'chilli'), pots=pots, marigolds=flowers, yard_wall=yardwall, wall_gate=wallgate, buffalo_shed=shed, maize_rack=maizerack, doko=doko, stone_bench=bench,
              lanterns=lanterns, signpost=signpost, paw_board=paw_board, rocks=rocks, banana=banana, kitchen_smoke=smoke, cairn=cairn, flag_pole=flagpole, flag_line=flagline,
-             tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=900, size=.26), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=700, size=.26), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=700, size=.24),
+             tree_pipal=lambda: tree('tree_pipal', 11.5, 6.4, [(-.75, 0, .95, -.5, -.2), (.8, .15, .8, .6, .3)], (.142, .254, .051), 5, roots=3, leaves=1300, size=.3, tufts=7), tree_shade=lambda: tree('tree_shade', 9.5, 6., [(0, 0, .95, .2, .1)], (.123, .219, .048), 6, leaves=1100, size=.3, tufts=8), tree_walnut=lambda: tree('tree_walnut', 10.5, 5.6, [(0, 0, .8, -.2, .2)], (.17, .26, .055), 8, leaves=1100, size=.28, tufts=8),
              tree_orange=lambda: tree('tree_orange', 3.1, 1.7, [(0, 0, .2, .05, .05)], (.104, .210, .048), 9, leaves=70, size=.17, fruit=(.90, .33, .02), to=30, cut=(7, 4), limbs=4), **{'pile_' + k: (lambda k=k: pile('pile_' + k, k)) for k in ('potato', 'mustard', 'radish', 'chilli', 'maize', 'pumpkin', 'orange', 'onion', 'cauliflower', 'tomato', 'ginger', 'lemon')})
