@@ -95,6 +95,8 @@ func _morning() -> void:
 	var spot := UI.place("tara_ghar") + Vector3(-12, 0, 14); main.place_bike(Vector3(spot.x, Ways.height(spot.x, spot.z) + 0.1, spot.z), 0.0); await _wait(0.3); Story.moment.emit("sleep"); await _wait(6.0)
 	while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
 	_true(_flat(bike.global_position, spot) < 2.0, "but left in the yard it stays where you left it, %s" % bike.global_position)
+	Game.hour = 10.0; var now := Bed.now(); var day := Game.day; Story.moment.emit("sleep"); await _wait(6.0); while not Story.talk.is_empty(): Story.finish_talk(); await _wait(0.1)
+	_true(Game.day == day + 1 and Bed.now() > now, "who sleeps at ten in the morning wakes on the next one, and nothing in the field gets younger")
 
 func _names() -> void:
 	var words: Label = ui.get_node("Hud/Place"); Game.flags.erase("been_telescope"); var at := UI.place("telescope"); _put(Vector2(at.x + 12.0, at.z)); await _wait(2.0)

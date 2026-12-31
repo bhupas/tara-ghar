@@ -243,7 +243,7 @@ func _sleep() -> void:
 	player.frozen = true
 	Sound.play("sleep")
 	await ui.fade(1.0, 1.6)
-	if Game.hour > 12.0: Game.day += 1
+	if Game.hour >= 6.4: Game.day += 1          # who goes to bed in the morning sleeps until the next one: time never runs back
 	Game.hour = 6.4
 	Game.set_flag("late", false)
 	Game.set_flag("cooking", false)
