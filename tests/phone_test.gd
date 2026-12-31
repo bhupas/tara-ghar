@@ -52,6 +52,7 @@ func _ready() -> void:
 	ui.mode = "book"; await _wait(0.3)
 	for page: int in ui._pages(): ui._show_page(page); await _wait(0.2); await _look("book_%d" % page)
 	ui._show_page(4); ui.see(Photos.newest()[0]); await _wait(0.2); await _look("picture"); ui.forget(); await _wait(0.1); await _look("picture_sure"); ui.see("")
+	ui.mode = "play"; var photos: Photos = ui.get_node("Photos"); photos.raise(); await _wait(0.7); await _look("camera"); photos.shoot(); await _wait(1.8); await _look("camera_print"); await _wait(1.8); await _look("camera_after"); await _wait(2.0); ui.mode = "book"
 	ui._show_page(0); var now := Story.step
 	for step: Dictionary in Story.steps: Story.step = step; ui._fill_book(); await get_tree().process_frame; await _look("book_at_" + step.id, main, false)
 	Story.step = now; ui.mode = "play"; await _wait(0.2); await _pause(ui)

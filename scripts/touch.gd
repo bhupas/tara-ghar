@@ -15,7 +15,7 @@ const BIGGER := 1.3                  ## words are this much larger on a phone
 ## What a phone lets you feel: the sounds of your own hands, as [milliseconds, strength]. Shorter than 20 many phones do not feel at all.
 const FELT := {"hammer": [35, 0.8], "stone_set": [30, 0.6], "log_drop": [30, 0.6], "log_pick": [20, 0.3], "hoe": [25, 0.6], "plant": [20, 0.4], "rice_plant": [20, 0.4],
 	"pick_crop": [20, 0.4], "sweep": [20, 0.2], "glass_wipe": [20, 0.2], "knock": [20, 0.5], "basket": [20, 0.4], "cup": [20, 0.3], "plop": [20, 0.3], "switch": [20, 0.5], "tap": [20, 0.3],
-	"page": [20, 0.3], "camera": [20, 0.5], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
+	"page": [20, 0.3], "camera": [20, 0.5], "print_out": [700, 0.2], "door": [30, 0.5], "door_fall": [250, 0.9], "hop": [20, 0.4], "land": [40, 0.7], "bell_bike": [20, 0.4], "temple_bell": [200, 0.4], "thunder_near": [400, 0.4],
 	"lamp_on": [30, 0.4], "lamp_off": [20, 0.3], "job_done": [60, 0.4], "star_chime": [60, 0.3]}
 
 static var on := OS.has_feature("mobile")
@@ -36,6 +36,7 @@ var _seen := {}                      ## action: [button, how clear it is just no
 var _ring := [Vector2.ZERO, 1.0]     ## a tap that found something: where, and how long ago
 var _clock := 0.0
 @onready var guide: Guide = ui.get_node("Hud/Guide")
+@onready var photos: Photos = ui.get_node("Photos")
 
 func _ready() -> void:
 	pad.draw.connect(_draw_pad)
@@ -84,10 +85,11 @@ func _buttons() -> Array:
 	if ui.mode == "book":
 		var pages := ui._pages().filter(func(page: int) -> bool: return page <= UI.PHOTOS); var names: Dictionary = Home.data.words.tabs
 		return [["notebook", "", Vector2(end.x - 80, 80), 50.0]] + (range(pages.size()).map(func(i: int) -> Array: return ["page_%d" % pages[i], names[UI.PAGE_OF[pages[i]]], Vector2(end.x - 80, 290 + i * 160), 64.0]) if pages.size() > 1 else [])
+	if photos.up: return [["camera_away", "", Vector2(end.x - 80, 80), 50.0], ["camera_shoot", "", photos.knob(), 100.0]] if photos.state == Photos.UP else []
 	if _at_board(): return [all[0], ["jump", "Get up", Vector2(end.x - 150 if ui.aside > 0.0 else 150.0 + ui.get_node("Hud").offset_left, end.y - 130), 76.0]]
 	if ui.mode not in ["play", "game"]: return []
 	var riding := player.bike != null; var says := KeyLine.names_now(get_tree()); var use := ["use", says.get("use", ""), end - Vector2(180, 170), 96.0]; var jump := ["jump", says.get("jump", "Jump"), end - Vector2(385, 110), 68.0]
-	if ui.mode == "game": return [all[0], all[2]] + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
+	if ui.mode == "game": return [all[0]] + ([all[2]] if photos.can() else []) + [use, jump].filter(func(button: Array) -> bool: return button[0] in says)          # the hints of a small game name every button that does something
 	if riding: use[1] = "Get off" if _stick.y >= 0.0 and absf(player.bike.speed) < 4.0 else ""
 	elif Decor.held: use[1] = ui.put_word()
 	elif player.aim and Story.acts(player.aim) and "use" not in says: use[1] = player.aim_prompt.get_slice(" ", 0).trim_suffix(",")          # Talk, Light, Take: it says what it will do
@@ -126,6 +128,8 @@ func _down(finger: int, at: Vector2) -> void:
 				"picture_back": ui.see("")
 				"picture_open": Photos.open(ui._large)
 				"picture_drop": ui.forget()
+				"camera_away": photos.lower()
+				"camera_shoot": photos.shoot()
 			if button[0].begins_with("page_"): ui.show_page(int(button[0].trim_prefix("page_")))
 			return _press(button[0], true)
 	if _at_board(): _does[finger] = "point"; get_tree().call_group("tapped", "touch", at)
@@ -157,6 +161,8 @@ func _up(finger: int, at: Vector2) -> void:
 
 ## A tap anywhere reads on; on an answer it chooses it; on a thing it uses it, and walks there first; on the star it turns your head.
 func _tap(at: Vector2) -> void:
+	if photos.up: if photos.last_room().has_point(at): _click("notebook")
+	if photos.up: return
 	match ui.mode:
 		"letter": _click("use")
 		"book": ui.tap_book(at)
@@ -175,7 +181,7 @@ func _tap(at: Vector2) -> void:
 			for i in answers.size(): if answers[i].get_global_rect().grow(20.0).has_point(at): ui._choose(i); return _click("use")
 			if answers.is_empty() or ui.line.visible_ratio < 1.0: _click("use")
 
-func _on_map(at: Vector2) -> bool: return ui.get_node("Hud/Minimap").visible and ui.get_node("Hud/Minimap").get_global_rect().has_point(at)
+func _on_map(at: Vector2) -> bool: return ui.get_node("Hud/Minimap").is_visible_in_tree() and ui.get_node("Hud/Minimap").get_global_rect().has_point(at)
 
 func _click(action: String) -> void: _press(action, true); _press(action, false)
 
@@ -224,13 +230,13 @@ func _process(delta: float) -> void:
 
 func _draw_pad() -> void:
 	var font: Font = ui.get_node("Hud/Prompt").label_settings.font
-	for one: Array in _seen.values():
+	for one: Array in _seen.values().filter(func(each: Array) -> bool: return each[0][0] != "camera_shoot"):          # that one is on the camera
 		var button: Array = one[0]; var there: float = one[1]; var at: Vector2 = button[2]; var held: bool = button[0] in _does.values(); var wide: float = button[3] * (0.7 + 0.3 * there) * (0.92 if held else 1.0)          # it grows in and gives under the thumb
 		var ready_: bool = button[0] == "use" and (Decor.fits if Decor.held else player.aim or ui.mode == "game" or player.bike) or button[0] == "page_%d" % mini(ui._page, UI.PHOTOS) or button[0] in ["pause", "notebook", "camera"] or button[0] == "run" and Input.is_action_pressed("run")
 		var clear := (0.95 if held or ready_ else 0.85 if button[0] != "use" else 0.6) * there; var gold: bool = ready_ and button[1] and ui.mode != "game" and (not player.bike or button[0] == "run")
 		pad.draw_circle(at, wide, Color(0.32, 0.17, 0.07, 0.6 * there) if gold else Color(0.07, 0.04, 0.06, (0.5 if held else 0.34) * there), true, -1.0, true); pad.draw_circle(at, wide, Color(GOLD if gold else INK, clear * 0.85), false, 4.0 if gold else 3.0, true)
 		if button[1]: pad.draw_string(font, at + Vector2(-wide, 10), button[1], HORIZONTAL_ALIGNMENT_CENTER, wide * 2.0, 36 if button[3] > 90.0 else 30, Color(INK, clear))
-		elif ui.mode == "book": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95 * there), 4.0, true)
+		elif ui.mode == "book" or button[0] == "camera_away": for side: float in [-1.0, 1.0]: pad.draw_line(at - Vector2(16, 16 * side), at + Vector2(16, 16 * side), Color(INK, 0.95 * there), 4.0, true)
 		elif button[0] == "pause": for y in [-13, 0, 13]: pad.draw_line(at + Vector2(-19, y), at + Vector2(19, y), Color(INK, 0.9 * there), 4.0, true)
 		elif button[0] == "camera":
 			pad.draw_polyline([at + Vector2(-22, -10), at + Vector2(-11, -10), at + Vector2(-7, -17), at + Vector2(7, -17), at + Vector2(11, -10), at + Vector2(22, -10), at + Vector2(22, 16), at + Vector2(-22, 16), at + Vector2(-22, -10)], Color(INK, 0.9 * there), 3.0, true)

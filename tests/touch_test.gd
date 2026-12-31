@@ -33,7 +33,8 @@ func _ready() -> void:
 	var felt := []; Touch.motor = func(ms: int, strength: float) -> void: felt.append([ms, strength])
 	_finger(1, true, hand); await _wait(0.1); _true("bell" in pad._does.values(), "the bell while riding"); _finger(1, false, hand)
 	_true(felt == [[20, 0.2], [20, 0.4]], "you feel the button and the bell, and nothing while you only ride (%s)" % [felt])
-	_finger(1, true, _button("camera")); await _wait(0.1); _finger(1, false, _button("camera")); await _until(func() -> bool: return Photos.newest().size() == 1, 5.0, "the camera takes a picture while the other thumb rides"); for folder: String in ["small/", ""]: DirAccess.remove_absolute(Photos.album + folder + Photos.newest()[0])
+	var round_ := _button("camera"); _finger(1, true, round_); await _wait(0.1); _finger(1, false, round_); await _wait(0.5); _true(_shown() == ["camera_away", "camera_shoot"] and Input.is_action_pressed("forward"), "the camera comes up while the other thumb rides (%s)" % [_shown()]); var red := _button("camera_shoot"); _finger(1, true, red); await _wait(0.1); _finger(1, false, red); await _until(func() -> bool: return Photos.newest().size() == 1, 5.0, "the camera takes a picture while the other thumb rides"); for folder: String in ["small/", ""]: DirAccess.remove_absolute(Photos.album + folder + Photos.newest()[0])
+	await _until(func() -> bool: return not ui.get_node("Photos").up, 5.0, "it goes down by itself")
 	Photos.album = Photos.album          # looks again: the pages below are counted without it
 	_move(0, Vector2(300, 670), Vector2(300, 930)); await _until(func() -> bool: return absf(main.bike.speed) < 0.6, 8.0, "pulling it down brakes")
 	_finger(0, false, Vector2(300, 930)); await _wait(0.1)

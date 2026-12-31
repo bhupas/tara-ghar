@@ -72,7 +72,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 func _set_mode(value: String) -> void:
 	if value == "play" and Story.talk: value = "talk"          # somebody began to speak behind the menu, the notebook or a game
 	var held := mode == "menu" and player and player.frozen; mode = value
-	$Hud.visible = value in ["play", "talk"]
+	hud()
 	$Hud/Dot.visible = value == "play"
 	$Book.visible = value == "book"; $Photos.visible = value not in ["book", "menu"]
 	if value != "book": see("")
@@ -87,18 +87,25 @@ func _set_mode(value: String) -> void:
 		$Menu/Buttons/Resume.grab_focus()
 	if value == "book": _fill_book()
 
+## The words make room for the camera.
+func hud() -> void: $Hud.visible = mode in ["play", "talk"] and not $Photos.up
+
 func _input(event: InputEvent) -> void:
 	KeyLine.heard(event, get_tree())
 	if event.is_echo(): return
 	if event.is_action_pressed("pause"):
 		match mode:
+			"play", "game" when $Photos.state == Photos.UP: $Photos.lower()
 			"play", "talk", "game": _before = mode; mode = "menu"
 			"menu": mode = _before
 			"book" when _large: see("")
 			"book": mode = "play"
 	elif event.is_action_pressed("notebook") and (mode == "book" or mode == "play" and not player.frozen):
+		if $Photos.up and Photos.newest(): _page = PHOTOS
 		mode = "play" if mode == "book" else "book"
 		Sound.play("notebook")
+	elif event.is_action_pressed("camera") and mode in ["play", "game"]: $Photos.press()
+	elif $Photos.up and mode == "play" and event.is_action_pressed("use"): $Photos.shoot()
 	elif mode == "book" and event.is_action_pressed("bell"): turn_page()
 	elif _large and event.is_action_pressed("use"): Photos.open(_large)
 	elif _large and event.is_action_pressed("jump"): forget()
@@ -107,7 +114,6 @@ func _input(event: InputEvent) -> void:
 		if Decor.held: Decor.me.turn()
 		elif player.aim is Decor.Piece: Decor.me.move(player.aim)
 		else: Bed.other_seed(); Sound.play("paper")
-	elif event.is_action_pressed("camera") and mode in ["play", "game"]: $Photos.take()
 	elif event.is_action_pressed("minimap") and mode == "play":
 		Settings.put("minimap", not Settings.values.minimap, get_tree()); _apply(); Sound.play("tick")
 	elif mode == "book" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION: tap_book(event.position)
