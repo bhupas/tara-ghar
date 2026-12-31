@@ -144,6 +144,7 @@ func use() -> void:
 const PUFFS := {"dust": Color(0.62, 0.60, 0.66), "dig": Color(0.33, 0.20, 0.12), "plant": Color(0.33, 0.20, 0.12), "feed": Color(0.20, 0.13, 0.09), "water": Color(0.62, 0.82, 0.95), "pick": Color(0.45, 0.68, 0.25)}
 static var _cloud: CPUParticles3D
 static func puff(by: Node, does: String, at: Vector3, wide := 0.3) -> void:
+	if does == "pick": Joy.rise(by, "star", at + Vector3.UP * 0.4, 7, wide * 0.7)
 	if not is_instance_valid(_cloud):
 		_cloud = CPUParticles3D.new(); _cloud.top_level = true; _cloud.one_shot = true; _cloud.emitting = false; _cloud.amount = 22; _cloud.lifetime = 0.7; _cloud.explosiveness = 0.9; _cloud.mesh = BoxMesh.new(); _cloud.mesh.size = Vector3.ONE * 0.05; _cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var paint := StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.roughness = 1.0; _cloud.mesh.material = paint

@@ -56,7 +56,7 @@ func _ready() -> void:
 	Game.loaded.connect(func() -> void:
 		if _on_wall: _on_wall = false; _glimpse = null; visible = false
 		_gone_on = -1; _topi.visible = Game.has_flag("cat_topi"))
-	_topi = _tie("topi_small", "head"); _topi.position = Vector3(0, 0.052, -0.018); _topi.visible = Game.has_flag("cat_topi")
+	_topi = _tie("topi_small", "head"); _topi.position = Vector3(0, 0.06, -0.021); _topi.scale = Vector3.ONE * 1.16; _topi.visible = Game.has_flag("cat_topi")
 	Game.flag_set.connect(func(flag: String, on: Variant) -> void: if flag == "cat_topi": _topi.visible = on; if on: create_tween().tween_property(_topi, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.01).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 ## He is there: on a wall, a roof, a cushion. facing is a point he looks towards, pose one of POSES.
@@ -101,7 +101,10 @@ func jump_to(place: Vector3, then := "sit") -> void:
 	tween.tween_interval(0.25)
 	tween.tween_callback(func() -> void: pose = then; ease_speed = 5.0)
 
-func slow_blink() -> void: _slow_blink = 0.0
+## In the language of cats: I like you. One heart, if you are near enough to be meant.
+func slow_blink() -> void:
+	_slow_blink = 0.0
+	if near and is_instance_valid(rider) and rider.global_position.distance_to(global_position) < 5.0: Joy.rise(self, "heart", bones.to_global(bones.get_bone_global_pose(_head_bone).origin) + Vector3.UP * 0.16, 1, 0.02)
 
 ## One evening he sits on your garden wall. He appears only where nobody looks, stays while you keep 5 m away, and goes a
 ## little after you have seen him: core hears of it as the moment "cat_wall". If you scare him, he is back the next evening.

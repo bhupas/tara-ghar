@@ -48,7 +48,7 @@ func _ready() -> void:
 func pet() -> void:
 	Game.set_flag("dog_friend")
 	trail = []; to = null
-	_petted = 3.5
+	_petted = 3.5; Joy.rise(self, "heart", global_position + Vector3.UP * 0.8, 6); Joy.hop($Model)
 
 func _think(delta: float) -> void:
 	var player := _player()

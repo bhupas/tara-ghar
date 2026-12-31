@@ -147,8 +147,8 @@ class Body:
         d = np.stack([f(v) for _, f in F], 1); e = np.exp(-(d - d.min(1, keepdims=True)) / soft)
         for i, (b, _) in enumerate(F): w[:, b] += e[:, i]
         return w / w.sum(1, keepdims=True)
-    def add(s, f, color, tris, kind=CLOTH, bone=None, soft=.015, cell=None, edge=None, color2=(0, 0, 0), only=None, folds=None, shadow=True):
-        """f: the shape. folds(p): metres pushed out along the surface, for cloth. edge(p) > 0 shows color2."""
+    def add(s, f, color, tris, kind=CLOTH, bone=None, soft=.015, cell=None, edge=None, color2=(0, 0, 0), only=None, folds=None, shadow=True, dark=1.):
+        """f: the shape. folds(p): metres pushed out along the surface, for cloth. edge(p) > 0 shows color2. dark < 1: less shadow in the corners, for a face."""
         g = f if folds is None else lambda p: f(p) - folds(p)
         lo, hi = map(lambda x: A(*x), s.box); big = max((hi - lo)) / 60
         def grid(lo, hi, c):
@@ -163,14 +163,14 @@ class Body:
         v, t = simplify(v, t, tris)
         for _ in range(2): q, l = grad(g, v); v = v - np.clip(g(v)[:, None] / l, -cell, cell) * q / l
         q, l = grad(g, v)
-        s.raw(v, q / l, t, color, kind, bone, soft, edge, color2, only)
+        s.raw(v, q / l, t, color, kind, bone, soft, edge, color2, only, dark=dark)
         if shadow: s.fields.append(f)
-    def raw(s, v, n, t, color, kind, bone=None, soft=.015, edge=None, color2=(0, 0, 0), only=None, place=None):
+    def raw(s, v, n, t, color, kind, bone=None, soft=.015, edge=None, color2=(0, 0, 0), only=None, place=None, dark=1.):
         v = np.asarray(v, np.float32); lc = lambda c: lin(c) if isinstance(c, str) else np.asarray(c, np.float32)
         c = lc(color(v)) if callable(color) else np.broadcast_to(lc(color), (len(v), 3))
         e = np.full(len(v), 0 if kind == KNIT else -1, np.float32) if edge is None else edge(v)
         s.parts.append(dict(v=v, v0=v, n=np.asarray(n, np.float32), t=np.asarray(t), c=c, k=np.full(len(v), kind, np.float32), e=np.column_stack([e, np.broadcast_to(lc(color2), (len(v), 3))]).astype(np.float32),
-                            w=s.weights(v, bone, soft, only), rest=v if place is None else np.asarray(place, np.float32)))
+                            w=s.weights(v, bone, soft, only), rest=v if place is None else np.asarray(place, np.float32), dark=np.full(len(v), dark, np.float32)))
     def eye(s, bone, r, iris, slit=0., segs=14, rings=8, big=1.):
         """The picture of the eye (white, iris, pupil) is drawn in the shader from the place on the ball. big < 1: more iris."""
         c = s.at(bone); u = np.linspace(0, 2 * np.pi, segs, endpoint=False); th = np.linspace(0, np.pi * .62, rings)
@@ -179,13 +179,13 @@ class Body:
         for j in range(rings - 2): a = 1 + j * segs; t += [q for i in range(segs) for q in ((a + i, a + i + segs, a + (i + 1) % segs), (a + (i + 1) % segs, a + i + segs, a + segs + (i + 1) % segs))]
         t = np.array(t); f = np.cross(L[t[:, 1]] - L[t[:, 0]], L[t[:, 2]] - L[t[:, 0]]); t = np.where((np.einsum('ij,ij->i', f, L[t[:, 0]]) < 0)[:, None], t[:, ::-1], t)
         s.raw(c + L * r, L, t, iris, EYE, bone, place=L * big, edge=lambda p: np.full(len(p), slit, np.float32))
-    def lid(s, bone, r, color, line, kind=SKIN, low=-8, segs=14, rings=7, lower=False):
+    def lid(s, bone, r, color, line, kind=SKIN, low=-8, segs=14, rings=7, lower=False, dark=1.):
         """Half a shell on the eye's middle. Unturned it covers the eye down to `low` degrees; turned up it hides under the brow."""
         c = s.at(bone); a = np.linspace(0, np.pi, segs); b = np.linspace(np.radians(low), np.radians(112), rings); y = -1 if lower else 1
         L = np.array([[np.cos(x), np.sin(x) * np.sin(z) * y, -np.sin(x) * np.cos(z)] for z in b for x in a]); i = np.arange(rings - 1)[:, None] * segs + np.arange(segs - 1)
         t = np.concatenate([np.stack([i, i + 1, i + segs], -1).reshape(-1, 3), np.stack([i + 1, i + segs + 1, i + segs], -1).reshape(-1, 3)])
         f = np.cross(L[t[:, 1]] - L[t[:, 0]], L[t[:, 2]] - L[t[:, 0]]); t = np.where((np.einsum('ij,ij->i', f, L[t].mean(1)) < 0)[:, None], t[:, ::-1], t); w = np.repeat(np.linspace(1, -5, rings), segs).astype(np.float32)
-        s.raw(c + L * r, L, t, color, kind, bone, edge=lambda p: w, color2=line)
+        s.raw(c + L * r, L, t, color, kind, bone, edge=lambda p: w, color2=line, dark=dark)
     def spike(s, a, b, r, color, bone, kind=CLOTH, sides=3):
         """A thin pointed thing: a whisker."""
         a, b = A(*a), A(*b); d = (b - a) / np.linalg.norm(b - a); x = np.cross(d, A(0, 1, .01)); x /= np.linalg.norm(x); y = np.cross(d, x)
@@ -200,11 +200,17 @@ class Body:
         m = A(*move); s.bones = [(n, q, c + (a - c) * k + m if n in kin else a) for n, q, a in s.bones]; i = [s.id(n) for n in kin]
         for p in s.parts: w = p['w'][:, i].sum(1, keepdims=True); p['v'] = (p['v'] + ((p['v'] - c) * (k - 1) + m) * w).astype(np.float32)
 
+    def short(s, top, k):
+        """Shorter legs: everything below `top` k times as high. Call it last, before save."""
+        f = lambda y: np.where(y < top, y * k, y - top * (1 - k)); s.bones = [(n, q, A(a[0], f(a[1]), a[2])) for n, q, a in s.bones]
+        for p in s.parts: p['v'] = np.column_stack([p['v'][:, 0], f(p['v'][:, 1]), p['v'][:, 2]]).astype(np.float32)
+
     def save(s, reach=.05):
         P = s.parts; v = np.concatenate([p['v'] for p in P]); n = np.concatenate([p['n'] for p in P]); w = np.concatenate([p['w'] for p in P]); rest = np.concatenate([p['rest'] for p in P])
         o = np.cumsum([0] + [len(p['v']) for p in P]); t = np.concatenate([p['t'] + o[i] for i, p in enumerate(P)]).astype(np.uint32)
         world = lambda q: np.min([f(q) for f in s.fields], 0); ao = np.ones(len(v), np.float32); at0 = np.concatenate([p['v0'] for p in P])
         for h, a in ((reach * .25, .35), (reach * .6, .35), (reach, .3)): ao -= a * np.clip(1 - np.maximum(world(at0 + n * h), 0) / h, 0, 1)
+        ao = 1 - (1 - ao) * np.concatenate([p['dark'] for p in P])
         rgba = np.clip(np.column_stack([np.concatenate([p['c'] for p in P]), ao]) * 255 + .5, 0, 255).astype(np.uint8)
         w = np.pad(w, ((0, 0), (0, max(0, 4 - w.shape[1])))); four = np.argsort(-w, 1)[:, :4]; ww = np.take_along_axis(w, four, 1); four = four * (ww > 0); ww = (ww / ww.sum(1, keepdims=True)).astype(np.float32)
         k = np.concatenate([p['k'] for p in P]); e = np.concatenate([p['e'] for p in P]); blob = bytearray(); views, acc = [], []

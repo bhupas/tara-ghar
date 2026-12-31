@@ -22,7 +22,7 @@ const POSES := {
 @export var swims := false
 @export var tint := Color.WHITE
 @export var size := 1.0
-@export var dips := 32.0                                         ## degrees below level: how the neck reaches the grass
+@export var dips := 25.0                                         ## degrees below level: how the neck reaches the grass
 @export_group("Yours")
 @export var owned := ""                                          ## "hen": only here once you have `nth` of them
 @export var nth := 1
@@ -47,8 +47,8 @@ class Care extends Interactable:
 	func use() -> void:
 		var p := beast.memory(); var loud := -9.0
 		match _next:
-			"stroke": p.stroked = Game.day; p.love += 1; beast.enjoy(); Game.set_flag("stroked")
-			"eat": p.fed = Game.day; p.love += 1; beast.eat(); Game.take(_food()); Game.set_flag("fed_animal")
+			"stroke": p.stroked = Game.day; p.love += 1; beast.enjoy(); beast.glad(6); Game.set_flag("stroked")
+			"eat": p.fed = Game.day; p.love += 1; beast.eat(); beast.glad(3); Game.take(_food()); Game.set_flag("fed_animal")
 			"take": p.gave = Game.day; loud = 0.0; Game.give(beast.gives.item, int(beast.gives.amount) + int(p.fed == Game.day) + int(p.love >= 10) + int(p.love >= 24))
 		if _next: Sound.play(beast.gives.sound, global_position, loud); get_tree().call_group("hands", "act", {"stroke": "stroke", "eat": "feed"}.get(_next, "pull" if beast.gives.item == "milk" else "pick"))
 		look(); super()
@@ -155,6 +155,7 @@ func _think(delta: float) -> void:
 	_go(delta)
 
 const EATS := ["graze", "peck", "dabble"]
+func glad(hearts: int) -> void: Joy.rise(self, "heart", global_position + Vector3.UP * (_room() * 2.0 + 0.1), hearts, 0.25 * _unit() + 0.05); Joy.hop($Model)
 func enjoy() -> void:
 	_glad = 2.6; _follows = 22.0; to = null
 	if pose in EATS: pose = _upright()

@@ -130,6 +130,7 @@ func _packed(table: Dictionary, base: Variant) -> PackedVector3Array:
 		var other := v * Vector3(-1, 1, 1)
 		match key:
 			"hands": t.hand_r = v * unit - rest.paw_r; t.hand_l = other * unit - rest.paw_l
+			"eyes": t.eyes = v * Vector3(1.25, 1, 1)      # wide awake
 			"hand_l": t.hand_l = v * unit - rest.paw_l
 			"hand_r": t.hand_r = v * unit - rest.paw_r
 			"turns": t.turn_r = v; t.turn_l = v * Vector3(1, -1, -1)

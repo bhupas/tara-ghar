@@ -219,8 +219,11 @@ func advance() -> void:
 		run(step.get("start", []) + finished.then)
 		step_changed.emit(step)
 	for ask: Dictionary in asks:
-		if ask.until.all(holds) and is_open(ask): Game.set_flag("done_" + ask.id); run(ask.then)
+		if ask.until.all(holds) and is_open(ask): Game.set_flag("done_" + ask.id); run(ask.then); _thank()
 	_busy = false
+
+## Somebody's wish came true: hearts where you are just now.
+func _thank() -> void: if is_instance_valid(_used) and _used.is_inside_tree(): Joy.rise(self, "heart", _used.global_position + Vector3.UP * 0.9, 7, 0.35)
 
 func count_stones() -> void:
 	for way: String in ["path", "upper"]:

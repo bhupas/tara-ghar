@@ -14,32 +14,35 @@ class Folk(Body):
         s.bone('hips', None, (0, .9, 0), (0, .99, 0), .12 * w); s.bone('spine', 'hips', (0, 1., 0), (0, 1.11, 0), .115 * w); s.bone('chest', 'spine', (0, 1.15, 0), (0, 1.29, 0), .12 * w)
         s.bone('neck', 'chest', (0, 1.345, .012), (0, 1.4, .01), .048); s.bone('head', 'neck', (0, 1.425, .005), (0, 1.55, 0), .085); s.bone('mouth', 'head', (0, 1.4535, -.0865))
         for d, q in (('l', -1), ('r', 1)):
-            for n in ('eye_', 'lid_'): s.bone(n + d, 'head', P(q, .033, 1.5165, -.0595))
-            s.bone('brow_' + d, 'head', P(q, .032, 1.548, -.078))
+            for n in ('eye_', 'lid_'): s.bone(n + d, 'head', P(q, .0365, 1.5135, -.0545))
+            s.bone('brow_' + d, 'head', P(q, .034, 1.5535, -.077))
             s.bone('arm_' + d, 'chest', P(q, sh, 1.283, .004), P(q, sh + .1, 1.09, .012), .045); s.bone('fore_' + d, 'arm_' + d, P(q, sh + .12, 1.062, .018), P(q, sh + .2, .9, -.003), .036); s.bone('paw_' + d, 'fore_' + d, P(q, sh + .22, .857, -.01), P(q, sh + .255, .775, -.02), .03)
             s.bone('thigh_' + d, 'hips', P(q, .086, .875, 0), P(q, .094, .53, -.008), .075 * w); s.bone('shin_' + d, 'thigh_' + d, P(q, .095, .48, -.01), P(q, .099, .13, .015), .05); s.bone('foot_' + d, 'shin_' + d, P(q, .1, .078, .018), P(q, .104, .035, -.08), .045)
         s.sh = sh; s.hairline = .073; s.parting = 0. if woman else .034; T = lambda n: max(40, int(n * fine))
         # ---- the face
-        skull = blend(.03, ball((0, 1.553, .006), (.077, .086, .092)), ball((0, 1.487, -.022), (.063 * jaw, .073, .066)), ball((0, 1.428, -.052), (.029 * jaw, .02, .026)), *[ball(P(q, .037, 1.487, -.053), .029) for q in (-1, 1)])
-        skull = blend(.012, skull, cone((-.043, 1.549, -.066), (0, 1.541, -.080), .0115), cone((.043, 1.549, -.066), (0, 1.541, -.080), .0115), cone((0, 1.532, -.081), (0, 1.493, -.099 - .004 * (nose - 1)), .0085, .0115 * nose))
-        skull = cut(skull, *[ball(P(q, .033, 1.5155, -.0665), (.0245, .0195, .019)) for q in (-1, 1)], k=.008)
-        skull = blend(.005, skull, ball((0, 1.4895, -.102 - .004 * (nose - 1)), .0128 * nose), *[ball(P(q, .0118 * nose, 1.4865, -.0935), .0082 * nose) for q in (-1, 1)])
+        skull = blend(.03, ball((0, 1.553, .006), (.077, .086, .092)), ball((0, 1.488, -.022), (.067 * jaw, .068, .066)), ball((0, 1.433, -.05), (.027 * jaw, .018, .024)), *[ball(P(q, .043, 1.479, -.047), .0315) for q in (-1, 1)])      # round, with full cheeks
+        skull = blend(.012, skull, cone((0, 1.516, -.08), (0, 1.492, -.091 - .008 * (nose - 1)), .006, .0085 * nose))
+        skull = cut(skull, *[ball(P(q, .0365, 1.5135, -.064), (.0275, .0265, .021)) for q in (-1, 1)], k=.006)
+        skull = blend(.005, skull, ball((0, 1.488, -.0965 - .008 * (nose - 1)), (.0118 * nose, .0098 * nose, .0102 * nose)))      # a button of a nose
         up = 9. * smile
         skull = blend(.006, skull, *[cone(P(q, 0, 1.4588, -.0835), P(q, .019, 1.456 + up * .0005, -.0735), .0062, .003) for q in (-1, 1)], *[cone(P(q, 0, 1.448, -.0815), P(q, .016, 1.4505 + up * .0005, -.0735), .0072, .003) for q in (-1, 1)])
         skull = blend(.004, skull, *[cut(ball(P(q, .079, 1.507, .012), (.0085, .027, .0175), (8, q * 18, q * 8)), ball(P(q, .091, 1.51, .004), (.008, .017, .010)), k=.004) for q in (-1, 1)])
         neck = cone((0, 1.31, .014), (0, 1.45, .008), .05 if not s.thin else .043, .045 if not s.thin else .038)
         s.face = blend(.02, skull, neck); line = lambda x: 1.4532 + up * x * x
         def lip(p):
-            x, y = np.abs(p[:, 0]), p[:, 1]; return np.maximum(np.maximum(y - np.interp(x, [0, .006, .017, .0265], [1.4618, 1.4628, 1.4583 + up * .0002, 1.4535 + up * .00062]), np.interp(x, [0, .015, .0265], [1.4437, 1.4462 + up * .0001, 1.4530 + up * .00062]) - y), p[:, 2] + .055)
-        s.add(s.face, skin, T(1150), SKIN, only=('head', 'neck', 'chest'), soft=.02, cell=.0036)
+            x, y = np.abs(p[:, 0]), p[:, 1]; return np.maximum(np.maximum(y - np.interp(x, [0, .006, .017, .0265], [1.4618, 1.4628, 1.4583 + up * .0002, 1.4535 + up * .00062]), np.interp(x, [0, .015, .0265], [1.4437, 1.4462 + up * .0001, 1.4530 + up * .00062]) - y), np.maximum(p[:, 2] + .055, x - .0265))
+        rosy = lin(skin) * .55 + lin('#e8604f') * .45; blush = lambda p: lin(skin) + (rosy - lin(skin)) * np.exp(-((np.abs(p[:, 0]) - .05) ** 2 + (p[:, 1] - 1.481) ** 2) / .0135 ** 2)[:, None] * (p[:, 2:] < -.03)
+        s.add(s.face, blush, T(1250), SKIN, only=('head', 'neck', 'chest'), soft=.02, cell=.0036, dark=.35)
         s.add(both(lip, grow(s.face, .0005), k=.0006), lips, T(170), SKIN, 'head', cell=.0012, shadow=False)
         s.add(both(lambda p: np.maximum(np.maximum(np.abs(p[:, 1] - line(p[:, 0])) - .0011, np.abs(p[:, 0]) - .0275), p[:, 2] + .055), grow(s.face, .0009), k=.0003), '#3a1713', T(150), SKIN, 'head', cell=.0011, shadow=False)
         s.add(both(ball((0, 1.4535, -.0865), (.0125, .0085, .012)), grow(s.face, .0014), k=.001), '#2a0d0c', T(90), SKIN, 'mouth', cell=.0016, shadow=False)
         for d, q in (('l', -1), ('r', 1)):
             n = 14 if fine > .7 else 10
-            s.eye('eye_' + d, .0202, eye, segs=n, rings=8 if fine > .7 else 5); s.lid('lid_' + d, .0213, np.array(lin(skin)) * .92, '#1a0f0c', low=-34, segs=n, rings=7 if fine > .7 else 5)
-            arch = lambda p, q=q: np.maximum(np.maximum(np.abs(p[:, 1] - np.interp(p[:, 0] * q, [.012, .03, .054], [1.5478, 1.5545, 1.5475])) - np.interp(p[:, 0] * q, [.012, .03, .054], [brow * .75, brow * .8, brow * .25]), np.abs(p[:, 0] * q - .033) - .0205), p[:, 2] + .03)
+            s.eye('eye_' + d, .0258, eye, segs=n, rings=8 if fine > .7 else 5, big=.84); s.lid('lid_' + d, .0271, np.array(lin(skin)) * .95, '#1a0f0c', low=-34, segs=n, rings=7 if fine > .7 else 5, dark=.4)
+            arch = lambda p, q=q: np.maximum(np.maximum(np.abs(p[:, 1] - np.interp(p[:, 0] * q, [.014, .034, .056], [1.5525, 1.5595, 1.553])) - np.interp(p[:, 0] * q, [.014, .034, .056], [brow * .75, brow * .8, brow * .3]), np.abs(p[:, 0] * q - .035) - .019), p[:, 2] + .03)
             s.add(both(arch, grow(s.face, .0022), k=.0014), hair, T(110), HAIR, 'brow_' + d, cell=.0016, shadow=False)
+            for a in (14, 32, 50) if woman or smile > 1.8 else ():                                  # lashes, at the outer corner of the lid
+                e = s.at('lid_' + d); x, z = np.radians(a), np.radians(-30); L = A(q * np.cos(x), np.sin(z) * np.sin(x), -np.sin(x) * np.cos(z)); s.spike(e + L * .0268, e + L * .0285 + A(q * .0075, .001 - .006 * a / 50, -.0035), .0011, '#1a0f0c', 'lid_' + d)
             s.hand(d, q)
 
     def hand(s, d, q):
@@ -102,7 +105,7 @@ class Folk(Body):
         top = grow(ball((0, 1.553, .008), (.077, .086, .092)), .013); part = path([(s.parting, 1.553 + .101 * np.sin(a), .008 - .107 * np.cos(a)) for a in np.radians([20, 45, 70, 95, 120])], [.0055] * 5); face = lambda p: np.maximum(np.hypot(p[:, 0] * .98, (p[:, 1] - 1.498 - side) * .86) - s.hairline - (.013 * np.exp(-((p[:, 0] - s.parting) / .022) ** 2) if s.woman else 0), p[:, 2] + .014)
         s.add(blend(.012, cut(both(blend(.02, top, ball((0, 1.5, .045), (.069, .06, .058))), above(1.452), k=.01), face, part, k=.009), *more), s.hair, int(700 * s.fine), HAIR, 'head', cell=.0055, folds=lambda p: .0016 * np.sin(np.arctan2(p[:, 0], p[:, 1] - 1.52) * 26 + 40 * p[:, 2]), **o)
     def done(s):
-        s.big('head', s.bighead, (0, -.032, .0))
+        s.big('head', s.bighead * 1.1, (0, -.043, .0))      # a big head on a small body
         for d in 'lr': s.big('paw_' + d, s.bighand); s.big('foot_' + d, 1.12)
         if s.size != 1:
             for p in s.parts: p['v'] = p['v'] * np.float32(s.size)
@@ -282,8 +285,8 @@ def sarita():
     b.shirt('#d99a2b', hem=.88, end=.89, cuff=.04, r=.004, kind=KNIT, edge=lambda p: np.where((np.abs(p[:, 0]) < .034 - .2 * np.minimum(1.2 - p[:, 1], 0)) & (p[:, 2] < 0), .5, 0.), color2='#1f7f86'); b.forearm(.97); b.flare('#1f7f86', .99, .46, .128, .19, PRINT, 620, pleats=5, deep=.006, color2='#f0d9a8', move=('hips', 'thigh_l', 'thigh_r'))
     b.legs('#efe6d2', 1.); b.feet('#34415f', '#e8e2d4', sock='#efe6d2'); checked_cloth(b, '#d8503f', '#f0b87a')
     b.cap(ball((0, 1.53, .09), (.04, .038, .03)), side=-.004); b.add(blend(.006, *[ball((0, 1.49 - .036 * i, .112 + .008 * np.sin(i * .7)), (.021 - .0012 * i, .023, .019 - .001 * i)) for i in range(7)]), b.hair, 300, HAIR, 'head', cell=.006); b.add(ball((0, 1.24, .108), (.014, .016, .014)), '#d8344a', 50, CLOTH, 'head', cell=.005)
-    glass = lambda q: path([P(q, .0345 + .0265 * np.sin(t), 1.514 + .0215 * np.cos(t), -.0915 + .012 * abs(np.sin(t)) * (np.sin(t) > 0)) for t in np.linspace(0, 2 * np.pi, 15)], [.0024] * 15, k=.001)
-    b.add(blend(.001, glass(-1), glass(1), path([(-.0085, 1.518, -.0925), (0, 1.5205, -.0955), (.0085, 1.518, -.0925)], [.0022] * 3), *[path([P(q, .061, 1.518, -.079), P(q, .078, 1.52, -.03), P(q, .0815, 1.517, .008)], [.0022] * 3) for q in (-1, 1)]), '#5a3a24', 620, LEATHER, 'head', cell=.0022, shadow=False)
+    glass = lambda q: path([P(q, .0375 + .031 * np.sin(t), 1.513 + .0285 * np.cos(t), -.0915 + .012 * abs(np.sin(t)) * (np.sin(t) > 0)) for t in np.linspace(0, 2 * np.pi, 15)], [.0024] * 15, k=.001)
+    b.add(blend(.001, glass(-1), glass(1), path([(-.007, 1.518, -.0925), (0, 1.5205, -.0955), (.007, 1.518, -.0925)], [.0022] * 3), *[path([P(q, .068, 1.518, -.079), P(q, .081, 1.52, -.03), P(q, .0815, 1.517, .008)], [.0022] * 3) for q in (-1, 1)]), '#5a3a24', 620, LEATHER, 'head', cell=.0022, shadow=False)
     for i, (c, y) in enumerate((('#8a2f3a', 0), ('#f2ead8', .011))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: blend(.001, *[box(c_ + A(q * .056, .034 + y, -.035), (.056 - .004 * i, .006, .078 - .005 * i), .002, (-32, 0, q * 9)) for q in (-1, 1)]), c, 110, CLOTH, .006, grip=(0, -79, -110))
     sack(b); b.done()
 
@@ -357,8 +360,8 @@ def anju():
     b.cap(ball((.0, 1.603, .078), (.043, .037, .04)), side=-.006); b.add(blend(.004, *[path([(q * .074, 1.545, -.02), (q * .083, 1.5, -.012), (q * .08, 1.455, -.022)], [.0085, .007, .003]) for q in (-1, 1)]), b.hair, 160, HAIR, 'head', cell=.0045, shadow=False)
     b.spike((-.075, 1.632, .088), (.078, 1.585, .072), .0052, '#e0b04a', 'head', sides=5)      # the pencil she looks for every morning
     cape(b, '#8d5a86', edge=lambda p: 1.15 - .12 * np.clip(-p[:, 2], 0, .2) + .22 * np.abs(p[:, 0]) - p[:, 1], color2='#e8c9a0')
-    glass = lambda q: path([P(q, .0365 + .0325 * np.sin(t), 1.514 + .029 * np.cos(t), -.0945 + .017 * abs(np.sin(t)) * (np.sin(t) > 0)) for t in np.linspace(0, 2 * np.pi, 17)], [.0029] * 17, k=.001)
-    b.add(blend(.001, glass(-1), glass(1), path([(-.006, 1.519, -.0955), (0, 1.5215, -.0985), (.006, 1.519, -.0955)], [.0026] * 3), *[path([P(q, .068, 1.519, -.076), P(q, .081, 1.52, -.03), P(q, .083, 1.517, .008)], [.0024] * 3) for q in (-1, 1)]), '#b8412f', 700, LEATHER, 'head', cell=.0024, shadow=False)
+    glass = lambda q: path([P(q, .039 + .035 * np.sin(t), 1.513 + .0335 * np.cos(t), -.0945 + .017 * abs(np.sin(t)) * (np.sin(t) > 0)) for t in np.linspace(0, 2 * np.pi, 17)], [.0029] * 17, k=.001)
+    b.add(blend(.001, glass(-1), glass(1), path([(-.005, 1.519, -.0955), (0, 1.5215, -.0985), (.005, 1.519, -.0955)], [.0026] * 3), *[path([P(q, .073, 1.519, -.076), P(q, .084, 1.52, -.03), P(q, .083, 1.517, .008)], [.0024] * 3) for q in (-1, 1)]), '#b8412f', 700, LEATHER, 'head', cell=.0024, shadow=False)
     for i, (c, y) in enumerate((('#2f3f6e', 0), ('#f2ead8', .008))): tool(b, 'p_book', 'paw_l', lambda c_, y=y, i=i: box(c_ + A(.0, .03 + y, -.04), (.062 - .004 * i, .006, .085 - .004 * i), .002), c, 90, CLOTH, .006, grip=(0, -79, -110))
     tool(b, 'p_pen', 'paw_r', lambda c: cone(c + A(-.01, -.125, -.03), c + A(.02, .0, .035), .0042, .005), '#e0b04a', 40, cell=.004, grip=(34, 50, -6))
     sack(b); b.done()

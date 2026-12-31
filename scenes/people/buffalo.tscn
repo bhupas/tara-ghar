@@ -13,7 +13,7 @@ sync_to_physics = false
 script = ExtResource("1")
 
 roams = 3.0
-dips = 14.0
+dips = 8.0
 size = 1.05
 pace = 0.5
 habits = PackedStringArray("graze", "graze", "stand", "lie")

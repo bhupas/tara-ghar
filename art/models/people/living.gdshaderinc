@@ -55,7 +55,7 @@ void fragment() {
 			iris *= smoothstep(0.30 - f, 0.30 + f, r);
 			c = mix(iris, vec3(0.80, 0.74, 0.68), smoothstep(0.64 - f, 0.64 + f, r));
 		}
-		c += vec3(0.9) * smoothstep(0.955, 0.975, dot(NORMAL, normalize(vec3(-0.35, 0.5, 0.85))));
+		c += vec3(0.95) * smoothstep(0.945, 0.965, dot(normalize(NORMAL), normalize(vec3(-0.33, 0.42, 0.85)))) + vec3(0.28) * smoothstep(0.975, 0.985, dot(normalize(NORMAL), normalize(vec3(0.33, -0.36, 0.87))));      // two sparks, one big, one small
 		rough = 0.25; ao = mix(ao, 1.0, 0.4); rim = 0.0;
 	} else {
 		if (k == 3) { float s = abs(fract(edge.x) - 0.5); c = mix(c, edge.yzw, smoothstep(0.26 + fwidth(edge.x), 0.26, s)); }      // stripes: edge counts them
