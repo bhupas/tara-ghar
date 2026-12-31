@@ -30,6 +30,7 @@ var _carried_by: Person = null
 func _ready() -> void:
 	_busy = false; $Look.timeout.connect(_look)
 	Game.loaded.connect(func() -> void: _cat_at = ""; kitler.visible = false; _put_star(); _put_wishes())          # _cat() puts him where he belongs
+	Game.flag_set.connect(func(flag: String, _on: Variant) -> void: if flag == "door_fell": _calm = 0)          # the ride was calm too: Kanchha welcomes you before you dream
 	_put_star(); _put_wishes(); set_process(false)
 
 func play(id: String, used: Interactable) -> void:
@@ -49,7 +50,7 @@ func _look() -> void:
 	_calm = 0 if _busy or ui.mode != "play" or player.frozen else _calm + 1          # frozen: you fall asleep, or somebody shows you something
 	if not _calm: return
 	_cat(); _put_wishes()
-	if _calm > 20 and Game.day > 1 and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
+	if _calm > 20 and Game.has_flag("door_fell") and not Game.has_flag("dreamt") and not Game.has_flag("new_year") and (OS.has_feature("template") and is_new_year() or "dream" in OS.get_cmdline_user_args()): _dream()
 	var home := player.global_position.distance_to($Doorstep.global_position) < 22.0
 	if Story.step.id == "storm" and Game.hour >= 17.0 and Game.hour < 23.5:
 		if Game.weather == "clear": Game.weather = "overcast"
@@ -324,7 +325,7 @@ func _tell(id: String) -> void: Story.say(id + "_true" if Game.has_flag("dreamt"
 ## From the first of January on, by the clock of the computer or phone. A week long, so that nobody misses it.
 static func is_new_year(today := Time.get_date_dict_from_system()) -> bool: return today.month == 1 and today.day <= 7
 
-## On New Year's Day you dream the last night of the story (data/last_night.bin, made by tools/last_night.gd), wherever you are in it,
+## On New Year's Day you dream the last night of the story (data/last_night.bin, made by tools/last_night.gd), wherever you are in it once you have reached the house (the editor and the tests do not look at the date),
 ## and wake up exactly where you were.
 func _dream() -> void:
 	_busy = true; player.frozen = true; main.keep(); var awake: Dictionary = Game.now(); Game.dreaming = true
