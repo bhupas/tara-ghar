@@ -76,6 +76,7 @@ func _process(delta: float) -> void:
 
 ## People who want something from you say so when you come near.
 func _call_out() -> void:
+	if ui.mode not in ["play", "game"]: return          # it would count as heard
 	for who: String in Story.called:
 		if Game.has_flag("met_" + who) or Game.has_flag("called_" + who) or not _is_near(who, 16.0): continue
 		Game.set_flag("called_" + who)

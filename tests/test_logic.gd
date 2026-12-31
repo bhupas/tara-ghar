@@ -155,7 +155,9 @@ func test_broken_save_uses_the_backup() -> void:
 ## The game was ended between putting the old save aside and putting the new one in its place.
 func test_the_title_knows_the_backup() -> void:
 	Game.lamps = [1, 2]; Game.save(); DirAccess.rename_absolute(Game.save_path, Game.save_path + ".bak")
-	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); check(title.get_node("Buttons/Resume").visible, "Go on is there"); title.queue_free(); DirAccess.remove_absolute(Game.save_path + ".bak")
+	var title: Control = load("res://scenes/title.tscn").instantiate(); add_child(title); check(title.get_node("Buttons/Resume").visible, "Go on is there")
+	title._settings(true); title._notification(NOTIFICATION_WM_GO_BACK_REQUEST); check(not title.get_node("Options").visible, "the back button of a phone closes the settings first")
+	title.queue_free(); DirAccess.remove_absolute(Game.save_path + ".bak")
 
 func test_ground_knows_the_valley() -> void:
 	var house: Array = Ground.world.house

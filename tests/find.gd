@@ -20,7 +20,7 @@ func _ready() -> void:
 	while ui.mode != "letter": await get_tree().process_frame
 	for i in 2: ui.closed.emit()
 	await _wait(1.0); Game.weather = "clear"; Game.clock_runs = false; Game.hour = 12.0
-	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats()
+	await _pins(); await _things(); await _again(); await _trips(); await _everywhere(); await _falls(); await _morning(); await _names(); await _night(); await _bell(); await _interrupted(); await _kept(); await _seats(); await _called()
 	print("FIND ", "PASS" if wrong == 0 else "FAIL: %d things wrong" % wrong)
 	for ending: String in ["", ".bak", ".tmp", ".cfg"]: DirAccess.remove_absolute(Game.save_path + ending)
 	get_tree().quit(1 if wrong else 0)
@@ -171,3 +171,10 @@ func _seats() -> void:
 		for i in 8:
 			player.put(there, i * PI / 4.0); await _wait(0.3); var from := player.global_position; Input.action_press("forward"); await _wait(1.0); Input.action_release("forward"); most = maxf(most, _flat(from, player.global_position))
 		_true(most > 0.9 and absf(player.global_position.y - there.y) < 3.0, "from %s you can walk away (%.1f m in a second)" % [id, most])
+
+## Who calls you while you read or speak waits until you can hear it.
+func _called() -> void:
+	Game.hour = 10.0; Game.loaded.emit(); await _wait(0.3); var hajurba: Person = main.get_node("People").villagers.filter(func(one: Person) -> bool: return one.who == "hajurba")[0]
+	ui.mode = "book"; player.put(hajurba.global_position + hajurba.global_basis.z * -3.0 + Vector3.UP * 0.2, 0.0); for flag: String in ["met_hajurba", "called_hajurba"]: Game.flags.erase(flag)
+	await _wait(0.5); _true(not Game.has_flag("called_hajurba"), "nobody calls into your book"); ui.mode = "play"; await _wait(0.3)
+	_true(Game.has_flag("called_hajurba") and ui.line.text == Story.called.hajurba and ui.get_node("Talk").visible, "but when you look up: " + ui.line.text)
