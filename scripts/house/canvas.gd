@@ -1,12 +1,12 @@
 class_name Canvas extends CanvasLayer
 ## The easel: a real picture, painted with mouse, finger or stick. "Frame it" makes it a thing for the house (decor.gd); leaving keeps what is on the easel.
-## Every device moves the same brush, so everything on the page is found by where it lies. State: Game.flags.pictures and Game.flags.draft, as PNG.
+## Every device moves the same brush, so everything on the page is found by where it lies. State: Game.flags.pictures (WebP, a seventh of a PNG and no eye sees it; older ones are PNG) and Game.flags.draft (PNG: it is saved again and again and must not fade).
 
 const SIZE := Vector2i(320, 240)
 const PAPER := Color("#efe6d2")
 const COLOURS := ["#1d1a22", "#f6f0e2", "#a52a2a", "#e0662c", "#f0b429", "#4f7a3a", "#a9c36b", "#1f4e79", "#7db3d1", "#6b3f7a", "#e39aa6", "#7a4a2b"]
 const BRUSHES := [4, 10, 24, 52]
-const MOST := 30               ## pictures; each takes about 60 kB of the saved game
+const MOST := 30               ## pictures; each takes about 10 kB of the saved game
 const BACK := 12               ## strokes one can take back
 
 var colour := 7
@@ -29,7 +29,7 @@ func _ready() -> void:
 
 static func picture_from(bytes: PackedByteArray) -> Image:
 	var image := Image.new()
-	return image if image.load_png_from_buffer(bytes) == OK else Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+	return image if (image.load_webp_from_buffer(bytes) if bytes.slice(0, 4) == "RIFF".to_ascii_buffer() else image.load_png_from_buffer(bytes)) == OK else Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 
 ## The n-th picture you have framed.
 static func framed(n: int) -> Texture2D:
@@ -55,8 +55,8 @@ func leave() -> void: Game.flags.draft = picture.save_png_to_buffer(); _close()
 
 func frame() -> void:
 	var all: Array = Game.flags.get_or_add("pictures", [])
-	if all.size() >= MOST: Story.toast.emit(Home.data.words.paint_full); return
-	all.append(picture.save_png_to_buffer()); Game.flags.draft = all[-1]; Game.give("decor_picture_%d" % all.size()); Game.set_flag("painted"); _close(); Game.flags.erase("draft"); Sound.play("star_chime", null, -6.0); Decor.me.hold("picture_%d" % all.size())
+	if all.size() >= MOST: leave(); Story.toast.emit(Home.data.words.paint_full); return          # it waits on the easel
+	all.append(picture.save_webp_to_buffer(true, 0.9)); Game.flags.draft = all[-1]; Game.give("decor_picture_%d" % all.size()); Game.set_flag("painted"); _close(); Game.flags.erase("draft"); Sound.play("star_chime", null, -6.0); Decor.me.hold("picture_%d" % all.size())
 
 func undo() -> void: if _before: picture = _before.pop_back(); _shown.update(picture)
 func fresh() -> void: _remember(); picture.fill(PAPER); _shown.update(picture)

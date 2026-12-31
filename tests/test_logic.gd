@@ -182,6 +182,14 @@ func test_the_game_goes_along_to_another_device() -> void:
 	for path in [copy, "user://test_strange", Game.save_path + ".before", Game.save_path + ".bak", Game.save_path + ".copy"]: DirAccess.remove_absolute(path)
 	Game.save_path = Game.save_path
 
+func test_paintings_take_little_room() -> void:
+	var page := Canvas.new(); page.picture.fill(Canvas.PAPER); page.brush = 3
+	for i in 400: page.colour = i / 40; page._dab(Vector2(i * 37 % 320, i / 40 * 26))
+	var plain := page.picture.save_png_to_buffer(); var small := page.picture.save_webp_to_buffer(true, 0.9); Game.flags.pictures = [small, plain]
+	var again := Canvas.picture_from(small); again.convert(Image.FORMAT_RGBA8); var off: float = page.picture.compute_image_metrics(again, false).mean
+	check(small.size() * 4 < plain.size() and off < 3.0, "%d instead of %d bytes, and it looks the same (%.1f of 255 off)" % [small.size(), plain.size(), off])
+	check(Canvas.framed(1).get_size() == Vector2(Canvas.SIZE) and Canvas.picture_from(plain).get_data() == page.picture.get_data(), "both kinds hang on the wall, the older ones too"); page.free()
+
 ## Two devices and one copy between them, as Google Drive keeps it: whoever stops playing on one goes on where they were on the other.
 func test_the_copy_goes_along_by_itself() -> void:
 	var phone := "user://test_phone"; var laptop := "user://test_laptop"; var copy := "user://test_copy.taraghar"; var was := Game.save_path
