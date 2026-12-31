@@ -409,6 +409,7 @@ func test_dinner_is_never_out_of_reach() -> void:
 	Story.start(); Game.items = {}
 	check(Market.buy("rice") and Market.buy("lentils") and Game.count("rice") == 1, "Suntali writes it in her book")
 	check(not Market.buy("rice") and Game.count("rice") == 1, "but only one bag at a time")
+	check(Market.buy("seed_radish") and Game.count("seed_radish") == 10 and not Market.buy("seed_radish"), "nor is a new beginning, without money and without a seed")
 
 
 func test_settings_are_kept() -> void:

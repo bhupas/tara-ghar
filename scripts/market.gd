@@ -27,9 +27,9 @@ static func buy(item: String) -> bool:
 	var stall: Dictionary = [goods.animals, goods.timber, goods.farm, goods.buy, home()].filter(func(shelf: Dictionary) -> bool: return item in shelf)[0]
 	var cost: int = stall[item].price
 	if not Game.take("rupees", cost):
-		if item not in ["rice", "lentils"] or Game.count(item) > 0:
+		if item not in ["rice", "lentils", "seed_radish"] or Game.count(item) > 0:
 			return false
-		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach
+		Story.toast.emit("\"Pay me when the pumpkins come,\" says Suntali.")      # dinner is never out of reach, nor a new beginning: without money and without a seed nothing would ever grow again
 	if stall == goods.farm: Game.set_flag(item); Story.toast.emit(Farm.data.words.bought)
 	else: Game.give(item, stall[item].get("amount", 1))
 	return true
