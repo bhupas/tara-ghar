@@ -163,7 +163,7 @@ func run(actions: Array) -> void:
 				var asked := Home.act(words[1])
 				if asked: _open_talk(asked)
 			"gone": Game.set_flag("gone:" + _used.id)
-			"save": Game.save()
+			"save": Game.save.call_deferred()          # after the whole list: half of it would be a story nobody can finish
 			"life": _open_talk(_life(_used.id.trim_prefix("talk_"), words[1]))
 			"knock": _open_talk(_knock(_used.id.trim_prefix("door_")))
 

@@ -271,6 +271,11 @@ func test_maya_does_not_take_the_first_logs() -> void:
 	Game.set_flag("door_fell"); Game.set_flag("met_maya"); Game.give("log", 3); check(Story.rule("maya_wood").is_empty(), "first your own stove")
 	Game.set_flag("stove_lit"); check(not Story.rule("maya_wood").is_empty(), "then hers")
 
+## A save in the middle of a list of things to do holds the whole list.
+func test_a_save_is_never_half() -> void:
+	Game.set_flag("step", "page"); Game.set_flag("paw_5"); Game.give("page"); Story.start(); Story.say("asha_happy"); _listen(); await get_tree().process_frame
+	check(Story.step.id == "nook" and Game.written().items.get("cushion", 0) == 1, "her cushion is in the save, or nobody could ever go on")
+
 func test_tomorrow() -> void:
 	Game.set_flag("painted_a"); Game.set_flag("painted_b", false); check(Story.holds("painted_*>=1") and not Story.holds("painted_*>=2"), "flags that begin alike are counted")
 	Story.run(["tomorrow:tihar_1", "season:winter"]); check(not Game.has_flag("tihar_1") and not Story.holds("season:winter"), "not today")
