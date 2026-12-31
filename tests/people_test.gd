@@ -1,5 +1,5 @@
 extends Node
-## Logic tests for the people. Run: "$GODOT" --headless --path . res://tests/people_test.tscn
+## Logic tests for the people. Run: bash tools/test.sh people_test          (1 or 2: every other test, so that both halves are done side by side)
 
 var failed := 0
 var people: Node3D
@@ -14,9 +14,11 @@ func _ready() -> void:
 	people = load("res://scenes/people.tscn").instantiate()
 	add_child(people)
 	people.set_process(false)
-	var count := 0
+	var count := 0; var at := 0; var half := OS.get_cmdline_user_args()
 	for method in get_method_list():
 		if method.name.begins_with("test_"):
+			at += 1
+			if "1" in half and at % 2 == 0 or "2" in half and at % 2 == 1: continue
 			Game.reset()
 			print(method.name)
 			await call(method.name)
