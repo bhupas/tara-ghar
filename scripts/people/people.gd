@@ -147,6 +147,8 @@ func _move() -> void:
 	var odd := _frame % 2 == 1
 	for i in awake.size():
 		var one := awake[(i + _frame / 2) % awake.size()]
+		if one.always and one.walking > 0.0 and one.worth > 0.0 and one.far < Puppet.LIVE:          # goes with you: every picture, or the feet slide
+			_decide(one); one._animate(minf(_now - one.posed, 0.5)); one.posed = _now; continue
 		if one.wait > 0.0 and (one._loop == null) != odd: continue  # working out and showing pictures take turns, so no frame has to do both
 		if one.wait == 0.0 or ((one.always or one.speed > 0.05) and _now - one.thought > 0.06): _decide(one)
 		var since := _now - one.posed

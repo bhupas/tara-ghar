@@ -62,17 +62,29 @@ func _sees(at: Vector3) -> bool: return he.seen(at) or he.seen(at - Vector3.UP *
 
 func _along() -> void:
 	for thing: Node in main.get_node("House").find_children("*", "Area3D", true, false): if thing is Moves and thing.prompt == "Open" and not thing.name.begins_with("Drawer"): thing.use()
-	Game.hour = 9.0; player.put(Vector3(328.2, 81.46, 108.3), 0.0); await _wait(1.0); await _hush(); Story.say("kanchha_day"); await _wait(3.0); await _hush(); var most := 0.0; var into := 0
+	Game.hour = 9.0; player.put(Vector3(328.2, 81.46, 108.3), 0.0); await _wait(1.0); await _hush(); Story.say("kanchha_day"); await _wait(3.0); await _hush(); _even = true; var most := 0.0; var into := 0
 	var names := HOUSE.PATH.map(func(p: Array) -> String: return p[0])
 	for goal: Array in HOUSE.PATH.slice(names.find("arch"), names.find("arch") + 2) + HOUSE.PATH.slice(names.find("foot of the stairs"), names.find("through the thick wall") + 1):
 		var to := Vector3(324.5 + goal[1], 80.91 + goal[2], 116.5 + goal[3]); var tries := 0
 		while Vector2(to.x - player.global_position.x, to.z - player.global_position.z).length() > 0.25 and tries < 900:
 			var way := to - player.global_position; player.yaw = atan2(-way.x, -way.z); Input.action_press("forward"); await get_tree().physics_frame; tries += 1; most = maxf(most, he.global_position.distance_to(player.global_position)); into += int(_in_wall())
 		_true(tries < 900, "you get past him to the " + goal[0])
-	Input.action_release("forward"); await _wait(2.0); var far := he.global_position.distance_to(player.global_position)
+	Input.action_release("forward"); await _wait(2.0); _even = false; print("he goes with you: %.1f s, %.1f times a second faster or slower, %.1f steps a second, %d of %d pictures without moving his feet" % [_time, _changes / _time, _quick, _slid, _went])
+	_true(_changes / _time < 1.0, "he goes evenly"); _true(_quick < 5.5, "his feet do not whirl"); _true(_slid < _went * 0.05, "and do not slide")
+	var far := he.global_position.distance_to(player.global_position)
 	_true(most < 5.5 and far < 2.6 and absf(he.global_position.y - player.global_position.y) < 0.3, "he goes with you up the stairs into the art room (now %.1f m, never more than %.1f)" % [far, most]); _true(into < 6, "and not through the walls (%d)" % into)
 	player.yaw += PI; await _wait(0.5); await _shot("along")
 	player.yaw = 0.0; await _wait(Kanchha.STAYS); player.put(Vector3(328.4, 80.8, 131.6), PI); await _wait(6.0); _true(he.global_position.y < 81.6 and not he.borrowed, "later he is back at his work downstairs, %s" % he.global_position)
+
+## How he goes: how often faster and slower by turns (from 0.15 m/s on), how quick his feet are, and whether they move when he does.
+var _even := false; var _time := 0.0; var _changes := 0; var _quick := 0.0; var _slid := 0; var _went := 0; var _top := 0.0; var _up := true; var _at := Vector3.ZERO; var _drawn := 0.0
+func _process(delta: float) -> void:
+	if _even:
+		_time += delta; _quick = maxf(_quick, 2.0 * he.speed / he._cycle())
+		if he.speed > _top if _up else he.speed < _top: _top = he.speed
+		elif absf(he.speed - _top) > 0.15: _up = not _up; _top = he.speed; _changes += 1
+		if he.worth > 0.0 and _at.distance_to(he.global_position) > 0.15 * delta: _went += 1; _slid += int(he.posed == _drawn)
+	if he: _at = he.global_position; _drawn = he.posed
 
 func _in_wall() -> bool:
 	var ask := PhysicsShapeQueryParameters3D.new(); ask.shape = SphereShape3D.new(); ask.shape.radius = 0.1; ask.collision_mask = 1; ask.transform.origin = he.global_position + Vector3.UP * 0.7

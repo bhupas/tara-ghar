@@ -4,10 +4,15 @@ class_name Kanchha extends Person
 
 const STAYS := 25.0          ## seconds he goes with you after his last word
 const NEAR := 1.9            ## metres he keeps from you
+const AHEAD := 0.45          ## metres he looks along your way: he cuts its corners a little and does not turn at every point of it
 const HOME := 45.0           ## metres round the house: from here he comes
 const HOSTS := ["eve_kanchha", "open_kanchha", "sixth_kanchha", "kanchha_guests"]          ## with guests in the house he stays with them
 
 var _left := 0.0             ## seconds he still goes with you
+var _asks := 0.0             ## seconds until he looks again whether there is a straight way to you
+var _straight := false
+var _rests := true           ## near enough: he stands until you are half a metre farther
+var _turns := false
 var _strayed := false        ## he stands somewhere in the house and goes back to his work when nobody looks
 
 const HIS := {
@@ -89,27 +94,55 @@ func _free(from: Vector3, to: Vector3) -> bool:
 
 # ---- with you through the house
 
-func _pace() -> float:
-	if _left <= 0.0: return super()
-	var gap := global_position.distance_to(_player().global_position)
-	return 2.0 if comes else 0.0 if gap < NEAR else clampf(gap, 1.2, 3.0)
+## Short legs: he takes bigger steps for them than people do, or his feet would whirl.
+func _cycle() -> float: return super() * lerpf(1.1, 1.4, _running())
 
 func _think(delta: float) -> void:
+	var was := global_position; var faced := rotation.y
 	if _left > 0.0 and not talking: _go_along(delta)
+	var aside := was.distance_to(global_position)
 	super(delta)
+	var shuffles := aside + absf(angle_difference(faced, rotation.y)) * 0.15 - speed * delta          # out of your way, or turning where he stands: his feet move too
+	if _left > 0.0 and shuffles > 0.1 * delta: walking = move_toward(walking, 1.0, delta * 10.0); stride += shuffles / _cycle()
+
+## Along your way, softly: faster the farther you are, and he only stops when he is there.
+func _walk(delta: float, player: Node3D, away: float) -> void:
+	if _left <= 0.0: return super(delta, player, away)
+	while steps.size() > 1 and _flat(steps[0] - global_position) < 0.25: steps.remove_at(0)
+	var goal := steps[0]; var left := _flat(goal - global_position)          # a point a little ahead, and how far it is in all
+	for i in range(1, steps.size()):
+		var piece := _flat(steps[i] - steps[i - 1])
+		if left < AHEAD: goal = steps[i - 1].lerp(steps[i], minf((AHEAD - left) / maxf(piece, 0.01), 1.0))
+		left += piece
+	if comes and left < 0.06: return _arrive()
+	if not comes: _rests = talking or left < NEAR + (0.6 if _rests else 0.15)
+	var to := (player.global_position if _rests and not comes else goal) - global_position
+	var turn := angle_difference(rotation.y, atan2(-to.x, -to.z))
+	_turns = absf(turn) > (0.1 if _turns or speed > 0.0 else 0.8)          # standing, his head follows you first
+	if _turns: rotation.y = rotate_toward(rotation.y, rotation.y + turn, minf(absf(turn) * 5.0, 3.5) * delta)
+	var want := clampf(left * 2.5, 0.25, 2.0) if comes else 0.0 if _rests else minf((left - NEAR) * 1.8, 3.3)
+	want *= maxf(cos(turn), 0.0)
+	speed = maxf(speed + clampf((want - speed) * 5.0, -5.0, 3.0) * delta, 0.0)
+	if want == 0.0 and speed < 0.05: speed = 0.0
+	pose = "stand"; to = goal - global_position
+	global_position += to * minf(speed * delta / maxf(_flat(to), 0.01), 1.0)
+
+static func _flat(way: Vector3) -> float: return Vector2(way.x, way.z).length()
 
 func _go_along(delta: float) -> void:
 	var you := _player() as Player; var here := you.global_position; comes = false; _left -= delta
 	if _left <= 0.0 or you.bike or not Sound.indoors(here, 0.6): return _stay()
 	_strayed = true; place = ""
-	if _free(global_position, here): steps = PackedVector3Array([here])
+	_asks -= delta
+	if _asks < 0.0: _asks = 0.1; _straight = _free(global_position, here)
+	if _straight: steps = PackedVector3Array([here])
 	elif (steps[-1] if steps else global_position).distance_to(here) > 0.25: steps.append(here)
 	var off := (global_position - here) * Vector3(1, 0, 1)
-	if off.length() < 0.9 and _free(global_position, global_position + off.normalized() * 0.4): global_position += off.normalized() * minf(1.6 * delta, 0.2)          # after you
+	if off.length() < 1.1 and _free(global_position, global_position + off.normalized() * 0.4): global_position += off.normalized() * smoothstep(1.1, 0.7, off.length()) * minf(1.8 * delta, 0.2)          # after you
 
 func _arrive() -> void: comes = false; super()
 
-func _stay() -> void: _left = 0.0; borrowed = false; always = false; comes = false; steps = []; speed = 0.0
+func _stay() -> void: _left = 0.0; borrowed = false; always = false; comes = false; _rests = true; steps = []; speed = 0.0
 
 func _follow_the_day(since: float) -> void:
 	if not _strayed: return super(since)
