@@ -67,6 +67,7 @@ func _on_aim(thing: Interactable, prompt: String) -> void:
 	$Hud/Prompt.text = "" if Decor.held else "      ".join(said)
 
 func _set_mode(value: String) -> void:
+	if value == "play" and not Story.talk.is_empty(): value = "talk"          # somebody began to speak while a page or a small game was open: now you can answer
 	mode = value
 	$Hud.visible = value in ["play", "talk"]
 	$Hud/Dot.visible = value == "play"
