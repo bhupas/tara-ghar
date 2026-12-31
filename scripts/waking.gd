@@ -3,5 +3,5 @@ extends Control
 ## It stands on both pages at the same place; while the graphics get ready nothing can move.
 
 func _ready() -> void:
-	$Candlelight/Middle/Sparks.speed_scale = 0.0          # so they hang where they hung on the page before
+	var sparks: CPUParticles2D = $Candlelight/Middle/Sparks; sparks.use_fixed_seed = true; sparks.seed = 11; sparks.speed_scale = 0.0          # so they hang where they hung on the page before
 	if not FileAccess.file_exists(Settings.path): $Lines/Words.text += "\nThe first time takes a little longer"
