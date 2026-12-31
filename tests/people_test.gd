@@ -425,7 +425,7 @@ func test_the_road_is_alive() -> void:
 		rider.global_position = road[0]
 		for one: Person in people.villagers: one._be_there()
 		people._fill_road(true)
-		var alone := 0.0; var worst := 0.0; var where := Vector3.ZERO
+		var alone := 0.0; var worst := 0.0; var where := Vector3.ZERO; var crowd := 0
 		for i in range(1, road.size()):
 			var before: Vector3 = road[i - 1]
 			if before.distance_to(road[i]) > 0.1: rider.look_at(before + (road[i] - before) * Vector3(1, 0, 1))
@@ -438,9 +438,11 @@ func test_the_road_is_alive() -> void:
 					one._think(0.5)
 					if one.visible: near = minf(near, one.global_position.distance_to(rider.global_position))
 				if near > 40.0: alone += 2.5
+				crowd = maxi(crowd, people.villagers.filter(func(one: Person) -> bool: return one.visible and one.on_road and one.global_position.distance_to(rider.global_position) < 60.0).size())
 				if near > worst: worst = near; where = rider.global_position
-		print("  %4.1f h, %s: nearest person at worst %.0f m (at %s), alone for %.0f m of the road" % [hour, ride[3], worst, where, alone])
-		check(worst < ride[2] and alone < (60.0 if hour > 19.0 or hour == 12.0 else 30.0 if ride[2] == 70.0 else 120.0), "somebody is near at %.1f h" % hour)      # at noon the upper road is quiet until people live in the empty houses
+		print("  %4.1f h, %s: nearest person at worst %.0f m (at %s), alone for %.0f m of the road, at most %d at once" % [hour, ride[3], worst, where, alone, crowd])
+		if ride[2] != 70.0: check(crowd <= 4, "a country road is no market: %d people on it at once at %.1f h" % [crowd, hour])
+		check(worst < ride[2] and alone < (60.0 if hour > 19.0 or hour == 12.0 else 45.0 if ride[2] == 70.0 else 120.0), "somebody is near at %.1f h" % hour)      # at noon the upper road is quiet until people live in the empty houses
 	rider.free()
 
 func test_hari_and_dolma() -> void:
