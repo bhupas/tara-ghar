@@ -157,3 +157,19 @@ func test_water_and_rock_carry_you_on() -> void:
 	for spot: Array in [[lake[0], lake[2], "the lake"], [river[0], river[2], "the river"], [cliffs[0], cliffs[2], "the cliffs"]]:
 		var air := Flying.new(); air.fly(Ground.on(spot[0], spot[1]) + Vector3.UP * 14.0, 0.7)
 		check(_glide(air, func(_t: float) -> Vector2: return Vector2(0, -1), 200.0) == "down", "from %s to dry ground" % spot[2]); _soft(air, spot[2])
+
+## No cabin of the ropeway comes near the ground, a tree, a roof or whoever is on the road.
+func test_the_ropeway_touches_nothing() -> void:
+	var village: Node3D = load("res://scenes/village.tscn").instantiate(); add_child(village); await get_tree().process_frame; var way: Path3D = village.get_node("Ropeway/Way"); var trees: Node3D = world.get_node("Trees"); var tops: Array[AABB] = []
+	var from: Vector3 = village.get_node("Ropeway/Hut_east").position; var to: Vector3 = village.get_node("Ropeway/Hut_west").position; var ends := [Vector2(from.x, from.z), Vector2(to.x, to.z)]
+	for square: Array in trees._groups[0].values(): for group: Array in square: for n in range(group[1] * 16, (group[1] + group[2]) * 16, 16):
+		var spot := Vector2(trees._rows[n + 3], trees._rows[n + 11])
+		if spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, ends[0], ends[1])) < 9.0: tops.append(AABB(Vector3(spot.x - 3.0, 0, spot.y - 3.0), Vector3(6, trees._rows[n + 7] + trees._shapes[0][group[0]].get_aabb().end.y * trees._rows[n + 13], 6)))
+	check(tops.size() > 50, "the ropeway crosses the woods, not %d trees" % tops.size())
+	for part: MeshInstance3D in village.find_children("Far*", "MeshInstance3D", true, false): if not village.get_node("Ropeway").is_ancestor_of(part): tops.append(part.global_transform * part.get_aabb())
+	for s in range(0, int(way.curve.get_baked_length()), 2):
+		var at := way.to_global(way.curve.sample_baked(s)); var foot := at.y - 5.0; var over := foot - Ground.height(at.x, at.z)
+		check(over > 3.0, "%.1f m over the ground at %s" % [over, at])
+		for box in tops: if at.x > box.position.x - 1.7 and at.x < box.end.x + 1.7 and at.z > box.position.z - 1.7 and at.z < box.end.z + 1.7: check(foot > box.end.y + 2.0, "%.1f m over a tree or a roof at %s" % [foot - box.end.y, at])
+		for road: Array in Ground.world.roads.values(): for p: Array in road: if Vector2(p[0] - at.x, p[2] - at.z).length() < 7.0: check(foot > p[1] + 9.0, "%.1f m over the road at %s" % [foot - p[1], at])
+	village.free()

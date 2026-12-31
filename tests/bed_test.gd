@@ -168,8 +168,8 @@ func test_the_village_is_cheap() -> void:
 			if seen.visibility_range_end > 0.0 and seen.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED: small += 1
 		scene.free()
 	print("  %d nodes; from 200 m %s" % [nodes, far])
-	check(nodes < 3500, "fewer than 3500 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after, and 108 the flames in the lanterns
-	check(far[0] < 260 and far[1] < 50000, "from 200 m all of it is at most 260 draws and 50,000 triangles, not %s" % [far])          # 40,000 until the big trees got crowns of tufts: village, air and night stayed at most 4.4 ms on a phone (31 December)
+	check(nodes < 3550, "fewer than 3550 nodes, not %d" % nodes)        # about 750 of them are the pieces of the repairs, before and after, and 108 the flames in the lanterns
+	check(far[0] < 260 and far[1] < 57000, "from 200 m all of it is at most 260 draws and 57,000 triangles, not %s" % [far])          # 40,000 until the big trees got crowns of tufts: village, air and night stayed at most 4.4 ms on a phone (31 December); 50,000 until the ropeway and the wind-wheel, which are there to be seen from far: 5,000 triangles more in view, no view slower than before by more than 0.4 ms
 	check(small == 0, "everything that ends somewhere fades, %d do not" % small)
 
 func test_nothing_works_when_nobody_is_near() -> void:

@@ -41,4 +41,6 @@ Ideas only. We never copy art, characters, names, words or music.
 
 5. **Shadows have colour** (blue-violet by day, teal at night). Nothing is black, nothing is grey.
 6. **One accent.** Gold means home: lamps, windows, fire. Teal glow is only for star machines. Keep both rare.
+   What is left of the star years (the ropeway, the wind-wheel, dishes and orbs on the roofs, the tea capsule, the radio) is daylight design: cream enamel, brass rims,
+   round panes, stripes of red, orange, gold and teal. Its panes give a breath of teal at night and nothing more: none of it may look like a lamp to light. Never beside a temple, a stupa or a shrine.
 7. **Leaves and grass are shapes**, not noise: clean clumps and layered cones; grass in soft tufts whose colour melts into the ground.

@@ -66,6 +66,9 @@ Need a change in someone else's file? Do not make it. Put it in your report.
   `tools/village_bridges.py`) open like a funnel for ten metres before every deck: their shape must stay the same as `Ways._between`. The bicycle feels the ground under each
   wheel (`_floor` in `scripts/bike.gd`), so none sinks into the planks. After building a bridge model run `res://tools/village_scene.tscn` too: the game shows the
   baked copy in `scenes/village/places/`. Test: `tests/bridges.gd` (2 and 3 ride and walk by the star alone, from beside, from the bank and from below).
+- **The star years** (`tools/village_retro.py`, colours at its top): `ropeway()`, `wind_wheel()` and `roofs()` in `tools/village_scene.gd` put them in the valley, `ROPEWAY` and `ROOFS` say where.
+  What turns or glides evenly needs no script: `for_ever` makes an AnimationPlayer. `Ropeway` and `Wind_wheel` are not baked, because parts of them move. After moving a pylon run
+  `world_test`: no cabin may come near the ground, a tree, a house or the road. The wheel must not hide a lamp from the roof.
 - **Saving:** `Main` saves 3 s after a step, a lamp or anything finished (`_keep_soon`), when you pause, and every minute. A small "Saved" shows it. The button Save is only for peace of mind.
 - **Another device:** Settings has "Save a copy" and, on the title only, "Open a copy" (`Options._devices`). The copy is the saved story itself in one `.taraghar` file; the system's own
   window asks where (on Android that includes Google Drive). From then on both devices know the file (`Game.twin`, kept beside the save as `.copy`): it is written again when you pause, go to the title,

@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://art/models/village/rope.gdshader" id="1"]
+[resource]
+resource_name = "rope"
+render_priority = 1
+shader = ExtResource("1")
