@@ -318,6 +318,7 @@
 [ext_resource type="PackedScene" path="res://scenes/house/yourpot.tscn" id="e316"]
 [ext_resource type="PackedScene" path="res://scenes/house/yourcloth.tscn" id="e317"]
 [ext_resource type="PackedScene" path="res://scenes/house/yourmomos.tscn" id="e318"]
+[ext_resource type="Script" path="res://scripts/house/radio_light.gd" id="e319"]
 
 [sub_resource type="BoxShape3D" id="s1"]
 size = Vector3(5.3, 2.65, 12.8)
@@ -878,6 +879,44 @@ color_ramp = SubResource("s167")
 
 [sub_resource type="BoxShape3D" id="s171"]
 size = Vector3(0.58, 0.55, 5)
+
+[sub_resource type="StandardMaterial3D" id="radio_m0"]
+shading_mode = 0
+albedo_color = Color(0.94, 0.28, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="radio_s0"]
+material = SubResource("radio_m0")
+size = Vector3(0.19, 0.023, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="radio_m1"]
+shading_mode = 0
+albedo_color = Color(1, 0.52, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="radio_s1"]
+material = SubResource("radio_m1")
+size = Vector3(0.19, 0.023, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="radio_m2"]
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.34, 1)
+
+[sub_resource type="BoxMesh" id="radio_s2"]
+material = SubResource("radio_m2")
+size = Vector3(0.19, 0.023, 0.004)
+
+[sub_resource type="StandardMaterial3D" id="radio_d"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.9, 0.62, 0.25, 0.6)
+
+[sub_resource type="CylinderMesh" id="radio_dial"]
+material = SubResource("radio_d")
+top_radius = 0.072
+bottom_radius = 0.072
+height = 0.002
+radial_segments = 24
+rings = 1
 
 [node name="House" type="Node3D"]
 script = ExtResource("e1")
@@ -3954,6 +3993,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.4, -5.3)
 
 [node name="NookRadio" parent="ReadingNook" instance=ExtResource("e190")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 3.4, -8.6)
+
+[node name="Radio_" type="Area3D" parent="ReadingNook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 4.25, -8.44)
+script = ExtResource("e51")
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+id = "nook_radio"
+
+[node name="Shape" type="CollisionShape3D" parent="ReadingNook/Radio_"]
+shape = SubResource("s100")
+
+[node name="RadioLight" type="OmniLight3D" parent="ReadingNook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 4.3, -8.2)
+visible = false
+light_color = Color(1, 0.66, 0.3, 1)
+light_energy = 0.5
+omni_range = 3.0
+light_cull_mask = 688769
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 4.0
+script = ExtResource("e319")
+
+[node name="Dial" type="MeshInstance3D" parent="ReadingNook/RadioLight"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.115, -0.05, -0.286)
+cast_shadow = 0
+mesh = SubResource("radio_dial")
+
+[node name="Stripes" type="Node3D" parent="ReadingNook/RadioLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.0165, -0.295)
+
+[node name="Red" type="MeshInstance3D" parent="ReadingNook/RadioLight/Stripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+cast_shadow = 0
+mesh = SubResource("radio_s0")
+
+[node name="Orange" type="MeshInstance3D" parent="ReadingNook/RadioLight/Stripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0)
+cast_shadow = 0
+mesh = SubResource("radio_s1")
+
+[node name="Yellow" type="MeshInstance3D" parent="ReadingNook/RadioLight/Stripes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+cast_shadow = 0
+mesh = SubResource("radio_s2")
 
 [node name="NookLamp" parent="ReadingNook" instance=ExtResource("e191")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5.5, -6.5)

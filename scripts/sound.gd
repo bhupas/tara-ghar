@@ -67,6 +67,7 @@ var _now := false             ## a new mood does not wait for the rest to end
 var _quiet := 0.0             ## seconds since the last piece ended
 var _rest := 60.0
 @onready var _singer: AudioStreamPlayer = get_node_or_null("Music/MusicA")
+@onready var radio: Radio = get_node_or_null("Radio")          ## the one on the tablet; while it plays the valley has no music of its own
 
 func _ready() -> void:
 	Game.lamp_lit.connect(func(_id: int) -> void: Touch.buzz(90, 0.5))
@@ -85,7 +86,7 @@ func _ready() -> void:
 	for id: String in ["chautari", "swing_tree", "walnut_tree", "roadside_chautari"]: _along.leaves.append_array([_place(id), _place(id)])
 	_along.bees.append_array([_place("honey_hut"), _place("honey_hut")])
 	for player in find_children("*", "", true, false):
-		if "stream" in player: _aim[player] = 0.0
+		if "stream" in player and player != radio: _aim[player] = 0.0
 	if _singer:
 		$Places/market.position = _place("market")
 		$Places/feast.position = _place("market") + Vector3(3, 0, 17)          # the festival ground, see far_place() in tools/village_scene.gd
@@ -421,6 +422,8 @@ func _sing(delta: float, camera: Camera3D) -> void:
 	if _mood == "":
 		_aim[_singer] = 0.0
 		return
+	radio.hushed = _mood != "home"          # an hour of the story has its own
+	if radio.state == "live" and not radio.hushed: _aim[_singer] = 0.0; return
 	if _singer.playing and _aim[_singer] > 0.0:
 		_quiet = 0.0
 		if not _now: return

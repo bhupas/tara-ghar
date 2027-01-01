@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/sound.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/radio.gd" id="radio"]
 [ext_resource type="AudioStream" uid="uid://4ip7m3apd6ng" path="res://audio/loop/birds_dawn.ogg" id="birds_dawn"]
 [ext_resource type="AudioStream" uid="uid://dxnsogr16j1lm" path="res://audio/loop/birds_day.ogg" id="birds_day"]
 [ext_resource type="AudioStream" uid="uid://dm3h6084pprgg" path="res://audio/loop/insects.ogg" id="insects"]
@@ -199,3 +200,7 @@ bus = &"Music"
 [node name="MusicB" type="AudioStreamPlayer" parent="Music"]
 volume_db = -80.0
 bus = &"Music"
+
+[node name="Radio" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
+script = ExtResource("radio")

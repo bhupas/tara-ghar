@@ -33,6 +33,8 @@ Everybody, Kitler, the dog and the other animals, and how they move: made for th
 Everything in `audio/` is made by `tools/sound.py` and `tools/sound_music.py`: recordings are cut, filtered and mixed; the rest is
 computed. All music is composed for this game and synthesised, no samples.
 
+The radio plays Hits FM, Capital FM, Kalika FM and Radio Nepal live from the addresses they publish themselves (`data/radio.json`). Nothing of it is part of the game or stored.
+
 The small answers to small things use only recordings that are listed below, or none. Computed: `voice_man`, `voice_woman`, `voice_child` (hummed, no words),
 `got`, `fond`, `tick`, `press`, `plank`, `milk`, `snip`, `wings`, `chirp` and the loop `bees`. Cut from recordings: `dog_happy` (HaelDB), `bike_stand` (rubberduck, RPG),
 `wash` (rubberduck, water), `kids` (Nocturnal_Vanguard).

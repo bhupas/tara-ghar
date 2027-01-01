@@ -235,6 +235,7 @@
  "star_shell": [{"when": ["sheep_home", "!saw_shell"], "prompt": "Look inside", "do": ["say:shell_empty"]}, {"when": ["!saw_shell"], "prompt": "Look", "do": ["say:star_shell_early"]}],
  "star_cat": [{"when": ["tashi_told", "!star_found"], "prompt": "Go nearer", "do": ["moment:star"]}],
  "colour_bowl": [{"when": ["holi_day", "!colour>=1"], "prompt": "Take a handful", "do": ["give:colour:9", "sound:basket"]}],
+ "nook_radio": [{"when": ["room_nook"], "prompt": "Listen to the radio", "do": ["moment:radio"]}],
  "nook_cat": [{"when": ["storm_on", "!saw_cat_storm"], "prompt": "Go nearer, softly", "do": ["say:storm_near_him"]}],
  "wake_bedroom": [{"when": ["curtain>=1"], "prompt": "Hang the curtain", "do": ["take:curtain", "sound:basket", "flag:room_curtain", "lamp:6", "say:curtain_done", "save"]}],
  "bowl_shelf": [{"when": ["names>=16", "!lamp:105"], "prompt": "Set out the sixteen bowls", "do": ["sound:cup", "say:bowls_done"]}],

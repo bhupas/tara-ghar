@@ -46,6 +46,11 @@
 [ext_resource type="Texture2D" path="res://art/ui/icons/app_farm.svg" id="e44"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/app_house.svg" id="e45"]
 [ext_resource type="Texture2D" path="res://art/ui/icons/app_settings.svg" id="e46"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/app_radio.svg" id="e47"]
+[ext_resource type="Script" path="res://scripts/tablet/radio_app.gd" id="e48"]
+[ext_resource type="Texture2D" path="res://art/ui/icons/play.svg" id="e49"]
+[ext_resource type="Script" path="res://scripts/tablet/radio_keys.gd" id="e50"]
+[ext_resource type="Script" path="res://scripts/tablet/radio_bar.gd" id="e51"]
 
 [sub_resource type="ButtonGroup" id="tabs"]
 
@@ -430,6 +435,57 @@ custom_minimum_size = Vector2(0, 100)
 theme_type_variation = &"Part"
 text = "On the map"
 icon = ExtResource("e17")
+
+[node name="Radio" type="PanelContainer" parent="Room/Body/Screen/Today/Right"]
+layout_mode = 2
+theme_type_variation = &"Low"
+script = ExtResource("e51")
+
+[node name="Row" type="HBoxContainer" parent="Room/Body/Screen/Today/Right/Radio"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Bars" type="Control" parent="Room/Body/Screen/Today/Right/Radio/Row"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Room/Body/Screen/Today/Right/Radio/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Head"
+text_overrun_behavior = 3
+
+[node name="Keys" type="HBoxContainer" parent="Room/Body/Screen/Today/Right/Radio/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+script = ExtResource("e50")
+
+[node name="Before" type="Button" parent="Room/Body/Screen/Today/Right/Radio/Row/Keys"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Round"
+icon = ExtResource("e23")
+icon_alignment = 1
+
+[node name="Power" type="Button" parent="Room/Body/Screen/Today/Right/Radio/Row/Keys"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Round"
+icon = ExtResource("e49")
+icon_alignment = 1
+
+[node name="After" type="Button" parent="Room/Body/Screen/Today/Right/Radio/Row/Keys"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Round"
+icon = ExtResource("e26")
+icon_alignment = 1
 
 [node name="Bag" type="PanelContainer" parent="Room/Body/Screen/Today/Right"]
 layout_mode = 2
@@ -906,6 +962,114 @@ layout_mode = 2
 theme_type_variation = &"Quiet"
 autowrap_mode = 3
 
+[node name="Radio" type="Control" parent="Room/Body/Screen"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("e48")
+
+[node name="Set" type="Control" parent="Room/Body/Screen/Radio"]
+layout_mode = 1
+anchor_right = 0.6
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 112.0
+offset_right = -20.0
+offset_bottom = -32.0
+
+[node name="Keys" type="Control" parent="Room/Body/Screen/Radio/Set"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("e50")
+
+[node name="Before" type="Button" parent="Room/Body/Screen/Radio/Set/Keys"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -248.0
+offset_top = -176.0
+offset_right = -132.0
+offset_bottom = -60.0
+theme_type_variation = &"Round"
+icon = ExtResource("e23")
+icon_alignment = 1
+
+[node name="Power" type="Button" parent="Room/Body/Screen/Radio/Set/Keys"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -78.0
+offset_top = -196.0
+offset_right = 78.0
+offset_bottom = -40.0
+theme_type_variation = &"Round"
+icon = ExtResource("e49")
+icon_alignment = 1
+
+[node name="After" type="Button" parent="Room/Body/Screen/Radio/Set/Keys"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 132.0
+offset_top = -176.0
+offset_right = 248.0
+offset_bottom = -60.0
+theme_type_variation = &"Round"
+icon = ExtResource("e26")
+icon_alignment = 1
+
+[node name="Right" type="PanelContainer" parent="Room/Body/Screen/Radio"]
+layout_mode = 1
+anchor_left = 0.6
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 112.0
+offset_right = -32.0
+offset_bottom = -32.0
+theme_type_variation = &"Low"
+
+[node name="Rows" type="VBoxContainer" parent="Room/Body/Screen/Radio/Right"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Head" type="HBoxContainer" parent="Room/Body/Screen/Radio/Right/Rows"]
+layout_mode = 2
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 62)
+
+[node name="Name" type="Label" parent="Room/Body/Screen/Radio/Right/Rows/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Head"
+
+[node name="State" type="Label" parent="Room/Body/Screen/Radio/Right/Rows/Head"]
+layout_mode = 2
+theme_type_variation = &"Quiet"
+
+[node name="All" type="VBoxContainer" parent="Room/Body/Screen/Radio/Right/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
 [node name="Settings" type="Control" parent="Room/Body/Screen"]
 visible = false
 layout_mode = 1
@@ -1085,15 +1249,15 @@ visibility_layer = 3
 layout_mode = 1
 anchor_bottom = 1.0
 offset_left = 56.0
-offset_top = 72.0
+offset_top = 58.0
 offset_right = 184.0
-offset_bottom = -72.0
+offset_bottom = -58.0
 mouse_filter = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 5
 
 [node name="Today" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1103,10 +1267,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e40")
 expand_mode = 1
@@ -1117,9 +1281,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Today"
@@ -1128,7 +1292,7 @@ vertical_alignment = 1
 
 [node name="Map" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1138,10 +1302,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e41")
 expand_mode = 1
@@ -1152,9 +1316,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Map"
@@ -1163,7 +1327,7 @@ vertical_alignment = 1
 
 [node name="Camera" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1173,10 +1337,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e42")
 expand_mode = 1
@@ -1187,9 +1351,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Camera"
@@ -1198,7 +1362,7 @@ vertical_alignment = 1
 
 [node name="Gallery" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1208,10 +1372,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e43")
 expand_mode = 1
@@ -1222,9 +1386,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Gallery"
@@ -1233,7 +1397,7 @@ vertical_alignment = 1
 
 [node name="Farm" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1243,10 +1407,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e44")
 expand_mode = 1
@@ -1257,9 +1421,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Farm"
@@ -1268,7 +1432,7 @@ vertical_alignment = 1
 
 [node name="House" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1278,10 +1442,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e45")
 expand_mode = 1
@@ -1292,18 +1456,53 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "House"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Radio" type="Button" parent="Room/Body/Keys"]
+visibility_layer = 3
+custom_minimum_size = Vector2(128, 110)
+layout_mode = 2
+theme_type_variation = &"Key"
+toggle_mode = true
+
+[node name="Icon" type="TextureRect" parent="Room/Body/Keys/Radio"]
+visibility_layer = 3
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("e47")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="Room/Body/Keys/Radio"]
+visibility_layer = 3
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 0.0
+offset_top = 65.0
+offset_right = 0.0
+offset_bottom = 109.0
+mouse_filter = 2
+theme_type_variation = &"App"
+text = "Radio"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Settings" type="Button" parent="Room/Body/Keys"]
 visibility_layer = 3
-custom_minimum_size = Vector2(128, 118)
+custom_minimum_size = Vector2(128, 110)
 layout_mode = 2
 theme_type_variation = &"Key"
 toggle_mode = true
@@ -1313,10 +1512,10 @@ visibility_layer = 3
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 8.0
-offset_right = 36.0
-offset_bottom = 80.0
+offset_left = -35.0
+offset_top = 4.0
+offset_right = 35.0
+offset_bottom = 74.0
 mouse_filter = 2
 texture = ExtResource("e46")
 expand_mode = 1
@@ -1327,9 +1526,9 @@ visibility_layer = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_left = 0.0
-offset_top = 71.0
+offset_top = 65.0
 offset_right = 0.0
-offset_bottom = 117.0
+offset_bottom = 109.0
 mouse_filter = 2
 theme_type_variation = &"App"
 text = "Settings"

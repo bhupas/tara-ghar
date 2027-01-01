@@ -1,5 +1,6 @@
 {
 "day": "Day %d,  %s", "season": {"autumn": "autumn", "winter": "winter", "spring": "spring", "monsoon": "rains"},
+"radio": {"off": "Off", "tuning": "Looking for it …", "live": "", "lost": "No signal. Is the internet on?"},
 "lamps": "of 108 lamps", "cat": "The cat is called %s", "bag": "Nothing but the letter",
 "delete": "Delete", "sure": "Sure?", "stays": ["It stays in your Pictures folder", "It stays in your gallery"],
 "camera_keys": "{camera} take it      {pause} put it away", "camera_look": "{bell} my pictures      ",

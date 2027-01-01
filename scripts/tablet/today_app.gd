@@ -1,5 +1,5 @@
 extends Control
-## The first page of the tablet: the 108 lamps as the beads of a mala, what today is about, what is in the bag.
+## The first page of the tablet: the 108 lamps as the beads of a mala, what today is about, the radio once you have one, what is in the bag.
 
 @onready var ui: UI = owner.ui
 
@@ -7,7 +7,7 @@ func _ready() -> void: $Mala.draw.connect(_beads); $Right/Today/Rows/Line/Way.pr
 
 func fill() -> void:
 	var step := Story.step; var said: Dictionary = Tablet.words; $Right/Today/Rows/Chapter.text = step.chapter; $Right/Today/Rows/Goal.text = step.today; $Right/Today/Rows/Wonder.text = step.wonder
-	$Mala/Count.text = str(Game.lamps.size()); $Mala/Under.text = said.lamps
+	$Right/Radio.visible = Tablet.has("radio"); $Mala/Count.text = str(Game.lamps.size()); $Mala/Under.text = said.lamps
 	var called := Story.cat_names(); $Mala/Cat.visible = called.size() > 0; $Mala/Cat/Words.text = said.cat % ", ".join(called)
 	var bag: Control = $Right/Bag/Scroll/Things; Tablet.empty(bag)
 	for item: String in Game.items: if Game.items[item] > 0 and not item.begins_with("decor_") and item != "rupees" and UI.picture(item):

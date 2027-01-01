@@ -1,8 +1,8 @@
 class_name Tablet extends CanvasLayer
-## One tablet, as people around 1970 thought of the year 2000, for everything you want to know: today, map, camera, pictures, farm, house, settings.
+## One tablet, as people around 1970 thought of the year 2000, for everything you want to know: today, map, camera, pictures, farm, house, radio, settings.
 ## The bar at the left is the same everywhere. With the camera you look and walk through the screen.
 
-const APPS := {"today": "", "map": "", "camera": "", "gallery": "", "farm": "has_seeds", "house": "room_living", "settings": ""}          ## and what must have happened before its key is there
+const APPS := {"today": "", "map": "", "camera": "", "gallery": "", "farm": "has_seeds", "house": "room_living", "radio": "room_nook", "settings": ""}          ## and what must have happened before its key is there
 const RIM := 46.0                    ## the shell, the same all round
 const HIGH := 1040.0
 const WORDS := "res://data/tablet.json"
@@ -22,6 +22,7 @@ var _moves: Tween
 func _ready() -> void:
 	room.resized.connect(_fit); _fit(); var title: Control = screen.get_node("Bar/Row/Title"); title.draw.connect(func() -> void: Stripes.head(title, keys.get_node(app.capitalize() + "/Word").text)); body.position.y = room.size.y - 2.0; body.modulate.a = 0.01; body.show()
 	for key: Button in keys.get_children(): key.pressed.connect(func() -> void: Sound.play("switch"); open(key.name.to_lower()); _light())
+	Story.moment.connect(func(what: String) -> void: if what == "radio": open(what))
 	$Room/Body/Away.pressed.connect(func() -> void: Sound.play("switch"); away())
 	for i in 3: await get_tree().process_frame          # its shaders are built behind the black of the beginning, not when you first lift it
 	body.modulate.a = 1.0; if not up: body.hide(); room.hide()

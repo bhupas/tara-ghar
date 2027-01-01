@@ -21,7 +21,7 @@ func _ready() -> void:
 	(($Buttons/Resume if $Buttons/Resume.visible else $Buttons/New) as Button).grab_focus.call_deferred()
 	for map in ["bumps", "colour"]: ResourceLoader.load_threaded_request("res://art/nature/%s.png" % map)          # a fifth of a second to unpack: beside the rest, not in its way
 	ResourceLoader.load_threaded_request(VALLEY)
-	Sound.mood("arrival")
+	Sound.mood("arrival"); Sound.radio.off()
 	$Fade.color.a = 1.0
 	create_tween().tween_property($Fade, "color:a", 0.0, 1.8)
 

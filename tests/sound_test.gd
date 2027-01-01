@@ -31,7 +31,7 @@ func _ready() -> void:
 	camera.make_current()
 	var count := 0
 	for method in get_method_list():
-		if method.name.begins_with("test_"):
+		if method.name.begins_with("test_" + (OS.get_cmdline_user_args() + PackedStringArray([""]))[0]):
 			Game.reset()
 			Game.weather = "clear"
 			camera.position = Vector3(330, 82, 110)
@@ -440,3 +440,39 @@ func test_buses() -> void:
 		Settings.phone = phone; Settings.apply(get_tree())
 		check(AudioServer.is_bus_effect_enabled(0, 0) == phone, "the tone for small speakers is for phones only")
 	Settings.phone = was
+
+## tests/radio.mp3 in lumps, as the net brings it: cut and decoded in pieces it must be the same sound, to the last bit.
+func test_radio_has_no_seams() -> void:
+	seed(5); var all := FileAccess.get_file_as_bytes("res://tests/radio.mp3"); var data := PackedByteArray([7, 255, 9]); var cuts := PackedInt32Array(); var at := 0
+	while at < all.size(): var some := randi_range(1, 3000); data.append_array(all.slice(at, at + some)); at += some; Radio.cut(data, cuts)
+	cuts.remove_at(0)          # what the encoder wrote about the file: no station sends that
+	var head := Radio.frame(data, cuts[0]); var size: int = head[2]; var n := Radio.PIECE; var last := (cuts.size() - 1 - Radio.BEFORE) / n * n + Radio.BEFORE
+	var whole := Radio.decode(data.slice(cuts[0], cuts[last]), head[1]); var joined := PackedVector2Array()
+	for i in range(Radio.BEFORE, last, n): var piece := Radio.decode(data.slice(cuts[i - Radio.BEFORE], cuts[i + n]), head[1]); joined.append_array(piece.slice(piece.size() - n * size))
+	var worst := 0.0; var off := whole.size() - joined.size(); for i in joined.size(): worst = maxf(worst, joined[i].distance_to(whole[off + i]))
+	check(cuts.size() > 150 and joined.size() == (last - Radio.BEFORE) * size and worst == 0.0, "%d frames, %d samples joined, worst difference %f" % [cuts.size(), joined.size(), worst])
+
+## A small station of our own: first it sends you on to another address, then it plays. And one that has closed.
+func test_radio() -> void:
+	var door := TCPServer.new(); door.listen(8642, "127.0.0.1"); var all := FileAccess.get_file_as_bytes("res://tests/radio.mp3"); var was := Radio.stations; var guests: Array[StreamPeerTCP] = []
+	Radio.stations = [{"name": "Ours", "url": "http://127.0.0.1:8642/old"}, {"name": "Nobody", "url": "http://127.0.0.1:8642/gone"}]
+	var radio: Radio = sound.radio; var states := []; radio.changed.connect(func() -> void: states.append(radio.state))
+	var run := func(until: String, seconds: float) -> void:
+		for i in int(seconds * 20):
+			if door.is_connection_available(): guests.append(door.take_connection())
+			for guest in guests:
+				guest.poll(); if guest.get_status() != StreamPeerTCP.STATUS_CONNECTED or not guest.get_available_bytes(): continue
+				var asked := guest.get_utf8_string(guest.get_available_bytes())
+				if "/gone" in asked: guest.put_data("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n".to_utf8_buffer())
+				elif "/old" in asked: guest.put_data("HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:8642/new\r\nContent-Length: 0\r\n\r\n".to_utf8_buffer())
+				else: guest.put_data("HTTP/1.0 200 OK\r\nConnection: close\r\nContent-Type: audio/mpeg\r\n\r\n".to_utf8_buffer() + all)
+			sound._process(0.05); await get_tree().create_timer(0.05).timeout; if radio.state == until: return
+	sound.mood("home"); wait(6.0); check(sound._singer.playing and sound._singer.volume_linear > 0.5, "the valley has music")
+	radio.tune(0); await run.call("live", 6.0); check(states == ["tuning", "live"] and not radio.stream_paused, "a station is found at its new address: %s" % [states])
+	await run.call("", 1.5); check(radio.volume_linear > 0.1 and radio.get_playback_position() > 0.5, "and heard, %.2f loud" % radio.volume_linear); wait(6.0); check(not sound._singer.playing, "the valley's music makes room")
+	sound.mood("race"); wait(0.3); await run.call("", 1.5); check(radio.volume_linear == 0.0 and sound._song == "race" and sound._singer.playing, "a big moment has its own music")
+	sound.mood("home"); radio.tune(1); await run.call("lost", 4.0); check(radio.state == "lost" and Radio.station() == 1, "nobody there: %s" % radio.state)
+	radio.off(); check(radio.state == "off" and not radio.playing, "off is off"); Radio.stations = was
+
+func test_every_station_can_be_asked() -> void:
+	for one: Dictionary in Radio.stations: check(one.url.begins_with("http") and one.name and one.where and one.at > 88.0 and one.at < 108.0, "%s is complete" % one.name)
