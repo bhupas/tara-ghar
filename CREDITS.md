@@ -31,7 +31,9 @@ Everybody, Kitler, the dog and the other animals, and how they move: made for th
 
 ## Sound
 Everything in `audio/` is made by `tools/sound.py` and `tools/sound_music.py`: recordings are cut, filtered and mixed; the rest is
-computed. All music is composed for this game and synthesised, no samples.
+computed. All music is composed for this game and played by `tools/sound_music.py` from recorded single notes, all CC0, by Versilian Studios and their contributors:
+[VCSL](https://github.com/sgossner/VCSL) (Strumstick, Baroque Tenor Recorder, Folk Harp, Darbuka, Quinto) and
+[VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (solo violin, cello section). The bronze bowl, the string machine and the glass piano are computed.
 
 The radio plays Hits FM, Capital FM, Kalika FM and Radio Nepal live from the addresses they publish themselves (`data/radio.json`). Nothing of it is part of the game or stored.
 

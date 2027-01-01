@@ -344,7 +344,7 @@ def laughs(rng, people, s, start=.5):
 
 
 def tune_fx(text, sa, s, step, soft=.2):
-    import sound_music as m
+    import sound_music as m; m.NOTES = ROOT / "dl/music"
     rng = np.random.default_rng(3); n = int(s * SR)
     return m.lute(rng, n, m.tune(text, sa), lambda b: .05 + np.asarray(b, float) * step, .7, soft, 1, .01)
 
@@ -658,7 +658,7 @@ def loops():
 
     def feast():
         """A drum, clapping hands and people who laugh, from the far side of the market."""
-        import sound_music as m
+        import sound_music as m; m.NOTES = ROOT / "dl/music"
         q = r(95); s = 24.0; when = lambda b: np.asarray(b, float) * s / 80 + .05; plain = [(0, "D", .9), (1.5, "t", .4), (2, "T", .6), (3, "T", .4), (4, "G", .75), (5, "T", .5), (6, "K", .5), (7, "t", .4)]
         beats = m.drums(10, 8, plain, [(0, "D", .9), (1, "T", .5), (2, "T", .6), (3, "G", .7), (4, "T", .6), (5, "T", .7), (6, "D", .8), (7, "T", .6)], q)
         n = int(s * SR); drum = m.madal(q, n + SR, beats, when, 293.66); drum[:SR] += drum[n:]; drum = drum[:n]
