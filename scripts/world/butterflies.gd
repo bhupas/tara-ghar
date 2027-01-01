@@ -29,9 +29,11 @@ func _process(delta: float) -> void:
 	var here := Vector2i((Vector2(camera.global_position.x, camera.global_position.z) / SQUARE).floor())
 	if here == _at: return
 	_at = here
+	var rows := PackedFloat32Array()          # all in one go: one by one the graphics chip hands its data back first
 	for i in multimesh.instance_count:
 		var square := here + Vector2i(i % (AROUND * 2 + 1) - AROUND, i / (AROUND * 2 + 1) - AROUND); var dice := RandomNumberGenerator.new(); dice.seed = hash(square)
 		var at := (Vector2(square) + Vector2(dice.randf(), dice.randf())) * SQUARE; var kind := Ground.kind(at.x, at.y)
 		var lives := dice.randf() < lerpf(0.6, 0.12, kind.b) * (1.0 - kind.a) and Ground.water_depth(at.x, at.y) <= 0.0
-		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY if lives else Basis.from_scale(Vector3.ZERO), Vector3(at.x, 0, at.y)))
-		multimesh.set_instance_color(i, COLOURS[dice.randi() % COLOURS.size()]); multimesh.set_instance_custom_data(i, Color(dice.randf(), dice.randf(), dice.randf(), lives))
+		var big := float(lives); var tint: Color = COLOURS[dice.randi() % COLOURS.size()]
+		rows.append_array([big, 0, 0, at.x, 0, big, 0, 0, 0, 0, big, at.y, tint.r, tint.g, tint.b, 1.0, dice.randf(), dice.randf(), dice.randf(), big])
+	multimesh.buffer = rows

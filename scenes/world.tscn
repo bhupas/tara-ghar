@@ -321,6 +321,7 @@ smallest = 0.45
 [node name="Plants" type="Node3D" parent="."]
 
 [node name="Butterflies" type="MultiMeshInstance3D" parent="."]
+physics_interpolation_mode = 2
 cast_shadow = 0
 material_override = SubResource("butterfly")
 script = ExtResource("bf1")
