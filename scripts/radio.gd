@@ -15,6 +15,7 @@ var state := "off"                   ## off, tuning, live, lost
 var hushed := false                  ## the story has its own music now
 var _want := -1                      ## the station the thread is to hear, -1: none
 var _gain := 0.0
+var _again := false                 ## it was on when the phone put the game away
 var _tape: AudioStreamGenerator
 var _ear: AudioStreamGeneratorPlayback
 var _thread: Thread
@@ -33,6 +34,9 @@ func off() -> void:
 
 func _ready() -> void: set_process(false)
 func _exit_tree() -> void: off()
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED: _again = _again or state != "off"; off()          # a phone in the pocket loads nothing
+	elif what == NOTIFICATION_APPLICATION_RESUMED and _again: _again = false; tune(station())
 func _process(delta: float) -> void: volume_linear = move_toward(volume_linear, 0.0 if hushed else _gain, delta * 0.5)
 
 ## How strong the music is this moment, 0 to 1: what the lights of a radio follow.

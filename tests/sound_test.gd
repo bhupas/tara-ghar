@@ -472,7 +472,9 @@ func test_radio() -> void:
 	await run.call("", 1.5); check(radio.volume_linear > 0.1 and radio.get_playback_position() > 0.5, "and heard, %.2f loud" % radio.volume_linear); wait(6.0); check(not sound._singer.playing, "the valley's music makes room")
 	sound.mood("race"); wait(0.3); await run.call("", 1.5); check(radio.volume_linear == 0.0 and sound._song == "race" and sound._singer.playing, "a big moment has its own music")
 	sound.mood("home"); radio.tune(1); await run.call("lost", 4.0); check(radio.state == "lost" and Radio.station() == 1, "nobody there: %s" % radio.state)
-	radio.off(); check(radio.state == "off" and not radio.playing, "off is off"); Radio.stations = was
+	radio.tune(0); radio.notification(NOTIFICATION_APPLICATION_PAUSED); check(radio.state == "off" and not radio._thread, "a phone in the pocket loads nothing")
+	radio.notification(NOTIFICATION_APPLICATION_RESUMED); await run.call("live", 6.0); check(radio.state == "live" and Radio.station() == 0, "and it is back with the game")
+	radio.off(); radio.notification(NOTIFICATION_APPLICATION_PAUSED); radio.notification(NOTIFICATION_APPLICATION_RESUMED); check(radio.state == "off" and not radio.playing, "off is off"); Radio.stations = was
 
 func test_every_station_can_be_asked() -> void:
 	for one: Dictionary in Radio.stations: check(one.url.begins_with("http") and one.name and one.where and one.at > 88.0 and one.at < 108.0, "%s is complete" % one.name)
