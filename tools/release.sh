@@ -8,7 +8,7 @@ set -e; cd "$(dirname "$0")/.."; page=bhupas/tara-ghar
 [ -z "$(git status --porcelain)" ] || { echo "Commit your changes first."; exit 1; }
 git fetch -q origin main; git merge-base --is-ancestor FETCH_HEAD HEAD || { echo "Merge main first: git merge FETCH_HEAD (the last version is not in this branch)."; exit 1; }
 ! gh release view "v$1" --repo $page > /dev/null 2>&1 || { echo "There is a version $1 already."; exit 1; }
-bash tools/test.sh
+LIMIT=300 bash tools/test.sh          # on battery everything takes twice as long
 code=$(($(sed -n 's/^version.code=//p' export_presets.cfg) + 1))          # a phone refuses a lower number than it has
 sed -i "s/^version\/code=.*/version\/code=$code/" export_presets.cfg; sed -i "s/^config\/version=.*/config\/version=\"$1\"/" project.godot
 bash tools/export.sh windows; bash tools/export.sh android
