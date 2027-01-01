@@ -2,7 +2,7 @@ class_name Tablet extends CanvasLayer
 ## One tablet, as people around 1970 thought of the year 2000, for everything you want to know: today, map, camera, pictures, farm, house, settings.
 ## The bar at the left is the same everywhere. With the camera you look and walk through the screen.
 
-const APPS := ["today", "map", "camera", "gallery", "farm", "house", "settings"]
+const APPS := {"today": "", "map": "", "camera": "", "gallery": "", "farm": "has_seeds", "house": "room_living", "settings": ""}          ## and what must have happened before its key is there
 const RIM := 46.0                    ## the shell, the same all round
 const HIGH := 1040.0
 const WORDS := "res://data/tablet.json"
@@ -30,6 +30,8 @@ func _fit() -> void:
 	var hole: Vector2 = Touch.cut.call() * room.size.x; body.size = Vector2(minf(room.size.x - 2.0 * maxf(24.0, maxf(hole.x, hole.y) + 8.0), 2200.0), HIGH); body.position.x = (room.size.x - body.size.x) / 2.0
 	look.set_shader_parameter("size", body.size); look.set_shader_parameter("hole", Vector4(RIM, RIM, body.size.x - 2.0 * RIM, body.size.y - 2.0 * RIM))
 
+static func has(which: String) -> bool: return APPS[which] == "" or Game.has_flag(APPS[which])
+
 ## Only when you stand in the valley with free hands.
 func browses() -> bool: return ui.mode == "tablet" or ui.mode == "play" and not ui.player.frozen
 
@@ -44,7 +46,7 @@ func away() -> void:
 
 ## What the new mode of the game means for it.
 func follow(mode: String) -> void:
-	if mode == "tablet": show_app(app if app != "camera" else "today")
+	if mode == "tablet": show_app(app if app != "camera" and has(app) else "today")
 	elif not camera.up: _sink()
 
 func show_app(which: String) -> void:
@@ -54,7 +56,7 @@ func show_app(which: String) -> void:
 	var live := which == "camera"; screen.get_node("Back").visible = not live; screen.get_node("Bar").visible = not live; $Room/Dim.visible = not live
 	look.set_shader_parameter("glass", 0.0 if live else 1.0); body.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if live else Control.MOUSE_BEHAVIOR_INHERITED          # with the camera the mouse turns your head
 	for key: Button in keys.get_children():
-		key.focus_mode = Control.FOCUS_NONE if live else Control.FOCUS_ALL
+		key.visible = has(key.name.to_lower()); key.focus_mode = Control.FOCUS_NONE if live else Control.FOCUS_ALL
 	_light(); _tell(); screen.get_node("Bar/Row/Title").queue_redraw(); for lit: Control in [screen, keys, $Room/Body/Rail]: var clear := lit.modulate.a; lit.modulate = Color(Color(0.80, 0.74, 0.72).lerp(Color.WHITE, _day()) if not live or lit != screen else Color.WHITE, clear)
 	var page: Control = screen.get_node(which.capitalize()); if page.has_method("fill"): page.fill()
 	if not new or live: page.modulate.a = 1.0; page.position.x = 0.0; return
@@ -66,7 +68,7 @@ func _light() -> void: keys.modulate.a = 1.0 if browses() else 0.35; for key: Bu
 
 ## The next app, for a key or a controller.
 func turn() -> void:
-	var all := APPS.filter(func(one: String) -> bool: return one not in ["settings", "camera"]); Sound.play("switch"); open(all[(all.find(app) + 1) % all.size()])
+	var all := APPS.keys().filter(func(one: String) -> bool: return one not in ["settings", "camera"] and has(one)); Sound.play("switch"); open(all[(all.find(app) + 1) % all.size()])
 
 ## A step back inside the app. false: there is none.
 func back() -> bool: return app == "gallery" and screen.get_node("Gallery").back()
@@ -103,7 +105,7 @@ func touches() -> Array:
 	var spot := func(what: String, on: Control) -> Array: var its := on.get_global_rect(); return [what, "", its.get_center(), minf(its.size.x, its.size.y) / 2.0]
 	var tools := [spot.call("camera_away", $Room/Body/Away), spot.call("camera_shoot", camera.get_node("Shutter"))]; if not browses(): return tools
 	return tools + ([spot.call("app_gallery", camera.get_node("Last"))] if Photos.newest() else []) \
-		+ keys.get_children().filter(func(key: Button) -> bool: return key.name != "Camera").map(func(key: Button) -> Array: return spot.call("app_" + key.name.to_lower(), key))
+		+ keys.get_children().filter(func(key: Button) -> bool: return key.visible and key.name != "Camera").map(func(key: Button) -> Array: return spot.call("app_" + key.name.to_lower(), key))
 
 # ---- small parts the apps are made of
 

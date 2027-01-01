@@ -1,6 +1,7 @@
 class_name Guide extends Control
 ## Where to go and what to do: a golden star that flies ahead of you along the road and waits over the next thing, the same star on the small map,
-## and in the beginning which key does what. A hint goes away for good once you have done it.
+## and in the beginning which key does what. A hint goes away for good once you have done it: held one of the keys in `do`,
+## or been where it leads, however you got there: whoever takes you there sets the flag knows_<its id>. A thumb presses no key on its way through the tablet.
 
 const CLOSE := 45.0                  ## metres: from here the star flies straight to the thing itself, unless deep water lies between
 const LEAD := 14.0                   ## metres it keeps ahead of you, half as many again by bicycle

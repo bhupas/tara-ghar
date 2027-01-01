@@ -46,6 +46,8 @@ func _set_text(value: String) -> void:
 	text = value
 	if is_inside_tree(): refresh()
 
+func aside(away: bool) -> void: self_modulate.a = 0.0 if away and not owner is Tablet else 1.0
+
 func _set_lit(value: bool) -> void: lit = value; queue_redraw()
 
 func refresh() -> void:

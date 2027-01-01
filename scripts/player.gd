@@ -72,7 +72,7 @@ func _use() -> void:
 		if absf(bike.speed) < 4.0: get_off()
 	elif Decor.held: Decor.me.put()
 	elif aim:
-		var thing := aim
+		var thing := aim; Game.flags["knows_use"] = true          # with a key or with a tap (data/hints.json)
 		if thing is Bike.Saddle: get_on(thing.get_parent())
 		else:
 			Story.use(thing)

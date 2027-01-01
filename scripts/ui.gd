@@ -77,8 +77,8 @@ func _set_mode(value: String) -> void:
 	tablet.follow(value); $Menu.visible = value == "menu"
 	if value == "menu": $Menu/Options.hide(); $Menu/Buttons/Save.text = "Save"; $Menu/Buttons/Resume/Under.text = Game.short({"day": Game.day, "lamps": Game.lamps}); $Menu/Buttons/Resume.grab_focus()
 
-## The words make room for the camera.
-func hud() -> void: $Hud.visible = mode in ["play", "talk"] and not tablet.camera.up
+## The words make room for the camera, those of a small game too.
+func hud() -> void: $Hud.visible = mode in ["play", "talk"] and not tablet.camera.up; get_tree().call_group("key_lines", "aside", tablet.camera.up)
 
 func pause() -> void: _before = "play" if mode == "tablet" else mode; mode = "menu"
 

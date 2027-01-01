@@ -60,5 +60,5 @@ func sweep_at(at: Vector3) -> void:
 	if swept() > ENOUGH and not Game.has_flag("swept_" + room): _done()
 
 func _done() -> void:
-	set_process(false); collision_layer = 0; Game.flags.erase("sweep_" + room); Game.set_flag("swept_" + room); Sound.play("star_chime", null, -8.0)
+	set_process(false); collision_layer = 0; Game.flags.erase("sweep_" + room); Game.flags["knows_sweep"] = true; Game.set_flag("swept_" + room); Sound.play("star_chime", null, -8.0)
 	if get_parent() is Room: get_parent().blow_away()

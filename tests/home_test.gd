@@ -90,4 +90,4 @@ func test_the_broom_takes_the_dust_along() -> void:
 	var floor := _floor(); check(floor.swept() < 0.01, "all dust"); floor.sweep_at(Vector3(2, 0, -2.5)); var one := floor.swept(); check(one > 0.01 and one < 0.12, "one stroke: %.3f" % one); floor.sweep_at(Vector3(2, 0, -2.5)); check(floor.swept() < one * 1.3, "the same place again does little")
 	floor.keep(); var state := Game.now(); Game.reset(); Game.flags.door_hung = true; Game.loaded.emit(); check(floor.swept() < 0.01, "another story"); Game.be(state); check(absf(floor.swept() - one) < one, "kept: %.3f" % floor.swept())
 	for x in 9: for z in 11: if not Game.has_flag("swept_library"): floor.sweep_at(Vector3(x * 0.5, 0, -z * 0.5))
-	check(Game.has_flag("swept_library") and "sweep_library" not in Game.flags, "clean at %.2f" % floor.swept()); check(floor.collision_layer == 0, "nothing more to sweep")
+	check(Game.has_flag("swept_library") and "sweep_library" not in Game.flags, "clean at %.2f" % floor.swept()); check(floor.collision_layer == 0, "nothing more to sweep"); check(Game.flags.has("knows_sweep"), "and no hint tells you how any more")
